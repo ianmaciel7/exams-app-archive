@@ -402,7 +402,7 @@
       "pt": "Workspace e Superficies",
       "parent": null,
       "aliases": [
-        "workspace",
+        "workspace", "app shell", "application shell",
         "area de trabalho",
         "space",
         "espaco",

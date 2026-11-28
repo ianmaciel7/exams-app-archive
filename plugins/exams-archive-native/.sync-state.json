@@ -10,5 +10,6 @@
   "verified_files": 0,
   "byte_identical_files": 0,
   "json_semantic_equivalent_files": [],
-  "verified_commit": null
+  "verified_commit": null,
+  "release_id_redacted": true
 }

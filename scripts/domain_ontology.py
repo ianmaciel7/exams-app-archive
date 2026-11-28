@@ -346,7 +346,7 @@ DOMAIN_RULES: dict[str, DomainRule] = {
         scope="both",
         approval_status="accepted",
         origin="docs/Documentos/01-planejamento/revisao/app-shell/decisoes.md",
-        official_terminology=("workspace", "space", "sidebar", "side panel", "tabs", "pin tab", "pinned sidebar entity"),
+        official_terminology=("workspace", "app shell", "application shell", "space", "sidebar", "side panel", "tabs", "pin tab", "pinned sidebar entity"),
         disambiguation_rules=(
             "Desambiguar `pin`: `ui.tabs.pin_tab` (aba fixa no cabecalho) vs `ui.sidebar.pinned_entity` (entidade fixada na sidebar) vs `domain.object.pin_type` (fixacao de tipo de objeto).",
             "Desambiguar `space` (`domain.space`, container organizacional) de `workspace` (`domain.workspace`, area ativa de edicao/abas).",

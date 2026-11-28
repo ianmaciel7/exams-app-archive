@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -25,8 +26,14 @@ from typing import Any
 
 CANONICAL_SOURCE = "ianmaciel7/exams-app-archive@main:plugins/exams-archive-native/"
 EXPECTED_PLUGIN_ID = "plugins_6b04aaa9fd848191a24525011f76e2bb"
-EXPECTED_VERSION = "0.8.7"
-VALID_VERSIONS = {"0.6.0", "0.7.0", "0.8.0", "0.8.1", "0.8.4", "0.8.5", "0.8.6", "0.8.7"}
+DEFAULT_CANONICAL_DIR = Path(__file__).resolve().parents[1] / "plugins" / "exams-archive-native"
+EXPECTED_VERSION = json.loads((DEFAULT_CANONICAL_DIR / "plugin.json").read_text(encoding="utf-8"))["version"]
+
+def supported_version(value: Any) -> bool:
+    # Portable multi-client package starts at 0.6.0; future releases must
+    # agree across manifests rather than appear in a version allowlist.
+    return isinstance(value, str) and re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", value) is not None and tuple(map(int, value.split("."))) >= (0, 6, 0)
+
 EXPECTED_RELEASE_ID = "pluginrel_6b0869c028588191ad34c74a263fa9cc"
 VALID_RELEASE_IDS = {
     EXPECTED_RELEASE_ID,
@@ -38,36 +45,56 @@ VALID_RELEASE_IDS = {
     "pluginrel_6b05737fc5ac8191901dc20c99f82da6",
 }
 EXPECTED_SYNC_STATUS = "verified-synced"
-VALID_SYNC_STATUSES = {"verified-synced", "pending-post-commit-verification"}
+VALID_SYNC_STATUSES = {"verified-synced", "pending-post-commit-verification", "changed-files-verified"}
 
-CANONICAL_FILES: tuple[str, ...] = (
-    "agents/openai.yaml",
+# Required baseline paths. Additional canonical files participate in
+# comparisons automatically; a missing baseline path remains an error.
+REQUIRED_CANONICAL_FILES: tuple[str, ...] = (
     ".antigravity-plugin/plugin.json",
     ".claude-plugin/plugin.json",
     ".codex-plugin/plugin.json",
-    "plugin.json",
     "README.md",
+    "agents/openai.yaml",
+    "plugin.json",
     "references/visual-evidence-discovery-2026-11-25.md",
-    "skills/design-foundations-decisions/SKILL.md",
-    "skills/shared-ux-knowledge/SKILL.md",
-    "skills/visual-evidence-discovery/SKILL.md",
     "scripts/archive_query.py",
+    "skills/adaptive-workspace-design/SKILL.md",
+    "skills/agent-action-context-quality/SKILL.md",
+    "skills/app-shell-selection/SKILL.md",
+    "skills/apple-hig-design-craft/SKILL.md",
+    "skills/archive-research/SKILL.md",
     "skills/archive-research/references/github-connected.md",
     "skills/archive-research/references/private-fts5.md",
-    "skills/archive-research/SKILL.md",
     "skills/archive-search/SKILL.md",
+    "skills/artifact-portal-qa/SKILL.md",
+    "skills/award-backed-art-direction/SKILL.md",
+    "skills/award-backed-art-direction/references/award-backed-art-direction-2025-2026.md",
     "skills/component-explorer/SKILL.md",
+    "skills/design-foundations-decisions/SKILL.md",
+    "skills/fidelity-non-regression/SKILL.md",
+    "skills/laws-of-ux/SKILL.md",
     "skills/real-project-sketch-capture/SKILL.md",
+    "skills/runtime-ui-verification/SKILL.md",
+    "skills/save/SKILL.md",
+    "skills/shared-ux-knowledge/SKILL.md",
     "skills/sync-bridge/SKILL.md",
     "skills/sync-ux-knowledge/SKILL.md",
+    "skills/ui-fidelity/SKILL.md",
     "skills/ui-fidelity/references/chat-preview-contract.md",
     "skills/ui-fidelity/references/source-map.md",
     "skills/ui-fidelity/references/visual-qa.md",
     "skills/ui-fidelity/references/visual-source-catalog.md",
-    "skills/ui-fidelity/SKILL.md",
-    "skills/ui-motion/references/motion-taxonomy.md",
     "skills/ui-motion/SKILL.md",
+    "skills/ui-motion/references/motion-taxonomy.md",
+    "skills/visual-evidence-discovery/SKILL.md",
+    "skills/whiteboard-tools-comments/SKILL.md",
 )
+CANONICAL_FILES: tuple[str, ...] = tuple(sorted(set(REQUIRED_CANONICAL_FILES) | {
+    p.relative_to(DEFAULT_CANONICAL_DIR).as_posix()
+    for p in DEFAULT_CANONICAL_DIR.rglob("*")
+    if p.is_file() and p.name not in {".sync-state.json", ".DS_Store"}
+    and not set(p.relative_to(DEFAULT_CANONICAL_DIR).parts) & {".git", "__pycache__", ".pytest_cache"}
+}))
 
 CLI_ROUTING_COMMANDS: tuple[str, ...] = (
     "search",
@@ -100,28 +127,40 @@ def verify_sync_state(sync_state_path: Path) -> dict[str, Any]:
         raise ValueError(f"plugin_id mismatch: {data.get('plugin_id')} != {EXPECTED_PLUGIN_ID}")
 
     desired_ver = data.get("desired_version")
-    if desired_ver not in VALID_VERSIONS:
+    if not supported_version(desired_ver):
         raise ValueError(
-            f"desired_version mismatch: {desired_ver} not in {VALID_VERSIONS}"
+            f"desired_version mismatch: unsupported version {desired_ver}"
         )
 
     last_pub_ver = data.get("last_published_version")
-    if last_pub_ver not in VALID_VERSIONS:
+    if not supported_version(last_pub_ver):
         raise ValueError(
-            f"last_published_version mismatch: {last_pub_ver} not in {VALID_VERSIONS}"
-        )
-
-    last_release_id = data.get("last_published_release_id")
-    if last_release_id not in VALID_RELEASE_IDS:
-        raise ValueError(
-            f"release_id mismatch: {last_release_id} not in {VALID_RELEASE_IDS}"
+            f"last_published_version mismatch: unsupported version {last_pub_ver}"
         )
 
     status = data.get("status")
     if status not in VALID_SYNC_STATUSES:
-        raise ValueError(f"status mismatch: {status} not in {VALID_SYNC_STATUSES}")
+        raise ValueError(f"status mismatch: {status}")
+    last_release_id = data.get("last_published_release_id")
+    # The repository is public. Private release identifiers must not be published.
+    # Redaction is allowed only with an explicit verification record pinned to a
+    # full Git commit; it does not establish live plugin parity by itself.
+    if last_release_id is None:
+        if data.get("release_id_redacted") is not True:
+            raise ValueError("release_id missing without explicit redaction")
+        if status != "pending-post-commit-verification" and not re.fullmatch(r"[0-9a-f]{40}", str(data.get("verified_commit", ""))):
+            raise ValueError("redacted release requires a full verified_commit SHA")
+    elif last_release_id not in VALID_RELEASE_IDS:
+        raise ValueError("release_id mismatch: unknown historical release")
 
-    if status == "verified-synced" and (desired_ver != last_pub_ver or data.get("verified_files") != len(CANONICAL_FILES)):
+    count = data.get("verified_files")
+    if type(count) is not int or not 0 <= count <= len(CANONICAL_FILES):
+        raise ValueError("Invalid verified_files count")
+    if status == "pending-post-commit-verification" and count != 0:
+        raise ValueError("Pending verification must not claim verified files")
+    if status == "changed-files-verified" and (count == 0 or desired_ver != last_pub_ver):
+        raise ValueError("Changed-file verification requires matching versions and evidence")
+    if status == "verified-synced" and (desired_ver != last_pub_ver or count != len(CANONICAL_FILES)):
         raise ValueError("Verified sync must match published version and canonical file count")
     return {
         "valid": True,
@@ -129,6 +168,9 @@ def verify_sync_state(sync_state_path: Path) -> dict[str, Any]:
         "release_id": last_release_id,
         "version": desired_ver,
         "status": status,
+        "release_id_redacted": data.get("release_id_redacted") is True,
+        "verified_files": data.get("verified_files"),
+        "verification_scope": "recorded readback, not live verification",
     }
 
 
@@ -148,8 +190,8 @@ def verify_manifest_versions(canonical_dir: Path, *, expected_version: str | Non
         content = json.loads(path.read_text(encoding="utf-8"))
         version = content.get("version")
         name = content.get("name")
-        if version not in VALID_VERSIONS:
-            raise ValueError(f"Manifest {platform} version {version} not in {VALID_VERSIONS}")
+        if not supported_version(version):
+            raise ValueError(f"Manifest {platform} unsupported version {version}")
         if name != "exams-archive-native":
             raise ValueError(f"Manifest {platform} name {name} != 'exams-archive-native'")
         results[platform] = {"name": name, "version": version}
@@ -225,16 +267,18 @@ def compare_package_trees(
     canonical_map: dict[str, bytes],
     target_map: dict[str, bytes],
 ) -> dict[str, Any]:
-    """Compare canonical 19 package files against target release file map."""
+    """Compare explicit canonical package files against target release file map."""
     details: dict[str, str] = {}
     byte_identical_count = 0
     json_semantic_count = 0
     diverged_count = 0
     missing_count = 0
 
-    for path in CANONICAL_FILES:
+    for path in REQUIRED_CANONICAL_FILES:
         if path not in canonical_map:
             raise KeyError(f"Canonical map is missing required file: {path}")
+
+    for path in sorted(canonical_map):
 
         if path not in target_map:
             details[path] = "missing"
@@ -250,18 +294,18 @@ def compare_package_trees(
         else:
             diverged_count += 1
 
-    extra_files = [p for p in target_map if p not in CANONICAL_FILES and p != ".sync-state.json"]
+    extra_files = [p for p in target_map if p not in canonical_map and p != ".sync-state.json"]
     verified_files = byte_identical_count + json_semantic_count
     is_synced = (
         missing_count == 0
         and diverged_count == 0
-        and verified_files == len(CANONICAL_FILES)
+        and verified_files == len(canonical_map)
         and len(extra_files) == 0
     )
 
     return {
         "is_synced": is_synced,
-        "total_canonical": len(CANONICAL_FILES),
+        "total_canonical": len(canonical_map),
         "verified_files": verified_files,
         "byte_identical_files": byte_identical_count,
         "json_semantic_equivalent_files": json_semantic_count,
@@ -481,19 +525,18 @@ def validate_all(
     try:
         canonical_map = load_file_map_from_dir(canonical_dir)
         # Check canonical directory against the explicit package inventory
-        missing_in_canonical = [p for p in CANONICAL_FILES if p not in canonical_map]
-        extra_in_canonical = sorted(set(canonical_map) - set(CANONICAL_FILES))
-        if missing_in_canonical or extra_in_canonical:
+        missing_in_canonical = [p for p in REQUIRED_CANONICAL_FILES if p not in canonical_map]
+        if missing_in_canonical:
             report["stages"]["canonical_files"] = {
                 "passed": False,
-                "error": f"Missing canonical files: {missing_in_canonical}; unexpected: {extra_in_canonical}",
+                "error": f"Missing canonical files: {missing_in_canonical}",
             }
             report["all_valid"] = False
         else:
             report["stages"]["canonical_files"] = {
                 "passed": True,
                 "count": len(canonical_map),
-                "canonical_expected": len(CANONICAL_FILES),
+                "canonical_minimum": len(REQUIRED_CANONICAL_FILES),
             }
 
         # Compare with target if specified
