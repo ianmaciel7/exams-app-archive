@@ -15,6 +15,8 @@ Fonte do **backup histórico**: repositório **público desde 24/11/2026** (conf
 - **Auditoria de backup/restauração**: leia `README.md`, `docs/VERIFICATION-2026-11-23.md`, `docs/DELETE-READINESS.md` e `docs/EXTRACTION-GUIDE.md` conforme necessidade. Verifique o status presente; jamais conclua que o Notes privado está 100% restaurado só por histórico.
 - **Busca histórica sem caminho conhecido**: relatórios primeiro, busca autenticada privada depois (`references/private-fts5.md`).
 
+- **Tarefas de UI/UX e IA aplicadas**: após identificar fonte e escopo, siga `../shared-ux-knowledge/SKILL.md`. Para shell, resize, painéis, documentos e gestos, leia `../adaptive-workspace-design/SKILL.md`; para demo, acessibilidade e provas de comportamento, `../runtime-ui-verification/SKILL.md`; para agentes, ferramentas, avaliação ou economia de contexto, `../agent-action-context-quality/SKILL.md`. Para acabamento visual, `../apple-hig-design-craft/SKILL.md`. Se for só recuperação histórica, não carregar módulos operacionais sem necessidade.
+
 ## Consulta com menor custo
 
 1. Use `mcp__GitHub__get_repo` para confirmar acesso, privacidade e repositório.
