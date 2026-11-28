@@ -183,7 +183,8 @@ class DomainOntologyTests(unittest.TestCase):
         for query in ("app shell", "application shell", "appShell", "app_shell"):
             with self.subTest(query=query):
                 result = ontology.resolve_query(query)
-                self.assertTrue(any(c["canonical_id"] == "domain.workspace" for c in result["candidates"]))
+                shell = next(c for c in result["candidates"] if c["canonical_id"] == "ui.layout.app-shell")
+                self.assertEqual(shell["parent_id"], "domain.workspace")
         self.assertIn("domain.space", ontology.concepts)
 
     def test_polysemous_disambiguation_and_contextual_breadcrumbs(self) -> None:
