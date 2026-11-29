@@ -145,3 +145,19 @@ Rosenholtz et al. compare Feature Congestion, Subband Entropy and Edge Density; 
 Sources: [Rosenholtz, Li & Nakano — Measuring visual clutter](https://pubmed.ncbi.nlm.nih.gov/18217832/) — original article abstract; [MIT Persci — Visual Clutter](https://persci.mit.edu/research/clutter/) — research project description.
 
 Evidence scope: public abstracts, bibliographic records, article excerpts and official summaries; not a full standard or product audit. No new experiments conducted.
+
+## Study and exam-preparation brand benchmark — 2026-11-29
+
+Comparative benchmark, not an award ranking or trademark clearance. Official product descriptions and public visual references consulted on 2026-11-29. Visual interpretation is a design hypothesis, not a documented brand rationale. No third-party logo assets are redistributed.
+
+| Product | Source and observed positioning | Transferable exploration |
+| --- | --- | --- |
+| Brilliant | [Official FAQ](https://brilliant.org/faq/) — interactive math and coding; [App Store](https://apps.apple.com/id/app/brilliant-learn-by-doing/id913335252) | Distinct silhouette and meaningful abstraction. |
+| AMBOSS | [Analysis](https://support.amboss.com/hc/en-us/articles/42885439769233-How-does-the-Analysis-work), [Study and Exam Mode](https://support.amboss.com/hc/en-us/articles/360036038991-Using-Study-Mode-Exam-Mode) | Professional knowledge and assessment. |
+| Math Academy | [Adaptive algorithm](https://mathacademy.com/how-our-ai-works), [pedagogy](https://mathacademy.com/pedagogy) | Structured refinement rather than a generic rising chart. |
+| RemNote | [Official site](https://www.remnote.com/) | Compact abstract identity for a study ecosystem. |
+| Crucial Exams | [Official app](https://crucialexams.com/download-the-app/) | Direct exam-preparation promise and content-first hierarchy. |
+| Mochi | [Official site](https://www.mochi.cards/) | Quiet visual language and reduced chrome. |
+| Knowt, Gizmo, StudyFetch | [Knowt](https://apps.apple.com/us/app/knowt-ai-flashcards-notes/id6463744184), [Gizmo](https://gizmo.ai/), [StudyFetch](https://www.studyfetch.com/) | Character-led identity is an alternative, not the default for professional preparation. |
+
+Evaluate symbols separately from UI icons, including recognition, category confusion, optical sizing at 16/24/32 px, wordmark relationship, monochrome and reversed uses, and competitive similarity. Do not imply unimplemented product capabilities. Prototype testing, official asset verification, and trademark review remain separate gates.
