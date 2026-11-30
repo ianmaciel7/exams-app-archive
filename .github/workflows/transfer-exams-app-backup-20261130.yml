@@ -1,4 +1,4 @@
-name: Transfer public Exams App backup
+name: Preserve public Exams App backup bundle
 on:
   push:
     branches: ['transfer/exams-app-backup-20261130']
@@ -11,24 +11,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Fetch and verify original history, then push new archive branch
+      - name: Preserve original branch and verify restore
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          mkdir -p output
           git init --bare backup.git
-          cd backup.git
-          git fetch --no-tags https://github.com/ianmaciel7/exams-app.git refs/heads/backup:refs/heads/backup
-          test "$(git rev-parse refs/heads/backup)" = 9fe5702be001ef31cb8e8ce9d633de9925d795bb
-          git fsck --full
-          gh auth setup-git
-          target=https://github.com/ianmaciel7/exams-app-archive.git
-          ref=refs/heads/archive/exams-app/backup
-          existing="$(git ls-remote "$target" "$ref")"
-          if [ -n "$existing" ]; then
-            test "$(echo "$existing" | cut -f1)" = "$(git rev-parse refs/heads/backup)"
-          else
-            git push --force-with-lease="$ref:" "$target" "refs/heads/backup:$ref"
+          git -C backup.git fetch --no-tags https://github.com/ianmaciel7/exams-app.git refs/heads/backup:refs/heads/backup
+          sha=9fe5702be001ef31cb8e8ce9d633de9925d795bb
+          test "$(git -C backup.git rev-parse refs/heads/backup)" = "$sha"
+          git -C backup.git fsck --full
+          git -C backup.git bundle create "$PWD/output/exams-app-backup.bundle" refs/heads/backup
+          git clone --bare "$PWD/output/exams-app-backup.bundle" restored.git
+          git -C restored.git fsck --full
+          test "$(git -C restored.git rev-parse refs/heads/backup)" = "$sha"
+          printf 'source=ianmaciel7/exams-app\nref=refs/heads/backup\nsha=%s\n' "$sha" > output/manifest.txt
+          (cd output && sha256sum exams-app-backup.bundle manifest.txt > SHA256SUMS.txt)
+          repo=ianmaciel7/exams-app-archive
+          tag=exams-app-backup-2026-11-30
+          if gh release view "$tag" -R "$repo" >/dev/null 2>&1; then
+            echo 'Release exists; refusing overwrite'
+            exit 1
           fi
-          test "$(git ls-remote "$target" "$ref" | cut -f1)" = "$(git rev-parse refs/heads/backup)"
-          echo "Original backup SHA verified in destination."
+          gh release create "$tag" -R "$repo" --target main --title "Exams App backup — 2026-11-30" --notes "Public source branch backup, original SHA $sha. Complete reachable history in a verified Git bundle. Restore with git clone -b backup exams-app-backup.bundle." output/*
+          mkdir downloaded
+          gh release download "$tag" -R "$repo" --dir downloaded
+          (cd downloaded && sha256sum -c SHA256SUMS.txt)
+          cmp output/exams-app-backup.bundle downloaded/exams-app-backup.bundle
+          echo 'Backup restored and release bytes verified'
