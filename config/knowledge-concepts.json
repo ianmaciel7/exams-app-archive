@@ -402,8 +402,7 @@
       "pt": "Workspace e Superficies",
       "parent": null,
       "aliases": [
-        "workspace",
-        "area de trabalho",
+        "workspace", "area de trabalho",
         "space",
         "espaco",
         "surface",
@@ -872,7 +871,7 @@
         "taxonomia de app shell",
         "arquitetura de app shell",
         "app shells",
-        "app shell",
+        "app shell", "application shell",
         "app-shell",
         "shell de aplicação",
         "app shell selection",

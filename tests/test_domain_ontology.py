@@ -178,6 +178,15 @@ class DomainOntologyTests(unittest.TestCase):
         self.assertIn("exam", exp["tokens"])
         self.assertIn("simulado", exp["expanded_terms"])
 
+    def test_app_shell_routes_to_workspace_without_merging_space(self) -> None:
+        ontology = do.DomainOntology()
+        for query in ("app shell", "application shell", "appShell", "app_shell"):
+            with self.subTest(query=query):
+                result = ontology.resolve_query(query)
+                shell = next(c for c in result["candidates"] if c["canonical_id"] == "ui.layout.app-shell")
+                self.assertEqual(shell["parent_id"], "domain.workspace")
+        self.assertIn("domain.space", ontology.concepts)
+
     def test_polysemous_disambiguation_and_contextual_breadcrumbs(self) -> None:
         # 1. 'pin' must remain ambiguous across pin_tab, pinned_entity, and pin_type
         pin_res = self.ontology.resolve_query("pin")
