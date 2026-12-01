@@ -154,6 +154,60 @@
       "notes": "Accessibility reference; not Grok-specific evidence.",
       "storage": "link-only",
       "reviewed_on": "2026-11-25"
+    },
+    {
+      "id": "desktop-anatomy",
+      "title": "Grok Bot Animation Anatomy",
+      "url": "https://github.com/ArvinYin1/grokbot-animation-anatomy",
+      "kind": "community-analysis",
+      "notes": "Desktop reverse engineering; procedural SVG, Bézier clips, spring simulation and spherical eyes; README rechecked, detailed numbers require validation.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "id": "desktop-anatomy-demo",
+      "title": "Grok Bot Animation Anatomy interactive explainer",
+      "url": "https://grokbot.yin.wiki/",
+      "kind": "community-demo",
+      "notes": "Interactive technical study; no playback or runtime measurement in this save.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "id": "ronglecat-motion",
+      "title": "Grok Bot Avatar Engine motion",
+      "url": "https://ronglecat.github.io/grok-bot-avatar-engine/guide/motion",
+      "kind": "community-analysis",
+      "notes": "Independent motion implementation, seeded scheduler, state/phase; prior research, not official specification.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "id": "animation-study",
+      "title": "Grok Bot Animation Study",
+      "url": "https://github.com/iiiiiiiian/grok-bot-animation-study",
+      "kind": "community-code",
+      "notes": "Independent educational study; prior research, not official runtime.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "id": "bouncing-grok-bots",
+      "title": "Bouncing Grok Bots",
+      "url": "https://memorabl.es/work/bouncing-grok-bots",
+      "kind": "secondary-video",
+      "notes": "Alex Abraham motion reference; not product idle; prior research.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "id": "grok-bot-mascots",
+      "title": "Grok Bot Mascots",
+      "url": "https://memorabl.es/work/grok-bot-mascots",
+      "kind": "secondary-video",
+      "notes": "Benji Taylor launch motion; prior research.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-01"
     }
   ]
 }
