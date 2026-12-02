@@ -1,34 +1,15 @@
-# Pesquisa autenticada (Actions + GitHub conectado)
+# Pesquisa histórica centralizada — 2026-11-30
 
-## Privacidade obrigatória
+A única fonte canônica do acervo é `ianmaciel7/exams-app-archive`. O antigo Notes App é uma origem histórica, não um serviço de consulta ativo. Não recrie nem escreva na fila antiga.
 
-O arquivo principal `ianmaciel7/exams-app-archive` permanece público. Nunca grave consultas, resultados, índices de conteúdo ou dados privados em branches desse repositório. A fila autorizada é `ianmaciel7/notes-app`, branch `archive-authenticated-queries-20261124`. Antes de escrever, confirme que o Notes continua privado. Se não for privado ou não houver acesso, falhe explicitamente.
+## Consulta remota de leitura
+1. Confirme acesso e visibilidade do arquivo via GitHub conectado. Leia `reports/FULL-INDEX.json`, `reports/ARCHIVE-STATUS-2026-11-24.md`, `reports/CENTRAL-ARCHIVE-2026-11-24.md`, `inventory/` e os documentos/referências públicos pertinentes. Leia arquivos conhecidos pelo caminho e ref explícitos.
+2. Para descoberta, liste releases via GitHub; a release indicada em FULL-INDEX.json contém o índice de mensagens de commit, caminhos e imagens, não o conteúdo integral. Se houver executor autorizado, use a CLI existente e verifique SHA-256. Sem executor ou suporte a binários, use os relatórios e inventários acessíveis e indique a cobertura parcial.
+3. A busca integral de conteúdo privado NÃO está disponível remotamente até existir um executor privado autorizado com o índice restaurado. A antiga fila do Notes retornou 404. A Action do arquivo central exige repositório privado e não deve ser acionada enquanto público. Nunca escreva consultas, resultados, índices ou dados privados em branches, logs, releases públicas ou Pages.
+4. Os quatro pacotes centrais GPG devem ser preservados. A recuperação requer chave local autorizada e verificação de hashes. Não solicite a frase secreta em chat, não a inclua em comandos, logs ou arquivos públicos.
 
-## Consultar sem computador local
+## Classificação e acesso seguro
+A auditoria de 24/11 (Actions runs 45438524406 e 45439814107) encontrou candidatos a segredos; não confirmou validade. O Notes teve 38 candidatos; Exams App 6; Exams App Old 29; Antigo 2 3; shadcn-template 8; shadcn-firebase-template 17. Binários e blobs grandes foram excluídos; dados pessoais, screenshots, logs e metadados ainda exigem revisão. Não classifique backups como seguros com base nessa triagem.
+Em ambiente privado autorizado, restaure cópias temporárias, escaneie todas as refs e extraia documentos, imagens e logs com cobertura registrada. Revise candidatos, revogue/rotacione credenciais reais, produza um corpus derivado sanitizado com proveniência por SHA e teste de não vazamento antes de qualquer publicação. Preserve originais cifrados; não publique bundles ou índices brutos. Publique apenas conteúdo explicitamente aprovado para exposição pública. Se a chave/executor não estiver disponível, reporte o bloqueio; não alegue que a pesquisa integral foi restaurada.
 
-1. Use o GitHub conectado para ler o arquivo/commit conhecido diretamente; use a fila somente se a pesquisa histórica exigir contexto.
-2. Crie um ID único de 6–64 caracteres ASCII (letras, números, hífen e sublinhado). Em `ianmaciel7/notes-app`, branch `archive-authenticated-queries-20261124`, crie `archive-query/requests/<ID>.json` com no máximo 4096 bytes. Exemplo:
-
-```json
-{"version":1,"id":"sidebar-motion-20261124-01","operation":"content_search","query":"togglePin","limit":10}
-```
-
-3. Consulte a execução `Authenticated archive queries` pelo commit criado. Leia `archive-query/results/<ID>.json` com a branch explícita. Se ainda não existir, reconsulte de modo limitado. Não confunda sucesso da Action com sucesso da consulta.
-4. Exija `ok:true`, ID correspondente, `index_release`, `index_checksum` SHA-256 e `result_checksum`. Confira a release e os hashes quando necessário. Retorne caminhos, ref, commit SHA, blob SHA e linhas presentes; nunca invente proveniência. Resultados são commits privados persistentes; não envie informações sensíveis desnecessárias à fila.
-5. Se a operação falhar, reporte a categoria; reduza limite ou restrinja repo/path. Para imagem/binário que exceda limite, use recuperação local autorizada do bundle, não uma réplica inventada.
-
-## Operações
-
-- `search`, `images`, `stats`, `coverage`: índice histórico de 595 refs. `search` aceita `kind` all/commit/file/image.
-- `content_search`: texto e código indexados; filtros `repo`, `ref`, `path`, `language`, `source_sha`. Use termos literais de implementação, depois amplie sinônimos e caminhos.
-- `linked_context`: relações e timeline por caminho/termo; commits recentes limitados, omissões explícitas.
-- `context_pack`: snippets deduplicados, limite 1–20 e `token_budget` opcional (heurística, não contagem exata). Não confundir snippet com recuperação integral.
-- `get_evidence`: `repo`, SHA completo no campo `sha`, `path`, `start_line`, `end_line` (até 100 linhas). Confirme bytes e SHA do blob; não execute código histórico.
-- `graph_neighbors`: vizinhança derivada de Git histórico, caminhos e imagens; `query` ou `concept_id`, `hops` 1–2, `edge_type`, `entity_type`, `repo`. Distinga arestas inferidas das extraídas. Operação nova: confirme resultado real antes de afirmar que funcionou.
-
-## Fontes e evidências
-
-- `archive-index-private-2026-11-24` e `archive-content-private-2026-11-24`, releases autenticadas de Notes; SHA-256 e SQLite conferidos.
-- Busca de texto, conteúdo, context pack e timeline foram testados no corpus real. A recuperação exata de código do complemento de worktrees foi conferida por blob SHA.
-- O índice de conteúdo é FTS5 lexical, não embedding semântico. Tipos de arquivo, tamanhos e caminhos sensíveis têm exclusões. Use o bundle original para verificar lacunas. Não presuma que todos os ADRs, testes ou links estão indexados.
-- CLI local com autenticação `gh` continua disponível. Não use a fila pública histórica `archive-search-queries`.
+As operações históricas content_search, linked_context, context_pack, get_evidence e graph_neighbors só podem ser declaradas disponíveis após teste real em executor autorizado; exija ok:true, ID, index_release e index_checksum, e diferencie metadados de bytes recuperados.

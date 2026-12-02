@@ -13,13 +13,13 @@ Fonte do **backup histórico**: repositório **público desde 24/11/2026** (conf
 
 - **Criação, reprodução ou preview de UI (sidebar, shell, layout, design, HTML, imagem de referência)**: leia a skill **`ui-fidelity`**, `visual-source-catalog.md`, `chat-preview-contract.md` e `source-map.md` **antes** de qualquer FTS5. Primeiro obtenha os arquivos e screenshots originais, não um índice genérico.
 - **Auditoria de backup/restauração**: leia `README.md`, `docs/VERIFICATION-2026-11-23.md`, `docs/DELETE-READINESS.md` e `docs/EXTRACTION-GUIDE.md` conforme necessidade. Verifique o status presente; jamais conclua que o Notes privado está 100% restaurado só por histórico.
-- **Busca histórica sem caminho conhecido**: relatórios primeiro, busca autenticada privada depois (`references/private-fts5.md`).
+- **Busca histórica sem caminho conhecido**: catálogo e relatórios centrais primeiro; consulta privada somente com executor autorizado (`references/private-fts5.md`).
 
 ## Consulta com menor custo
 
 1. Use `mcp__GitHub__get_repo` para confirmar acesso, privacidade e repositório.
 2. Se arquivo/ref/caminho conhecido, use `mcp__GitHub__fetch_file` **diretamente**, com `ref` explícita. Para listar pastas ou inspecionar árvore use `mcp__GitHub__fetch` GET de `https://api.github.com/repos/<owner>/<repo>/contents/<path>?ref=<branch>` (somente se a ferramenta oferecer esse endpoint).
-3. Para buscas sem caminho, use `reports/ARCHIVE-STATUS-2026-11-24.md`, `inventory/` e depois a fila autenticada do Notes App descrita em `references/private-fts5.md`. Consulte conteúdo, relações, context packs e evidências no fluxo enriquecido. Não escreva consultas na branch pública do arquivo.
+3. Para buscas sem caminho, use `reports/ARCHIVE-STATUS-2026-11-24.md`, `reports/FULL-INDEX.json`, `inventory/` e releases do Exams Archive. Siga `references/private-fts5.md` para cobertura e limites. Não use a fila antiga do Notes nem escreva consultas no repositório público.
 4. Limite a 10–20 resultados, refine por repositório/termo/tipo e apresente origem, ref, SHA, caminho, tipo, release. Diferencie **registro indexado** de **bytes efetivamente recuperados**.
 5. Para reconstruir UI, **não transforme** uma lista de arquivos/commits ou resumo em suposta réplica visual. Se houver HTML/CSS/TSX e capturas, são a fonte prioritária; a versão do chat precisa de verificação visual.
 
