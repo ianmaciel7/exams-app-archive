@@ -6,9 +6,10 @@
   "last_published_release_id": null,
   "last_published_version": "0.8.37",
   "status": "source-reconciled-pending-ci",
-  "note": "Compared all 49 text files in the installed release to the canonical folder; 25 unchanged, 24 updated. GitHub CI and installed-client smoke tests remain pending. Private release identifiers not exported.",
-  "verified_files": 0,
-  "byte_identical_files": 0,
+  "note": "Independent installed-release readback: all 49 package files matched Git blob hashes byte-for-byte at verified_commit. This record is external to the package. Source parity is verified on the PR branch only; full CI, merge to main, and installed-client MCP runtime remain separate gates. Private release identifiers are redacted.",
+  "verified_files": 49,
+  "byte_identical_files": 49,
   "json_semantic_equivalent_files": [],
-  "verified_commit": null
+  "verified_commit": "548685201e94a20aacbb14754ff38b99236e598f",
+  "release_id_redacted": true
 }
