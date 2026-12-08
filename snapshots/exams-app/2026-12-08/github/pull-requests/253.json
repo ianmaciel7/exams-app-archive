@@ -1,0 +1,50 @@
+{
+  "number": 253,
+  "type": "pull_request",
+  "title": "[dobwvko2z] Fix Foundation retrospective review findings",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-07T13:21:39Z",
+  "updated_at": "2026-12-07T18:54:10Z",
+  "closed_at": "2026-12-07T18:14:33Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/253",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Follow-up to merged #251 and closed #246. Correct historical migration paths and guard replay, constrain manifest audit paths and duplicates, add regression tests and reconcile repository guidance. See artifacts/1-research/foundation-retrospective-review-20261207.md for security findings, limitations and verification. No native writes or archived source changes. Refs #246, #251.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/253#issuecomment-7483354642",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-07T13:21:50Z",
+      "updated_at": "2026-12-07T13:21:50Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"c6dc72de0d7b6b4892ceb876702cc640bed00be4\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-07T13:21:45.964371Z\">2026-12-07T13:21:45.964371Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `c6dc72d` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/253#issuecomment-7483356005",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-07T13:21:53Z",
+      "updated_at": "2026-12-07T13:21:53Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-07T18:14:33Z",
+    "head": "ai/dobwvko2z-foundation-review",
+    "head_sha": "d63b243ee5d318ddc6a4d75df917e2f2de0be5f0",
+    "base": "dev",
+    "base_sha": "bc3148761234530551107929d28d3786964ae397",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

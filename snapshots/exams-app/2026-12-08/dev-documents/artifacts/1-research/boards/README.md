@@ -1,0 +1,35 @@
+# Research boards — migration in progress
+
+The [local master index](http://127.0.0.1:4800/a/art_0mx99a9y93f0426421bc3e593) links to the thematic boards. Local service URLs are not public. The original board `art_0mx7t708o0bf8ebfe2a515cbc` is no longer a live board: its data is archived in `../sources/01-index/original-board/` (see its README) and the 12 link cards that opened it were removed.
+
+| Source | Destination | Copied elements | Evidence |
+|---|---|---:|---|
+| QConcursos foundations | `03-learning-assessment` | 3 | `e633`, `e634`, `e635`; IDs and content preserved. |
+| QConcursos interface and gallery | `03-learning-assessment` | 50 | Sections `e60`, `e198`, `e535`; 21 images uploaded natively. |
+| ExamTopics, Crucial Exams, TEC Concursos, Anki, RemNote, Quizlet, Gemini Study Notebooks | `03-learning-assessment` | 217 | 24 sections, including 16 connected arrows; 60 images. |
+| Capacities, Readwise Reader, Notion, Linear, Obsidian, NotebookLM | `04-knowledge-workspace` | 315 | 33 sections, including 12 connected arrows; 110 images. |
+| Gemini Canvas, Claude, ChatGPT, ClickUp, AI workspace | `05-ai-native-products` | 30 | Five sections; 10 images. |
+| Shell and page patterns | `06-app-shell-navigation` | 6 | Three sections. |
+| Components, accessibility and questions | `07-components-interaction` | 9 | Four sections. |
+| Identity and visual foundations | `08-visual-foundations-brand` | 171 | Fifteen sections and four connected arrows. |
+| Interaction and motion | `09-motion-animation` | 35 | Five sections. |
+| Editable kits and libraries | `10-design-systems-source-kits` | 81 | Nineteen sections and four elements outside the old index. |
+| Learning science and charts | `11-dataviz-learning-science` | 16 | Two sections and four connected arrows. |
+| Historical studies and indexes | `12-history-previews` | 106 | Eight sections and 34 historical title/index elements. |
+| Comparisons and synthesis | `13-synthesis-gaps` | 43 | Eight sections. |
+
+Copied elements retained IDs and content; their `y` coordinate was initially reduced by 800. Board 06 was subsequently compacted in cohesive groups: anchors `e831`, `e833` and `e837` moved from `(33000,-800)`, `(33000,1970)` and `(33000,6910)` to `(60,500)`, `(60,3300)` and `(60,5750)` respectively; their paired embeds `e832`, `e834` and `e838` moved by the same offsets. This is reversible, and the migration script records the destination coordinates. Destination headings, status text and links are new elements `e1083` to `e1086`. Per-ID reports are in the local ignored `.foundation-backups/` directory. Board 02 contains only a preliminary document inventory summary, not copies of the PDFs.
+
+Board 07 was compacted in four cohesive groups. Anchors `e835`, `e845`, `e847` and `e766` moved from `(33000,4390)`, `(33000,16290)`, `(33000,18460)` and `(27320,37368)` to `(60,500)`, `(60,3060)`, `(60,5270)` and `(60,7380)` respectively. Their member elements moved by the same group offsets. Original coordinates remain recoverable from the source board and the migration script records the current target coordinates.
+
+On 2026-12-04 an automated comparison found all 1,082 original IDs once across boards 03–13, with fields matching after the initial vertical offset; the six Board 06 positions were later adjusted as described above. All 303 image-element blob references matched source files by SHA-256. Native checks on the 13 boards reported no errors or warnings at that time. These checks do not establish license, external-link integrity, export behavior or complete visual coverage.
+
+Overview screenshots revealed that several boards open at minimum zoom with content outside the viewport and large gaps because source coordinates were retained. Layout and navigation therefore do not yet meet acceptance criteria. Reorganize cohesive groups and relations, review each board at overview and detail, and verify persistence and export. Do not infer complete readability from overview screenshots.
+
+Board 05 (art_0mx9a0ue404a10028952a6ec8) was rearranged on 2026-12-04 into a two-column grid of five product groups (anchors at x 60 and 10960, y from 500 to 13128). The layout was first round-tripped on the isolated test artifact art_0mx9b9qmq22554aa955573eba. All 30 elements moved; the native checker reported 0 problems and 0 findings. The per-element old and new coordinates are in [layout-maps/05-ai-native-products.csv](layout-maps/05-ai-native-products.csv) and can be reverted with `node scripts/foundation-relayout.mjs <map.csv> <artifact-url> revert`. Only the minimum-zoom overview was inspected; detail readability, persistence after reopening and export remain unverified.
+
+On 2026-12-04 boards 03, 04, 08, 09, 10, 11, 12 and 13 were rearranged with `scripts/foundation-layout.mjs`, which packs each top-level container with its members into rows (maximum row width 22,000, gap 400, starting at y 500 below the headings). Boards 06 and 07 keep their earlier compact layout. Moved elements: 03: 253, 04: 303, 08: 167, 09: 35, 10: 81, 11: 12, 12: 99, 13: 43. The native checker reported 0 problems and 0 findings on each board. Of 993 changed element files across all boards, none differs from the committed version in any field other than `x` and `y`. No two containers or embeds partially overlap except six pairs on board 03 whose relative positions are identical to the source (an embed extending past its container). Board 03 heading element `e633` and board 12 title block (`e1`, `e2`, `e669`-`e671`, `e678`, `e679`) were moved clear of overlaps; see [03-learning-assessment-heading.csv](layout-maps/03-learning-assessment-heading.csv) and [12-history-previews-title-block.csv](layout-maps/12-history-previews-title-block.csv). Per-board maps are in [layout-maps/](layout-maps/); positions recorded there are those before and after the first relayout and can be reversed with `scripts/foundation-relayout.mjs`. Layouts were applied directly with per-element position checks rather than on isolated copies, except board 05. Overview and detail screenshots, reopening, persistence and export have **not** been verified because no browser capture was run.
+
+## Native conformance and runtime state (#358)
+
+The 13 active boards retain their native data and uploads. Original runtime IDs are recorded in [board-ids.json](board-ids.json); links and element IDs have not been rewritten. A fresh machine must register its local artifacts and reconcile the IDs/links if the runtime assigns new ones. Runtime metadata, history and agent state are excluded from new Git snapshots; the previous tracked bytes remain in commit `a627799209ab2c4797441f841e3da88371ecb562` and in the isolated remediation worktree. The retired original under `sources/01-index/original-board/` is preserved byte-for-byte, not an active artifact; its known missing upload references and 800-element rendering limit are historical exceptions. Recover uploads from blob-coverage.csv or the pre-migration Git history in an isolated copy if reopening is required.

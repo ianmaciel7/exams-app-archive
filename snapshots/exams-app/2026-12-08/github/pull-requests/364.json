@@ -1,0 +1,74 @@
+{
+  "number": 364,
+  "type": "pull_request",
+  "title": "chore(env): add repo-scoped cloud environment setup",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T20:49:26Z",
+  "updated_at": "2026-12-08T21:58:32Z",
+  "closed_at": "2026-12-08T21:58:32Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/364",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [
+    "stage: foundation"
+  ],
+  "milestone": null,
+  "body": "## Summary\nAdds repo-scoped cloud environment setup in `.agents/environment.json` (requested via `/env-setup`).\n\n## Scope & Rationale\n- Introduces **no** application dependencies or runtime packages (preserving repository policy in `AGENTS.md`).\n- Provides an idempotent, non-interactive `install` command that:\n  - Strips any non-interactive early-return guard from `~/.bashrc` so non-interactive shell invocations keep `PATH` exports.\n  - Verifies required preinstalled toolchain binaries (`node`, `pnpm`, `python`/`python3`, `git`) and checks for system Chrome/Chromium used by `browser-verify.mjs`.\n\n## Validation\n- Ran `install` twice consecutively via `bash -e -c -- \"$INSTALL_CMD\"`: both runs exited `0` (`Node v22.23.5`, `pnpm 12.21.0`, `Python 3.12.16`, `git 2.56.1`, `/usr/bin/google-chrome` present).\n- Ran `git diff --check`: clean.\n- Verified existing repository checks in this environment:\n  - `node --test scripts/foundation-migrate.test.mjs` (5/5 passed)\n  - `node --test scripts/check-artifact-map.test.mjs` (2/2 passed)\n  - `python scripts/foundation-audit.test.py` (2/2 passed)\n  - `python scripts/foundation-storage-audit.test.py` (4/4 passed)\n  - `python artifacts/v0.1.0/08-design-system/tools/contrast.py` (116/116 pairs passed)\n  - `python artifacts/v0.1.0/08-design-system/tools/color-parity.py` (passed)\n  - `node --test tests/state.test.mjs` in `11-interactive-prototype` (28/28 passed)\n  - `node tests/browser-verify.mjs --evidence-dir /tmp/browser-verify-check` (80/80 checks passed)\n\n## Known Limitations\n- `open-artifact` CLI is not installed in the cloud VM; desktop/local Open Artifact daemon workflows (`pnpm start`) remain separate.\n- Created as an ad-hoc `/env-setup` PR without a registered Project 6 Task ID.\n\n## Tracking and review gate\nTracks #365. Keep this PR separate from #363. Before merge, register the task in Project 6 and align the branch with AGENTS.md; review the broad `~/.bashrc` range deletion and replace it with a narrowly scoped setup if needed; make missing required browser tooling an explicit failure; verify native Open Artifact installation/rendering (or document a reproducible platform blocker), and attach final-revision CI evidence. Do not merge before owner approval.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/364#issuecomment-7530832683",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T20:49:34Z",
+      "updated_at": "2026-12-08T20:49:34Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"15fb31fa5ac589e97397a2d15468a7262599274e\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-08T20:49:30.509980Z\">2026-12-08T20:49:30.509980Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `15fb31f` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/364#issuecomment-7530833670",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T20:49:36Z",
+      "updated_at": "2026-12-08T20:49:36Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/364#issuecomment-7532363359",
+      "author": "ianmaciel7",
+      "date": "2026-12-08T21:50:38Z",
+      "updated_at": "2026-12-08T21:50:38Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "## Supersession Audit (Antigravity)\n\nVerified exact diff of PR #364 (`chore/cloud-env-setup`, commit `15fb31f`) against `dev` (`45a777c`) and PR #366 (`ai/id3o4g9s3-cloud-env-setup`, commit `85d0619`):\n- PR #364 touches only `.agents/environment.json` (3 lines, broad `~/.bashrc` sed edit, warning-only browser check, no pinned Open Artifact / Serena / CodeGraph / RTK / Context7 setup).\n- **Zero unique changes** remain in PR #364 that are not superseded and improved by PR #366 (`85d0619`).\n- **Action:** Kept open pending owner approval to close as superseded once PR #366 is reviewed/approved.",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/364#issuecomment-7532554169",
+      "author": "ianmaciel7",
+      "date": "2026-12-08T21:58:31Z",
+      "updated_at": "2026-12-08T21:58:31Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "Superseded by #366 (same change, issue-linked branch, narrower shell-profile edits). Closing; original commit preserved in #366.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": null,
+    "head": "chore/cloud-env-setup",
+    "head_sha": "15fb31fa5ac589e97397a2d15468a7262599274e",
+    "base": "dev",
+    "base_sha": "45a777cd1d03b26709b8adb7ef5aa04dceb9bb04",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

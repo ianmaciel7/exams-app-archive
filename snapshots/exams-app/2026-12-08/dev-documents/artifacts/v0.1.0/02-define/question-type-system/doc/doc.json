@@ -1,0 +1,17 @@
+{
+  "format": "open-artifact-docs",
+  "version": 1,
+  "id": "7268f0fd-533d-4d1e-a1a5-e3a6ca317bf1",
+  "name": "Question Type System",
+  "created": "2026-12-07T13:34:02.605Z",
+  "updated": "2026-12-07T14:02:35.442Z",
+  "head": 5,
+  "tabs": {
+    "a7bc955a-cfa2": {
+      "name": "Tab 1",
+      "order": "V",
+      "node": "1df7c8e3-bd96"
+    }
+  },
+  "enums": {}
+}

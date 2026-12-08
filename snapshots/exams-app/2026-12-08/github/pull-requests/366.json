@@ -1,0 +1,85 @@
+{
+  "number": 366,
+  "type": "pull_request",
+  "title": "fix(env): standardize cloud agent environment",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T21:00:37Z",
+  "updated_at": "2026-12-08T22:01:52Z",
+  "closed_at": "2026-12-08T22:01:52Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/366",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [
+    "stage: foundation"
+  ],
+  "milestone": null,
+  "body": "Tracks #365. Replacement for #364 on the issue-linked Project 6 branch; original commit preserved by cherry-pick. Removes broad shell-profile edits; requires browser and GitHub CLI. Local JSON parsing, Bash syntax and diff checks passed. Cloud execution and native Open Artifact verification remain required before merge. Do not merge before owner approval.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/366#issuecomment-7531463235",
+      "author": "ianmaciel7",
+      "date": "2026-12-08T21:14:31Z",
+      "updated_at": "2026-12-08T21:14:31Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "## Cloud Environment Validation Evidence (`998a8a5`)\n\nUpdated `.agents/environment.json` on `ai/id3o4g9s3-cloud-env-setup` (commit `998a8a52010d3154049925f27fafc9017571f9b2`, based on `origin/dev` `45a777c`).\n\n### Changes\n- Verifies required cloud toolchain binaries (`node`, `npm`, `pnpm`, `python3`/`python`, `git`, `gh`, `curl`, and `google-chrome`/`chromium`/`chromium-browser`) with explicit failure on missing tools.\n- Idempotently installs `@open-artifact/cli@0.17.0` globally from the official npm distribution (`https://registry.npmjs.org/@open-artifact/cli/-/cli-0.17.0.tgz`) after verifying its pinned SHA-512 integrity (`mljBo9vOZxnePm9qwABO0uwH3a6ceSs4NBJQTK784Mk7P0RCWH007vuj5tbpjar53aZ17YIbDePrXgo1wdxpQw==`, matching `.github/workflows/open-artifact-conformance.yml`).\n- Verifies `open-artifact` is on `PATH` and `$(npm root -g)/@open-artifact/cli/vendor/runtime.json` reports `\"version\": \"0.17.0\"` on every run.\n- **No broad shell-profile edits** (`~/.bashrc` untouched) and **no added application runtime dependencies** (`package.json` untouched).\n\n### Real Cloud Validation Outputs\n\n1. **JSON + Bash syntax check and consecutive double run of `.agents/environment.json` `install`:**\n```text\n=== SYNTAX OK ===\n=== RUN 1 ===\n\nadded 1 package in 6s\nopen-artifact 0.17.0\nv22.23.5\n12.2.2\n12.21.0\nPython 3.12.16\ngit version 2.56.1\ngh version 2.103.3 (2026-10-26)\nhttps://github.com/cli/cli/releases/tag/v2.103.3\n/usr/bin/google-chrome\n/opt/nvm/current/bin/open-artifact\n=== RUN 1 EXIT: 0 ===\n=== RUN 2 ===\nopen-artifact 0.17.0\nv22.23.5\n12.2.2\n12.21.0\nPython 3.12.16\ngit version 2.56.1\ngh version 2.103.3 (2026-10-26)\nhttps://github.com/cli/cli/releases/tag/v2.103.3\n/usr/bin/google-chrome\n/opt/nvm/current/bin/open-artifact\n=== RUN 2 EXIT: 0 ===\n```\n\n2. **Official native Open Artifact validator (`python3 scripts/open-artifact-conformance.py --vendor \"$(npm root -g)/@open-artifact/cli/vendor\"`):**\n```text\nwhiteboard     artifacts/1-research: 0 error/warning findings\nwhiteboard     artifacts/1-research/boards/01-index: 0 error/warning findings\n... (all 13 thematic boards: 0 error/warning findings)\ndocs           artifacts/v0.1.0/02-define: 0 error/warning findings\ndocs           artifacts/v0.1.0/02-define/question-type-system: 0 error/warning findings\nwhiteboard     artifacts/v0.1.0/03-ideation: 0 error/warning findings\nwhiteboard     artifacts/v0.1.0/04-information-architecture/board: 0 error/warning findings\nwhiteboard     artifacts/v0.1.0/05-user-flows/board: 0 error/warning findings\ndesign         artifacts/v0.1.0/06-wireframes: 0 error/warning findings\ndesign         artifacts/v0.1.0/07-brand-exploration: 0 error/warning findings\ndesign-system  artifacts/v0.1.0/08-design-system: 0 error/warning findings\ndesign         artifacts/v0.1.0/09-motion-design: 0 error/warning findings\nmotion         artifacts/v0.1.0/09-motion-film: 0 error/warning findings\ndesign         artifacts/v0.1.0/10-high-fidelity: 0 error/warning findings\ndocs           artifacts/v0.2.0/02-define: 0 error/warning findings\ndocs           artifacts/v0.3.0/02-define: 0 error/warning findings\ndocs           artifacts/v0.4.0/02-define: 0 error/warning findings\ndocs           artifacts/v0.5.0/02-define: 0 error/warning findings\ndocs           artifacts/v0.6.0/02-define: 0 error/warning findings\ndocs           artifacts/v1.0.0/02-define: 0 error/warning findings\nDefine tables artifacts/v0.1.0/02-define: 9 native / 9 Markdown\nDefine tables artifacts/v0.2.0/02-define: 6 native / 6 Markdown\nDefine tables artifacts/v0.3.0/02-define: 5 native / 5 Markdown\nDefine tables artifacts/v0.4.0/02-define: 7 native / 7 Markdown\nDefine tables artifacts/v0.5.0/02-define: 6 native / 6 Markdown\nDefine tables artifacts/v0.6.0/02-define: 8 native / 8 Markdown\nDefine tables artifacts/v1.0.0/02-define: 8 native / 8 Markdown\nPage entry: 9 static references, JavaScript syntax checked\nNative artifacts checked: 31; errors: 0\n```\n- `open-artifact help` and `open-artifact daemon status` also executed cleanly on Linux (`{\"running\": false, \"home\": \"/home/antigravity/.agents/open-artifact\"}`).\n\n3. **Additional repository baseline checks:**\n- `git diff --check`: clean (exit `0`)\n- `node --test scripts/foundation-migrate.test.mjs`: 5/5 pass\n- `node --test scripts/check-artifact-map.test.mjs`: 2/2 pass\n- `python3 scripts/foundation-audit.test.py`: 2/2 pass\n- `python3 scripts/foundation-storage-audit.test.py`: 4/4 pass\n- `python3 artifacts/v0.1.0/08-design-system/tools/contrast.py`: 116/116 pairs pass\n- `python3 artifacts/v0.1.0/08-design-system/tools/color-parity.py`: pass\n- `node --test artifacts/v0.1.0/11-interactive-prototype/tests/state.test.mjs`: 28/28 pass\n- Note on pre-existing `origin/dev` (`45a777c`) baseline outside PR #366 scope: `leak-scan.mjs` flags a pre-existing `machinePathHits` entry in `artifacts/v0.1.0/11-interactive-prototype/evidence/browser-results.json`, and `browser-verify.mjs --no-local` passed 76/80 checks in headless `/usr/bin/google-chrome` (26 screenshots captured; 4 failures are pre-existing `#276` default-URL synthetic fallback assertions on `origin/dev`).\n\n### Governance\n- PR #364 is superseded only once #366 is validated and owner-approved.\n- Do not merge or close #366 or #364 without owner approval.",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/366#issuecomment-7531661641",
+      "author": "ianmaciel7",
+      "date": "2026-12-08T21:22:21Z",
+      "updated_at": "2026-12-08T21:22:21Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "## Owner scope extension — cloud/local agent capability parity\n\nOwner explicitly requested configuring the Antigravity cloud environment with the relevant locally used tooling. Local inventory verified on Windows: `serena`, `rtk`, `codegraph`, `uv`, `uvx`, `ctx`, `caveman`, `open-artifact`, `gh`, `node`, `pnpm`, `python`. Local `agy mcp list` reports enabled stdio servers `codegraph serve --mcp` and `serena start-mcp-server --context ide --project-from-cwd --open-web-dashboard false`.\n\nExtend the existing #365/#366 setup without adding app dependencies. Verify official upstream Linux installation methods and pin supported versions/checksums where feasible. Prioritize Open Artifact, Serena, CodeGraph, RTK and required toolchains; evaluate Context Mode, Caveman and Context7 where compatible with actual cloud execution. Confirm each executable and actual MCP handshake/project activation (an installed binary alone is insufficient), and document local/cloud differences, unsupported integrations, idempotence, and test results. Use the cloud's supported GitHub connection and verify repository/PR/project permissions without printing tokens. Do not copy local PATs, credential stores, or API keys; use secure cloud-managed secrets only if required, with minimal permissions and owner-controlled authorization. No competing PR #363 writes, no bypass of validation, no merge before review. Record exactly which capabilities are verified remotely vs only configured.",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/366#issuecomment-7532257803",
+      "author": "ianmaciel7",
+      "date": "2026-12-08T21:46:20Z",
+      "updated_at": "2026-12-08T21:46:20Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "## Antigravity Cloud/Local Capability Parity Implementation & Validation (`85d0619`)\n\n### Ownership & Coordination\n- **Implementation owner:** Antigravity (`ai/id3o4g9s3-cloud-env-setup`, isolated worktree; `dev` `45a777c` preserved untouched; zero edits to PR #363 `ai/wey3u4qhv-artifact-synchronization`).\n- **Coordination & independent verification:** ChatGPT.\n\n### Commit Pushed\n- **`85d0619e602d8997733184bd2f17740d17d4865a`** (`feat(env): add pinned, checksum-verified cloud parity setup for Serena, CodeGraph, RTK, Open Artifact, and Context7`)\n  - `.agents/environment.json`: delegates `\"install\"` to `\"bash .agents/setup-cloud-env.sh\"`.\n  - `.agents/setup-cloud-env.sh`: idempotent Linux (`x64`/`arm64`) setup with pinned upstream versions and SHA-256/SHA-512 checksum verification; installs only into existing writable `PATH` directories (no shell profile edits, no `package.json` changes, no copied secrets/PATs).\n  - `.agents/cloud-environment.md` & `.agents/README.md`: documents parity matrix, pins/checksums, verification evidence, and GitHub permission boundary.\n\n### Verified Remotely vs Unsupported / Blocked Capability Matrix\n\n| Tool / Capability | Pinned Version & Source | Status | Real Cloud Verification |\n| --- | --- | --- | --- |\n| Base toolchains (`node`, `npm`, `pnpm`, `python3`/`python`, `uv`, `uvx`, `git`, `gh`, `curl`, `google-chrome`) | Preinstalled in VM | **Verified remotely** | `node v22.23.5`, `npm 12.2.2`, `pnpm 12.21.0`, `Python 3.12.16`, `uv 0.13.9`, `git 2.56.1`, `gh 2.103.3`, `/usr/bin/google-chrome`. |\n| **Open Artifact CLI** (`open-artifact`) | `@open-artifact/cli@0.17.0` (npm, SHA-512) | **Verified remotely** | `open-artifact help`, `open-artifact daemon status`, and `python3 scripts/open-artifact-conformance.py --vendor \"$(npm root -g)/@open-artifact/cli/vendor\"` -> **31 native artifacts checked, 0 errors**. |\n| **Serena** (`serena`) | `serena-agent==2.1.0` (PyPI wheel, SHA-256 via `uv tool`) | **Verified remotely (binary + MCP handshake + project activation)** | Live stdio MCP JSON-RPC on `serena start-mcp-server --context ide --project-from-cwd --open-web-dashboard false`: `initialize` OK (`Serena 2.1.0`), `tools/list` (`initial_instructions`, `serena_repl`), `serena_repl` confirmed **`Active project: exams-app`**, **`Language server status: ready`**. |\n| **CodeGraph** (`codegraph`) | `colbymchenry/codegraph` `v1.6.7` (GitHub release, SHA-256 `linux-x64`/`linux-arm64`) | **Verified remotely (binary + MCP handshake)** | `codegraph --version` (`1.6.7`), `codegraph status` (`Not initialized`; index not auto-created per `AGENTS.md`), live stdio MCP JSON-RPC on `codegraph serve --mcp`: `initialize` OK, `tools/list` (`codegraph_explore`). |\n| **RTK** (`rtk`) | `rtk-ai/rtk` `v1.3.0` (`rtk-oss` Apache-2.0 musl binary, SHA-256) | **Verified remotely** | `rtk --version` (`rtk 1.3.0`), `rtk git status`, `rtk gain` all passed. |\n| **Context7 MCP** (`context7-mcp`) | `@upstash/context7-mcp@4.9.8` (npm, SHA-512) | **Verified remotely (binary + MCP handshake + live tool call)** | Live stdio MCP JSON-RPC: `initialize` OK (`Context7 4.9.8`), `tools/list` (`resolve-library-id`, `query-docs`), live `resolve-library-id` for `node` returned `/nodejs/node` (`isError=False`) anonymously (optional cloud-managed `CONTEXT7_API_KEY` if higher limits are needed). |\n| **Context Mode** (`context-mode` / `ctx`) | Evaluated `context-mode@2.2.11` | **Unsupported / blocked on current VM** | Excluded from setup & uninstalled. Fails `ctx_doctor` check `D2 node` (`requires node >=24.15.0`, VM ships `v22.23.5`), disabling sandbox/index/search tools. Re-evaluate when cloud VM upgrades to Node 24.15+. |\n| **Caveman** (`caveman`) | Evaluated `@caveman-ai/cli@5.1.0` | **Local-only / not applicable** | Excluded from setup. Interactive local CLI wrapper (`caveman claude`, `caveman codex`, etc.) requiring secondary binary install / optional account login; not an MCP server for headless cloud harness sessions. |\n\n### Idempotence & Baseline Checks\n- `bash -c \"$(jq -r .install .agents/environment.json)\"`: executed cold + 3 consecutive warm runs (including independent orchestrator re-run) -> all exited `0` with zero reinstalls/warnings.\n- `bash -n .agents/setup-cloud-env.sh` & `jq . .agents/environment.json`: PASS.\n- `git diff --check`: PASS.\n- `node --test scripts/foundation-migrate.test.mjs`: 5/5 PASS.\n- `node --test scripts/check-artifact-map.test.mjs`: 2/2 PASS.\n- `python3 scripts/open-artifact-conformance.py --vendor \"$(npm root -g)/@open-artifact/cli/vendor\"`: 31 native artifacts, 0 errors.\n\n### Cloud GitHub Permission Audit (No Tokens Printed)\n- **Verified working:** `gh auth status` (`ianmaciel7`, cloud-managed `GH_TOKEN`), `gh repo view`, `gh issue view 365`, `gh pr view 366`, PR comments and branch pushes.\n- **Blocker / not granted by cloud integration:** GitHub Projects v2 (`gh project view 6 --owner ianmaciel7` -> `GraphQL: Resource not accessible by integration (user.projectV2)`). Project 6 metadata updates require a local authorized session or an owner-approved token with `project` scope.\n\n### Governance\n- PR #366 remains **draft**; no merge or closure of #366 / #364 / #365 without owner review and approval.",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/366#issuecomment-7532364599",
+      "author": "ianmaciel7",
+      "date": "2026-12-08T21:50:41Z",
+      "updated_at": "2026-12-08T21:50:41Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "## CI Trigger Verification, PR #364 Supersession & Readiness (`85d0619`)\n\n- **Latest CI check status on `85d0619`:** `0` PR-triggered GitHub Actions runs (`gh run list --branch ai/id3o4g9s3-cloud-env-setup` -> `[]`). Verified all 3 workflows in `.github/workflows/` (`design-color-integrity.yml`, `foundation-integrity.yml`, `open-artifact-conformance.yml`) use `paths:` filters that do not include `.agents/**`. All required checks were executed directly in this Linux cloud VM (`setup-cloud-env.sh` cold + 3 warm idempotent runs, `open-artifact-conformance.py` 31/31 with 0 errors, `foundation-migrate.test.mjs` 5/5, `check-artifact-map.test.mjs` 2/2, `git diff --check` clean).\n- **Documented constraints (already in `.agents/cloud-environment.md`):** Context Mode (`context-mode@2.2.11` blocked on VM Node `v22.23.5`, requires `>=24.15.0`), Caveman (`@caveman-ai/cli@5.1.0` local-only interactive CLI wrapper), and GitHub Project 6 (`user.projectV2` not accessible by cloud integration; requires local authorized session or owner-approved `project`-scoped token).\n- **PR #364 reconciliation:** Verified zero unique changes in PR #364 (`15fb31f`) vs PR #366 (`85d0619`); PR #364 remains open pending owner approval to close as superseded.\n- **Readiness:** Ready for owner review/approval (remains draft; no merge without approval). Optional: owner may manually dispatch `open-artifact-conformance.yml` on `ai/id3o4g9s3-cloud-env-setup` if a GitHub Actions run record is desired on the branch.",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/366#issuecomment-7532636186",
+      "author": "ianmaciel7",
+      "date": "2026-12-08T22:01:51Z",
+      "updated_at": "2026-12-08T22:01:51Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "Fechando: o ambiente de nuvem já foi padronizado no #369 (scripts/cloud-setup.sh na dev, com o mesmo conjunto de ferramentas do PC). Este PR trazia um script paralelo, sem validação na nuvem e que ia exigir aprovação do dono. A issue #365 continua aberta até validar o ambiente do Antigravity.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": null,
+    "head": "ai/id3o4g9s3-cloud-env-setup",
+    "head_sha": "85d0619e602d8997733184bd2f17740d17d4865a",
+    "base": "dev",
+    "base_sha": "45a777cd1d03b26709b8adb7ef5aa04dceb9bb04",
+    "draft": true,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

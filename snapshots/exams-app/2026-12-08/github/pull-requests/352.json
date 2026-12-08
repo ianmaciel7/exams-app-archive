@@ -1,0 +1,39 @@
+{
+  "number": 352,
+  "type": "pull_request",
+  "title": "feat(scripts): add deterministic artifact-map sync checker (#312)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T16:33:30Z",
+  "updated_at": "2026-12-08T16:33:38Z",
+  "closed_at": "2026-12-08T16:33:34Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/352",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Implements the deterministic repo-side sync check for #312 (acceptance criterion 3: \\Sync check after every merge that changes artifacts/\\):\n- Adds \\scripts/check-artifact-map.mjs\\ (zero dependencies) and \\scripts/check-artifact-map.test.mjs\\ (2/2 pass), documented in \\scripts/README.md\\.\n- Compares every row in \\.serena/memories/artifact-map.md\\ against the latest Git commit touching \\\u0007rtifacts/<path>\\ and lists unmirrored \\\u000b0.1.0\\ stage READMEs.\n- Remote Claude artifact creation/refresh remains blocked in this session because Claude Gateway MCP is not connected (per \\claude-gateway-operations\\ / \\claude-direct-mcp\\ rules: no browser automation or silent Claude inference). Issue #312 remains open until the 10 stale artifacts and 5 unmirrored v0.1.0 READMEs are synced via Claude Gateway.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/352#issuecomment-7523653535",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T16:33:38Z",
+      "updated_at": "2026-12-08T16:33:38Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T16:33:34Z",
+    "head": "ai/c9m4k7p2r-artifact-map-sync-check",
+    "head_sha": "0b7a1dd4ad0a3e04eed0de4b50e8b9a01e6ad0a4",
+    "base": "dev",
+    "base_sha": "d129a7f595ede284cdc69003bfc1e991703fb6a2",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

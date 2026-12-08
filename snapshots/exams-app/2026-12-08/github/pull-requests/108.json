@@ -1,0 +1,39 @@
+{
+  "number": 108,
+  "type": "pull_request",
+  "title": "docs(brand-exploration): add consolidated Grok Bot animation catalog (#65)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-02T11:40:32Z",
+  "updated_at": "2026-12-02T11:41:55Z",
+  "closed_at": "2026-12-02T11:41:28Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/108",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "## Summary\nIncorporates the consolidated Grok Bot animation catalog (`grok-bot-motion-catalog-2026-12-01.md`) into the native Open Artifact document **`Research & Strategy`** (`artifacts/brand-exploration/research-strategy/`), translated to English per `AGENTS.md`.\n\nRelates to #65 (does not auto-close #65, since this catalog is explicitly **Documented-only** from public docs and independent technical metadata — live browser playback of the official interactive states remains separate).\n\n## Changes\n- **`artifacts/brand-exploration/research-strategy/doc/tabs/9bcf9410-2a60.json`** (`Research & Benchmark`, `rev: 6 → 7`):\n  - Added **Section 3.5 Grok Bot — Consolidated Animation Catalog (2026-12-01, Issue #65)** with subsections `3.5.1` through `3.5.10`:\n    - `3.5.1` Evidence & Key Findings (official 6 presence states, August web 39-state analysis, October macOS desktop 53-state / 28-clip / 9-expression snapshots, deduplication & boundary notes)\n    - `3.5.2` The 53 Desktop States (5 tables: 17 operational cycle, 17 reactions, 13 operational morphs, 3 product interactions, 3 identity & presentation)\n    - `3.5.3` The 28 Desktop Motion Clips (nominal durations from the October registry)\n    - `3.5.4` Eyes & Expressions (9 base desktop expressions, 25 web geometric eye configs note, 11 facial/gaze movements & caveat)\n    - `3.5.5` Transformations & Morph Effects (14 morph effects table & web vs desktop distinction)\n    - `3.5.6` Body Movement & Interaction (16 movements with evidence notes & terminology caveat)\n    - `3.5.7` Cadence, Randomness & Transitions (weighted idle repetition, compact <48 px note, seeded PRNG, snapshot constants, spring 1/120 s + Bézier, holds, reduced motion)\n    - `3.5.8` Brand Choreography & Experimental Concepts (explicitly separated from product state motion)\n    - `3.5.9` References, Demos & Sources (19 categorized links: Official, Independent technical studies, Motion design & concepts, plus Exams Archive prior catalog)\n    - `3.5.10` Usage Limits & Guardrails (research only, no copying proprietary geometry/clips/code/assets)\n  - Indexed the catalog in **Section 4. Recorded Sources**.\n- **`artifacts/brand-exploration/research-strategy/doc/doc.json`**: incremented `head` (`13 → 14`) and updated timestamp.\n\n## Validation & Guardrails\n- Preserved Block A scope and approved Intent/Spec constraints (no new brand concepts, mandatory mascot, answer feedback, timer, Design System, or Build changes).\n- Structural JSON validation passed across both tabs (`rev=7`, 80 blocks, 3,447 unique IDs in `Research & Benchmark`; `rev=3`, 30 blocks, 690 unique IDs in `Brand Strategy & Decision Criteria`; all marks, heading levels 1–3, link URLs, and table column counts verified).\n- **Environment note:** `open-artifact` CLI and Claude MCP tools were not installed in the remote devbox, so please run `open-artifact check` and synchronize the matching Claude Doc artifact after merging into `dev`.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/108#issuecomment-7344255188",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-02T11:40:45Z",
+      "updated_at": "2026-12-02T11:41:55Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"539fdb53889860633e1cb7a94b2a9a797618ef2f\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ✅ Completed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-12-02T11:41:54.589747Z\">2026-12-02T11:41:54.589747Z</relative-time> | `539fdb5` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-02T11:41:28Z",
+    "head": "feat/grok-bot-motion-catalog-i65",
+    "head_sha": "539fdb53889860633e1cb7a94b2a9a797618ef2f",
+    "base": "dev",
+    "base_sha": "c50870876bcca24c957c964b39edfdd0fb7e031e",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

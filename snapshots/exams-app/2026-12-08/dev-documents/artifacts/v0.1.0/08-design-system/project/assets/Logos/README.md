@@ -1,0 +1,1 @@
+**Provisional (decided by Claude, pending Ian's review).** Symbol "Corte" (round 6, #375): a `--primary` plane and a `--brand-rule` accent plane split by a diagonal cut. `corte-symbol.svg` follows the theme tokens. The wordmark is `exams` typeset in IBM Plex Sans 600; no outlined logo file exists.

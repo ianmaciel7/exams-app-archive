@@ -1,0 +1,50 @@
+{
+  "number": 382,
+  "type": "pull_request",
+  "title": "chore(env): verify Open Artifact SHA-512 and idempotence in cloud setup (#365)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T22:42:46Z",
+  "updated_at": "2026-12-08T22:44:52Z",
+  "closed_at": "2026-12-08T22:44:50Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/382",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Refs #365 (do not merge or close #365 without owner review and approval).\n\n## Summary\nValidates `scripts/cloud-setup.sh` in the Antigravity Linux cloud VM against the acceptance criteria of #365 and addresses two gaps found during verification:\n- **SHA-512 integrity check:** verifies the pinned `@open-artifact/cli@0.17.0` tarball against the exact SHA-512 hash in `.github/workflows/open-artifact-conformance.yml` before global install.\n- **True idempotence on warm runs:** skips already-installed `@open-artifact/cli@0.17.0` and npm tool CLIs instead of reinstalling 803 packages on every run (warm re-run dropped from ~47s to ~0.24s).\n- **Documentation:** updates `scripts/README.md` with Antigravity Linux cloud verification details and exact platform limitations (`agy` desktop-only, remote VM localhost boundary for `open-artifact` daemon, npm 12+ `allowScripts` warnings on `@ast-grep/cli`/`agent-browser`, and GitHub App `projectV2` scope).\n\n## Verification (Antigravity Linux cloud VM)\n- `bash -n scripts/cloud-setup.sh`: PASS\n- Cold + SHA-512 reinstall + warm idempotent run (`0.24s`): PASS (zero shell-profile edits, zero secrets)\n- `python3 scripts/open-artifact-conformance.py --vendor \"$(npm root -g)/@open-artifact/cli/vendor\"`: 31 native artifacts, 0 errors\n- `open-artifact daemon ensure` (`http://127.0.0.1:4800`, HTTP 200) & `open-artifact types list`: PASS\n- `node --test scripts/foundation-migrate.test.mjs`: 5/5 PASS\n- `node --test scripts/check-artifact-map.test.mjs`: 2/2 PASS\n- `python3 scripts/foundation-audit.py` (`errors: []`) & `foundation-audit.test.py` (2/2): PASS\n- `python3 scripts/foundation-storage-audit.py HEAD --summary --fail-on-pdf-duplicates` & `foundation-storage-audit.test.py` (4/4): PASS\n- `contrast.py` (116/116), `color-parity.py`, motion module JS syntax (8/8), `state.test.mjs` (28/28), `leak-scan.mjs`, `browser-verify.mjs --no-local` (92/92): PASS\n- `node scripts/check-release-sync.mjs v0.1.0`: PASS (`v0.1.0-workspace-2026-12-08`)\n- `git diff --check`: PASS\n- Note: `node scripts/check-artifact-map.mjs` reports 8 pre-existing stale Claude mirror rows on `dev` (`9d459a4`, unrelated to #365). None of the 3 GitHub Actions workflows trigger on `scripts/cloud-setup.sh` or `scripts/README.md` due to `paths:` filters.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/382#issuecomment-7533612019",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T22:42:55Z",
+      "updated_at": "2026-12-08T22:42:55Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"a6cc96257a11c8b063ce30e11c4ebabd3f862d20\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-08T22:42:51.564535Z\">2026-12-08T22:42:51.564535Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `a6cc962` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/382#issuecomment-7533613098",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T22:42:58Z",
+      "updated_at": "2026-12-08T22:42:58Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T22:44:50Z",
+    "head": "ai/id3o4g9s3-antigravity-cloud-env",
+    "head_sha": "a6cc96257a11c8b063ce30e11c4ebabd3f862d20",
+    "base": "dev",
+    "base_sha": "9d459a4d21d3088dc2476f9d8d70c6bd50e16add",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

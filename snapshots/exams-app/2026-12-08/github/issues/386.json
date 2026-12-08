@@ -1,0 +1,51 @@
+{
+  "number": 386,
+  "type": "issue",
+  "title": "[Prototype infrastructure] Cloud-hosted native Open Artifact previews with stable URLs",
+  "state": "open",
+  "state_reason": null,
+  "created_at": "2026-12-08T22:56:02Z",
+  "updated_at": "2026-12-08T23:13:23Z",
+  "closed_at": null,
+  "source_url": "https://github.com/ianmaciel7/exams-app/issues/386",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "## Goal\nProvide Claude Artifacts-style fast remote previews for Exams App native Pages, independent of the owner's PC, including when it is powered off. Keep prototype architecture lightweight; no Next.js, no local tunnel or Remote Desktop dependency, no production deployment scope.\n\n## Implementation contract\n- Evaluate official Open Artifact hosted runtime (Cloudflare Workers/D1/Durable Objects or a managed always-on Node host); retain native Page capabilities and version compatibility with the pinned 0.17.0 runtime on dev. Verify the selected release's exact hosting contract before provisioning.\n- Use a cloud agent or GitHub-hosted runner for source changes and initial host setup; publish only authorized synthetic prototype assets using native remote MCP/publication and stable artifact IDs. Do not publish private exam data, progress, runtime state, or secrets. No public GitHub Pages fallback without explicit consent.\n- Separate fast page revision updates from host deployment and GitHub release approval. Preserve the release artifact synchronization and existing checks; record source SHA, revision and rollback evidence.\n- Default to private access. Use owner-approved scoped credentials stored outside the repository; native agent publication must be explicitly permitted. Do not bypass the runtime's owner approval gates.\n\n## Acceptance evidence\n- [ ] Owner-approved cloud account/host and required origins configured; health check succeeds.\n- [ ] Native synthetic Page opens from a phone with the owner's PC off.\n- [ ] A cloud agent edits the Page, publishes an authorized revision and the same URL updates; measure elapsed time and record revision evidence.\n- [ ] Verify database/assets/user capabilities, unauthorized access denial, no private source data, and rollback to the previous revision.\n- [ ] Confirm dev revision and maintain existing conformance and cross-stage synchronization gates. Do not mark complete before remote verification.\n\n## Current blocker\nNo authorized cloud host, account/domain configuration, or remote publishing credentials have been established in this session. No resources provisioned, no public link created, and no local machine required for subsequent work.\n\nOfficial references: https://openartifact.net/docs/hosting/ ; https://openartifact.net/docs/hosting-cloudflare/ ; https://openartifact.net/docs/connecting-agents/ . Related: #358, #362, #365.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/issues/386#issuecomment-7534005843",
+      "author": "ianmaciel7",
+      "date": "2026-12-08T23:00:20Z",
+      "updated_at": "2026-12-08T23:00:20Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "## Official hosted alternative discovered (2026-12-08)\nUpstream now documents the official hosted site (`https://open-artifacts.ai`) with snapshot sharing and account-dependent Live sharing. Prioritize validating the official Live offering before provisioning our own Cloudflare host. Source: https://github.com/openartifactsai/open-artifacts/blob/main/docs/sharing.md ; https://open-artifacts.ai/docs/connecting-agents/ . Snapshot updates send only changed files; automatic snapshot uploads wait 30 seconds after edits and are capped at one/minute. Live makes the hosted copy authoritative and supports remote editing where available. Confirm the actual account's plan, Page support, private access, and remote MCP connectivity; do not assume entitlement. The owner must approve sign-in and sharing; no secrets in issues or chat. A cloud agent, not the owner's computer, must perform updates. dev is pinned to @open-artifact/cli 0.17.0; latest docs identify v0.26.0 with renamed CLI, so verify interoperability before upgrade. If the official hosted Live offer is unavailable, upstream's GitHub Actions Cloudflare deployment template is documented at https://open-artifacts.ai/docs/hosting-cloudflare/#deploy-from-github-actions and avoids a local machine, but requires owner-controlled Cloudflare account, unused domain and secrets. No deployment or account connection confirmed yet.",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/issues/386#issuecomment-7534030650",
+      "author": "ianmaciel7",
+      "date": "2026-12-08T23:01:24Z",
+      "updated_at": "2026-12-08T23:01:24Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "## Owner constraint — 2026-12-08\nPrefer GitHub Pages, with zero additional recurring cost and no dependency on the owner's PC. Supersedes the hosted Live subscription preference. Keep exams-app private. GitHub Free Pages requires a public source repository; use a separate public preview target (or an existing approved public preview site) only with explicitly authorized, allowlisted static demo assets and synthetic data. Do not expose the private repository, native metadata, real exam data, credentials, or progress. Reuse the existing native Page HTML/CSS/JS and build a browser-only compatibility adapter for needed native APIs; clearly distinguish demo behavior from full Open Artifact runtime. Use cloud-side automation on changes to the preview source and stable version URLs; no framework, server, or paid hosting. Measure actual publish latency; Pages is not guaranteed instant. GitHub documentation: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages . Pending explicit approval of public demo output, target and end-to-end tests; no publication yet.",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/issues/386#issuecomment-7534303593",
+      "author": "ianmaciel7",
+      "date": "2026-12-08T23:13:23Z",
+      "updated_at": "2026-12-08T23:13:23Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "GitHub-only experiment: ianmaciel7/exams-app-archive PR #156 now reads the public synthetic payload directly from the REST Contents API, on independent branch preview/live-payload. Normal anonymous interval 75s, bounded anonymous 5s burst for 45s, optional authenticated 2s interval with ETag, retry/rate-limit handling, and ephemeral read-only token. Synthetic source only; no private repository data. Prior API write/read test 2.626s (2.293s write + 0.333s read), not browser end-to-end. Added GitHub-hosted Chromium workflow to verify public API CORS/render and simulated automatic revision refresh. Hosted Pages publication and actual end-to-end latency are still pending. GitHub Pages cannot push real-time events natively; these polling intervals are targets, not guarantees.",
+      "kind": "discussion"
+    }
+  ]
+}

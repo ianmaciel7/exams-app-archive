@@ -1,0 +1,39 @@
+{
+  "number": 339,
+  "type": "pull_request",
+  "title": "docs(validation): re-run v0.1.0 validation with local data and harden leak-scan (#311)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T14:07:44Z",
+  "updated_at": "2026-12-08T14:08:02Z",
+  "closed_at": "2026-12-08T14:07:49Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/339",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Re-runs v0.1.0 validation on dev (\\93691f8f\\) with and without local real data for #311:\n- Extends \\leak-scan.mjs\\ active \\git diff\\ scan to also check \\shortNeedles\\ (16–23 chars) and \\privateIds\\ (\\diffShortTextHits\\, \\diffPrivateUuidHits\\), matching the full \\\u0007rtifacts/v0.1.0/\\ file scan.\n- Refreshes synthetic browser evidence (\\evidence/browser-results.json\\ and 8 updated synthetic PNGs).\n- Records \\## Post-fix Re-validation — 2026-12-08 (#311)\\ in \\\u0007rtifacts/v0.1.0/12-validation/README.md\\ with exact pass counts, Edge + Chrome coverage, residual PDF extraction notes (without content leakage), and explicit untested limits.\n\nIndependently verified:\n- \\state.test.mjs\\: 22/22 pass.\n- \\\browser-verify.mjs --no-local\\ (Edge): 74/74 pass.\n- \\\browser-verify.mjs\\ with local data (Edge & Chrome): 79/79 pass (including 130 items / 65 pages, 28/28 images, 69 final-key + 1 annulled + 60 matrix, 0 leaks, 0 overflow, 0 console errors).\n- \\contrast.py\\: 116/116 pairs pass; \\color-parity.py\\: pass.\n- \\leak-scan.mjs\\: 0 hits across 1,680 trackable files + active git diff.\n\nIssue #311 remains open pending PDF-by-PDF visual comparison, non-Chromium browser/device checks, and owner sign-off.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/339#issuecomment-7519525743",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T14:08:02Z",
+      "updated_at": "2026-12-08T14:08:02Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T14:07:49Z",
+    "head": "ai/v8m3p6q2r-v010-revalidation",
+    "head_sha": "25db6677aafc632824a56d3b690284cefab1612a",
+    "base": "dev",
+    "base_sha": "93691f8fd201ee273081acc68cab771a7681721f",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

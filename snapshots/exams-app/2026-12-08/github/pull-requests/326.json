@@ -1,0 +1,27 @@
+{
+  "number": 326,
+  "type": "pull_request",
+  "title": "docs(release): record the v0.1.0 prerelease",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T13:39:16Z",
+  "updated_at": "2026-12-08T13:39:27Z",
+  "closed_at": "2026-12-08T13:39:25Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/326",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Refs #310.\n\nAdds the retrospective release record for Learning Workspace v0.1.0. It records the published tag and tagged commit, shipped scope, accepted prototype limitations, and links to validation and the recorded owner approval.\n\nVerification: `git diff --cached --check` passed before commit. The tag resolves to `02d2b340cb4f8db6e0657fb32c621ff44a8e0a16`, the tagged prototype and validation paths exist, and the GitHub comparison against `dev` shows only the new README.",
+  "comments": [],
+  "pull_request": {
+    "merged_at": "2026-12-08T13:39:25Z",
+    "head": "ai/j6t4k8q2m-v010-release-record",
+    "head_sha": "44d28675aecc454a95ebb4fc6d0840dd1d20c899",
+    "base": "dev",
+    "base_sha": "692327957bf9aeb279a225238fbed88f2ef9f993",
+    "draft": true,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

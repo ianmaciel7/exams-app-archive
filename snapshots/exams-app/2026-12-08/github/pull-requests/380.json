@@ -1,0 +1,50 @@
+{
+  "number": 380,
+  "type": "pull_request",
+  "title": "chore(high-fidelity): resolve PR #371 conflicts with dev and regenerate boards (#376)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T22:27:07Z",
+  "updated_at": "2026-12-08T22:44:56Z",
+  "closed_at": "2026-12-08T22:44:54Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/380",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Refs #376, #371, #362.\n\n## Summary\n- Merged PR #371 (`claude/project-thread-1de1q3`) onto current `dev` (`293091d`, including App Shell & Sidebar 1.2.0 from #370) on a new branch `fix/376-resolve-pr371-hf-sync`.\n- Resolved merge conflicts in:\n  - `.serena/memories/MEMORY.md` (kept both `release-synchronization.md` and `stage-consistency.md`).\n  - `artifacts/v0.1.0/10-high-fidelity/README.md` (preserved the `v0.1.0-workspace-2026-12-08` revision status alongside the prototype-regeneration consistency rule, updated Sidebar reference to `1.2.0`, and aligned M01/T01/T02 table labels with `canvas.json`).\n- Re-ran `node artifacts/v0.1.0/10-high-fidelity/scripts/build-from-prototype.mjs` against current `dev` so all 28 generated states in `snapshots.js`, `snapshots.manifest.json`, and `ds/examsds/css/*` match Sidebar 1.2.0 and the current Interactive Prototype byte for byte.\n\n## Verification\n- `node scripts/check-stage-consistency.mjs` → `Stage consistency: OK`\n- `python3 artifacts/v0.1.0/08-design-system/tools/color-parity.py` → passed\n- `python3 artifacts/v0.1.0/08-design-system/tools/contrast.py` → `116 of 116 pairs pass`\n- `node --test artifacts/v0.1.0/11-interactive-prototype/tests/state.test.mjs` → `28/28 pass`\n- `node artifacts/v0.1.0/11-interactive-prototype/scripts/leak-scan.mjs` → clean (0 forbidden files, 0 machine path hits)\n- `node artifacts/v0.1.0/11-interactive-prototype/tests/browser-verify.mjs --browser /usr/bin/google-chrome --no-local` → `92/92 checks passed`\n- `node scripts/check-release-sync.mjs v0.1.0` → `Revision: v0.1.0-workspace-2026-12-08` (exit 0)\n- `git diff --check` → clean\n- Headless Chromium review of all **40/40 High-Fidelity boards** (`Main`, `D01`–`D11`, `M01`–`M11`, `T01`–`T02`, light & dark): `0` page errors, `0` 404s, `0` horizontal overflows; visually inspected `Main`, `D01-Dark`, `D02-Closed`, `D03-Drawer`, `D04-Selected`, `D05-Correct`, `D06-Incorrect`, `M01-Default`, `M01-Dark`, `M03-Drawer`, `T01-Tablet`, `T02-Closed`.\n\n## Findings & Follow-ups (not expanded into this PR)\n- **Pre-existing CSS cascade bug spotted during visual review (`D04-Selected`):** in `11-interactive-prototype/css/app.css` line 61, unlayered `button { background: transparent; color: inherit; }` overrides `@layer exams-components` `.ds .btn-primary { background: var(--primary); color: var(--on-primary); }`, causing the enabled `Responder` button to render without its primary pill fill. Left untouched to avoid expanding scope and invalidating the existing `12-validation/evidence/` screenshots; recommend a dedicated follow-up fix + HF/evidence regeneration.\n- **Remaining #376 post-merge steps:** republish Claude artifacts after merge and update `.serena/memories/artifact-map.md` (PR #373 is currently open for `c2dd521`); owner visual review/approval remains pending.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/380#issuecomment-7533250730",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T22:27:13Z",
+      "updated_at": "2026-12-08T22:27:13Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"5fe9a8b7f3ec1bf5a4b687daae6dca799d7c4853\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-08T22:27:11.247354Z\">2026-12-08T22:27:11.247354Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `5fe9a8b` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/380#issuecomment-7533251538",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T22:27:15Z",
+      "updated_at": "2026-12-08T22:27:15Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T22:44:54Z",
+    "head": "fix/376-resolve-pr371-hf-sync",
+    "head_sha": "813537df3decd531aca3f88373b8ac22877930bc",
+    "base": "dev",
+    "base_sha": "9d459a4d21d3088dc2476f9d8d70c6bd50e16add",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

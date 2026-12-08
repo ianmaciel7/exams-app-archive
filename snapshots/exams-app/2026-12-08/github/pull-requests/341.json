@@ -1,0 +1,39 @@
+{
+  "number": 341,
+  "type": "pull_request",
+  "title": "docs(agents): add deterministic UI context discovery workflow (#327)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T14:14:34Z",
+  "updated_at": "2026-12-08T14:14:42Z",
+  "closed_at": "2026-12-08T14:14:38Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/341",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Closes #327.\n\nAdds a compact conditional \\## UI context discovery and workflow\\ section to \\AGENTS.md\\ (without duplicating into \\CLAUDE.md\\ or recreating \\PRODUCT.md\\/\\DESIGN.md\\/\\.impeccable/design.json\\):\n- Defines explicit source precedence (\\owner instruction > approved release requirements and linked issue > canonical token/artifact sources > derived DESIGN.md / MOTION.md / .impeccable/design.json sidecar > historical / external evidence\\) and requires flagging contradictions instead of silently approving drafts.\n- Specifies selective reading by stage, surface, and component with exact verified paths and commands, plus Impeccable context/\\design-lookup\\ with targeted file fallback.\n- Enforces bounded verification, handoff reporting, and scope guardrails.\n\nVerified: all 19 Markdown links in \\AGENTS.md\\ and all 7 prototype relative files resolve cleanly from both repo root and \\\u0007rtifacts/v0.1.0/11-interactive-prototype\\; \\git diff --check\\ exits 0.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/341#issuecomment-7519709434",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T14:14:42Z",
+      "updated_at": "2026-12-08T14:14:42Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T14:14:38Z",
+    "head": "ai/kfuaux4gh-ui-context-discovery",
+    "head_sha": "a762015c62c58b8c7632f53b9755e9955b6824be",
+    "base": "dev",
+    "base_sha": "ceb4a9850594ddc98f2536f3761c95bf160b10ab",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

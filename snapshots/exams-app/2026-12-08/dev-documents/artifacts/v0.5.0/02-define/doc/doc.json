@@ -1,0 +1,17 @@
+{
+  "format": "open-artifact-docs",
+  "version": 1,
+  "id": "09f88afd-891e-4cbc-971f-64a10043333c",
+  "name": "v0.5.0 - Agendado - Define",
+  "created": "2026-12-08T18:44:23.388Z",
+  "updated": "2026-12-08T18:44:23.507Z",
+  "head": 2,
+  "tabs": {
+    "ebd7e311-209c": {
+      "name": "Tab 1",
+      "order": "V",
+      "node": "0289b8b8-b9c7"
+    }
+  },
+  "enums": {}
+}

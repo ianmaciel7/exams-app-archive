@@ -1,0 +1,39 @@
+{
+  "number": 70,
+  "type": "pull_request",
+  "title": "Publish Brand Exploration alongside the Playground",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-01T20:56:53Z",
+  "updated_at": "2026-12-01T20:58:06Z",
+  "closed_at": "2026-12-01T20:57:08Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/70",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Publishes the Brand Exploration review gallery at /brand-exploration/ with 12 browser captures at 2× and four identity details. The captures were rendered from dev at 989f7f2.\n\nReuses the Playground source revision from the last successful Pages deployment and adds the gallery to the same deployment package. The live Playground stays at the root.\n\nValidation: verified local gallery image links and PNG dimensions. The deployment workflow checks that both entry points exist before uploading the package.\n",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/70#issuecomment-7325518817",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-01T20:57:06Z",
+      "updated_at": "2026-12-01T20:58:06Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"ca899da01483dde078bae0e476aae33104ab198e\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ✅ Completed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-12-01T20:58:05.418851Z\">2026-12-01T20:58:05.418851Z</relative-time> | `ca899da` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-01T20:57:08Z",
+    "head": "docs/brand-exploration-pages",
+    "head_sha": "ca899da01483dde078bae0e476aae33104ab198e",
+    "base": "dev",
+    "base_sha": "989f7f24cb10d0a70607439874ec5c18a887a281",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

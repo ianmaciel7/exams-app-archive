@@ -1,0 +1,17 @@
+{
+  "format": "open-artifact-docs",
+  "version": 1,
+  "id": "ad80da71-9378-4597-aee5-85d28989dd8a",
+  "name": "v0.2.0 - Question Discovery - Define",
+  "created": "2026-12-08T18:44:02.735Z",
+  "updated": "2026-12-08T18:44:02.831Z",
+  "head": 2,
+  "tabs": {
+    "9426edb5-fab6": {
+      "name": "Tab 1",
+      "order": "V",
+      "node": "b7ce17fd-b3f1"
+    }
+  },
+  "enums": {}
+}

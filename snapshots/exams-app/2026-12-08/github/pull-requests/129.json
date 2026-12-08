@@ -1,0 +1,50 @@
+{
+  "number": 129,
+  "type": "pull_request",
+  "title": "fix(prototype): full-bleed layout and local exam data blob id",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-03T00:20:24Z",
+  "updated_at": "2026-12-03T00:20:49Z",
+  "closed_at": "2026-12-03T00:20:46Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/129",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Applies the full-bleed prototype layout in Main.dc.html and points the exam data fetch to the local Open Artifact blob (605981b0e142e7233746fe708e6a5041).",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/129#issuecomment-7363079569",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-03T00:20:33Z",
+      "updated_at": "2026-12-03T00:20:33Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"5c128bd59d0cf1e7f9f61b043573d799d411eba8\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-03T00:20:27.674407Z\">2026-12-03T00:20:27.674407Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `5c128bd` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/129#issuecomment-7363080072",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-03T00:20:34Z",
+      "updated_at": "2026-12-03T00:20:34Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-03T00:20:46Z",
+    "head": "fix/prototype-fullbleed-and-blob-id",
+    "head_sha": "5c128bd59d0cf1e7f9f61b043573d799d411eba8",
+    "base": "dev",
+    "base_sha": "d471fc92a6b87b8460bf4086802813bfc5806d81",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

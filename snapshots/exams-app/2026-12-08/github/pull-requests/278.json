@@ -1,0 +1,74 @@
+{
+  "number": 278,
+  "type": "pull_request",
+  "title": "[r4p7k2m9v] [P0][11 Interactive Prototype] Require verified real PDF questions in v0.1.0 (#276)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-07T20:13:47Z",
+  "updated_at": "2026-12-07T20:34:52Z",
+  "closed_at": "2026-12-07T20:34:50Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/278",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "## Summary\nAddresses P0 follow-up #276 (kept open for owner review/approval — not auto-closed).\n\n- **Real PDF data by default (no silent synthetic fallback):** js/app.js and js/state.js now require verified real local data (data/pilot.local.js) on default load and never silently initialize or fall back to EXAMS_SYNTHETIC_FIXTURE. Missing, malformed, empty-global, synthetic-disguised, or incomplete/invalid local bundles show an explicit \role=alert error state with regeneration/startup commands, a **Tentar novamente** (Retry) action, and an explicit opt-in link to ?data=synthetic. Reload failures after a verified real bundle is already active preserve the last-known-good real state.\n- **Reproducible local startup & atomic manifest-verified builder:** added scripts/start-local.mjs and upgraded scripts/build-local-data.mjs to support --input, EXAMS_PRIVATE_FIXTURE, or default %LOCALAPPDATA%\\ExamsApp\\private-fixtures\\pilot-v1-final-ordered.json (zero machine-specific absolute paths in committed runtime). Validates canonical PDF SHA-256 hashes, page counts, \u000bisual_status, 130/590/8/21 counts, and 69 final-key / 1 annulled / 60 matrix provenance against ",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/278#issuecomment-7494764169",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-07T20:14:00Z",
+      "updated_at": "2026-12-07T20:16:48Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"de028d678e1126165e9231402fef7aa477df58d8\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ✅ Completed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-12-07T20:16:47.644978Z\">2026-12-07T20:16:47.644978Z</relative-time> | `de028d6` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-07T20:34:50Z",
+    "head": "ai/r4p7k2m9v-real-pdf-questions",
+    "head_sha": "64f94d8c3709f8f7b4fde56e902f332cb3b39d30",
+    "base": "dev",
+    "base_sha": "0ddef4236b94ab8864a2e5f7a93b2d353435e7e8",
+    "draft": false,
+    "reviews": [
+      {
+        "source_url": "https://github.com/ianmaciel7/exams-app/pull/278#pullrequestreview-6228881316",
+        "author": "chatgpt-codex-connector[bot]",
+        "date": "2026-12-07T20:16:44Z",
+        "updated_at": null,
+        "state": "COMMENTED",
+        "path": null,
+        "line": null,
+        "body": "<!-- codex-review-receipt:v1 -->\n\n\n### 💡 Codex Review\n\nHere are some automated review suggestions for this pull request.\n\n**Reviewed commit:** `de028d678e`\n    \n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\".\n\nIf Codex has suggestions, it will comment; otherwise it will react with 👍.\n\n\n\n\nCodex can also answer questions or update the PR. Try commenting \"@codex address that feedback\".\n            \n</details>",
+        "kind": "review"
+      }
+    ],
+    "inline_comments": [
+      {
+        "source_url": "https://github.com/ianmaciel7/exams-app/pull/278#discussion_r4831420932",
+        "author": "chatgpt-codex-connector[bot]",
+        "date": "2026-12-07T20:16:44Z",
+        "updated_at": "2026-12-07T20:16:45Z",
+        "state": null,
+        "path": "artifacts/v0.1.0/11-interactive-prototype/scripts/build-local-data.mjs",
+        "line": 229,
+        "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Verify runtime contents before reusing a fresh output**\n\nIf `data/pilot.local.js` is edited or corrupted while its `_local_meta` remains intact, this check still reports it as fresh because it compares only metadata copied from the inputs, not the generated runtime contents. I reproduced this by deleting every question from a generated runtime while retaining its metadata: `checkOnly` still returned `fresh: true`. Since `startLocal()` skips rebuilding fresh outputs, the recommended startup can then serve invalid data indefinitely despite having a valid private source fixture available. Validate the existing payload against the expected generated contents, or rebuild it before serving.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+        "kind": "inline_review"
+      },
+      {
+        "source_url": "https://github.com/ianmaciel7/exams-app/pull/278#discussion_r4831420947",
+        "author": "chatgpt-codex-connector[bot]",
+        "date": "2026-12-07T20:16:45Z",
+        "updated_at": "2026-12-07T20:16:45Z",
+        "state": null,
+        "path": "artifacts/v0.1.0/11-interactive-prototype/scripts/start-local.mjs",
+        "line": 48,
+        "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Handle malformed URL escapes inside the request handler**\n\nA request containing an invalid percent escape, such as `GET /%`, makes `decodeURIComponent()` throw before the handler reaches its `try` block. Because this is an async HTTP callback without a rejection handler, the exception terminates the Node process rather than returning an error response; I reproduced exit code 1 with this request handler. Catch URL parsing and decoding errors and return HTTP 400 so one malformed localhost request does not stop the entire practice server.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+        "kind": "inline_review"
+      }
+    ]
+  }
+}

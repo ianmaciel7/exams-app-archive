@@ -1,0 +1,39 @@
+{
+  "number": 109,
+  "type": "pull_request",
+  "title": "fix(pages): build Open Artifact Playground from current dev artifacts",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-02T16:40:15Z",
+  "updated_at": "2026-12-02T16:48:09Z",
+  "closed_at": "2026-12-02T16:40:31Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/109",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "## Summary\n- Replaces the hardcoded historical checkout (`ddf11e556583037d0293fb04a53e96416f1077c7`) in `.github/workflows/brand-exploration-pages.yml` with a live build directly from `dev`.\n- Adds Playground build scripts (`scripts/build-native-playground.cjs`, `scripts/playground-catalog.mjs`, `scripts/prepare-playground-editors.cjs`, `scripts/open-artifact-pin.json`) and portal templates (`docs/portal/playground-home.html`, `docs/portal/playground-entry.html`) publishing all 8 current native Open Artifact folders on `dev`:\n  - **Product definition**: `Intent`, `Spec`\n  - **Brand Exploration**: `Research & Strategy`, `Visual Benchmark`, `Creative Directions`\n  - **Design & Prototype**: `Design System`, `Interactive Prototype`, `Motion System`\n- Resolves static `project/` and `_blobs/` assets via `artifact-assets/` and `blob-map.js` so Design, Design System, and Motion editors render cleanly on GitHub Pages while keeping compiled editors cacheable.\n- Keeps `/brand-exploration/` gallery published alongside `/playground/` and triggers deploys automatically on changes to `artifacts/**`, `pages/brand-exploration/**`, `scripts/**`, `docs/portal/**`, or the workflow file.\n\n## Validation\n- Ran `node scripts/build-native-playground.cjs` locally: all 4 editors (`design`, `design-system`, `docs`, `motion`) and all 8 artifact seeds + static assets built cleanly with exit code 0.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/109#issuecomment-7352453121",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-02T16:47:10Z",
+      "updated_at": "2026-12-02T16:48:09Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"d5ddc2e6eb7a4f94f6190df5e3e16160d60145a8\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ✅ Completed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-12-02T16:48:08.773523Z\">2026-12-02T16:48:08.773523Z</relative-time> | `d5ddc2e` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-02T16:40:31Z",
+    "head": "fix/playground-dev-sync",
+    "head_sha": "d5ddc2e6eb7a4f94f6190df5e3e16160d60145a8",
+    "base": "dev",
+    "base_sha": "7fd77ea8031d60d238cef46e2977c2431a1c19ad",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}
