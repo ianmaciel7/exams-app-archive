@@ -206,3 +206,8 @@ Registrar URLs originais e redirects, datas de consulta, fonte e status (verific
 The same award-backed catalog now includes a domain-specific knowledge, science, learning and editorial benchmark (Google Learn About, Aithyra, Rankless, Allen Brain Map, Searching for Birds, Quanta, Scientific American, Nature and Ai3X A320) plus clearly unapproved Knowledge/Mastery/Connections exploration hypotheses.
 
 - [Apple HIG, material hierarchy and interaction craft — 2026-11-27](apple-hig-design-craft-2026-11-27.md) — native versus web guidance, material map, hierarchy, shape, feedback, motion and anti-slop acceptance.
+
+
+## Installed product evidence (2026-12-08)
+
+- [Capacities Desktop 1.74.3 — installed-build study](capacities-desktop-1.74.3-study-2026-12-08.md): read-only scan of all 582 textual bundle entries; adaptive shell, panel chrome, editor, motion, accessibility indicators, graph and search. Static evidence only; no proprietary code or media, no runtime validation.
