@@ -40,3 +40,27 @@ Prioritize shell navigation, responsive pane chrome, focus/hover alternatives an
 2. Inspect targeted code semantics locally where useful; do not publish source or reconstruct restricted assets. Compare official docs and existing archive references; resolve contradictory claims with provenance.
 3. Verify native board navigation and add a link using Open Artifact native operations if available; do not edit managed element files directly.
 4. Record measured findings, accessibility and regression criteria separately. No runtime or backend coverage claimed.
+
+## Issue crosswalk and targeted static inspection (2026-12-08)
+
+Compared the 114 issue records retrieved from the project (70 open) by title/state/milestone; inspected the relevant shell, object, graph, reading, knowledge and AI contracts. v0.1.0 had only #312 open (Claude native artifact recreation); its design and prototype issues are closed. Do not reopen them or expand the milestone based on this reference alone. Eleven open issues received an additive installed-build evidence section, preserving existing requirements and approval state:
+
+| Issue | Evidence / informational gap addressed |
+|---|---|
+| [#177](https://github.com/ianmaciel7/exams-app/issues/177) | Current evidence baseline and ownership across the later releases |
+| [#178](https://github.com/ianmaciel7/exams-app/issues/178) | Shared panel chrome anatomy and ownership of controls/scroll |
+| [#179](https://github.com/ianmaciel7/exams-app/issues/179) | Container measurement, continuous resize, cancellation and restoration |
+| [#181](https://github.com/ianmaciel7/exams-app/issues/181) | Independent width/overflow measurement and focus preservation |
+| [#182](https://github.com/ianmaciel7/exams-app/issues/182) | Desktop/mobile shell separation, input-state evidence |
+| [#184](https://github.com/ianmaciel7/exams-app/issues/184) | Motion evidence vs measured behavior, reduced-motion and interruption tests |
+| [#194](https://github.com/ianmaciel7/exams-app/issues/194) | Type/schema, instance, presentation and query responsibility matrix |
+| [#195](https://github.com/ianmaciel7/exams-app/issues/195) | Graph layout/render/selection separation and gesture recovery |
+| [#216](https://github.com/ianmaciel7/exams-app/issues/216) | Reader, transcript, annotation anchors and reading-position responsibilities |
+| [#219](https://github.com/ianmaciel7/exams-app/issues/219) | Block selection, edit chrome, history and import/export boundaries |
+| [#235](https://github.com/ianmaciel7/exams-app/issues/235) | Conversation/composer, scroll-follow, response and failure lifecycle |
+
+Existing #180 (tab identity/history) and #183 (UI persistence/accessibility) already cover stable identities, reuse, focus, keyboard, touch, and state recovery; no duplicated requirements added. #312 is unrelated to this benchmark. No new issue was required.
+
+Additional targeted static observations: SpaceLayout JS includes ResizeObserver, getBoundingClientRect, requestAnimationFrame, setPointerCapture, pointercancel, aria-expanded and focus-visible; usePanelChromeResponsive includes ResizeObserver, geometry and animation-frame terms. SpaceLayoutMobile includes aria-selected, scrollIntoView, scrollTop and focus-visible. GraphView includes pointercancel, drag and geometry indicators. MediaPDFTranscriptView includes scrollIntoView, scrollTop, requestAnimationFrame and AbortController. BlockList includes pointercancel, dragstart and AbortController. AIChat includes resize, keyboard, scroll and reduced-motion indicators. CSS duration literals: SpaceLayout 150/220/240/300/420/640/680/2400 ms; PanelChrome 70/220/340/400 ms; mobile SpaceLayout 140 ms; CommandPalette 225 ms. These values are unassigned declaration literals, NOT measured timings or recommendations; no direct source text or assets reproduced.
+
+Board 04 Knowledge & Workspace was updated through native Open Artifact data operations (318 to 320 elements, check 0 problems, no existing elements replaced). Project commit: [b8445e15](https://github.com/ianmaciel7/exams-app/commit/b8445e15). Runtime behavior and visual inspection of the actual Capacities UI remain unverified; do not conflate file evidence with functional validation.
