@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live preview — synthetic experiment</title>
+<style>body{margin:0;font:14px system-ui;color:#222;background:#fff}header{padding:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ddd}iframe{width:100%;height:calc(100dvh - 75px);border:0}button{padding:8px}small{color:#666}</style>
+<header><strong>Live preview · teste fictício</strong><span id="status" role="status">Conectando…</span><button id="refresh">Verificar agora</button><small>Verificação a cada 10 s enquanto visível.</small></header>
+<iframe id="preview" title="Synthetic preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+<script type="module">
+const url="https://raw.githubusercontent.com/ianmaciel7/exams-app-archive/refs/heads/experiment/live-preview-poc/previews/live-preview-poc/payload.html";
+const status=document.getElementById("status"), frame=document.getElementById("preview");
+let last="",busy=false,delay=10000,timer;
+async function check(){
+ if(busy||document.hidden)return;
+ busy=true;clearTimeout(timer);
+ try{
+  const res=await fetch(url+"?t="+Date.now(),{cache:"no-store",credentials:"omit",signal:AbortSignal.timeout(8000)});
+  if(!res.ok)throw Error("HTTP "+res.status);
+  const next=await res.text();
+  if(next.length>100000||!next.startsWith("<!doctype html>"))throw Error("Invalid payload");
+  if(next!==last){frame.srcdoc=next;last=next;status.textContent="Atualizado às "+new Date().toLocaleTimeString("pt-BR");}
+  delay=10000;
+ }catch(e){status.textContent="Falha de conexão; última versão preservada. "+e.message;delay=Math.min(delay*2,60000);}
+ finally{busy=false;if(!document.hidden)timer=setTimeout(check,delay);}
+}
+document.getElementById("refresh").onclick=check;
+document.addEventListener("visibilitychange",()=>{clearTimeout(timer);if(!document.hidden)check();});
+check();
+</script></html>
