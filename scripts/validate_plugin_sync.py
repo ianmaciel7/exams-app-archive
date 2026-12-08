@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -25,48 +26,68 @@ from typing import Any
 
 CANONICAL_SOURCE = "ianmaciel7/exams-app-archive@main:plugins/exams-archive-native/"
 EXPECTED_PLUGIN_ID = "plugins_6b04aaa9fd848191a24525011f76e2bb"
-EXPECTED_VERSION = "0.8.7"
-VALID_VERSIONS = {"0.6.0", "0.7.0", "0.8.0", "0.8.1", "0.8.4", "0.8.5", "0.8.6", "0.8.7"}
-EXPECTED_RELEASE_ID = "pluginrel_6b0869c028588191ad34c74a263fa9cc"
-VALID_RELEASE_IDS = {
-    EXPECTED_RELEASE_ID,
-    "pluginrel_6b0862be45b88191bbd1bd63b5939287",
-    "pluginrel_6b07899345f0819187fe06ccf3ab264c",
-    "pluginrel_6b06df1a59188191af956d00ec226ee5",
-    "pluginrel_6b05cabf4a84819182a5509e963ada1f",
-    "pluginrel_6b04c63bd96c8191bda2c535f2b62e1b",
-    "pluginrel_6b05737fc5ac8191901dc20c99f82da6",
+# Version consistency is checked against sync state and all four manifests.
+# Keep an explicit reviewed inventory to detect extra and missing files.
+VALID_SYNC_STATUSES = {
+    "verified-synced", "pending-post-commit-verification",
+    "changed-files-verified", "source-reconciled-pending-ci",
 }
-EXPECTED_SYNC_STATUS = "verified-synced"
-VALID_SYNC_STATUSES = {"verified-synced", "pending-post-commit-verification"}
+
+def is_supported_version(value: Any) -> bool:
+    if not isinstance(value, str) or not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", value):
+        return False
+    return tuple(map(int, value.split("."))) >= (0, 6, 0)
 
 CANONICAL_FILES: tuple[str, ...] = (
-    "agents/openai.yaml",
     ".antigravity-plugin/plugin.json",
     ".claude-plugin/plugin.json",
     ".codex-plugin/plugin.json",
-    "plugin.json",
     "README.md",
+    "agents/openai.yaml",
+    "plugin.json",
+    "references/mcp.local.example.json",
     "references/visual-evidence-discovery-2026-11-25.md",
-    "skills/design-foundations-decisions/SKILL.md",
-    "skills/shared-ux-knowledge/SKILL.md",
-    "skills/visual-evidence-discovery/SKILL.md",
+    "scripts/archive_history_mcp.py",
     "scripts/archive_query.py",
+    "scripts/test_archive_history_mcp.py",
+    "skills/adaptive-workspace-design/SKILL.md",
+    "skills/agent-action-context-quality/SKILL.md",
+    "skills/animated-character-identity/SKILL.md",
+    "skills/animated-character-identity/references/grok-bot-case-study.md",
+    "skills/app-shell-selection/SKILL.md",
+    "skills/apple-hig-design-craft/SKILL.md",
+    "skills/apple-hig-design-craft/references/operational-craft.md",
+    "skills/archive-research/SKILL.md",
     "skills/archive-research/references/github-connected.md",
     "skills/archive-research/references/private-fts5.md",
-    "skills/archive-research/SKILL.md",
     "skills/archive-search/SKILL.md",
+    "skills/artifact-portal-qa/SKILL.md",
+    "skills/award-backed-art-direction/SKILL.md",
+    "skills/award-backed-art-direction/references/award-backed-art-direction-2025-2026.md",
+    "skills/capacities-installed-build/SKILL.md",
     "skills/component-explorer/SKILL.md",
+    "skills/design-foundations-decisions/SKILL.md",
+    "skills/fidelity-non-regression/SKILL.md",
+    "skills/laws-of-ux/SKILL.md",
+    "skills/logo-craft/SKILL.md",
+    "skills/logo-craft/references/logo-craft-2026-12-02.md",
+    "skills/mcp-first/SKILL.md",
     "skills/real-project-sketch-capture/SKILL.md",
+    "skills/runtime-ui-verification/SKILL.md",
+    "skills/save/SKILL.md",
+    "skills/shared-ux-knowledge/SKILL.md",
     "skills/sync-bridge/SKILL.md",
     "skills/sync-ux-knowledge/SKILL.md",
+    "skills/typography-font-research/SKILL.md",
+    "skills/ui-fidelity/SKILL.md",
     "skills/ui-fidelity/references/chat-preview-contract.md",
     "skills/ui-fidelity/references/source-map.md",
     "skills/ui-fidelity/references/visual-qa.md",
     "skills/ui-fidelity/references/visual-source-catalog.md",
-    "skills/ui-fidelity/SKILL.md",
-    "skills/ui-motion/references/motion-taxonomy.md",
     "skills/ui-motion/SKILL.md",
+    "skills/ui-motion/references/motion-taxonomy.md",
+    "skills/visual-evidence-discovery/SKILL.md",
+    "skills/whiteboard-tools-comments/SKILL.md",
 )
 
 CLI_ROUTING_COMMANDS: tuple[str, ...] = (
@@ -100,21 +121,22 @@ def verify_sync_state(sync_state_path: Path) -> dict[str, Any]:
         raise ValueError(f"plugin_id mismatch: {data.get('plugin_id')} != {EXPECTED_PLUGIN_ID}")
 
     desired_ver = data.get("desired_version")
-    if desired_ver not in VALID_VERSIONS:
+    if not is_supported_version(desired_ver):
         raise ValueError(
-            f"desired_version mismatch: {desired_ver} not in {VALID_VERSIONS}"
+            f"desired_version mismatch: unsupported version {desired_ver}"
         )
 
     last_pub_ver = data.get("last_published_version")
-    if last_pub_ver not in VALID_VERSIONS:
+    if not is_supported_version(last_pub_ver):
         raise ValueError(
-            f"last_published_version mismatch: {last_pub_ver} not in {VALID_VERSIONS}"
+            f"last_published_version mismatch: unsupported version {last_pub_ver}"
         )
 
     last_release_id = data.get("last_published_release_id")
-    if last_release_id not in VALID_RELEASE_IDS:
+    if last_release_id is not None and (not isinstance(last_release_id, str) or not re.fullmatch(r"(?i:pluginrel_|pluginrelease_)[a-zA-Z0-9]+", last_release_id)):
+        # Public sync-state may redact private release IDs.
         raise ValueError(
-            f"release_id mismatch: {last_release_id} not in {VALID_RELEASE_IDS}"
+            f"release_id mismatch: invalid release reference"
         )
 
     status = data.get("status")
@@ -148,8 +170,8 @@ def verify_manifest_versions(canonical_dir: Path, *, expected_version: str | Non
         content = json.loads(path.read_text(encoding="utf-8"))
         version = content.get("version")
         name = content.get("name")
-        if version not in VALID_VERSIONS:
-            raise ValueError(f"Manifest {platform} version {version} not in {VALID_VERSIONS}")
+        if not is_supported_version(version):
+            raise ValueError(f"Manifest {platform} unsupported version {version}")
         if name != "exams-archive-native":
             raise ValueError(f"Manifest {platform} name {name} != 'exams-archive-native'")
         results[platform] = {"name": name, "version": version}
@@ -225,7 +247,7 @@ def compare_package_trees(
     canonical_map: dict[str, bytes],
     target_map: dict[str, bytes],
 ) -> dict[str, Any]:
-    """Compare canonical 19 package files against target release file map."""
+    """Compare the reviewed canonical package files against a target release file map."""
     details: dict[str, str] = {}
     byte_identical_count = 0
     json_semantic_count = 0

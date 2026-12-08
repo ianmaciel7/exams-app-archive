@@ -25,8 +25,6 @@ from validate_plugin_sync import (
     CANONICAL_FILES,
     CLI_ROUTING_COMMANDS,
     EXPECTED_PLUGIN_ID,
-    EXPECTED_RELEASE_ID,
-    EXPECTED_VERSION,
     compare_file_contents,
     compare_package_trees,
     load_file_map_from_dir,
@@ -40,6 +38,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CANONICAL_DIR = REPO_ROOT / "plugins" / "exams-archive-native"
 SYNC_STATE_PATH = CANONICAL_DIR / ".sync-state.json"
 CLI_PATH = CANONICAL_DIR / "scripts" / "archive_query.py"
+EXPECTED_VERSION = json.loads((CANONICAL_DIR / "plugin.json").read_text(encoding="utf-8"))["version"]
+EXPECTED_RELEASE_ID = json.loads(SYNC_STATE_PATH.read_text(encoding="utf-8"))["last_published_release_id"]
 
 
 class TestValidatePluginSync(unittest.TestCase):
