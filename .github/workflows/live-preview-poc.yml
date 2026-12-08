@@ -1,0 +1,56 @@
+name: Live Preview browser experiment
+on:
+  pull_request:
+    paths:
+      - 'site/live-preview-poc.html'
+      - '.github/workflows/live-preview-poc.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Test live API and automatic revision rendering
+        run: |
+          python -m http.server 8765 --directory site >/tmp/live-preview-server.log 2>&1 &
+          python - <<'PY'
+          import base64, hashlib, time
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              page.goto("http://localhost:8765/live-preview-poc.html")
+              frame = page.frame_locator("#preview")
+              frame.locator("h1").wait_for(timeout=20000)
+              assert "Revisão" in frame.locator("h1").inner_text()
+              print("Public GitHub API -> browser rendering: PASS")
+              revision = [1]
+              def mock(route):
+                  if route.request.method == "OPTIONS":
+                      route.fulfill(status=204, headers={"access-control-allow-origin":"*", "access-control-allow-headers":"*", "access-control-allow-methods":"GET, OPTIONS"})
+                      return
+                  html = f"<!doctype html><html><h1>Mock revision {revision[0]}</h1><button onclick=\"this.textContent='OK'\">Click</button></html>"
+                  body = html.encode()
+                  sha = hashlib.sha1(b"blob " + str(len(body)).encode() + b"\0" + body).hexdigest()
+                  route.fulfill(json={"type":"file","encoding":"base64","sha":sha,"size":len(body),"content":base64.b64encode(body).decode()},headers={"access-control-allow-origin":"*","access-control-expose-headers":"etag,x-ratelimit-remaining","etag":sha,"x-ratelimit-remaining":"5000"})
+              page.route("https://api.github.com/repos/ianmaciel7/exams-app-archive/contents/**",mock)
+              page.locator("details summary").click()
+              page.locator("#token").fill("mock-token-never-sent-to-network")
+              page.locator("#connect").click()
+              frame.get_by_role("heading", name="Mock revision 1").wait_for(timeout=8000)
+              revision[0] = 2
+              start = time.monotonic()
+              frame.get_by_role("heading", name="Mock revision 2").wait_for(timeout=8000)
+              elapsed = time.monotonic()-start
+              frame.get_by_role("button", name="Click").click()
+              frame.get_by_role("button", name="OK").wait_for()
+              print(f"Mocked automatic refresh: {elapsed:.2f}s; isolated iframe interaction PASS")
+              browser.close()
+          PY
