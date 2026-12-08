@@ -18,7 +18,8 @@
       "Cat\u00e1logo SQLite de screenshots e proveni\u00eancia; CLI/MCP local",
       "Site, grafo e llms.txt para descoberta de contexto",
       "Sincroniza\u00e7\u00e3o de conhecimento UI/UX: plugin especialista, arquivo GitHub, Biblioteca e mem\u00f3ria quando dispon\u00edvel",
-      "Consulta cruzada de conhecimento com Especialista em UI/UX via base can\u00f4nica"
+      "Consulta cruzada de conhecimento com Especialista em UI/UX via base can\u00f4nica",
+      "MCP-first para busca hist\u00f3rica: servidor stdio read-only empacotado; conex\u00e3o remota exige registro autorizado"
     ],
     "category": "Developer Tools",
     "defaultPrompt": [
@@ -31,12 +32,12 @@
     ],
     "developerName": "Ian Maciel de Carvalho",
     "displayName": "Exams Archive",
-    "longDescription": "Plugin privado de skills com fonte can\u00f4nica no GitHub para ChatGPT, Codex, Claude Code e Antigravity. Pesquisa Git/FTS5, grafo, c\u00f3digo, UI/motion e evid\u00eancia visual por SHA. Usa CLI e MCP local opcional para renderizar componentes revisados, capturar PNG e consultar SQLite. Pages \u00e9 est\u00e1tico; ChatGPT n\u00e3o recebe automaticamente o servidor MCP local. Sincroniza\u00e7\u00e3o de releases \u00e9 expl\u00edcita.",
+    "longDescription": "Plugin privado de skills com fonte can\u00f4nica no GitHub para ChatGPT, Codex, Claude Code e Antigravity. Pesquisa Git/FTS5, grafo, c\u00f3digo, UI/motion e evid\u00eancia visual por SHA. Prioriza ferramentas MCP reais quando conectadas. Inclui servidor stdio de pesquisa hist\u00f3rica somente leitura; o navegador ChatGPT exige conex\u00e3o MCP autorizada separadamente (Secure MCP Tunnel). CLI e MCP can\u00f4nico local para componentes revisados e capturas. Pages \u00e9 est\u00e1tico; sincroniza\u00e7\u00e3o de releases \u00e9 expl\u00edcita.",
     "shortDescription": "Hist\u00f3rico, componentes, grafo e evid\u00eancia visual"
   },
   "name": "exams-archive-native",
-  "version": "0.8.26",
-  "description": "Exams Archive: pesquisa hist\u00f3rica, UI/UX, grafo, componentes interativos, capturas e CLI/MCP local para agentes.",
+  "version": "0.8.37",
+  "description": "Exams Archive: pesquisa hist\u00f3rica, UI/UX, grafo, componentes interativos, capturas e CLI/MCP local para agentes. Priorizar MCP real nas consultas hist\u00f3ricas.",
   "author": {
     "name": "Ian Maciel de Carvalho",
     "email": "ianmaciel76@gmail.com"
@@ -73,7 +74,20 @@
     "knowledge synchronization",
     "shared-ux-knowledge",
     "award-backed-art-direction",
-    "visual-benchmarking"
+    "visual-benchmarking",
+    "animated-character-identity",
+    "mascot-design",
+    "agent-presence",
+    "logo-craft",
+    "logo-design",
+    "MCP first",
+    "Firebase",
+    "CI/CD",
+    "typography",
+    "google-fonts",
+    "font-pairing",
+    "variable-fonts",
+    "design-mcp"
   ],
   "repository": "https://github.com/ianmaciel7/exams-app-archive",
   "skills": "./skills"

@@ -1,0 +1,21 @@
+---
+name: mcp-first
+description: Mandatory first routing step for historical Exams Archive searches, including CI/CD, Firebase, workflows, source, commits, components, screenshots and graph. Prefer real connected MCP tools; explicitly report local-only or unavailable transports.
+---
+
+# Exams Archive — MCP first
+
+## Required routing
+
+1. Discover the actual callable tools in the current client. For historical metadata prefer `archive_search`, `archive_stats`, `archive_images` from `exams-archive-history`. For the canonical archive checkout, `search`, `stats`, `images`, `graph`, `context` and reviewed component/research tools may be available from `exams-archive`. Use only advertised schemas, not invented names.
+2. When a connected MCP tool covers the request, call it directly before GitHub, shell, SQLite or CLI. Reuse returned repository, SHA and path; prefer narrow queries, `repo`, `kind`, and 10–20 results. For old CI/CD and Firebase, query independently for `firebase deploy`, `app hosting`, `workflow`, and `ci` in relevant historical repositories. Exact paths or source bytes require a separate supported retrieval step.
+3. If the current client has no direct MCP binding, but an authorized local executor is available, use a real stdio MCP client (`initialize`, `tools/list`, `tools/call`) to invoke the local server. Do not silently replace the MCP call with direct SQL. State explicitly that this is an MCP call through the executor rather than a native browser tool. If the server is unavailable or returns an error, report the blocker before falling back to read-only GitHub/CLI; never claim MCP success based on CLI output alone.
+4. Verify `ok`, result ID, index snapshot identifier, checksum, and coverage on the packaged history server. Its `sha256-sqlite` fingerprint identifies the actual local SQLite snapshot, not the release's compressed checksum or a proof that every historical source blob was recovered. Cite repository, exact SHA, path and coverage; distinguish metadata, recovered bytes and actual execution evidence. The canonical server has its own result contract: check the real response and never fabricate missing fields.
+
+## Private server and registration
+
+The package includes `scripts/archive_history_mcp.py` (three read-only historical metadata tools) and a stdio smoke test. It reuses `scripts/archive_query.py` and the existing user-owned index; it does not create a second index or accept arbitrary SQL, file paths, shell commands or write operations. Use the isolated v1 Python SDK via `uv run --no-project --with 'mcp>=1.9,<2' python scripts/test_archive_history_mcp.py`. MCP 2.x is incompatible with the old FastMCP import. No global SDK downgrade is required. Index location may be configured locally by the owner with `EXAMS_ARCHIVE_INDEX`; never accept it as a tool argument. `references/mcp.local.example.json` is a configuration template, not an automatically installed binding. For full canonical capabilities, use `scripts/archive_mcp.py` from a reviewed archive checkout and the documented dependencies.
+
+For browser ChatGPT, use the official Secure MCP Tunnel with the stdio server, configured in the owner's authorized environment, then add a custom MCP server in ChatGPT Plugins and verify discovery in a new chat. The plugin's existing skills-only installation is not itself a remote MCP connection. Do not invent a tunnel ID, registered App ID or public URL. Only bind an actual registered MCP connection after authorization and discovery. Preserve existing app bindings and private sharing; do not make the archive or index public. An approved desktop-only package is a distinct deployment path, not a workaround for browser access.
+
+Official references: https://developers.openai.com/plugins/deploy/connect-chatgpt ; https://developers.openai.com/api/docs/guides/secure-mcp-tunnels ; https://developers.openai.com/plugins/build/plugins .
