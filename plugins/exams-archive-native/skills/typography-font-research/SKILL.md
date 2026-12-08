@@ -1,0 +1,22 @@
+---
+name: typography-font-research
+description: Use when choosing, comparing, previewing or auditing fonts, Google Fonts, typography systems, font pairing, variable fonts, type scales, font tokens, readability or font licensing in UI, brand and learning interfaces.
+---
+
+# Typography and font research
+
+Start from actual product roles (navigation, body, headings, data, code, long-form questions), desired tone, language, device, density and existing approved identity. Do not default to a trendy font, replace an approved font without authorization, or use monospace for normal UI simply because it is useful for code.
+
+## Discovery and source priority
+
+1. When a connected and authorized Google Design MCP is available, discover its actual tools and call `search_fonts` and `describe_font` with supported arguments. Official endpoint: https://design.googleapis.com/mcp ; reference: https://developers.google.com/design-mcp/reference/mcp . Google requires enabling the service and configuring authentication. A URL or installed skill is not a live MCP connection. Never invent tool results or ask for secrets in chat.
+2. Otherwise use Google Fonts directly (https://fonts.google.com/), official family specimens, https://github.com/google/fonts and official metadata/API docs. Developer API requires an API key: https://developers.google.com/fonts/docs/developer_api . CSS2 supports variable fonts: https://developers.google.com/fonts/docs/css2 . Verify family availability, exact weights/axes, subset and license from original sources.
+3. Optional community tools, to be reviewed and installed explicitly by the user in a compatible client: https://github.com/sliday/google-fonts-skill (semantic search, pairing and type scale generation) and https://github.com/Nightious-Tools/fontsource-mcp (font metadata, subsets and CSS). These are discovery aids, not official Google tools. Inspect source, license, version, dependencies, permissions and actual tool schemas before executing; pin reviewed versions. Do not auto-install, run unreviewed code, download font binaries or send private text to remote services. If unavailable, continue with official web evidence and state limitations.
+
+## Selection and validation workflow
+
+- Shortlist 3–5 candidates grounded in the brief; show family, use case, weights, variable axes, script coverage, license/source and tradeoffs. Use identical realistic Portuguese text, UI labels, numbers, code where appropriate, size, line-height and viewport in comparisons; avoid judging from logo specimens alone. Validate accented characters and common ambiguous glyphs (I/l/1, O/0). Prefer comparable visual previews, clearly mark if the actual font has not loaded, and distinguish fallback rendering from the candidate. Check browser computed font and `document.fonts` where runtime is available.
+- Build role-based tokens for family, size, weight, line-height, letter-spacing and fallback stacks (heading/body/label/mono); use tabular numerals only where useful. Compare optical sizes/weights when supported. Avoid arbitrary scale ratios or excessive font families. Test reflow, zoom, text spacing, keyboard focus, mobile, long questions and dense data. Reference WCAG 2.2: https://www.w3.org/TR/WCAG22/ (1.4.4, 1.4.10, 1.4.12).
+- Choose loading strategy only after checking stack and performance/privacy requirements. For Next.js consult https://nextjs.org/docs/app/getting-started/fonts ; for self-hosting check license and subsets; never assume all fonts have all axes or glyphs. Test layout shifts, loading/fallback, and compare measured performance. Do not include binaries in archives or share font files.
+- For Exams App, verify current `dev` before claiming present typography and again after changes; search historical screenshots/code/commits through Exams Archive with SHA provenance. Keep historical evidence distinct from current UI and proposed fonts. Use real question text only when allowed; don't expose private records or select a new brand typeface without approval. For general design questions use Especialista em UI/UX. Follow shared-ux-knowledge for coordination, no recursive delegation.
+- Deliver source links, the candidate comparison, proposed typography tokens and validation status. Record tool availability, evidence date, confirmed facts versus recommendations, and untested runtime behavior. Do not claim a font was installed or an MCP connected merely because its reference is documented.
