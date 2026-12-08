@@ -1,0 +1,39 @@
+{
+  "number": 359,
+  "type": "pull_request",
+  "title": "fix(artifacts): enforce native Open Artifact conformance",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T18:47:12Z",
+  "updated_at": "2026-12-08T18:50:09Z",
+  "closed_at": "2026-12-08T18:48:40Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/359",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "## Scope\nCloses #358 after review. Repairs native Open Artifact formats using official runtime 0.17.0. Restores seven v0.4.0 native tables from the corresponding spec, mirrors existing v0.2/v0.3/v0.5/v1.0 Defines with official Docs CLI, appends the already documented #332 change request to v0.1.0, repairs brand artboard script and synchronizes both Design System copies.\n\n## Preservation\nUntracks 3,386 runtime-local files, not source evidence. Exact pre-change content remains in a627799209ab2c4797441f841e3da88371ecb562 and the isolated worktree; original research archive unchanged. Stable board ID registry replaces runtime metadata as Foundation audit input. Existing live worktree was not modified. Fresh installations may need native registration and link reconciliation.\n\n## Verification\n- Official native validator: 31 active/structural artifacts, zero errors/warnings.\n- All 7 Define Markdown/native table row counts match.\n- Foundation full hash audit: zero errors; audit tests 2/2 and migration tests 5/5.\n- Prototype state 28/28 and synthetic browser 81/81; 26 synthetic screenshots in local temporary evidence, no real questions.\n- Git diff check passes. New CI pins the upstream npm package and verifies its SHA-512.\n\n## Limitations\nThe original archived monolithic board stays unchanged; its missing upload references can be restored in an isolated copy using the recorded coverage map, and the 800-element native limit remains. Page has no standalone native checker; local static and browser tests pass, but private native runtime persistence and complete visual review are separate acceptance steps. No scope or owner approval change.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/359#issuecomment-7527415345",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T18:47:25Z",
+      "updated_at": "2026-12-08T18:50:09Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"c8fd1d9c3caa233190933239893c6124d59849e9\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ✅ Completed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-12-08T18:50:08.314117Z\">2026-12-08T18:50:08.314117Z</relative-time> | `c8fd1d9` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T18:48:40Z",
+    "head": "ai/oa7k2m9q4-open-artifact-conformance",
+    "head_sha": "c8fd1d9c3caa233190933239893c6124d59849e9",
+    "base": "dev",
+    "base_sha": "a627799209ab2c4797441f841e3da88371ecb562",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

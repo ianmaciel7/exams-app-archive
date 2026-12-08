@@ -1,0 +1,17 @@
+{
+  "format": "open-artifact-docs",
+  "version": 1,
+  "id": "7a08b337-d20a-4fd5-ae7e-5b3d892f643c",
+  "name": "v1.0.0 - Integrated Learning - Define",
+  "created": "2026-12-08T18:44:24.013Z",
+  "updated": "2026-12-08T18:44:24.134Z",
+  "head": 2,
+  "tabs": {
+    "57fe5295-2f22": {
+      "name": "Tab 1",
+      "order": "V",
+      "node": "8aae8c3d-fbab"
+    }
+  },
+  "enums": {}
+}

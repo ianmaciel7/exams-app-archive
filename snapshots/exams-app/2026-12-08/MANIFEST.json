@@ -1,0 +1,191 @@
+{
+  "source": "ianmaciel7/exams-app",
+  "source_dev_commit": "649a6bc9e0ff656521f8a1adcb0981d940d2580c",
+  "captured_date_utc": "2026-12-08",
+  "completeness": "PARTIAL; document and collaboration export only",
+  "counts": {
+    "issues": 126,
+    "pull_requests": 228,
+    "closed_pull_requests": 226,
+    "merged_pull_requests": 211,
+    "discussion_comments": 439,
+    "reviews": 16,
+    "inline_review_comments": 19,
+    "branches": 33,
+    "tags": 2,
+    "dev_document_files": 568,
+    "dev_documents_with_redactions": 2
+  },
+  "branches": [
+    {
+      "name": "ai/a98ddd2a8-ideation",
+      "sha": "e06e2d9ced0f850bd0fa32469f6ce369d1b61c47"
+    },
+    {
+      "name": "ai/c0r7e6a3p-apply-brand-corte",
+      "sha": "7fab8d7ff1334f05c60fbb7db0bf69583d9dbbac"
+    },
+    {
+      "name": "ai/define-v0-5-0-agendado",
+      "sha": "25f576a191699a84cbfc6547db5d1cab76d07b77"
+    },
+    {
+      "name": "ai/dix61phhg-interactive-prototype",
+      "sha": "5fa0e4673abb25433b6855618e027d7f115a4244"
+    },
+    {
+      "name": "ai/dix61phhg-key-origin-missing-media",
+      "sha": "4114cb0a22d71976074824b024783ab13a6406e1"
+    },
+    {
+      "name": "ai/dobwvko2z-foundation",
+      "sha": "1522c58ffcf3084fe677eb268af5b5bae75f9a19"
+    },
+    {
+      "name": "ai/dobwvko2z-foundation-review",
+      "sha": "d63b243ee5d318ddc6a4d75df917e2f2de0be5f0"
+    },
+    {
+      "name": "ai/gtjqxss5w-define",
+      "sha": "35abd02b7b64ae50ea0cdc215670a61f93c3cac1"
+    },
+    {
+      "name": "ai/gtjqxss5w-define-review",
+      "sha": "5009481667a0c105cb19455557399a193fe22b1d"
+    },
+    {
+      "name": "ai/gzeelq33n-v010-completion",
+      "sha": "84edbea80500ab35adb8c3fe8d0e7c14b4b6f532"
+    },
+    {
+      "name": "ai/id3o4g9s3-cloud-env-setup",
+      "sha": "85d0619e602d8997733184bd2f17740d17d4865a"
+    },
+    {
+      "name": "ai/issue-170-information-architecture",
+      "sha": "03cdf649fe4e2766bfef490fb0ee8dffe147bef0"
+    },
+    {
+      "name": "ai/issue-171-user-flows",
+      "sha": "83bca21f06ee726854160cc39e80025423bee0ed"
+    },
+    {
+      "name": "ai/kfdn39jcv-motion-design",
+      "sha": "c2a1296a6f8c2fcad4266ca7918bee7fbc535186"
+    },
+    {
+      "name": "ai/kfdn39jcv-motion-design-review",
+      "sha": "f85d88fadb61083d5b2ec5b4c89f07eec7b2bd7b"
+    },
+    {
+      "name": "ai/m7ohkyrpv-data-fixtures",
+      "sha": "e49a0004b5408713fffa3113711809fa13f34501"
+    },
+    {
+      "name": "ai/sbv110m01-sidebar-borderless-compact",
+      "sha": "e8b3d14a241cecd9ff1df809d3a3042f84e08d96"
+    },
+    {
+      "name": "ai/ulucc2f09-question-type-system",
+      "sha": "5e06bf8e0adf6a04a884036ad75359fbb7926c08"
+    },
+    {
+      "name": "ai/wey3u4qhv-artifact-synchronization",
+      "sha": "527232fda1436c642ec64e435f3b7995a8b1bbdb"
+    },
+    {
+      "name": "ai/xgtej0no2-high-fidelity",
+      "sha": "bc53618a091ae775a2f350ffe5320672a0c5327e"
+    },
+    {
+      "name": "ai/yjoeh6n5k-question-discovery",
+      "sha": "40ca11fce5e4be79fc5db12394e3d6fff0f15cad"
+    },
+    {
+      "name": "ai/0k438ita2-wireframes",
+      "sha": "bafb99166cc7e4f776e8ac325e443fd86d69dc33"
+    },
+    {
+      "name": "ai/8ryb2913g-design-system",
+      "sha": "a3b55f09db4f1daef4e67570dfd151f535c3d9eb"
+    },
+    {
+      "name": "chore/cloud-env-setup",
+      "sha": "15fb31fa5ac589e97397a2d15468a7262599274e"
+    },
+    {
+      "name": "claude/project-thread-fbog9p",
+      "sha": "b61763f6418c68bf2deff91d352c60022b41d91d"
+    },
+    {
+      "name": "claude/project-thread-npyvjy",
+      "sha": "1aeec3ccf9e0166629be85f5b511c03f8c5800d0"
+    },
+    {
+      "name": "claude/sync-map-873ad1f",
+      "sha": "50c7df956d7ebf4bacada168d7c961b04b87ed96"
+    },
+    {
+      "name": "claude/sync-map-1796702176",
+      "sha": "851fecc593462ec4ca11793fe1d213710e55d410"
+    },
+    {
+      "name": "dev",
+      "sha": "649a6bc9e0ff656521f8a1adcb0981d940d2580c"
+    },
+    {
+      "name": "fix/sidebar-1.3-interactions",
+      "sha": "86dea5eb308c5464d5b023b20fd6ec7f23abc52e"
+    },
+    {
+      "name": "main",
+      "sha": "a1f9650986a1dd7fa8f43ffcaae53594b11c4fe3"
+    },
+    {
+      "name": "stag",
+      "sha": "a1f9650986a1dd7fa8f43ffcaae53594b11c4fe3"
+    },
+    {
+      "name": "wip/tela-questao-grok",
+      "sha": "566892d0b822442031795d13f8817aa0ee17f3bc"
+    }
+  ],
+  "tags": [
+    {
+      "ref": "refs/tags/246-foundation",
+      "object_sha": "ab1362a643e91cb6c43ef05447562586838d9187",
+      "object_type": "commit"
+    },
+    {
+      "ref": "refs/tags/v0.1.0",
+      "object_sha": "02d2b340cb4f8db6e0657fb32c621ff44a8e0a16",
+      "object_type": "commit"
+    }
+  ],
+  "releases": [
+    {
+      "name": "v0.1.0 - Learning Workspace (Prototype)",
+      "tag": "v0.1.0",
+      "body": "## v0.1.0 — Learning Workspace (Interactive Prototype)\n\nFirst cumulative prototype release of **Exams App**, delivered on `dev` (commit `02d2b340`) as a native Open Artifact `page` with no backend, authentication, or production infrastructure.\n\n### Scope delivered\n- **Collapsible sidebar** with pre-registered exams (contest, role, year, question count); zero-width collapsed track with a single reopen toggle.\n- **Exam Page View** with header/metadata followed by full question list (statement, stimuli, options, images/tables/code).\n- **Question interaction:** single-choice selection, reversible two-blade scissors elimination, immediate correction and feedback (text + icon + provenance), explanation toggle, and clean per-question Retry.\n- **Bounded pagination** with session state preservation across exam switches, page changes, resize, and light/dark theme toggle.\n\n### Approved deliverables (`artifacts/v0.1.0/`)\n- `02-define/` — Requirements spec, cumulative Question Type System (#197), read-only Data Fixtures (#245)\n- `03-ideation/` — Solution exploration (#167, PR #256)\n- `04-information-architecture/` — Structure & navigation (#170, PR #258)\n- `05-user-flows/` — Question journeys (#171, PR #259)\n- `06-wireframes/` — Low-fidelity screens (#172, PR #261)\n- `07-brand-exploration/` — Visual identity (#173, PR #260)\n- `08-design-system/` — Visual tokens & components (#174, PR #262, PR #273)\n- `09-motion-design/` & `09-motion-film/` — Interactive motion demos & native Motion timeline reel (#175, PR #264, PR #272)\n- `10-high-fidelity/` — Final v0.1.0 screens (#176, PR #263)\n- `11-interactive-prototype/` — Native Open Artifact interactive page (#160–#163, #168, PR #265, PR #273)\n- `12-validation.md` — Verification evidence & owner approval (#164, PR #273, PR #274)\n\n### Verification summary\n- WCAG 2.2 AA contrast: **88/88 pairs pass** (light & dark)\n- State unit tests: **18/18 pass**\n- Headless browser harness: **60/60 pass** (24 synthetic screenshots, 0 console errors)\n- Privacy leak scan: **0 hits** across 35 trackable files (2,271 needles)\n- Native Open Artifact `page` view verified live on `http://127.0.0.1:4800/a/art_0mxdioq62298507210649cce4`\n\n### Known prototype limitations (accepted for v0.1.0)\n- Prototype only (synthetic committed data; local real fixtures remain gitignored and non-redistributed).\n- Physical touch hardware, real screen readers, Firefox/Safari, and item-by-item visual diff of all 130 real PDF items are deferred as documented prototype limitations.\n",
+      "published_at": "2026-12-07T19:38:15Z",
+      "source_url": "https://github.com/ianmaciel7/exams-app/releases/tag/v0.1.0",
+      "assets": []
+    }
+  ],
+  "credential_redactions": {
+    "authorization header": 2
+  },
+  "documents_withheld_by_path": [],
+  "document_download_errors": [],
+  "github_text_errors": [],
+  "not_included": [
+    "Git objects and full history",
+    "Code or binary payloads outside the selected dev documents",
+    "Per-branch file snapshots",
+    "GitHub Projects V2 boards and card field histories",
+    "Workflows and Actions artifacts/logs",
+    "GitHub and external attachment bytes",
+    "Review diffs and timeline events",
+    "Deleted or expired objects and local uncommitted files"
+  ]
+}

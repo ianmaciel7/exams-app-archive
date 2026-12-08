@@ -1,0 +1,50 @@
+{
+  "number": 142,
+  "type": "pull_request",
+  "title": "feat(design-system): per-icon interaction motion",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-03T14:00:35Z",
+  "updated_at": "2026-12-03T14:01:09Z",
+  "closed_at": "2026-12-03T14:01:06Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/142",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "## Summary\n- Every registry icon gets its own micro-motion, triggered by hover, `focus-visible` or a state change. Examples: arrows nudge, `close` rotates, the `search` lens tilts, the `info`/`alert` dot blinks (from the Grok Bot reference), `menu` lines stagger, and only the `external-link` arrow moves. The disclosure chevron flips, and feedback icons pop or shake when they appear.\n- Rules followed: only `transform` and `opacity` animate, with `ex-dur-fast`/`ex-dur-base` tokens. No idle loops (*Calm* principle). Disabled controls don't animate. Nothing moves under reduced motion, including `.ex-reduce`.\n- Registry: adds `alert` and `panel-right`, plus part classes on animated sub-paths. Text glyphs (← ✕ ‹ ›) and hand-drawn SVGs in TopBar, SupportingPane, EntityPreview, NavButtons, Pagination, PagerCompact and AnswerFeedback now use `Icon`.\n- Docs: new *Icon motion* table in `motion.md`, plus updates to the Icon README, typings, preview and API.\n- Reference: `docs/references/design/animated-icons/README.md` lists animated icon libraries with their licenses and what we learned from them. These are notes only, no code copied.\n\n## Test plan\n- [x] Open Artifact `check`: 0 problems. Run on the combined working tree before moving the change to this worktree.\n- [x] Chromium (Playwright), 78/78 checks:\n  - static audit: every icon has a rule, transform-only properties and keyframes, token durations;\n  - each icon animates on hover in light and dark themes and stays still under reduced motion;\n  - focus-visible nudges the arrows; disabled controls stay still; the expanded chevron flips;\n  - glyph swaps render registry icons;\n  - no page errors.\n- [ ] Ian's visual approval in the Icon preview.\n\nNote: `feat/app-shell-phase1`, another agent's work in progress, also edits `bundle.js`/`bundle.css` and adds a `panel-left` icon. Expect a small merge conflict in the `ICONS` registry.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/142#issuecomment-7380744662",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-03T14:00:44Z",
+      "updated_at": "2026-12-03T14:00:44Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"a9157ea164a7f90d20c9f893f33cb6dc626040d5\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-03T14:00:41.483247Z\">2026-12-03T14:00:41.483247Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `a9157ea` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/142#issuecomment-7380745581",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-03T14:00:46Z",
+      "updated_at": "2026-12-03T14:00:46Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-03T14:01:06Z",
+    "head": "feat/icon-motion",
+    "head_sha": "a9157ea164a7f90d20c9f893f33cb6dc626040d5",
+    "base": "dev",
+    "base_sha": "45fd99bcdc4077f6cfc5f044aa62ee2324a38d95",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "format": "open-artifact-docs",
+  "version": 1,
+  "id": "e32313e2-fcb1-4f04-b249-b75679f9b731",
+  "name": "v0.4.0 - Assessment - Define",
+  "created": "2026-12-07T18:32:31.000Z",
+  "updated": "2026-12-07T18:32:31.000Z",
+  "head": 1,
+  "tabs": {
+    "e5c3a9d1-7b42": {
+      "name": "Tab 1",
+      "order": "V",
+      "node": "3f1a8c52-d9e0"
+    }
+  },
+  "enums": {}
+}

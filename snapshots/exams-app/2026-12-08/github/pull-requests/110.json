@@ -1,0 +1,39 @@
+{
+  "number": 110,
+  "type": "pull_request",
+  "title": "PR 5: Prototype Design System token integration, 900px breakpoint, WCAG AA, and memory sync",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-02T21:30:30Z",
+  "updated_at": "2026-12-02T21:31:51Z",
+  "closed_at": "2026-12-02T21:30:34Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/110",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Implements PR 5 of the approved Design System Review & Completion Plan (Q3, Q6, Q7, Q12, Q14):\n- Main.dc.html, Phone.dc.html, DesktopStart.dc.html now load ./ds/exams-app/tokens.css directly (inline --ex-* duplicates removed)\n- Replaces low-contrast --ink3 with --ex-text-2 (WCAG 2.2 AA), updates breakpoint to 900px, sets neutral Próxima button (Q7=A), adds aria-live=polite on feedback banner, and fixes .ex-live eye transform-origin\n- Syncs single-source character.js into prototype/canvas/character.js\n- Updates Serena memories (repo-state.md, ai-native-sdlc.md) to reflect 13 product components + 8 interactive Motion demos\n- Verified with open-artifact check: Design System (93 files, 0 findings), Interactive Prototype (8 files, 0 findings), Motion System (12 docs, 0 findings)",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/110#issuecomment-7359382264",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-02T21:30:41Z",
+      "updated_at": "2026-12-02T21:31:51Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"d028d5f6be340afd64354d0b50b124f708329482\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ✅ Completed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-12-02T21:31:51.030176Z\">2026-12-02T21:31:51.030176Z</relative-time> | `d028d5f` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-02T21:30:34Z",
+    "head": "feat/prototype-ds-integration",
+    "head_sha": "d028d5f6be340afd64354d0b50b124f708329482",
+    "base": "dev",
+    "base_sha": "ad074ea86b81322cfba54da4bad2bec7c84600eb",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

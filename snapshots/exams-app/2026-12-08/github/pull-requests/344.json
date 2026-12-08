@@ -1,0 +1,39 @@
+{
+  "number": 344,
+  "type": "pull_request",
+  "title": "docs(motion): specify interaction and motion state contracts (#329)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T14:26:14Z",
+  "updated_at": "2026-12-08T14:26:22Z",
+  "closed_at": "2026-12-08T14:26:18Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/344",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Specifies interaction and motion state contracts for #329 (draft pending owner review):\n- Adds \\\u0007rtifacts/v0.1.0/09-motion-design/state-contracts.md\\ with the complete 8-interaction state/transition matrix (sidebar, tooltips, scissors, radio draft/elimination, Answer/Retry, pagination, ScrollToTop #317, theme), Two-Tier Motion Policy, canonical token parity vs #330 prototype drift reconciliation for #324, touch/keyboard parity matrix, and 2 Mermaid \\stateDiagram-v2\\ diagrams.\n- Links \\state-contracts.md\\ from \\MOTION.md\\ and \\\u0007rtifacts/v0.1.0/09-motion-design/README.md\\.\n\nVerified: \\\token-parity.mjs\\ confirms \\[PASS] motion-md\\ and \\[PASS] design-md\\; \\git diff --check\\ exits 0. Issue #329 remains open pending owner motion approval.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/344#issuecomment-7520032312",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T14:26:22Z",
+      "updated_at": "2026-12-08T14:26:22Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T14:26:18Z",
+    "head": "ai/pf5d4omsy-motion-state-contracts",
+    "head_sha": "9a55bf0bdea15cbee28fae96098b3aa17d9f1576",
+    "base": "dev",
+    "base_sha": "de7b66f63b1098972ae0a4dbe5ee7132ebfc0339",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

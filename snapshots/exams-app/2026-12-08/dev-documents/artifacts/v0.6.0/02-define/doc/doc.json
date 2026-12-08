@@ -1,0 +1,17 @@
+{
+  "format": "open-artifact-docs",
+  "version": 1,
+  "id": "3c42c49c-89c7-4181-a590-dd4c86812ce2",
+  "name": "v0.6.0 - Learning Analytics - Define",
+  "created": "2026-12-07T18:30:37.000Z",
+  "updated": "2026-12-07T18:30:37.000Z",
+  "head": 1,
+  "tabs": {
+    "d5ddb4fc-c22b": {
+      "name": "Tab 1",
+      "order": "V",
+      "node": "f886d14e-956b"
+    }
+  },
+  "enums": {}
+}

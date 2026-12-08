@@ -1,0 +1,39 @@
+{
+  "number": 104,
+  "type": "pull_request",
+  "title": "PR 1: Foundations, info/Mono/layout tokens, and docs alignment",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-02T00:24:30Z",
+  "updated_at": "2026-12-02T00:24:37Z",
+  "closed_at": "2026-12-02T00:24:34Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/104",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Implements PR 1 of the approved Design System Review & Completion Plan (Q3, Q4, Q5, Q6, Q10, Q12, Q13):\n- Adds ex-info / ex-info-bg tokens, Mono type group (code, uid), and layout tokens (ex-bp-mobile: 900px)\n- Documents Lucide-compatible iconography, WCAG 2.2 AA + 44px/36px usability targets, shape exceptions, and PT-BR Content Guidelines in README.md\n- Aligns motion.md to canonical 260ms blink, honest Stage 2 status, and single-source character.js\n- Regenerates tokens.css/api and syncs tokens to prototype/canvas/project/ds/exams-app/\n- Verified with open-artifact check (0 errors, 0 warnings)",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/104#issuecomment-7330513605",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-02T00:24:37Z",
+      "updated_at": "2026-12-02T00:24:37Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-02T00:24:34Z",
+    "head": "feat/ds-foundations-docs",
+    "head_sha": "620f49c20a972bd07357de13571debab6710e125",
+    "base": "dev",
+    "base_sha": "e07fd7e0cb5c832edf3f1fdb8897061c427d8da0",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

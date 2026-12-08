@@ -1,0 +1,50 @@
+{
+  "number": 299,
+  "type": "pull_request",
+  "title": "fix(foundation): audit repository storage and preserve artifact evidence (#298)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T01:29:14Z",
+  "updated_at": "2026-12-08T01:30:37Z",
+  "closed_at": "2026-12-08T01:30:36Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/299",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Refs #298. Owner review required before merge.\n\n## Changes\n- Read-only committed-tree inventory, duplicate group roles and regression tests; CI rejects exact duplicate PDF paths.\n- Correct Foundation acceptance status in root and research READMEs.\n- Preserve all original source bytes, native artifact paths and release history. Motion-film registration remains an explicit exception; cross-stage changes are tracked by #275.\n\n## Validation\n- Four new regression tests passed locally in an isolated worktree.\n- Baseline verified: 14,866 paths, 389 nonempty duplicate groups, 542 additional paths, zero exact PDF duplicates; current branch retains the same duplicate counts.\n- `git diff --check` passed; seven files changed, no binary or native artifact changes.\n- Full Foundation integrity and migration test suite also invoked locally; results pending verification at PR creation. CI must pass before approval.\n\n## Limitations\nGit shares identical blobs, so logical duplicate bytes are not actual pack or clone savings. No automatic deletion, history rewrite, LFS migration, production build or re-registration. Existing user worktree changes were untouched.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/299#issuecomment-7501978434",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T01:29:21Z",
+      "updated_at": "2026-12-08T01:29:21Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"9c5c0c5efe945651f233abd173b02dc63eea0eb9\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-08T01:29:18.239415Z\">2026-12-08T01:29:18.239415Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `9c5c0c5` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/299#issuecomment-7501979522",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T01:29:24Z",
+      "updated_at": "2026-12-08T01:29:24Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T01:30:35Z",
+    "head": "ai/k7m4v9q2x-repository-storage-integrity",
+    "head_sha": "9c5c0c5efe945651f233abd173b02dc63eea0eb9",
+    "base": "dev",
+    "base_sha": "f23792df822106d1890db087c1cb3eabd10930c8",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

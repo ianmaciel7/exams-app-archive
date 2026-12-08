@@ -1,0 +1,39 @@
+{
+  "number": 67,
+  "type": "pull_request",
+  "title": "feat(brand-exploration): add Creative Directions (Block B) and update project memories",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-01T19:40:42Z",
+  "updated_at": "2026-12-01T19:42:18Z",
+  "closed_at": "2026-12-01T19:41:12Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/67",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "## Summary\n- Add native Open Artifact Design for **Brand Exploration — Block B: Creative Directions** in \\\u0007rtifacts/brand-exploration/creative-directions/\\ (4 pages, 11 artboards exploring 4 original territories: *Folio & Ink*, *Lattice*, *Meridian*, *Aperture*).\n- Update \\.serena/memories/MEMORY.md\\, \\\u0007i-native-sdlc.md\\, and \\\repo-state.md\\ to record Block A approval (2026-12-01, commit \\7c8cffdd\\) and the current Block B review gate.\n- Sync local Claude project memory (11/11 SHA-256 verified match).\n\n## Verification\n- Official Open Artifact \\check\\ (runtime 0.17.0): \\OK: 12 file(s), no findings.\\ (0 errors across all 5 artifacts).\n- Strict Spec R1–R11 compliance on all 4 context previews; no Brand Guidelines, Design System, or Stage 3 Build files introduced.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/67#issuecomment-7323265154",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-01T19:42:18Z",
+      "updated_at": "2026-12-01T19:42:18Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-01T19:41:11Z",
+    "head": "feat/brand-exploration-creative-directions",
+    "head_sha": "8e436775a1ee2e301298dcc75404f90b5a72a665",
+    "base": "dev",
+    "base_sha": "7c8cffddc23efe4ab68a376a328025ac0e0e7410",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}
