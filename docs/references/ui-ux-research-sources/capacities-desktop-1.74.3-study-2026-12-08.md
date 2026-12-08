@@ -72,3 +72,8 @@ A local Capacities 1.74.3 window was temporarily restored, captured at 1936×104
 Exam App dev prototype inspected: `artifacts/v0.1.0/11-interactive-prototype/index.html`, `js/app.js`, `js/state.js`, `css/app.css`, and committed synthetic screenshot `evidence/09-1920x1080-default-open.png`. Source and screenshot last changed at 7f45e375. Observed: two-region focused learning shell, compact brand/toggle, exam list and theme/data footer; breadcrumb topbar; centered question content, metadata, pagination/display settings; no general document tab bar, right inspector, global search, object groups or drag resizing. These omissions are mostly approved release boundaries, not defects. State test `node --test tests/state.test.mjs` passed 28/28 on the local dev checkout; no fresh browser suite executed. The comparison uses different themes and approximate viewports and is not pixel-parity validation.
 
 Informational refinements added to issues #178 (role-specific supporting pane vs document tabs), #182 (observed sidebar grouping), #184 (runtime vs static evidence and visual QA). No new issue or release expansion. Further runtime validation needs an authorized way to inspect renderer interactions or a controlled UI test; no exact timing or behavior claims from screenshots.
+
+
+## Follow-up: semantic workspace inspection
+
+[Semantic sidebar and workspace logic study](capacities-sidebar-workspace-logic-2026-12-08.md) — selected executable state handlers, per-space preferences, pin eligibility and ordering, tab navigation, contextual panes and responsive chrome. Issues #179–#184 were supplemented with the findings. Runtime interaction validation remains separate.
