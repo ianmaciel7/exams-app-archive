@@ -88,6 +88,20 @@ class TestValidatePluginSync(unittest.TestCase):
                 verify_sync_state(bad_path)
             self.assertIn("desired_version", str(ctx.exception))
 
+    def test_partial_verification_cannot_claim_full_sync(self):
+        data = json.loads(SYNC_STATE_PATH.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / ".sync-state.json"
+            data["status"] = "verified-synced"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "release ID"):
+                verify_sync_state(path)
+            data["status"] = "changed-files-verified"
+            data["verified_files"] = len(CANONICAL_FILES)
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "partial file count"):
+                verify_sync_state(path)
+
     def test_verify_manifest_versions_all_platforms(self):
         """Verify that all platform manifests report the expected version and name."""
         res = verify_manifest_versions(CANONICAL_DIR)

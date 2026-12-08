@@ -10,7 +10,7 @@ The source of truth is the GitHub repository `ianmaciel7/exams-app-archive`, esp
 ## Procedure
 
 1. Use the existing GitHub connector or `gh` to read the archive README and `reports/FULL-INDEX.md` when only a summary is needed.
-2. Prefer the authenticated GitHub query queue documented in `../archive-research/references/private-fts5.md` for historical content and evidence without a local executor. For local historical search, execute `python scripts/archive_query.py sync` **from the unified plugin directory** (the directory containing `plugin.json`). This requires `gh auth login` if release access requires authentication and downloads the checksum-verified compressed SQLite index to the local user cache. Never print or copy tokens.
+2. Use the central archive reports, inventory and release catalog for remote read-only discovery as documented in `../archive-research/references/private-fts5.md`. The old Notes queue is unavailable; full private content search requires an authorized executor. Do not send queries to public Actions. For local historical search, execute `python scripts/archive_query.py sync` **from the unified plugin directory** (the directory containing `plugin.json`). This requires `gh auth login` if release access requires authentication and downloads the checksum-verified compressed SQLite index to the local user cache. Never print or copy tokens.
 3. Search only relevant terms and request bounded results:
    - `python scripts/archive_query.py search "grafo sidebar" --limit 20`
    - `python scripts/archive_query.py search "prototypes" --kind file --repo exams-app-antigo-2`

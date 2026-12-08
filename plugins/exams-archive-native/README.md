@@ -28,3 +28,6 @@ A skill `component-explorer` orienta árvore de arquivos, grafo, Pages, `llms.tx
 ## Sincronização de conhecimento UI/UX
 
 - `skills/sync-ux-knowledge`: comando explícito "mande tudo memoria,plugin,github"; consolida uma única delta e sincroniza Especialista em UI/UX, arquivo GitHub, referência privada da Biblioteca e memória do ChatGPT quando suportada. Verifica os quatro destinos de forma independente; não promete gravação automática na memória.
+
+## Acesso centralizado (2026-11-30)
+O Exams Archive é a única fonte canônica. A fila remota do Notes App não está disponível. Use leitura do catálogo e inventários centrais; pesquisa privada integral requer executor autorizado e índice restaurado. Consulte `skills/archive-research/references/private-fts5.md`. Backups cifrados permanecem intactos até classificação completa.

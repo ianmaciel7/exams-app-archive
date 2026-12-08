@@ -25,11 +25,11 @@ from typing import Any
 
 CANONICAL_SOURCE = "ianmaciel7/exams-app-archive@main:plugins/exams-archive-native/"
 EXPECTED_PLUGIN_ID = "plugins_6b04aaa9fd848191a24525011f76e2bb"
-EXPECTED_VERSION = "0.8.7"
-VALID_VERSIONS = {"0.6.0", "0.7.0", "0.8.0", "0.8.1", "0.8.4", "0.8.5", "0.8.6", "0.8.7"}
-EXPECTED_RELEASE_ID = "pluginrel_6b0869c028588191ad34c74a263fa9cc"
+EXPECTED_VERSION = "0.8.26"
+VALID_VERSIONS = {"0.6.0", "0.7.0", "0.8.0", "0.8.1", "0.8.4", "0.8.5", "0.8.6", "0.8.7", "0.8.26"}
+EXPECTED_RELEASE_ID = None  # Public state intentionally redacts private release IDs.
 VALID_RELEASE_IDS = {
-    EXPECTED_RELEASE_ID,
+    "pluginrel_6b0869c028588191ad34c74a263fa9cc",
     "pluginrel_6b0862be45b88191bbd1bd63b5939287",
     "pluginrel_6b07899345f0819187fe06ccf3ab264c",
     "pluginrel_6b06df1a59188191af956d00ec226ee5",
@@ -38,35 +38,44 @@ VALID_RELEASE_IDS = {
     "pluginrel_6b05737fc5ac8191901dc20c99f82da6",
 }
 EXPECTED_SYNC_STATUS = "verified-synced"
-VALID_SYNC_STATUSES = {"verified-synced", "pending-post-commit-verification"}
+VALID_SYNC_STATUSES = {"verified-synced", "pending-post-commit-verification", "changed-files-verified"}
 
 CANONICAL_FILES: tuple[str, ...] = (
-    "agents/openai.yaml",
     ".antigravity-plugin/plugin.json",
     ".claude-plugin/plugin.json",
     ".codex-plugin/plugin.json",
-    "plugin.json",
     "README.md",
+    "agents/openai.yaml",
+    "plugin.json",
     "references/visual-evidence-discovery-2026-11-25.md",
-    "skills/design-foundations-decisions/SKILL.md",
-    "skills/shared-ux-knowledge/SKILL.md",
-    "skills/visual-evidence-discovery/SKILL.md",
     "scripts/archive_query.py",
+    "skills/app-shell-selection/SKILL.md",
+    "skills/apple-hig-design-craft/SKILL.md",
+    "skills/archive-research/SKILL.md",
     "skills/archive-research/references/github-connected.md",
     "skills/archive-research/references/private-fts5.md",
-    "skills/archive-research/SKILL.md",
     "skills/archive-search/SKILL.md",
+    "skills/artifact-portal-qa/SKILL.md",
+    "skills/award-backed-art-direction/SKILL.md",
+    "skills/award-backed-art-direction/references/award-backed-art-direction-2025-2026.md",
     "skills/component-explorer/SKILL.md",
+    "skills/design-foundations-decisions/SKILL.md",
+    "skills/fidelity-non-regression/SKILL.md",
+    "skills/laws-of-ux/SKILL.md",
     "skills/real-project-sketch-capture/SKILL.md",
+    "skills/save/SKILL.md",
+    "skills/shared-ux-knowledge/SKILL.md",
     "skills/sync-bridge/SKILL.md",
     "skills/sync-ux-knowledge/SKILL.md",
+    "skills/ui-fidelity/SKILL.md",
     "skills/ui-fidelity/references/chat-preview-contract.md",
     "skills/ui-fidelity/references/source-map.md",
     "skills/ui-fidelity/references/visual-qa.md",
     "skills/ui-fidelity/references/visual-source-catalog.md",
-    "skills/ui-fidelity/SKILL.md",
-    "skills/ui-motion/references/motion-taxonomy.md",
     "skills/ui-motion/SKILL.md",
+    "skills/ui-motion/references/motion-taxonomy.md",
+    "skills/visual-evidence-discovery/SKILL.md",
+    "skills/whiteboard-tools-comments/SKILL.md",
 )
 
 CLI_ROUTING_COMMANDS: tuple[str, ...] = (
@@ -112,7 +121,7 @@ def verify_sync_state(sync_state_path: Path) -> dict[str, Any]:
         )
 
     last_release_id = data.get("last_published_release_id")
-    if last_release_id not in VALID_RELEASE_IDS:
+    if last_release_id is not None and last_release_id not in VALID_RELEASE_IDS:
         raise ValueError(
             f"release_id mismatch: {last_release_id} not in {VALID_RELEASE_IDS}"
         )
@@ -121,6 +130,14 @@ def verify_sync_state(sync_state_path: Path) -> dict[str, Any]:
     if status not in VALID_SYNC_STATUSES:
         raise ValueError(f"status mismatch: {status} not in {VALID_SYNC_STATUSES}")
 
+    if status == "changed-files-verified":
+        count = data.get("verified_files")
+        if desired_ver != last_pub_ver or type(count) is not int or not 0 < count < len(CANONICAL_FILES):
+            raise ValueError("Partial verification must match published version and a partial file count")
+        if last_release_id is not None:
+            raise ValueError("Public partial verification must redact private release ID")
+    if status == "verified-synced" and (last_release_id is None):
+        raise ValueError("Full verification requires a release ID")
     if status == "verified-synced" and (desired_ver != last_pub_ver or data.get("verified_files") != len(CANONICAL_FILES)):
         raise ValueError("Verified sync must match published version and canonical file count")
     return {
@@ -225,7 +242,7 @@ def compare_package_trees(
     canonical_map: dict[str, bytes],
     target_map: dict[str, bytes],
 ) -> dict[str, Any]:
-    """Compare canonical 19 package files against target release file map."""
+    """Compare the explicit canonical package inventory against target release file map."""
     details: dict[str, str] = {}
     byte_identical_count = 0
     json_semantic_count = 0
