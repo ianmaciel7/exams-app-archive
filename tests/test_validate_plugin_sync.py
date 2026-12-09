@@ -146,6 +146,29 @@ class TestValidatePluginSync(unittest.TestCase):
         b2 = b"different content"
         self.assertEqual(compare_file_contents("test.txt", b1, b2), "diverged")
 
+    def test_text_line_endings_equivalence_is_not_byte_equality(self):
+        self.assertEqual(
+            compare_file_contents("README.md", b"one\r\ntwo\n", b"one\ntwo\n"),
+            "text_line_endings_equivalent",
+        )
+        self.assertEqual(
+            compare_file_contents("file.py", b"one\r\ntwo\n", b"one\nchanged\n"),
+            "diverged",
+        )
+        self.assertEqual(
+            compare_file_contents("file.bin", b"one\r\n", b"one\n"),
+            "diverged",
+        )
+        canonical_map = load_file_map_from_dir(CANONICAL_DIR)
+        canonical_map["README.md"] = b"one\r\ntwo\n"
+        target_map = dict(canonical_map)
+        target_map["README.md"] = b"one\ntwo\n"
+        result = compare_package_trees(canonical_map, target_map)
+        self.assertTrue(result["is_synced"])
+        self.assertEqual(result["byte_identical_files"], len(CANONICAL_FILES) - 1)
+        self.assertEqual(result["text_line_endings_equivalent_files"], 1)
+        self.assertEqual(result["verified_files"], len(CANONICAL_FILES))
+
     def test_compare_package_trees_identical(self):
         """Test comparing identical canonical and target trees."""
         canonical_map = load_file_map_from_dir(CANONICAL_DIR)
