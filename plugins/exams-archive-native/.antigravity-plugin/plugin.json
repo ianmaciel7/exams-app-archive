@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "exams-archive-native",
   "displayName": "Exams Archive",
-  "version": "0.8.26",
-  "description": "Exams Archive: pesquisa histórica, UI/UX, grafo, componentes interativos, capturas e CLI/MCP local para agentes.",
+  "version": "0.8.38",
+  "description": "Exams Archive: pesquisa histórica, UI/UX, grafo, componentes interativos, capturas e CLI/MCP local para agentes. Priorizar MCP real nas consultas históricas.",
   "author": {
     "name": "Ian Maciel de Carvalho"
   },
@@ -25,10 +25,22 @@
     "screenshots",
     "MCP",
     "knowledge graph",
-    "sync-ux-knowledge",
     "knowledge synchronization",
     "shared-ux-knowledge",
     "award-backed-art-direction",
-    "visual-benchmarking"
+    "visual-benchmarking",
+    "animated-character-identity",
+    "mascot-design",
+    "agent-presence",
+    "logo-craft",
+    "logo-design",
+    "MCP first",
+    "Firebase",
+    "CI/CD",
+    "typography",
+    "google-fonts",
+    "font-pairing",
+    "variable-fonts",
+    "design-mcp"
   ]
 }
