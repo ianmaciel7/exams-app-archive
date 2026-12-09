@@ -63,5 +63,20 @@ def archive_images(repo: str | None = None, deleted_only: bool = False,
                                deleted_only, max(1, min(limit, 50)))
     return envelope(data, checksum, "image metadata only")
 
+
+# December snapshot tools do not depend on the legacy SQLite index.
+import archive_recent as recent
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
+def archive_recent_record(kind: Literal["issue", "pull_request", "timeline", "project", "project_items", "project_fields", "public_project", "issue_field_definitions", "issue_field_values", "local_commits", "local_refs", "ci_runs", "snapshot_manifest", "recovery_gaps"], number: int | None = None, offset: int = 0, limit: int = 12000) -> dict:
+    """Read a December snapshot or checksum-verified release member; paginate with next_offset."""
+    return recent.record(kind, number, offset, limit)
+
+@mcp.tool(annotations=ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True))
+def archive_recent_status() -> dict:
+    """Read December snapshot counts, explicit gaps and release inventory."""
+    return recent.status()
+
+
 if __name__ == "__main__":
     mcp.run(transport="stdio")

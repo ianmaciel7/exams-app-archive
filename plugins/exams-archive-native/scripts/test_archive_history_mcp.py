@@ -12,7 +12,7 @@ async def main():
         async with ClientSession(r, w) as session:
             await session.initialize()
             tools = await session.list_tools()
-            assert {tool.name for tool in tools.tools} == {"archive_search", "archive_stats", "archive_images"}
+            assert {tool.name for tool in tools.tools} == {"archive_search", "archive_stats", "archive_images", "archive_recent_record", "archive_recent_status"}
             assert all(tool.annotations and tool.annotations.readOnlyHint for tool in tools.tools)
             for name, args in [("archive_stats", {}), ("archive_search", {"query": "firebase deploy", "repo": "exams-app-old", "kind": "commit", "limit": 6}), ("archive_images", {"repo": "exams-app-old", "limit": 1})]:
                 response = await session.call_tool(name, args)
