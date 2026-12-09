@@ -1,0 +1,392 @@
+{
+  "number": 72,
+  "events": [
+    {
+      "sha": "b9adab50aa02644e02bba4195a810bb8f836ba94",
+      "node_id": "C_kwDOV6uQStoAKGI5YWRhYjUwYWEwMjY0NGUwMmJiYTQxOTVhODEwYmI4ZjgzNmJhOTQ",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/b9adab50aa02644e02bba4195a810bb8f836ba94",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/b9adab50aa02644e02bba4195a810bb8f836ba94",
+      "author": {
+        "name": "Ian Maciel de Carvalho",
+        "date": "2026-12-01T21:12:49Z"
+      },
+      "committer": {
+        "name": "Ian Maciel de Carvalho",
+        "date": "2026-12-01T21:12:49Z"
+      },
+      "tree": {
+        "sha": "10647afa28ea98c4e425dd95308c9618fe5c795a",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/10647afa28ea98c4e425dd95308c9618fe5c795a"
+      },
+      "message": "Align Brand Exploration specimens and motion notes",
+      "parents": [
+        {
+          "sha": "942f6b24f3c81a2de4fc0d48decfc5413e550be1",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/942f6b24f3c81a2de4fc0d48decfc5413e550be1",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/942f6b24f3c81a2de4fc0d48decfc5413e550be1"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "1d6a7391aeeb42808f8d14f27f198b1479d5ce7a",
+      "node_id": "C_kwDOV6uQStoAKDFkNmE3MzkxYWVlYjQyODA4ZjhkMTRmMjdmMTk4YjE0NzlkNWNlN2E",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/1d6a7391aeeb42808f8d14f27f198b1479d5ce7a",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/1d6a7391aeeb42808f8d14f27f198b1479d5ce7a",
+      "author": {
+        "name": "Ian Maciel de Carvalho",
+        "date": "2026-12-01T21:13:12Z"
+      },
+      "committer": {
+        "name": "Ian Maciel de Carvalho",
+        "date": "2026-12-01T21:13:12Z"
+      },
+      "tree": {
+        "sha": "07c2ad977dfe6ad282df90a7e7592f7a439daba9",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/07c2ad977dfe6ad282df90a7e7592f7a439daba9"
+      },
+      "message": "Refresh individual 2x Brand Exploration captures",
+      "parents": [
+        {
+          "sha": "b9adab50aa02644e02bba4195a810bb8f836ba94",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/b9adab50aa02644e02bba4195a810bb8f836ba94",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/b9adab50aa02644e02bba4195a810bb8f836ba94"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "1d7fb6dc00d2d71ee68a9d2c096dc82e55ef73df",
+      "node_id": "C_kwDOV6uQStoAKDFkN2ZiNmRjMDBkMmQ3MWVlNjhhOWQyYzA5NmRjODJlNTVlZjczZGY",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/1d7fb6dc00d2d71ee68a9d2c096dc82e55ef73df",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/1d7fb6dc00d2d71ee68a9d2c096dc82e55ef73df",
+      "author": {
+        "name": "Ian Maciel de Carvalho",
+        "date": "2026-12-01T21:13:52Z"
+      },
+      "committer": {
+        "name": "Ian Maciel de Carvalho",
+        "date": "2026-12-01T21:13:52Z"
+      },
+      "tree": {
+        "sha": "7eaaec0c1d3998dc5497aef41b076e92ee4e635d",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/7eaaec0c1d3998dc5497aef41b076e92ee4e635d"
+      },
+      "message": "Give the overview enough space for its footer",
+      "parents": [
+        {
+          "sha": "1d6a7391aeeb42808f8d14f27f198b1479d5ce7a",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/1d6a7391aeeb42808f8d14f27f198b1479d5ce7a",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/1d6a7391aeeb42808f8d14f27f198b1479d5ce7a"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "1bb513b3b6b84d294bc6913647f84f98b6b3889a",
+      "node_id": "C_kwDOV6uQStoAKDFiYjUxM2IzYjZiODRkMjk0YmM2OTEzNjQ3Zjg0Zjk4YjZiMzg4OWE",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/1bb513b3b6b84d294bc6913647f84f98b6b3889a",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/1bb513b3b6b84d294bc6913647f84f98b6b3889a",
+      "author": {
+        "name": "Ian Maciel de Carvalho",
+        "date": "2026-12-01T21:14:14Z"
+      },
+      "committer": {
+        "name": "Ian Maciel de Carvalho",
+        "date": "2026-12-01T21:14:14Z"
+      },
+      "tree": {
+        "sha": "6e9061b80e085782d7a21d8ed4a84b08adf7316a",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/6e9061b80e085782d7a21d8ed4a84b08adf7316a"
+      },
+      "message": "Refresh the expanded overview capture",
+      "parents": [
+        {
+          "sha": "1d7fb6dc00d2d71ee68a9d2c096dc82e55ef73df",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/1d7fb6dc00d2d71ee68a9d2c096dc82e55ef73df",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/1d7fb6dc00d2d71ee68a9d2c096dc82e55ef73df"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "id": 37886016286,
+      "node_id": "RFRE_lADOV6uQSs8AAAABkS--j88AAAAI0i67Hg",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/37886016286",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "ready_for_review",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-01T21:52:12Z",
+      "performed_via_github_app": null
+    },
+    {
+      "id": 37886019489,
+      "node_id": "ME_lADOV6uQSs8AAAABkS--j88AAAAI0i7HoQ",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/37886019489",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "merged",
+      "commit_id": "d1ab9ab9d817e52dad8b53e01cd69e3af42ede43",
+      "commit_url": "https://api.github.com/repos/ianmaciel7/exams-app/commits/d1ab9ab9d817e52dad8b53e01cd69e3af42ede43",
+      "created_at": "2026-12-01T21:52:14Z",
+      "performed_via_github_app": null
+    },
+    {
+      "id": 37886019643,
+      "node_id": "CE_lADOV6uQSs8AAAABkS--j88AAAAI0i7IOw",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/37886019643",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "closed",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-01T21:52:14Z",
+      "state_reason": null,
+      "intent": null,
+      "performed_via_github_app": null
+    },
+    {
+      "id": 37886022793,
+      "node_id": "HRDE_lADOV6uQSs8AAAABkS--j88AAAAI0i7UiQ",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/37886022793",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "head_ref_deleted",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-01T21:52:16Z",
+      "performed_via_github_app": null
+    },
+    {
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/comments/7326937303",
+      "html_url": "https://github.com/ianmaciel7/exams-app/pull/72#issuecomment-7326937303",
+      "issue_url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/72",
+      "id": 7326937303,
+      "node_id": "IC_kwDOV6uQSs8AAAABtLgw1w",
+      "user": {
+        "login": "chatgpt-codex-connector[bot]",
+        "id": 199175422,
+        "node_id": "BOT_kgDOC98s_g",
+        "avatar_url": "https://avatars.githubusercontent.com/in/1144995",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D",
+        "html_url": "https://github.com/apps/chatgpt-codex-connector",
+        "followers_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/followers",
+        "following_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/following{/other_user}",
+        "gists_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/subscriptions",
+        "organizations_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/orgs",
+        "repos_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/repos",
+        "events_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/received_events",
+        "type": "Bot",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "created_at": "2026-12-01T21:52:17Z",
+      "updated_at": "2026-12-01T21:52:17Z",
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "author_association": "NONE",
+      "reactions": {
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/comments/7326937303/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      },
+      "performed_via_github_app": {
+        "id": 1144995,
+        "client_id": "Iv23liVemv8A9if9v0F2",
+        "slug": "chatgpt-codex-connector",
+        "node_id": "A_kwHOAOQ6Gs4AEXij",
+        "owner": {
+          "login": "openai",
+          "id": 14957082,
+          "node_id": "MDEyOk9yZ2FuaXphdGlvbjE0OTU3MDgy",
+          "avatar_url": "https://avatars.githubusercontent.com/u/14957082",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/openai",
+          "html_url": "https://github.com/openai",
+          "followers_url": "https://api.github.com/users/openai/followers",
+          "following_url": "https://api.github.com/users/openai/following{/other_user}",
+          "gists_url": "https://api.github.com/users/openai/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/openai/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/openai/subscriptions",
+          "organizations_url": "https://api.github.com/users/openai/orgs",
+          "repos_url": "https://api.github.com/users/openai/repos",
+          "events_url": "https://api.github.com/users/openai/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/openai/received_events",
+          "type": "Organization",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "name": "ChatGPT Codex Connector",
+        "description": "Bring ChatGPT and Codex to your GitHub repositories.",
+        "external_url": "https://www.chatgpt.com",
+        "html_url": "https://github.com/apps/chatgpt-codex-connector",
+        "created_at": "2025-02-14T01:37:05Z",
+        "updated_at": "2026-09-23T18:52:59Z",
+        "permissions": {
+          "actions": "write",
+          "checks": "read",
+          "contents": "write",
+          "emails": "read",
+          "issues": "write",
+          "metadata": "read",
+          "pull_requests": "write",
+          "statuses": "read",
+          "workflows": "write"
+        },
+        "events": [
+          "check_run",
+          "check_suite",
+          "commit_comment",
+          "issues",
+          "issue_comment",
+          "pull_request",
+          "pull_request_review",
+          "pull_request_review_comment",
+          "pull_request_review_thread",
+          "repository",
+          "status",
+          "sub_issues"
+        ]
+      },
+      "minimized": null,
+      "event": "commented",
+      "actor": {
+        "login": "chatgpt-codex-connector[bot]",
+        "id": 199175422,
+        "node_id": "BOT_kgDOC98s_g",
+        "avatar_url": "https://avatars.githubusercontent.com/in/1144995",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D",
+        "html_url": "https://github.com/apps/chatgpt-codex-connector",
+        "followers_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/followers",
+        "following_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/following{/other_user}",
+        "gists_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/subscriptions",
+        "organizations_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/orgs",
+        "repos_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/repos",
+        "events_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/received_events",
+        "type": "Bot",
+        "user_view_type": "public",
+        "site_admin": false
+      }
+    }
+  ]
+}
