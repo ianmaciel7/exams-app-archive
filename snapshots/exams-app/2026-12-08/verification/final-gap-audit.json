@@ -1,0 +1,19 @@
+{
+  "wiki": {
+    "status": "not_accessible_or_empty",
+    "ref_count": null
+  },
+  "projects": {
+    "status": "linked_projects_listed",
+    "count": 0,
+    "public_projects": 0
+  },
+  "attachments": {
+    "references": 0,
+    "unique_urls": 0,
+    "status": "inventoried_not_downloaded"
+  },
+  "local_files": "offline_not_verified",
+  "canonical_plugin_index": "not_verified",
+  "snapshot_search": "pass"
+}
