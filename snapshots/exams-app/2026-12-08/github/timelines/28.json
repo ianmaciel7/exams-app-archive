@@ -1,0 +1,336 @@
+{
+  "number": 28,
+  "events": [
+    {
+      "sha": "eba09848978276f4470b875e45ab12b0268bc7ac",
+      "node_id": "C_kwDOV6uQStoAKGViYTA5ODQ4OTc4Mjc2ZjQ0NzBiODc1ZTQ1YWIxMmIwMjY4YmM3YWM",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/eba09848978276f4470b875e45ab12b0268bc7ac",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/eba09848978276f4470b875e45ab12b0268bc7ac",
+      "author": {
+        "name": "Claude",
+        "date": "2026-12-01T10:28:46Z"
+      },
+      "committer": {
+        "name": "Claude",
+        "date": "2026-12-01T10:28:46Z"
+      },
+      "tree": {
+        "sha": "f5f83c9253f40a34bbe3b9de00164672b0cfcaf5",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/f5f83c9253f40a34bbe3b9de00164672b0cfcaf5"
+      },
+      "message": "Add requirements and design spec draft (Stage 2)\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01HW1QETBvJv11Am9Vd6r76i",
+      "parents": [
+        {
+          "sha": "a1f9650986a1dd7fa8f43ffcaae53594b11c4fe3",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/a1f9650986a1dd7fa8f43ffcaae53594b11c4fe3",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/a1f9650986a1dd7fa8f43ffcaae53594b11c4fe3"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQIMjs3wn\nICNsgmzUm0r3H8pVzhjYcr63kjHvnDlkUpaPUyA5xjOBOfHBpyq/EzZkvlDiP1rb94opK3rNWE+L\nTAI=\n-----END SSH SIGNATURE-----",
+        "payload": "tree f5f83c9253f40a34bbe3b9de00164672b0cfcaf5\nparent a1f9650986a1dd7fa8f43ffcaae53594b11c4fe3\nauthor Claude <noreply@anthropic.com> 1796120926 +0000\ncommitter Claude <noreply@anthropic.com> 1796120926 +0000\n\nAdd requirements and design spec draft (Stage 2)\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01HW1QETBvJv11Am9Vd6r76i\n",
+        "verified_at": "2026-12-01T10:28:48Z"
+      },
+      "event": "committed"
+    },
+    {
+      "id": 37813913233,
+      "node_id": "AE_lADOV6uQSs8AAAABkG7Gzc8AAAAIzeKGkQ",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/37813913233",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "assigned",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-01T10:29:00Z",
+      "assignee": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "intent": null,
+      "performed_via_github_app": null
+    },
+    {
+      "sha": "25154d12783600fc1a0ae3fd93b5af0c5af667d0",
+      "node_id": "C_kwDOV6uQStoAKDI1MTU0ZDEyNzgzNjAwZmMxYTBhZTNmZDkzYjVhZjBjNWFmNjY3ZDA",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/25154d12783600fc1a0ae3fd93b5af0c5af667d0",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/25154d12783600fc1a0ae3fd93b5af0c5af667d0",
+      "author": {
+        "name": "Claude",
+        "date": "2026-12-01T10:29:13Z"
+      },
+      "committer": {
+        "name": "Claude",
+        "date": "2026-12-01T10:29:13Z"
+      },
+      "tree": {
+        "sha": "4aa65fea277f41238c3fb9c0433f1bfe825c7663",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/4aa65fea277f41238c3fb9c0433f1bfe825c7663"
+      },
+      "message": "Merge remote-tracking branch 'origin/dev' into claude/project-thread-t4quhn",
+      "parents": [
+        {
+          "sha": "eba09848978276f4470b875e45ab12b0268bc7ac",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/eba09848978276f4470b875e45ab12b0268bc7ac",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/eba09848978276f4470b875e45ab12b0268bc7ac"
+        },
+        {
+          "sha": "d3a42657b8baae8f97bd571e58866370448547de",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/d3a42657b8baae8f97bd571e58866370448547de",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/d3a42657b8baae8f97bd571e58866370448547de"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQGGLQZLv\n/AJuhbnxcyiH720uz/AOYbR8D20RB8QMU4LE8/UyztV8a70hISNM0N31r/DvJce88R88xjdibJlh\nLAo=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 4aa65fea277f41238c3fb9c0433f1bfe825c7663\nparent eba09848978276f4470b875e45ab12b0268bc7ac\nparent d3a42657b8baae8f97bd571e58866370448547de\nauthor Claude <noreply@anthropic.com> 1796120953 +0000\ncommitter Claude <noreply@anthropic.com> 1796120953 +0000\n\nMerge remote-tracking branch 'origin/dev' into claude/project-thread-t4quhn\n",
+        "verified_at": "2026-12-01T10:29:15Z"
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "1e147452b80d8b3a7ead29af129e094a0586ac0d",
+      "node_id": "C_kwDOV6uQStoAKDFlMTQ3NDUyYjgwZDhiM2E3ZWFkMjlhZjEyOWUwOTRhMDU4NmFjMGQ",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/1e147452b80d8b3a7ead29af129e094a0586ac0d",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/1e147452b80d8b3a7ead29af129e094a0586ac0d",
+      "author": {
+        "name": "Claude",
+        "date": "2026-12-01T10:29:13Z"
+      },
+      "committer": {
+        "name": "Claude",
+        "date": "2026-12-01T10:29:13Z"
+      },
+      "tree": {
+        "sha": "181fba4eb527d9456d9123162f9735fd86c61aa1",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/181fba4eb527d9456d9123162f9735fd86c61aa1"
+      },
+      "message": "Spec: intent is merged; drop resolved conflict\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01HW1QETBvJv11Am9Vd6r76i",
+      "parents": [
+        {
+          "sha": "25154d12783600fc1a0ae3fd93b5af0c5af667d0",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/25154d12783600fc1a0ae3fd93b5af0c5af667d0",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/25154d12783600fc1a0ae3fd93b5af0c5af667d0"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQM5QD4i4\nACYz5JUcmmyPDmjcPsgm2nJDKzBledgKe78SFaG/KB9md5U0uYfjVA9a4tRInZ96HWh/sDeFjimO\nBwU=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 181fba4eb527d9456d9123162f9735fd86c61aa1\nparent 25154d12783600fc1a0ae3fd93b5af0c5af667d0\nauthor Claude <noreply@anthropic.com> 1796120953 +0000\ncommitter Claude <noreply@anthropic.com> 1796120953 +0000\n\nSpec: intent is merged; drop resolved conflict\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01HW1QETBvJv11Am9Vd6r76i\n",
+        "verified_at": "2026-12-01T10:29:15Z"
+      },
+      "event": "committed"
+    },
+    {
+      "id": 37814070195,
+      "node_id": "CE_lADOV6uQSs8AAAABkG7Gzc8AAAAIzeTrsw",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/37814070195",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "closed",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-01T10:30:35Z",
+      "state_reason": null,
+      "intent": null,
+      "performed_via_github_app": null
+    },
+    {
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/comments/7308295780",
+      "html_url": "https://github.com/ianmaciel7/exams-app/pull/28#issuecomment-7308295780",
+      "issue_url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/28",
+      "id": 7308295780,
+      "node_id": "IC_kwDOV6uQSs8AAAABs5u-ZA",
+      "user": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "created_at": "2026-12-01T10:30:36Z",
+      "updated_at": "2026-12-01T10:30:36Z",
+      "body": "Closing: the editable source of the spec is now the \"Spec\" tab of the Intent doc. `intent/spec.md` will be exported in a new PR only after Ian approves it.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+      "author_association": "OWNER",
+      "reactions": {
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/comments/7308295780/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      },
+      "performed_via_github_app": {
+        "id": 1236702,
+        "client_id": "Iv23liqTIFEtdIu6Vn1r",
+        "slug": "claude",
+        "node_id": "A_kwHOBIuudM4AEt7e",
+        "owner": {
+          "login": "anthropics",
+          "id": 76263028,
+          "node_id": "MDEyOk9yZ2FuaXphdGlvbjc2MjYzMDI4",
+          "avatar_url": "https://avatars.githubusercontent.com/u/76263028",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/anthropics",
+          "html_url": "https://github.com/anthropics",
+          "followers_url": "https://api.github.com/users/anthropics/followers",
+          "following_url": "https://api.github.com/users/anthropics/following{/other_user}",
+          "gists_url": "https://api.github.com/users/anthropics/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/anthropics/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/anthropics/subscriptions",
+          "organizations_url": "https://api.github.com/users/anthropics/orgs",
+          "repos_url": "https://api.github.com/users/anthropics/repos",
+          "events_url": "https://api.github.com/users/anthropics/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/anthropics/received_events",
+          "type": "Organization",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "name": "Claude",
+        "description": "Run Claude Code from your GitHub Pull Requests and Issues to respond to reviewer feedback, fix CI errors, or modify code, turning it into a virtual teammate that works alongside your development pipelines.\r\n\r\nThis is built on the publicly available Claude Code SDK.",
+        "external_url": "https://anthropic.com/claude-code",
+        "html_url": "https://github.com/apps/claude",
+        "created_at": "2025-04-30T17:54:24Z",
+        "updated_at": "2026-12-07T20:28:10Z",
+        "permissions": {
+          "actions": "write",
+          "administration": "read",
+          "checks": "write",
+          "contents": "write",
+          "discussions": "write",
+          "issues": "write",
+          "members": "read",
+          "merge_queues": "read",
+          "metadata": "read",
+          "pull_requests": "write",
+          "repository_creation": "write",
+          "repository_hooks": "write",
+          "statuses": "read",
+          "vulnerability_alerts": "read",
+          "workflows": "write"
+        },
+        "events": [
+          "branch_protection_rule",
+          "check_run",
+          "check_suite",
+          "commit_comment",
+          "discussion",
+          "discussion_comment",
+          "issues",
+          "issue_comment",
+          "merge_group",
+          "merge_queue_entry",
+          "pull_request",
+          "pull_request_review",
+          "pull_request_review_comment",
+          "pull_request_review_thread",
+          "push",
+          "release",
+          "repository_ruleset",
+          "status",
+          "sub_issues"
+        ]
+      },
+      "minimized": null,
+      "event": "commented",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      }
+    }
+  ]
+}
