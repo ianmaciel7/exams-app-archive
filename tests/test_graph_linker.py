@@ -67,6 +67,42 @@ class GraphLinkerTests(unittest.TestCase):
             "SELECT count(*) FROM graph_nodes_fts WHERE node_id=?", (nid,)
         ).fetchone()[0], 1)
 
+    def test_indexed_fts_mapping_migrates_legacy_rows_and_refreshes_by_rowid(self) -> None:
+        nid = graph_linker.upsert_node(
+            self.conn, node_type="Component", label="Sidebar", repo="multi-repo",
+            metadata={"canonical_key": "initialterm"},
+        )
+        original = self.conn.execute(
+            "SELECT rowid FROM graph_nodes_fts WHERE node_id=?", (nid,)
+        ).fetchone()[0]
+        # Emulate a pre-mapping database with non-matching FTS/relational rowids.
+        self.conn.execute("DROP TABLE graph_fts_rowids")
+        self.conn.execute("UPDATE graph_nodes_fts SET rowid=? WHERE rowid=?", (original + 500, original))
+        self.conn.commit()
+        self.conn.close()
+        self.conn = graph_linker.open_db(self.db_path)
+        mapped = self.conn.execute(
+            "SELECT fts_rowid FROM graph_fts_rowids WHERE node_id=?", (nid,)
+        ).fetchone()[0]
+        self.assertEqual(mapped, original + 500)
+        statements = []
+        self.conn.set_trace_callback(statements.append)
+        for term in ("newterm", "finalterm"):
+            graph_linker.upsert_node(
+                self.conn, node_type="Component", label="Sidebar", repo="multi-repo",
+                metadata={"canonical_key": term},
+            )
+        self.conn.set_trace_callback(None)
+        self.assertFalse(any("DELETE FROM graph_nodes_fts WHERE node_id=" in sql for sql in statements))
+        self.assertTrue(any("DELETE FROM graph_nodes_fts WHERE rowid=" in sql for sql in statements))
+        self.assertEqual(self.conn.execute(
+            "SELECT rowid FROM graph_nodes_fts WHERE graph_nodes_fts MATCH 'finalterm'"
+        ).fetchone()[0], mapped)
+        self.assertEqual(self.conn.execute(
+            "SELECT count(*) FROM graph_nodes_fts WHERE graph_nodes_fts MATCH 'initialterm OR newterm'"
+        ).fetchone()[0], 0)
+        self.assertEqual(self.conn.execute("SELECT count(*) FROM graph_nodes_fts").fetchone()[0], 1)
+
     def test_all_node_and_edge_types_and_validation(self) -> None:
         repo_a = graph_linker.upsert_node(
             self.conn, node_type="Repo", label="notes-app", repo="notes-app"
