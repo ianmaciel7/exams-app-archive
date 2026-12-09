@@ -1,0 +1,56 @@
+name: Independently verify December 8 restoration
+on:
+  push:
+    branches: ['archive/2026-12-08-restore-verification']
+    paths: ['.github/workflows/verify-restoration-20261208.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, hash and restore release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/restore-assets"
+          cd "$RUNNER_TEMP/restore-assets"
+          gh release download exams-app-2026-12-08-restoration -R ianmaciel7/exams-app-archive
+          sha256sum -c SHA256SUMS.txt
+          git init --bare restored.git
+          git --git-dir=restored.git bundle verify "$PWD/exams-app-2026-12-08-sanitized.bundle"
+          git --git-dir=restored.git fetch "$PWD/exams-app-2026-12-08-sanitized.bundle" '+refs/*:refs/*'
+          git --git-dir=restored.git fsck --full
+          git --git-dir=restored.git for-each-ref --format='%(refname)' > refs.txt
+          test "$(wc -l < refs.txt)" -eq 266
+          test "$(grep -c '^refs/heads/' refs.txt)" -eq 33
+          test "$(grep -c '^refs/tags/' refs.txt)" -eq 2
+          test "$(grep -c '^refs/pull/' refs.txt)" -eq 231
+          git --git-dir=restored.git ls-tree -r --name-only refs/heads/dev > dev-paths.txt
+          test "$(wc -l < dev-paths.txt)" -eq 11707
+          unzip -tq exams-app-github-extras-2026-12-08.zip
+          mkdir -p "$GITHUB_WORKSPACE/snapshots/exams-app/2026-12-08/verification"
+          python3 - <<'PY'
+          import os,json,pathlib,subprocess,zipfile
+          dest=pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'snapshots/exams-app/2026-12-08/verification'
+          refs=pathlib.Path('refs.txt').read_text().splitlines()
+          paths=pathlib.Path('dev-paths.txt').read_text().splitlines()
+          sha=subprocess.check_output(['git','--git-dir=restored.git','rev-parse','refs/heads/dev'],text=True).strip()
+          with zipfile.ZipFile('exams-app-github-extras-2026-12-08.zip') as z:
+              names=z.namelist()
+          report={'source_dev_expected':'649a6bc9e0ff656521f8a1adcb0981d940d2580c','sanitized_dev':sha,'sha256_checks':'pass','git_bundle_verify':'pass','git_fsck':'pass','supplement_zip_crc':'pass','ref_count':len(refs),'dev_file_count':len(paths),'supplement_members':len(names),'run_id':os.environ['GITHUB_RUN_ID'],'limitation':'Counts verified; original object IDs intentionally differ due to sanitization. This is not a byte-identical source backup.'}
+          (dest/'report.json').write_text(json.dumps(report,indent=2)+'\n')
+          (dest/'refs.txt').write_text('\n'.join(refs)+'\n')
+          # Do not republish private source paths; the sanitized release itself remains the source.
+          PY
+      - name: Preserve independent verification
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add snapshots/exams-app/2026-12-08/verification/
+          git commit -m 'test(archive): independently verify restoration bytes and dev coverage'
+          git push origin HEAD:archive/2026-12-08-restore-verification
