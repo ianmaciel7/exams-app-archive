@@ -177,6 +177,14 @@ def open_db(path: Path) -> sqlite3.Connection:
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.executescript(DB_SCHEMA)
+    # Legacy FTS5 rows have independent rowids. Build an indexed mapping once
+    # rather than scanning every UNINDEXED node_id on subsequent updates.
+    with conn:
+        if not conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='graph_fts_rowids'"
+        ).fetchone():
+            conn.execute("CREATE TABLE graph_fts_rowids (node_id TEXT PRIMARY KEY, fts_rowid INTEGER NOT NULL UNIQUE)")
+            conn.execute("INSERT INTO graph_fts_rowids SELECT node_id, rowid FROM graph_nodes_fts")
     return conn
 
 
@@ -293,6 +301,7 @@ def upsert_node(
     # FTS5 node_id is UNINDEXED. Avoid a table scan and delete/reinsert
     # whenever a repeated component or file changes only non-search fields.
     refresh_fts = True
+    fts_rowid = None
     existing = conn.execute(
         "SELECT timestamp, validity_status, metadata_json, label, repo, path FROM graph_nodes WHERE node_id=?",
         (nid,),
@@ -319,7 +328,13 @@ def upsert_node(
             or previous_meta_text != meta_text
         )
         if refresh_fts:
-            conn.execute("DELETE FROM graph_nodes_fts WHERE node_id=?", (nid,))
+            mapping = conn.execute(
+                "SELECT fts_rowid FROM graph_fts_rowids WHERE node_id=?", (nid,)
+            ).fetchone()
+            if mapping is None:
+                raise RuntimeError("Missing FTS mapping; rebuild the derived graph index")
+            fts_rowid = mapping["fts_rowid"]
+            conn.execute("DELETE FROM graph_nodes_fts WHERE rowid=?", (fts_rowid,))
     else:
         conn.execute(
             "INSERT INTO graph_nodes "
@@ -329,11 +344,16 @@ def upsert_node(
         )
 
     if refresh_fts:
-        conn.execute(
-            "INSERT INTO graph_nodes_fts (node_id, node_type, repo, label, path, metadata_text) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (nid, node_type, repo, label, path, meta_text),
+        cursor = conn.execute(
+            "INSERT INTO graph_nodes_fts (rowid, node_id, node_type, repo, label, path, metadata_text) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (fts_rowid, nid, node_type, repo, label, path, meta_text),
         )
+        if fts_rowid is None:
+            conn.execute(
+                "INSERT INTO graph_fts_rowids (node_id, fts_rowid) VALUES (?, ?)",
+                (nid, cursor.lastrowid),
+            )
     return nid
 
 
