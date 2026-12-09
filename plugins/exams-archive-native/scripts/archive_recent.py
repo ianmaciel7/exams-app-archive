@@ -1,6 +1,11 @@
 """Read-only retrieval of fixed December archive records; no arbitrary paths."""
-import hashlib, json, subprocess, tempfile, zipfile
+import hashlib, io, json, subprocess, tempfile, zipfile
 from pathlib import Path
+from urllib.request import urlopen
+from urllib.parse import quote
+
+class GithubReadError(RuntimeError):
+    pass
 
 REPO = "ianmaciel7/exams-app-archive"
 BASE = "snapshots/exams-app/2026-12-08"
@@ -16,35 +21,62 @@ MEMBERS = {
     "issue_field_definitions": ("exams-app-public-fields-20261209.zip", "issue-field-definitions-public.json"),
     "issue_field_values": ("exams-app-public-fields-20261209.zip", "issue-field-values.json"),
 }
+# Public, immutable December snapshot fallback. Never use for private sources.
+FALLBACK = json.loads(Path(__file__).with_name("archive_recent_public_manifest.json").read_text(encoding="utf-8-sig"))
+MAX_BYTES = 20_000_000
+
 def gh(*args):
-    r = subprocess.run(["gh", *args], capture_output=True, timeout=90)
+    try:
+        r = subprocess.run(["gh", *args], capture_output=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise GithubReadError("GitHub CLI unavailable or timed out") from exc
     if r.returncode:
-        raise RuntimeError("GitHub read failed; check archive availability and gh authentication")
+        raise GithubReadError("GitHub CLI read failed; check authentication or rate limit")
     return r.stdout
+
+def public_read(url):
+    # Only call with fixed archive URLs derived from the trusted manifest.
+    with urlopen(url, timeout=30) as response:
+        content = response.read(MAX_BYTES + 1)
+    if len(content) > MAX_BYTES:
+        raise RuntimeError("Public response exceeds limit")
+    return content
 
 def api(path):
     return json.loads(gh("api", path))
 
 def pinned(path, ref="main"):
-    sha = api(f"repos/{REPO}/commits/{ref}")["sha"]
-    raw = gh("api", "-H", "Accept: application/vnd.github.raw", f"repos/{REPO}/contents/{path}?ref={sha}")
+    try:
+        sha = api(f"repos/{REPO}/commits/{ref}")["sha"]
+        raw = gh("api", "-H", "Accept: application/vnd.github.raw", f"repos/{REPO}/contents/{path}?ref={sha}")
+    except GithubReadError:
+        sha = FALLBACK["refs"][ref]
+        raw = public_read(f"https://raw.githubusercontent.com/{REPO}/{sha}/{quote(path, safe='/')}")
     return raw, f"https://github.com/{REPO}/blob/{sha}/{path}", sha
 
 def assets():
-    return api(f"repos/{REPO}/releases/tags/{TAG}")["assets"]
+    try:
+        return api(f"repos/{REPO}/releases/tags/{TAG}")["assets"]
+    except GithubReadError:
+        return FALLBACK["assets"]
 
 def member(asset, name):
     a = next((x for x in assets() if x["name"] == asset), None)
     if not a or not a.get("digest", "").startswith("sha256:") or a["size"] > 20_000_000:
         raise RuntimeError("Asset integrity metadata unavailable or exceeds limit")
     with tempfile.TemporaryDirectory() as d:
-        gh("release", "download", TAG, "-R", REPO, "--pattern", asset, "--dir", d)
-        path = Path(d, asset)
-        raw = path.read_bytes()
+        try:
+            gh("release", "download", TAG, "-R", REPO, "--pattern", asset, "--dir", d)
+            raw = Path(d, asset).read_bytes()
+        except GithubReadError:
+            known = next((x for x in FALLBACK["assets"] if x["name"] == asset), None)
+            if not known or known["digest"] != a["digest"] or known["size"] != a["size"]:
+                raise RuntimeError("No verified public fallback for this asset")
+            raw = public_read(f"https://github.com/{REPO}/releases/download/{TAG}/{quote(asset, safe='')}")
         digest = hashlib.sha256(raw).hexdigest()
         if len(raw) != a["size"] or "sha256:" + digest != a["digest"]:
             raise RuntimeError("Release asset SHA-256 mismatch")
-        with zipfile.ZipFile(path) as z:
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
             info = z.getinfo(name)
             if info.file_size > 20_000_000:
                 raise RuntimeError("Member exceeds limit")
