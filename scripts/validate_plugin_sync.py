@@ -49,6 +49,7 @@ CANONICAL_FILES: tuple[str, ...] = (
     "references/visual-evidence-discovery-2026-11-25.md",
     "scripts/archive_history_mcp.py",
     "scripts/archive_recent.py",
+    "scripts/archive_recent_public_manifest.json",
     "scripts/test_archive_recent_mcp.py",
     "scripts/archive_query.py",
     "scripts/test_archive_history_mcp.py",

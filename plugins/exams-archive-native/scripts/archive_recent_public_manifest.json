@@ -1,0 +1,142 @@
+{
+  "repo": "ianmaciel7/exams-app-archive",
+  "tag": "exams-app-local-project-2026-12-09",
+  "refs": {
+    "main": "fbad39030c038788c28447e717ea50d6e827e1c1",
+    "archive/2026-12-08-projects-timeline": "88b9319b699e621ba9425f92aa6c859ad09812d6"
+  },
+  "assets": [
+    {
+      "name": "archive-plugin-delta-0.8.38.zip",
+      "size": 15301,
+      "digest": "sha256:8d463660f792ae0945ee86b4b8121d23a13a916d24aa35c0ab9e7ae339761efd",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/archive-plugin-delta-0.8.38.zip"
+    },
+    {
+      "name": "boards-20261207.zip",
+      "size": 100641586,
+      "digest": "sha256:ae88dce930456e3d31bfd4ac55fac5a30e60407664eb1fcb41ff1665c72a14b0",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/boards-20261207.zip"
+    },
+    {
+      "name": "ci-job-coverage-corrected-20261209.json",
+      "size": 25830,
+      "digest": "sha256:2a2dd9556bf2c065da7fbad62e2e598472a9cea04332d7eb31e9963571a56896",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/ci-job-coverage-corrected-20261209.json"
+    },
+    {
+      "name": "ci-retry-manifest-20261209.json",
+      "size": 9795,
+      "digest": "sha256:3dba0aa770dffb9b077e0b2a4d5a526c4114c538555aceba46091cd7b6815b83",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/ci-retry-manifest-20261209.json"
+    },
+    {
+      "name": "exams-app-ci-artifacts-32-20261209.zip",
+      "size": 15370321,
+      "digest": "sha256:9d2a8092bd509ec5bf8bd6f0fdacefc2d51d41f79cb5de993466ead10a8f059f",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-ci-artifacts-32-20261209.zip"
+    },
+    {
+      "name": "exams-app-ci-run-level-recovery-20261209.zip",
+      "size": 1660271,
+      "digest": "sha256:16cab13a7142364ebcc057b87642e263ac79a19b7630871daaf63213c84b5548",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-ci-run-level-recovery-20261209.zip"
+    },
+    {
+      "name": "exams-app-exact-technical-inventories-20261209.zip",
+      "size": 90738,
+      "digest": "sha256:718425fe6f4132553e39a6447947ee3099a31e244c95f4b867179f7ffb00b55a",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-exact-technical-inventories-20261209.zip"
+    },
+    {
+      "name": "exams-app-final-foundation-delta-20261209.zip",
+      "size": 1502217,
+      "digest": "sha256:503e4b4452d6112820e98210a3e78711c0971599567949b1e8991c1825a40807",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-final-foundation-delta-20261209.zip"
+    },
+    {
+      "name": "exams-app-final-foundation-pdf-delta-20261209.zip",
+      "size": 2357129,
+      "digest": "sha256:65da6c0bdb1bbd23e5dc73b41e54bc60bc996ca87932b886e22568f63e616ec9",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-final-foundation-pdf-delta-20261209.zip"
+    },
+    {
+      "name": "exams-app-final-metadata-20261209.zip",
+      "size": 62860,
+      "digest": "sha256:c3d12f80e81833ad8263a29b700dbd6e793871c66c38432fdcf116419a71b0fd",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-final-metadata-20261209.zip"
+    },
+    {
+      "name": "exams-app-final-public-reconstruction-map-20261209.json",
+      "size": 660404,
+      "digest": "sha256:02bed30e77ddd5ce80805cbd51e8f6455b56519f843a4eba251b8ad562d18f10",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-final-public-reconstruction-map-20261209.json"
+    },
+    {
+      "name": "exams-app-final-recovery-inventory-20261209.zip",
+      "size": 105719,
+      "digest": "sha256:e8ff405b59da99e277a41d4dc3b18cf6903c10abbfb0234c896a05dbe14e7840",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-final-recovery-inventory-20261209.zip"
+    },
+    {
+      "name": "exams-app-foundation-objects-20261209.zip",
+      "size": 93973726,
+      "digest": "sha256:e9e102e8b6d37a39331c260f5fe473c475d2275d17038df361e9a55cce474d4d",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-foundation-objects-20261209.zip"
+    },
+    {
+      "name": "exams-app-foundation-restricted-inventory-20261209.json",
+      "size": 4121766,
+      "digest": "sha256:5b09d7ad464f36800f7e40b8e4980700e5752e849c6ed35ed91c3d18e6acf43e",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-foundation-restricted-inventory-20261209.json"
+    },
+    {
+      "name": "exams-app-foundation-reviewed-20261209.zip",
+      "size": 3413738,
+      "digest": "sha256:e68893589eed1130b92ba29051e622b79208d68fda36653fac7aeed96ffa0319",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-foundation-reviewed-20261209.zip"
+    },
+    {
+      "name": "exams-app-local-and-project-20261209.zip",
+      "size": 918417,
+      "digest": "sha256:6ba5f18715f41c4a35929cae8b5540f9164970e2dfeb1d5a19441d6dbbc94bda",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-local-and-project-20261209.zip"
+    },
+    {
+      "name": "exams-app-local-design-history-20261209.zip",
+      "size": 5715576,
+      "digest": "sha256:c6546468d4fac81867649c043317df327867688b0f51fdc52c72367a758e892b",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-local-design-history-20261209.zip"
+    },
+    {
+      "name": "exams-app-local-design-indexes-20261209.zip",
+      "size": 108948,
+      "digest": "sha256:81060a1b6c07545ae2cd224fd086e2880c375a03c8eda9c8f496081041a3971d",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-local-design-indexes-20261209.zip"
+    },
+    {
+      "name": "exams-app-public-fields-20261209.zip",
+      "size": 9035,
+      "digest": "sha256:8205281edb6b6c1c488dbc6e12418bce3c15abae8d9e57ccbcf6e004ef6bc9e6",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/exams-app-public-fields-20261209.zip"
+    },
+    {
+      "name": "recovery-extra-refs.txt",
+      "size": 161,
+      "digest": "sha256:0946ecf44328eb138d4942a202c6cba0a5d288bf4531630dccb7b42a2a915b3c",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/recovery-extra-refs.txt"
+    },
+    {
+      "name": "recovery-workflows-incremental.bundle",
+      "size": 5179,
+      "digest": "sha256:80e67a0cd762e5eafd99232a54b3261b650d00d984278c9d943534193e79217e",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/recovery-workflows-incremental.bundle"
+    },
+    {
+      "name": "SHA256SUMS-local-project.txt",
+      "size": 107,
+      "digest": "sha256:73bcab640060718693ce056b03462234a39c164157081e7b3eac2a906b8856c0",
+      "browser_download_url": "https://github.com/ianmaciel7/exams-app-archive/releases/download/exams-app-local-project-2026-12-09/SHA256SUMS-local-project.txt"
+    }
+  ]
+}
