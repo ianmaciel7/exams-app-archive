@@ -32,6 +32,41 @@ class GraphLinkerTests(unittest.TestCase):
         self.conn.close()
         self.tmp.cleanup()
 
+    def test_repeated_component_updates_preserve_fts_and_refresh_changed_metadata(self) -> None:
+        nid = graph_linker.upsert_node(
+            self.conn, node_type="Component", label="Sidebar", repo="multi-repo",
+            timestamp="2026-06-01", metadata={"canonical_key": "sidebar"},
+        )
+        statements = []
+        self.conn.set_trace_callback(statements.append)
+        for _ in range(100):
+            self.assertEqual(graph_linker.upsert_node(
+                self.conn, node_type="Component", label="Sidebar", repo="multi-repo",
+                timestamp="2026-12-09", validity_status="valid_in_commit",
+                metadata={"canonical_key": "sidebar"},
+            ), nid)
+        self.conn.set_trace_callback(None)
+        self.assertFalse(any(
+            "DELETE FROM graph_nodes_fts" in sql or "INSERT INTO graph_nodes_fts" in sql
+            for sql in statements
+        ))
+        self.assertEqual(self.conn.execute(
+            "SELECT timestamp, validity_status FROM graph_nodes WHERE node_id=?", (nid,)
+        ).fetchone()["timestamp"], "2026-12-09")
+        self.assertEqual(self.conn.execute(
+            "SELECT count(*) FROM graph_nodes_fts WHERE node_id=?", (nid,)
+        ).fetchone()[0], 1)
+        graph_linker.upsert_node(
+            self.conn, node_type="Component", label="Sidebar", repo="multi-repo",
+            metadata={"canonical_key": "newsearchterm"},
+        )
+        self.assertEqual(self.conn.execute(
+            "SELECT count(*) FROM graph_nodes_fts WHERE graph_nodes_fts MATCH 'newsearchterm'"
+        ).fetchone()[0], 1)
+        self.assertEqual(self.conn.execute(
+            "SELECT count(*) FROM graph_nodes_fts WHERE node_id=?", (nid,)
+        ).fetchone()[0], 1)
+
     def test_all_node_and_edge_types_and_validation(self) -> None:
         repo_a = graph_linker.upsert_node(
             self.conn, node_type="Repo", label="notes-app", repo="notes-app"
