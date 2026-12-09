@@ -146,6 +146,14 @@ def verify_sync_state(sync_state_path: Path) -> dict[str, Any]:
     if status not in VALID_SYNC_STATUSES:
         raise ValueError(f"status mismatch: {status} not in {VALID_SYNC_STATUSES}")
 
+    if status == "changed-files-verified":
+        count = data.get("verified_files")
+        if desired_ver != last_pub_ver or type(count) is not int or not 0 < count < len(CANONICAL_FILES):
+            raise ValueError("Partial verification must match published version and a partial file count")
+        if last_release_id is not None:
+            raise ValueError("Public partial verification must redact private release ID")
+    if status == "verified-synced" and last_release_id is None and data.get("release_id_redacted") is not True:
+        raise ValueError("Full verification requires a release ID or explicit public redaction")
     if status == "verified-synced" and (desired_ver != last_pub_ver or data.get("verified_files") != len(CANONICAL_FILES)):
         raise ValueError("Verified sync must match published version and canonical file count")
     return {
