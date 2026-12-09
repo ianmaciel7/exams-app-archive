@@ -22,7 +22,8 @@ def checked(value: str) -> str:
 
 def invoke(*args: str):
     proc = subprocess.run(
-        [sys.executable, str(CLI), *args], cwd=ROOT,
+        [sys.executable, "-X", "utf8", str(CLI), *args], cwd=ROOT,
+        stdin=subprocess.DEVNULL,
         capture_output=True, text=True, encoding="utf-8", timeout=120,
     )
     if proc.returncode:
