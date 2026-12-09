@@ -88,6 +88,24 @@ class TestValidatePluginSync(unittest.TestCase):
                 verify_sync_state(bad_path)
             self.assertIn("desired_version", str(ctx.exception))
 
+    def test_partial_verification_cannot_claim_full_sync(self):
+        data = json.loads(SYNC_STATE_PATH.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / ".sync-state.json"
+            data.update(status="verified-synced", last_published_release_id=None,
+                        release_id_redacted=False, last_published_version=EXPECTED_VERSION,
+                        verified_files=len(CANONICAL_FILES))
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "release ID"):
+                verify_sync_state(path)
+            data.update(status="changed-files-verified", release_id_redacted=True)
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "partial file count"):
+                verify_sync_state(path)
+            data["verified_files"] = 1
+            path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertTrue(verify_sync_state(path)["valid"])
+
     def test_verify_manifest_versions_all_platforms(self):
         """Verify that all platform manifests report the expected version and name."""
         res = verify_manifest_versions(CANONICAL_DIR)
@@ -127,6 +145,29 @@ class TestValidatePluginSync(unittest.TestCase):
         # 4. Non-JSON diverged
         b2 = b"different content"
         self.assertEqual(compare_file_contents("test.txt", b1, b2), "diverged")
+
+    def test_text_line_endings_equivalence_is_not_byte_equality(self):
+        self.assertEqual(
+            compare_file_contents("README.md", b"one\r\ntwo\n", b"one\ntwo\n"),
+            "text_line_endings_equivalent",
+        )
+        self.assertEqual(
+            compare_file_contents("file.py", b"one\r\ntwo\n", b"one\nchanged\n"),
+            "diverged",
+        )
+        self.assertEqual(
+            compare_file_contents("file.bin", b"one\r\n", b"one\n"),
+            "diverged",
+        )
+        canonical_map = load_file_map_from_dir(CANONICAL_DIR)
+        canonical_map["README.md"] = b"one\r\ntwo\n"
+        target_map = dict(canonical_map)
+        target_map["README.md"] = b"one\ntwo\n"
+        result = compare_package_trees(canonical_map, target_map)
+        self.assertTrue(result["is_synced"])
+        self.assertEqual(result["byte_identical_files"], len(CANONICAL_FILES) - 1)
+        self.assertEqual(result["text_line_endings_equivalent_files"], 1)
+        self.assertEqual(result["verified_files"], len(CANONICAL_FILES))
 
     def test_compare_package_trees_identical(self):
         """Test comparing identical canonical and target trees."""

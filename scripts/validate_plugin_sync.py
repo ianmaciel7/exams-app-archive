@@ -3,7 +3,7 @@
 
 Validates synchronization status between GitHub canonical package
 (main:plugins/exams-archive-native/) and the recorded ChatGPT Personal Plugin Creator release.
-Verifies byte-for-byte or semantic JSON equivalence across the canonical package files
+Verifies byte-for-byte, semantic JSON, or UTF-8 line-ending equivalence across the canonical package files
 as recorded in .sync-state.json.
 Runs automated smoke test suite for CLI routing (archive_query.py commands:
 search, images, stats, ast, graph, context, secrets-check).
@@ -146,6 +146,14 @@ def verify_sync_state(sync_state_path: Path) -> dict[str, Any]:
     if status not in VALID_SYNC_STATUSES:
         raise ValueError(f"status mismatch: {status} not in {VALID_SYNC_STATUSES}")
 
+    if status == "changed-files-verified":
+        count = data.get("verified_files")
+        if desired_ver != last_pub_ver or type(count) is not int or not 0 < count < len(CANONICAL_FILES):
+            raise ValueError("Partial verification must match published version and a partial file count")
+        if last_release_id is not None:
+            raise ValueError("Public partial verification must redact private release ID")
+    if status == "verified-synced" and last_release_id is None and data.get("release_id_redacted") is not True:
+        raise ValueError("Full verification requires a release ID or explicit public redaction")
     if status == "verified-synced" and (desired_ver != last_pub_ver or data.get("verified_files") != len(CANONICAL_FILES)):
         raise ValueError("Verified sync must match published version and canonical file count")
     return {
@@ -192,6 +200,7 @@ def compare_file_contents(rel_path: str, canonical_bytes: bytes, target_bytes: b
     Returns:
         'byte_identical': exact raw byte equality.
         'json_semantic_equivalent': JSON parses identically despite whitespace or unicode escaping.
+        'text_line_endings_equivalent': UTF-8 text differs only by CRLF versus LF.
         'diverged': content differences detected.
     """
     if canonical_bytes == target_bytes:
@@ -204,6 +213,15 @@ def compare_file_contents(rel_path: str, canonical_bytes: bytes, target_bytes: b
             if c_json == t_json:
                 return "json_semantic_equivalent"
         except Exception:
+            pass
+
+    if Path(rel_path).suffix.lower() in {".md", ".py", ".yaml", ".yml", ".txt"}:
+        try:
+            canonical_text = canonical_bytes.decode("utf-8")
+            target_text = target_bytes.decode("utf-8")
+            if canonical_text.replace("\r\n", "\n") == target_text.replace("\r\n", "\n"):
+                return "text_line_endings_equivalent"
+        except UnicodeDecodeError:
             pass
 
     return "diverged"
@@ -254,6 +272,7 @@ def compare_package_trees(
     details: dict[str, str] = {}
     byte_identical_count = 0
     json_semantic_count = 0
+    line_endings_count = 0
     diverged_count = 0
     missing_count = 0
 
@@ -272,11 +291,13 @@ def compare_package_trees(
             byte_identical_count += 1
         elif status == "json_semantic_equivalent":
             json_semantic_count += 1
+        elif status == "text_line_endings_equivalent":
+            line_endings_count += 1
         else:
             diverged_count += 1
 
     extra_files = [p for p in target_map if p not in CANONICAL_FILES and p != ".sync-state.json"]
-    verified_files = byte_identical_count + json_semantic_count
+    verified_files = byte_identical_count + json_semantic_count + line_endings_count
     is_synced = (
         missing_count == 0
         and diverged_count == 0
@@ -290,6 +311,7 @@ def compare_package_trees(
         "verified_files": verified_files,
         "byte_identical_files": byte_identical_count,
         "json_semantic_equivalent_files": json_semantic_count,
+        "text_line_endings_equivalent_files": line_endings_count,
         "diverged_files": diverged_count,
         "missing_files": missing_count,
         "extra_files": extra_files,

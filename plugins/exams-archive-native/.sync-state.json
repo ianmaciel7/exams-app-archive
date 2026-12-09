@@ -4,12 +4,17 @@
   "plugin_id": "plugins_6b04aaa9fd848191a24525011f76e2bb",
   "desired_version": "0.8.39",
   "last_published_release_id": null,
-  "last_published_version": "0.8.38",
-  "status": "pending-post-commit-verification",
-  "note": "Candidate 0.8.39: PR 165 passed all five CI jobs and merged. Public December retrieval fallback is verified. ChatGPT release 0.8.38 remains installed; publication and full read-back parity of 0.8.39 are pending.",
-  "verified_files": 0,
-  "byte_identical_files": 0,
+  "last_published_version": "0.8.39",
+  "status": "verified-synced",
+  "note": "ChatGPT 0.8.39 publication and read-back verified on 2026-12-09 against canonical main commit. 49 files byte-identical and 3 UTF-8 files identical after CRLF-to-LF normalization; no missing or extra paths. Private release ID intentionally redacted. Local Codex, Claude Code and Antigravity each verified 52 byte-identical files. Installed skills do not establish a native remote MCP connection.",
+  "verified_files": 52,
+  "byte_identical_files": 49,
   "json_semantic_equivalent_files": [],
-  "verified_commit": null,
-  "release_id_redacted": true
+  "verified_commit": "2464ed37cf75efe77a5f79dd3aa7aeae12c9af40",
+  "release_id_redacted": true,
+  "text_line_endings_equivalent_files": [
+    "README.md",
+    "scripts/archive_history_mcp.py",
+    "skills/mcp-first/SKILL.md"
+  ]
 }
