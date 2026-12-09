@@ -1,0 +1,89 @@
+name: Audit remaining public Exams App recovery gaps
+on:
+  push:
+    branches: ['archive/2026-12-08-final-gap-audit']
+    paths: ['.github/workflows/audit-exams-app-final-gaps.yml']
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify independent archived issue and PR lookup
+        run: |
+          mkdir -p snapshots/exams-app/2026-12-08/verification
+          python3 scripts/search_exams_app_20261208.py --verify > snapshots/exams-app/2026-12-08/verification/snapshot-search.json
+      - name: Check wiki, projects, attachment inventory and metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, subprocess, re, hashlib, urllib.parse
+          root=pathlib.Path('snapshots/exams-app/2026-12-08')
+          dest=root/'verification'; repo='ianmaciel7/exams-app'
+          def run(args): return subprocess.run(args,capture_output=True,text=True,timeout=120)
+          report={}
+          wiki=run(['git','ls-remote','https://github.com/'+repo+'.wiki.git'])
+          report['wiki']={'status':'refs_found' if wiki.returncode==0 and wiki.stdout.strip() else 'not_accessible_or_empty','ref_count':len(wiki.stdout.splitlines()) if wiki.returncode==0 else None}
+          if wiki.returncode==0 and wiki.stdout.strip():
+              # Keep wiki bytes separate and do not auto-publish unreviewed contents.
+              p=run(['git','clone','--mirror','https://github.com/'+repo+'.wiki.git','wiki.git'])
+              if p.returncode==0:
+                  b=run(['git','-C','wiki.git','bundle','create','../wiki.bundle','--all'])
+                  if b.returncode==0:
+                      report['wiki']['status']='bundle_generated'
+          q='query($endCursor:String){repository(owner:"ianmaciel7",name:"exams-app"){projectsV2(first:100,after:$endCursor){nodes{id number title url closed public owner{... on User{login} ... on Organization{login}}}pageInfo{hasNextPage endCursor}}}}'
+          pr=run(['gh','api','graphql','--paginate','--slurp','-f','query='+q])
+          report['projects']={'status':'api_unavailable'}
+          if pr.returncode==0:
+              try:
+                  pages=json.loads(pr.stdout)
+                  nodes=[p for page in pages for p in page['data']['repository']['projectsV2']['nodes']]
+                  report['projects']={'status':'linked_projects_listed','count':len(nodes),'public_projects':sum(p['public'] for p in nodes)}
+                  out=root/'github'/'projects';out.mkdir(exist_ok=True)
+                  results=[]
+                  for p in nodes:
+                      if not p['public']: continue
+                      owner=p['owner']['login'];num=str(p['number'])
+                      fields=run(['gh','project','field-list',num,'--owner',owner,'--format','json','--limit','10000'])
+                      items=run(['gh','project','item-list',num,'--owner',owner,'--format','json','--limit','10000'])
+                      # Inventory only: keep raw field values for separate credential review.
+                      results.append({'number':p['number'],'url':p['url'],'fields_read':fields.returncode==0,'items_read':items.returncode==0})
+                  (out/'public-project-access.json').write_text(json.dumps(results,indent=2)+'\n')
+              except (ValueError,KeyError,TypeError):pass
+          records=[]
+          for kind in ('issues','pull-requests'):
+              for p in (root/'github'/kind).glob('*.json'):
+                  s=p.read_text(encoding='utf-8')
+                  for url in re.findall(r'https://[^\s"<>\\\]\)]+',s):
+                      try:
+                          u=urllib.parse.urlsplit(url)
+                          if u.hostname=='github.com' and re.match(r'^/(user-attachments/assets/|[^/]+/[^/]+/(assets|files)/)',u.path) or u.hostname in ('user-images.githubusercontent.com','private-user-images.githubusercontent.com'):
+                              # Never expose signed query strings.
+                              key=urllib.parse.urlunsplit((u.scheme,u.netloc,u.path,'',''))
+                              records.append((kind,p.stem,key))
+                      except ValueError:pass
+          records=sorted(set(records))
+          (dest/'attachment-inventory.json').write_text(json.dumps([{'kind':k,'number':n,'url_without_query':u} for k,n,u in records],indent=2)+'\n')
+          report['attachments']={'references':len(records),'unique_urls':len({u for k,n,u in records}),'status':'inventoried_not_downloaded'}
+          report['local_files']='offline_not_verified'
+          report['canonical_plugin_index']='not_verified'
+          report['snapshot_search']='pass'
+          (dest/'final-gap-audit.json').write_text(json.dumps(report,indent=2)+'\n')
+          print(json.dumps(report))
+          PY
+      - name: Retain wiki bundle if accessible for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: wiki-recovery-review
+          path: wiki.bundle
+          if-no-files-found: ignore
+      - name: Save gap evidence
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add snapshots/exams-app/2026-12-08/verification/ snapshots/exams-app/2026-12-08/github/
+          git commit -m 'docs(archive): record actual project, wiki and attachment coverage'
+          git push origin HEAD:archive/2026-12-08-final-gap-audit
