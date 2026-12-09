@@ -55,6 +55,20 @@ class DomainOntologyTests(unittest.TestCase):
         cls.taxonomy = concept_packs.load_taxonomy()
         cls.records = research_index.load_records()
 
+    def test_explicit_parent_context_preserves_specific_match_and_scope(self) -> None:
+        direct = self.ontology.resolve_query("ui.layout.app-shell", scope="public")["candidates"]
+        expanded = self.ontology.with_parent_context(direct, scope="public", domain="workspace")
+        self.assertEqual(expanded[0], direct[0])
+        self.assertEqual(expanded[1]["canonical_id"], "domain.workspace")
+        self.assertEqual(expanded[1]["match_type"], "explicit-parent-context")
+        self.assertLess(expanded[1]["confidence"], direct[0]["confidence"])
+        self.assertEqual(expanded[1]["scope"], "public")
+        self.assertEqual(self.ontology.with_parent_context(expanded, scope="public"), expanded)
+        self.assertEqual(self.ontology.with_parent_context(direct, limit=1), direct)
+        self.assertEqual(self.ontology.with_parent_context(direct, domain="objetos"), direct)
+        weak = [{**direct[0], "confidence": 0.5}]
+        self.assertEqual(self.ontology.with_parent_context(weak), weak)
+
     def test_covers_all_23_domains_in_taxonomy_expansion_and_rules(self) -> None:
         self.assertEqual(list(do.REQUIRED_23_DOMAINS), EXPECTED_23_DOMAINS)
 
