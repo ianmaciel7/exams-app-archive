@@ -419,7 +419,7 @@ def recover(bare: Path, sha: str, path: str, output: Path) -> dict:
             "bytes": output.stat().st_size, "sha": sha, "path": path}
 
 
-def _find_scripts_dir() -> Path:
+def _find_scripts_dir(required_module: str = "ast_chunker") -> Path:
     """Locate the repository scripts/ directory containing core integration modules."""
     here = Path(__file__).resolve()
     env_root = os.environ.get("EXAMS_ARCHIVE_ROOT")
@@ -430,7 +430,7 @@ def _find_scripts_dir() -> Path:
         candidates.append(parent / "scripts")
     candidates.append(Path.cwd() / "scripts")
     for candidate in candidates:
-        if (candidate / "ast_chunker.py").is_file():
+        if (candidate / (required_module + ".py")).is_file():
             return candidate
     raise RuntimeError(
         "Core archive scripts directory not found. Run inside the exams-app-archive "
@@ -439,7 +439,7 @@ def _find_scripts_dir() -> Path:
 
 
 def _load_core_module(name: str):
-    scripts_dir = _find_scripts_dir()
+    scripts_dir = _find_scripts_dir(name)
     if str(scripts_dir) not in sys.path:
         sys.path.insert(0, str(scripts_dir))
     return importlib.import_module(name)
@@ -620,6 +620,13 @@ def run_secrets_check_command(
 
 
 def main() -> None:
+    if len(sys.argv)>1 and sys.argv[1] in ("content", "vectors"):
+        command=sys.argv.pop(1)
+        module=_load_core_module("content_index" if command=="content" else "archive_vectors")
+        if command=="content" and "--db" not in sys.argv:
+            sys.argv[1:1]=["--db",str(CACHE/"historical-content.sqlite")]
+        module.main()
+        return
     if len(sys.argv) > 1 and sys.argv[1] == "components":
         _load_core_module("component_catalog").main(sys.argv[2:])
         return

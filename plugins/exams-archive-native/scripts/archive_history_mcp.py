@@ -78,5 +78,97 @@ def archive_recent_status() -> dict:
     return recent.status()
 
 
+@mcp.tool(annotations=READ)
+def archive_context(query: str, repo: str | None = None, limit: int = 20) -> dict:
+    """Retrieve linked historical context from the existing context index."""
+    import sqlite3
+    from contextlib import closing
+    module=cli._load_core_module("context_linker")
+    with closing(sqlite3.connect(cli.DEFAULT_CONTEXT_DB.resolve().as_uri()+"?mode=ro",uri=True,timeout=5)) as conn:
+        conn.row_factory=sqlite3.Row
+        conn.execute("PRAGMA query_only=ON")
+        return module.query_history(conn, checked(query), repo=checked(repo,150) if repo else None, limit=max(1,min(limit,100)))
+
+@mcp.tool(annotations=READ)
+def archive_graph(entity: str, repo: str | None = None, hops: int = 2, limit: int = 50) -> dict:
+    """Retrieve historical entity relationships and temporal supersession."""
+    import sqlite3
+    from contextlib import closing
+    module=cli._load_core_module("graph_linker")
+    with closing(sqlite3.connect(cli.DEFAULT_GRAPH_DB.resolve().as_uri()+"?mode=ro",uri=True,timeout=5)) as conn:
+        conn.row_factory=sqlite3.Row
+        conn.execute("PRAGMA query_only=ON")
+        return module.query_neighborhood(conn,checked(entity),repo=checked(repo,150) if repo else None,hops=max(1,min(hops,3)),limit=max(1,min(limit,100)))
+
+@mcp.tool(annotations=READ)
+def archive_tree(repo: str, sha: str, offset: int = 0, limit: int = 100) -> dict:
+    """List files from a restored archive mirror at an exact commit."""
+    import re, subprocess
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("Invalid repository or commit")
+    if repo == "exams-app-attempt-01":
+        return cli._load_core_module("attempt_snapshot").tree(DB, repo, sha, offset, limit)
+    bare = cli.CACHE / "bundles" / (repo + ".git")
+    if not (bare / "HEAD").is_file():
+        raise ValueError("Archive mirror not restored")
+    rows = subprocess.check_output(["git", f"--git-dir={bare}", "ls-tree", "-r", "--name-only", "-z", sha]).decode("utf-8").strip("\0").split("\0")
+    offset=max(0,offset); limit=max(1,min(limit,500))
+    return {"repo":repo,"sha":sha,"total":len(rows),"paths":rows[offset:offset+limit],"next_offset":offset+limit if offset+limit<len(rows) else None}
+
+@mcp.tool(annotations=READ)
+def archive_read(repo: str, sha: str, path: str, offset: int = 0, limit: int = 12000) -> dict:
+    """Read bounded text from an exact archived Git blob, with provenance."""
+    import re, subprocess, hashlib
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("Invalid repository or commit")
+    if not path or path.startswith("/") or ".." in path.split("/") or "\\" in path or re.search(r"(^|/)(\.env[^/]*|[^/]*\.(pem|key|pfx))$",path,re.I):
+        raise ValueError("Unsafe or sensitive path")
+    policy = cli._load_core_module("content_index")
+    policy.safe_path(path)
+    if policy.is_secret_path(path): raise ValueError("Sensitive path")
+    if repo == "exams-app-attempt-01":
+        return cli._load_core_module("attempt_snapshot").read(DB, repo, sha, path, offset, limit)
+    bare=cli.CACHE / "bundles" / (repo+".git")
+    if not (bare/"HEAD").is_file(): raise ValueError("Archive mirror not restored")
+    cmd=["git",f"--git-dir={bare}"]
+    obj=sha+":"+path
+    size=int(subprocess.check_output(cmd+["cat-file","-s",obj],timeout=15))
+    if size>2000000: raise ValueError("Blob exceeds text read limit")
+    raw=subprocess.check_output(cmd+["cat-file","blob",obj],timeout=15)
+    if b"\0" in raw: raise ValueError("Binary blob")
+    content=raw.decode("utf-8",errors="strict")
+    if policy.contains_secret_content(content): raise ValueError("Sensitive content")
+    offset=max(0,offset); limit=max(1,min(limit,30000))
+    return {"repo":repo,"sha":sha,"path":path,"sha256":hashlib.sha256(raw).hexdigest(),"total_chars":len(content),"text":content[offset:offset+limit],"next_offset":offset+limit if offset+limit<len(content) else None}
+
+@mcp.tool(annotations=READ)
+def archive_content_search(query: str, repo: str = "", limit: int = 10) -> dict:
+    """Search actual historical text using the archive FTS index, not embeddings."""
+    query=checked(query)
+    repo=checked(repo,150) if repo else ""
+    if repo == "exams-app-attempt-01":
+        return {"mode":"lexical_fts5_snapshot", "result":cli._load_core_module("attempt_snapshot").search(DB,query,repo,max(1,min(limit,30)))}
+    content = cli._load_core_module("content_index")
+    with content.open_read_db(cli.CACHE / "historical-content.sqlite") as conn:
+        rows=content.search(conn,query,repo=repo or None,limit=max(1,min(limit,30)))
+    conn.close()
+    return {"mode":"lexical_fts5", "result":rows}
+
+@mcp.tool(annotations=READ)
+def archive_ast(repo: str, sha: str, path: str) -> dict:
+    """Extract structural symbols from a verified historical text blob; never execute code."""
+    record=archive_read(repo,sha,path,0,30000)
+    if record.get("next_offset") is not None:
+        raise ValueError("Source exceeds bounded AST extraction limit")
+    module=cli._load_core_module("ast_chunker")
+    chunks=module.chunk_code(record["text"],language=Path(path).suffix or "text")
+    return {"repo":repo,"sha":sha,"path":path,"sha256":record["sha256"],"extractor_version":module.EXTRACTOR_VERSION,"chunks":[c.to_dict() for c in chunks]}
+
+@mcp.tool(annotations=READ)
+def archive_semantic_search(query: str, repo: str = "", limit: int = 10) -> dict:
+    """Search local neural multilingual vectors; partial index coverage is reported explicitly."""
+    module=cli._load_core_module("archive_vectors")
+    return module.search(checked(query),repo=checked(repo,150) if repo else None,limit=max(1,min(limit,30)))
+
 if __name__ == "__main__":
     mcp.run(transport="stdio")

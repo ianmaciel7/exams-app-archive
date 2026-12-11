@@ -1,4 +1,4 @@
-# Exams Archive — pacote único multiagente (v0.8.39)
+# Exams Archive — pacote único multiagente (v0.8.41)
 
 Fonte canônica do plugin privado para **ChatGPT, Codex, Claude Code e Antigravity**: `plugins/exams-archive-native/` na branch `main` deste repositório. Nenhum backup histórico é publicado no pacote.
 
@@ -17,7 +17,7 @@ Fonte canônica do plugin privado para **ChatGPT, Codex, Claude Code e Antigravi
 - **Antigravity**: após clone do repositório canônico, `agy plugin validate plugins/exams-archive-native` e `agy plugin install ./plugins/exams-archive-native`. Para distribuição direta por URL, verificar suporte da versão do cliente a subdiretórios de repositório.
 - **ChatGPT pessoal**: release privada atualizada via Plugin Creator com arquivos da fonte canônica; sync automática GitHub → publicação depende de workspace elegível e **não está habilitada** pela existência deste repositório. Para ferramentas MCP no navegador, conecte o servidor privado via Secure MCP Tunnel e registre-o em ChatGPT Plugins; a instalação das skills não cria uma conexão MCP remota.
 
-O script `archive_query.py` é mantido em paridade com o legado por teste de hash; para pesquisa local execute `python scripts/archive_query.py sync` dentro da pasta do plugin e então prefira o MCP real. O exemplo `references/mcp.local.example.json` deve ser adaptado pelo cliente stdio; não instala o servidor automaticamente. Smoke test: `uv run --no-project --with 'mcp>=1.9,<2' python scripts/test_archive_history_mcp.py`. O SDK v2 não suporta o import FastMCP legado. Consulte `skills/mcp-first/SKILL.md` para detalhes.
+O script `archive_query.py` preserva compatibilidade com o legado e acrescenta rotas de conteúdo e vetores; para pesquisa local execute `python scripts/archive_query.py sync` dentro da pasta do plugin e então prefira o MCP real. O exemplo `references/mcp.local.example.json` deve ser adaptado pelo cliente stdio; não instala o servidor automaticamente. Smoke test: `uv run --no-project --with 'mcp>=1.9,<2' python scripts/test_archive_history_mcp.py`. O SDK v2 não suporta o import FastMCP legado. Consulte `skills/mcp-first/SKILL.md` para detalhes.
 
 O plugin histórico em `plugins/exams-archive/` foi preservado para recuperação/rollback, mas saiu do marketplace ativo. Ele não é removido automaticamente. Veja `docs/PLUGIN-SYNC.md`.
 
@@ -34,3 +34,20 @@ A skill `component-explorer` orienta árvore de arquivos, grafo, Pages, `llms.tx
 
 ## December 2026 recovery route (0.8.39)
 The legacy FTS5 index is not proof of December coverage. Prefer real MCP archive_recent_status and archive_recent_record for December issues, PRs, timeline events, workflow inventory, local ref/commit inventory, Project 6 and issue fields. Use a record number and next_offset to page text. If the GitHub CLI cannot read the archived public records, the packaged fixed-commit manifest permits a bounded HTTPS fallback for public December sources only. ZIP assets must match both the manifest size and SHA-256 before extraction. Private or authenticated archives still require authorized access. For exact Git blobs use the original Git bundle plus the incremental bundle, checking prerequisite objects and commit/path. Fall back to connected GitHub reads of the same fixed sources if MCP is not registered. Distinguish missing CI logs, local ignored files, external attachments and metadata from recovered bytes. Do not publish credentials or private queries.
+
+
+## Historical retrieval 0.8.41
+
+The read-only MCP exposes metadata, context, typed graph, exact Git tree/text,
+snapshot recovery, lexical content search, structural AST and local dense vectors.
+Attempt 01 is a checksum-verified recovered snapshot, not complete Git history.
+All query tools use existing owner-side indexes; no legacy source is executed.
+The CLI supports `archive_query.py content search QUERY --repo REPO` and
+`archive_query.py vectors search QUERY --repo REPO --hybrid`.
+Dense search requires a completed local sidecar and cached pinned multilingual
+model. Install sentence-transformers 5.7.0 in an isolated runtime, build with
+`archive_query.py vectors ingest --download-model`, then search offline.
+The historical SQLite remains authoritative for provenance and stays read-only.
+Embeddings, lexical expansion, graph edges and AST symbols are distinct evidence.
+Plugin publication, local stdio tests, tunnel discovery and direct ChatGPT calls
+are separate acceptance gates. Preserve existing OAuth and private audience.
