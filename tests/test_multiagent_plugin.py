@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Contract tests for the shared, private, four-client Exams Archive plugin (stdlib only)."""
+import argparse
 import json
+import sys
+from unittest.mock import patch, Mock
 from pathlib import Path
 import re
 import unittest
@@ -44,11 +47,41 @@ class MultiAgentPluginTests(unittest.TestCase):
     def test_fts5_script_is_preserved_identically(self):
         new=(PLUGIN / "scripts/archive_query.py").read_bytes()
         old=(LEGACY / "scripts/archive_query.py").read_bytes()
+        # The canonical CLI adds only explicit routing hooks; legacy stays byte-identical.
+        new = new.replace(b"    from archive_cli_extensions import add_commands, dispatch, COMMANDS\n", b"", 1)
+        new = new.replace(b"    add_commands(sub)\n", b"", 1)
+        new = new.replace(b"    if args.command in COMMANDS:\n        result = dispatch(args, _load_core_module)\n    elif args.command == \"sync\":", b"    if args.command == \"sync\":", 1)
         self.assertEqual(new,old,"Do not silently rewrite the historical FTS5 CLI")
         self.assertIn(b"def read_db(",new)
         self.assertIn(b"gzip_sha256",new)
         self.assertIn(b"component_catalog",new)
         self.assertTrue((PLUGIN / "skills/component-explorer/SKILL.md").is_file())
+    def test_unified_cli_routes(self):
+        sys.path.insert(0, str(PLUGIN / "scripts"))
+        self.addCleanup(sys.path.remove, str(PLUGIN / "scripts"))
+        import archive_cli_extensions as ext
+        parser = argparse.ArgumentParser()
+        ext.add_commands(parser.add_subparsers(dest="command", required=True))
+        with patch.dict(sys.modules, {"archive_recent": Mock()}):
+            recent = sys.modules["archive_recent"]
+            load_core = Mock(side_effect=AssertionError("recent must not load core or SQLite"))
+            args = parser.parse_args(["recent", "record", "issue", "--number", "362", "--offset", "5"])
+            self.assertIs(ext.dispatch(args, load_core), recent.record.return_value)
+            recent.record.assert_called_once_with("issue", 362, 5, 12000)
+            self.assertIs(ext.dispatch(parser.parse_args(["recent", "status"]), load_core), recent.status.return_value)
+        research, context, concepts = Mock(), Mock(), Mock()
+        research.audit.return_value = {"ok": True}
+        mods = {"research_index": research, "archive_context": context, "concept_packs": concepts}
+        load_core = mods.__getitem__
+        args = parser.parse_args(["research", "search", "QConcursos", "--kind", "visual", "--limit", "99"])
+        ext.dispatch(args, load_core)
+        self.assertEqual(research.search.call_args.args[1:], ("QConcursos", "visual", 50))
+        self.assertIn("record_provenance", ext.dispatch(parser.parse_args(["research", "audit"]), load_core))
+        self.assertIs(ext.dispatch(parser.parse_args(["concept", "resolve", "question"]), load_core), context.discover.return_value)
+        args = parser.parse_args(["concept", "context", "question", "options", "--snapshot", "test-revision"])
+        self.assertIs(ext.dispatch(args, load_core), context.retrieve.return_value)
+        self.assertEqual(context.retrieve.call_args.kwargs["revision"], "test-revision")
+
     def test_private_archive_remains_separate(self):
         self.assertTrue((LEGACY / "plugin.json").is_file())
         self.assertTrue((ROOT / "manifests").exists())

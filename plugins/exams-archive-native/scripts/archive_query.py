@@ -623,6 +623,7 @@ def main() -> None:
     if len(sys.argv) > 1 and sys.argv[1] == "components":
         _load_core_module("component_catalog").main(sys.argv[2:])
         return
+    from archive_cli_extensions import add_commands, dispatch, COMMANDS
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -679,9 +680,12 @@ def main() -> None:
     p_sec.add_argument("--allowlist", type=Path, default=None)
     p_sec.add_argument("--use-gitleaks", action="store_true")
 
+    add_commands(sub)
     args = parser.parse_args()
     exit_code = 0
-    if args.command == "sync":
+    if args.command in COMMANDS:
+        result = dispatch(args, _load_core_module)
+    elif args.command == "sync":
         result = sync(args.db, args.force)
     elif args.command == "recover":
         result = recover(args.git_dir, args.sha, args.path, args.output)

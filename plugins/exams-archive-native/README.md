@@ -1,8 +1,9 @@
-# Exams Archive — pacote único multiagente (v0.8.39)
+# Exams Archive — pacote único multiagente (v0.8.40)
 
 Fonte canônica do plugin privado para **ChatGPT, Codex, Claude Code e Antigravity**: `plugins/exams-archive-native/` na branch `main` deste repositório. Nenhum backup histórico é publicado no pacote.
 
 ## Conteúdo
+- `skills/archive-cli`: roteamento CLI, fallback independente do PC e carregamento seletivo de skills.
 - `skills/mcp-first`: roteamento obrigatório para ferramentas MCP reais, fallback explícito e verificação de proveniência.
 - `scripts/archive_history_mcp.py`: servidor stdio histórico read-only empacotado, com `archive_search`, `archive_stats`, `archive_images`, `archive_recent_status` e `archive_recent_record`.
 - `skills/archive-research`: GitHub conectado e localização de histórico.
@@ -17,7 +18,7 @@ Fonte canônica do plugin privado para **ChatGPT, Codex, Claude Code e Antigravi
 - **Antigravity**: após clone do repositório canônico, `agy plugin validate plugins/exams-archive-native` e `agy plugin install ./plugins/exams-archive-native`. Para distribuição direta por URL, verificar suporte da versão do cliente a subdiretórios de repositório.
 - **ChatGPT pessoal**: release privada atualizada via Plugin Creator com arquivos da fonte canônica; sync automática GitHub → publicação depende de workspace elegível e **não está habilitada** pela existência deste repositório. Para ferramentas MCP no navegador, conecte o servidor privado via Secure MCP Tunnel e registre-o em ChatGPT Plugins; a instalação das skills não cria uma conexão MCP remota.
 
-O script `archive_query.py` é mantido em paridade com o legado por teste de hash; para pesquisa local execute `python scripts/archive_query.py sync` dentro da pasta do plugin e então prefira o MCP real. O exemplo `references/mcp.local.example.json` deve ser adaptado pelo cliente stdio; não instala o servidor automaticamente. Smoke test: `uv run --no-project --with 'mcp>=1.9,<2' python scripts/test_archive_history_mcp.py`. O SDK v2 não suporta o import FastMCP legado. Consulte `skills/mcp-first/SKILL.md` para detalhes.
+O núcleo legado de `archive_query.py` é preservado por teste de regressão; a versão canônica acrescenta apenas os pontos de extensão do CLI.  para pesquisa local execute `python scripts/archive_query.py sync` dentro da pasta do plugin e então prefira o MCP real. O exemplo `references/mcp.local.example.json` deve ser adaptado pelo cliente stdio; não instala o servidor automaticamente. Smoke test: `uv run --no-project --with 'mcp>=1.9,<2' python scripts/test_archive_history_mcp.py`. O SDK v2 não suporta o import FastMCP legado. Consulte `skills/mcp-first/SKILL.md` para detalhes.
 
 O plugin histórico em `plugins/exams-archive/` foi preservado para recuperação/rollback, mas saiu do marketplace ativo. Ele não é removido automaticamente. Veja `docs/PLUGIN-SYNC.md`.
 
@@ -34,3 +35,6 @@ A skill `component-explorer` orienta árvore de arquivos, grafo, Pages, `llms.tx
 
 ## December 2026 recovery route (0.8.39)
 The legacy FTS5 index is not proof of December coverage. Prefer real MCP archive_recent_status and archive_recent_record for December issues, PRs, timeline events, workflow inventory, local ref/commit inventory, Project 6 and issue fields. Use a record number and next_offset to page text. If the GitHub CLI cannot read the archived public records, the packaged fixed-commit manifest permits a bounded HTTPS fallback for public December sources only. ZIP assets must match both the manifest size and SHA-256 before extraction. Private or authenticated archives still require authorized access. For exact Git blobs use the original Git bundle plus the incremental bundle, checking prerequisite objects and commit/path. Fall back to connected GitHub reads of the same fixed sources if MCP is not registered. Distinguish missing CI logs, local ignored files, external attachments and metadata from recovered bytes. Do not publish credentials or private queries.
+
+## Unified CLI (0.8.40)
+From the canonical checkout run `python plugins/exams-archive-native/scripts/archive_query.py --help`. New commands: `recent status`, `recent record issue --number 362`, `research search QUERY`, `research audit`, `concept resolve QUERY`, `concept context ID QUERY --snapshot SNAPSHOT`. Recent records reuse the packaged recovery module without the legacy SQLite; research/concepts require the canonical core scripts and catalogs. Components export PNG rather than returning an MCP image. Existing commands remain compatible. The CLI does not provide native remote MCP connectivity or publish private indexes.
