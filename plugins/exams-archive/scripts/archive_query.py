@@ -423,6 +423,16 @@ def _find_scripts_dir(required_module: str = "ast_chunker") -> Path:
     """Locate the repository scripts/ directory containing core integration modules."""
     here = Path(__file__).resolve()
     env_root = os.environ.get("EXAMS_ARCHIVE_ROOT")
+    if not env_root and os.name == "nt":
+        # Existing Windows agent processes may predate a user-level env update.
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+                value, _ = winreg.QueryValueEx(key, "EXAMS_ARCHIVE_ROOT")
+                if isinstance(value, str):
+                    env_root = os.path.expandvars(value)
+        except OSError:
+            pass
     candidates: list[Path] = []
     if env_root:
         candidates.append(Path(env_root) / "scripts")
