@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import os
 from pathlib import Path
+import threading
 from typing import Literal
 import uuid
 from mcp.server.fastmcp import FastMCP, Image
@@ -171,12 +172,14 @@ def archive_ast(repo: str, sha: str, path: str) -> dict:
     chunks=module.chunk_code(record["text"],language=Path(path).suffix or "text")
     return {"repo":repo,"sha":sha,"path":path,"sha256":record["sha256"],"extractor_version":module.EXTRACTOR_VERSION,"chunks":[c.to_dict() for c in chunks]}
 
-# Importing torch and loading the model can take longer than one query deadline, so a
+# Importing torch and loading the model can take longer than one call may last, so a
 # single worker process stays warm and keeps inference outside the MCP stdio process.
-WARMUP_SECONDS = 110
-QUERY_SECONDS = 60
+# Remote clients drop a request after about two minutes; one call never exceeds the budget.
+BUDGET_SECONDS = 60
+QUERY_RESERVE_SECONDS = 15
 SEMANTIC_FAILED = "Offline semantic search failed; check local model and vector index"
 _worker = None
+_worker_lock = threading.Lock()
 
 def _vector_worker():
     """Child entry point: load the model once, then answer one JSON request per line."""
@@ -198,7 +201,6 @@ def _start_worker():
     import queue
     import subprocess
     import sys
-    import threading
     env = {**os.environ, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
            "HF_HUB_DISABLE_TELEMETRY": "1"}
     process = subprocess.Popen([sys.executable, "-X", "utf8", __file__, "--vector-worker"],
@@ -216,19 +218,29 @@ def _start_worker():
 def _stop_worker():
     global _worker
     if _worker is not None:
-        _worker["process"].kill()
-        _worker = None
+        process, _worker = _worker["process"], None
+        try:
+            process.stdin.close()  # EOF also ends an interpreter behind a venv launcher
+        except OSError:
+            pass
+        process.kill()
 
 def _vector_search(request):
+    with _worker_lock:  # one request and one reply on the pipe at a time
+        return _exchange(request)
+
+def _exchange(request):
     global _worker
     import json
     import queue
+    import time
+    deadline = time.monotonic() + BUDGET_SECONDS
     if _worker is None or _worker["process"].poll() is not None:
         _worker = _start_worker()
     worker = _worker
     if not worker["ready"]:
         try:
-            line = worker["lines"].get(timeout=WARMUP_SECONDS)
+            line = worker["lines"].get(timeout=BUDGET_SECONDS - QUERY_RESERVE_SECONDS)
         except queue.Empty:
             # Keep loading: a retry reuses this worker instead of starting over.
             raise ValueError("Semantic model is still loading; retry shortly") from None
@@ -239,10 +251,10 @@ def _vector_search(request):
     try:
         worker["process"].stdin.write(json.dumps(request) + "\n")
         worker["process"].stdin.flush()
-        line = worker["lines"].get(timeout=QUERY_SECONDS)
+        line = worker["lines"].get(timeout=max(0, deadline - time.monotonic()))
     except queue.Empty:
         _stop_worker()
-        raise ValueError(f"Offline semantic search exceeded its {QUERY_SECONDS}-second deadline") from None
+        raise ValueError(f"Offline semantic search exceeded its {BUDGET_SECONDS}-second deadline") from None
     except OSError:
         line = ""
     if not line:
