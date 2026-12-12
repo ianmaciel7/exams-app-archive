@@ -92,7 +92,7 @@ class TestValidatePluginSync(unittest.TestCase):
         data = json.loads(SYNC_STATE_PATH.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / ".sync-state.json"
-            data.update(status="verified-synced", last_published_release_id=None,
+            data.update(desired_version=EXPECTED_VERSION, status="verified-synced", last_published_release_id=None,
                         release_id_redacted=False, last_published_version=EXPECTED_VERSION,
                         verified_files=len(CANONICAL_FILES))
             path.write_text(json.dumps(data), encoding="utf-8")

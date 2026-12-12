@@ -9,7 +9,7 @@ from typing import Literal
 from mcp.server.fastmcp import FastMCP, Image
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "plugins" / "exams-archive" / "scripts" / "archive_query.py"
+CLI = ROOT / "plugins" / "exams-archive-native" / "scripts" / "archive_query.py"
 mcp = FastMCP("exams-archive")
 
 
