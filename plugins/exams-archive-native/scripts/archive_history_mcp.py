@@ -100,18 +100,25 @@ def archive_graph(entity: str, repo: str | None = None, hops: int = 2, limit: in
         conn.execute("PRAGMA query_only=ON")
         return module.query_neighborhood(conn,checked(entity),repo=checked(repo,150) if repo else None,hops=max(1,min(hops,3)),limit=max(1,min(limit,100)))
 
+def _archive_git(args, timeout=15):
+    """Bound local Git reads; never inherit MCP protocol stdin or fetch remotely."""
+    import subprocess
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_NO_LAZY_FETCH": "1", "GIT_OPTIONAL_LOCKS": "0"}
+    return subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=timeout, check=True).stdout
+
+
 @mcp.tool(annotations=READ)
 def archive_tree(repo: str, sha: str, offset: int = 0, limit: int = 100) -> dict:
     """List files from a restored archive mirror at an exact commit."""
     import re, subprocess
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError("Invalid repository or commit")
-    if repo == "exams-app-attempt-01":
+    if repo == "exams-app-attempt-01" and not (cli.CACHE / "bundles" / (repo+".git") / "HEAD").is_file():
         return cli._load_core_module("attempt_snapshot").tree(DB, repo, sha, offset, limit)
     bare = cli.CACHE / "bundles" / (repo + ".git")
     if not (bare / "HEAD").is_file():
         raise ValueError("Archive mirror not restored")
-    rows = subprocess.check_output(["git", f"--git-dir={bare}", "ls-tree", "-r", "--name-only", "-z", sha]).decode("utf-8").strip("\0").split("\0")
+    rows = _archive_git(["git", f"--git-dir={bare}", "ls-tree", "-r", "--name-only", "-z", sha]).decode("utf-8").strip("\0").split("\0")
     offset=max(0,offset); limit=max(1,min(limit,500))
     return {"repo":repo,"sha":sha,"total":len(rows),"paths":rows[offset:offset+limit],"next_offset":offset+limit if offset+limit<len(rows) else None}
 
@@ -126,15 +133,15 @@ def archive_read(repo: str, sha: str, path: str, offset: int = 0, limit: int = 1
     policy = cli._load_core_module("content_index")
     policy.safe_path(path)
     if policy.is_secret_path(path): raise ValueError("Sensitive path")
-    if repo == "exams-app-attempt-01":
+    if repo == "exams-app-attempt-01" and not (cli.CACHE / "bundles" / (repo+".git") / "HEAD").is_file():
         return cli._load_core_module("attempt_snapshot").read(DB, repo, sha, path, offset, limit)
     bare=cli.CACHE / "bundles" / (repo+".git")
     if not (bare/"HEAD").is_file(): raise ValueError("Archive mirror not restored")
     cmd=["git",f"--git-dir={bare}"]
     obj=sha+":"+path
-    size=int(subprocess.check_output(cmd+["cat-file","-s",obj],timeout=15))
+    size=int(_archive_git(cmd+["cat-file","-s",obj]))
     if size>2000000: raise ValueError("Blob exceeds text read limit")
-    raw=subprocess.check_output(cmd+["cat-file","blob",obj],timeout=15)
+    raw=_archive_git(cmd+["cat-file","blob",obj])
     if b"\0" in raw: raise ValueError("Binary blob")
     content=raw.decode("utf-8",errors="strict")
     if policy.contains_secret_content(content): raise ValueError("Sensitive content")

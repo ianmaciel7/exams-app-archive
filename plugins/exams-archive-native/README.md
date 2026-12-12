@@ -51,3 +51,7 @@ The historical SQLite remains authoritative for provenance and stays read-only.
 Embeddings, lexical expansion, graph edges and AST symbols are distinct evidence.
 Plugin publication, local stdio tests, tunnel discovery and direct ChatGPT calls
 are separate acceptance gates. Preserve existing OAuth and private audience.
+
+### Local MCP and CLI parity
+
+Run `python scripts/archive_query.py mcp list` to discover the actual server tool schemas, or `python scripts/archive_query.py mcp call archive_stats --args '{}'` to invoke an advertised tool. Use the same isolated Python environment as the MCP server (MCP SDK 1.x); no cloud migration or duplicate catalog is required. For component previews set `EXAMS_ARCHIVE_ROOT` to the canonical checkout. The local neural model may require a cold-start warmup; verify vector metadata and do not report an empty context or timeout as success.

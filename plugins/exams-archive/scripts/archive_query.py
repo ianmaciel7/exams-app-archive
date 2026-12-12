@@ -419,18 +419,20 @@ def recover(bare: Path, sha: str, path: str, output: Path) -> dict:
             "bytes": output.stat().st_size, "sha": sha, "path": path}
 
 
-def _find_scripts_dir() -> Path:
+def _find_scripts_dir(required_module: str = "ast_chunker") -> Path:
     """Locate the repository scripts/ directory containing core integration modules."""
     here = Path(__file__).resolve()
     env_root = os.environ.get("EXAMS_ARCHIVE_ROOT")
     candidates: list[Path] = []
     if env_root:
         candidates.append(Path(env_root) / "scripts")
+        candidates.append(Path(env_root) / "plugins" / "exams-archive-native" / "scripts")
     for parent in here.parents:
         candidates.append(parent / "scripts")
+        candidates.append(parent / "plugins" / "exams-archive-native" / "scripts")
     candidates.append(Path.cwd() / "scripts")
     for candidate in candidates:
-        if (candidate / "ast_chunker.py").is_file():
+        if (candidate / (required_module + ".py")).is_file():
             return candidate
     raise RuntimeError(
         "Core archive scripts directory not found. Run inside the exams-app-archive "
@@ -439,7 +441,7 @@ def _find_scripts_dir() -> Path:
 
 
 def _load_core_module(name: str):
-    scripts_dir = _find_scripts_dir()
+    scripts_dir = _find_scripts_dir(name)
     if str(scripts_dir) not in sys.path:
         sys.path.insert(0, str(scripts_dir))
     return importlib.import_module(name)
@@ -619,7 +621,53 @@ def run_secrets_check_command(
     return secrets_gate.scan_target(target, allowlist=gate_allowlist, use_gitleaks=use_gitleaks)
 
 
+def run_mcp_cli(argv: list[str]) -> int:
+    """Use the actual local MCP stdio protocol; the server owns all tool schemas."""
+    import asyncio
+    from datetime import timedelta
+    parser = argparse.ArgumentParser(prog="archive_query.py mcp")
+    commands = parser.add_subparsers(dest="action", required=True)
+    commands.add_parser("list", help="List the actual MCP tools and schemas")
+    call = commands.add_parser("call", help="Invoke an advertised read-only MCP tool")
+    call.add_argument("tool")
+    call.add_argument("--args", default="{}", help="JSON object matching the tool schema")
+    call.add_argument("--timeout", type=int, default=180)
+    opts = parser.parse_args(argv)
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+    server = _find_scripts_dir("archive_history_mcp") / "archive_history_mcp.py"
+    async def invoke():
+        params = StdioServerParameters(command=sys.executable, args=["-u", str(server)],
+                                       env={**os.environ, "PYTHONUTF8": "1"})
+        timeout = max(1, min(getattr(opts, "timeout", 180), 300))
+        async with stdio_client(params) as (reader, writer):
+            async with ClientSession(reader, writer, read_timeout_seconds=timedelta(seconds=timeout)) as session:
+                await session.initialize()
+                available = (await session.list_tools()).tools
+                if opts.action == "list":
+                    return {"tools": [tool.model_dump(mode="json", by_alias=True, exclude_none=True) for tool in available]}, 0
+                if opts.tool not in {tool.name for tool in available}:
+                    raise ValueError("Tool not advertised by local MCP")
+                args = json.loads(opts.args)
+                if not isinstance(args, dict):
+                    raise ValueError("--args must be a JSON object")
+                result = await session.call_tool(opts.tool, args)
+                return result.model_dump(mode="json", by_alias=True, exclude_none=True), 2 if result.isError else 0
+    result, status = asyncio.run(invoke())
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return status
+
+
 def main() -> None:
+    if len(sys.argv) > 1 and sys.argv[1] == "mcp":
+        sys.exit(run_mcp_cli(sys.argv[2:]))
+    if len(sys.argv)>1 and sys.argv[1] in ("content", "vectors"):
+        command=sys.argv.pop(1)
+        module=_load_core_module("content_index" if command=="content" else "archive_vectors")
+        if command=="content" and "--db" not in sys.argv:
+            sys.argv[1:1]=["--db",str(CACHE/"historical-content.sqlite")]
+        module.main()
+        return
     if len(sys.argv) > 1 and sys.argv[1] == "components":
         _load_core_module("component_catalog").main(sys.argv[2:])
         return
@@ -627,6 +675,7 @@ def main() -> None:
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("components", help="Reviewed component previews, capture and screenshot catalog")
+    sub.add_parser("mcp", help="List or call the actual local MCP tools")
     p = sub.add_parser("sync", help="Download and verify private release index")
     p.add_argument("--force", action="store_true")
     p = sub.add_parser("search")
