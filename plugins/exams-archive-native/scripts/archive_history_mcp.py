@@ -208,7 +208,7 @@ def archive_image(repo: str, path: str, blob: str) -> Image:
     if size != row[0] or not 0 < size <= 2_000_000:
         raise ValueError("Image size mismatch or exceeds transport limit")
     raw = _archive_git(cmd + ["cat-file", "blob", blob])
-    if len(raw) != size or hashlib.sha1(f"blob {size}\\0".encode().replace(b"\\\\0", b"\\0") + raw).hexdigest() != blob:
+    if len(raw) != size or hashlib.sha1(f"blob {size}".encode() + bytes([0]) + raw).hexdigest() != blob:
         raise ValueError("Git blob integrity check failed")
     fmt = formats[extension]
     valid = ((fmt == "png" and raw.startswith(bytes.fromhex("89504e470d0a1a0a"))) or
