@@ -1,9 +1,11 @@
 ---
 name: visual-evidence-discovery
-description: Use quando pesquisar screenshots, capturas de produtos reais, SaaS pagos com exemplos publicamente acessíveis, motion, GIFs, vídeos, fluxos, estados, transições e referências visuais; priorizar descoberta gratuita legítima, fontes originais e proveniência. Também recuperar evidências para extract-taste, extração de linguagem visual, canvas interativo e crítica independente de design.
+description: Use quando pesquisar screenshots, capturas de produtos reais, SaaS pagos com exemplos publicamente acessíveis, motion, GIFs, vídeos, fluxos, estados, transições e referências visuais; priorizar descoberta gratuita legítima, fontes originais e proveniência. Também recuperar evidências para extract-taste, extração de linguagem visual, canvas interativo e crítica independente de design. Em comparações, recuperar e visualizar pixels originais e alvo é obrigatório.
 ---
 
 # Visual evidence discovery
+
+**Gate obrigatório:** em toda comparação, auditoria de UI/UX, reprodução ou avaliação de fidelidade, carregar `../visual-comparison-gate/SKILL.md` antes de buscar e aplicar seu contrato integral. Não parar na listagem de imagens. Recuperar bytes originais, decodificar, visualizar cada estado relevante e coletar código/documentação/decisões associados; visualizar também a revisão real do alvo. Se um transporte falhar, usar alternativas autorizadas previstas no gate, e relatar os bloqueios sem declarar comparação concluída. A inspeção de pixels e a comparação não são substituíveis por OCR, embeddings, descrições, mockups ou nomes de PNG.
 
 Leia `../../references/visual-evidence-discovery-2026-11-25.md` e consulte a versão canônica no Exams Archive para descobrir referências atualizadas. Priorize Pixlpin, Screenrove e The UI Index para descoberta; use documentação oficial, changelogs, vídeos de demonstração, lojas e galerias complementares. Não confunda acesso gratuito com autorização de redistribuição. Não contorne acesso pago, autenticação ou controles. Verifique preços, limites, API/MCP e licenças no momento do uso; não afirme integração instalada sem teste.
 
