@@ -174,8 +174,31 @@ def archive_ast(repo: str, sha: str, path: str) -> dict:
 @mcp.tool(annotations=READ)
 def archive_semantic_search(query: str, repo: str = "", limit: int = 10) -> dict:
     """Search local neural multilingual vectors; partial index coverage is reported explicitly."""
-    module=cli._load_core_module("archive_vectors")
-    return module.search(checked(query),repo=checked(repo,150) if repo else None,limit=max(1,min(limit,30)))
+    # Windows NumPy can hang inside the MCP stdio process while loading native extensions.
+    # Execute the existing offline CLI with independent standard streams and a hard deadline.
+    import json
+    import subprocess
+    import sys
+    query = checked(query)
+    repo = checked(repo, 150) if repo else ""
+    script = cli._find_scripts_dir("archive_vectors") / "archive_vectors.py"
+    args = [sys.executable, str(script), "search", "--limit", str(max(1, min(limit, 30)))]
+    if repo:
+        args.extend(["--repo", repo])
+    args.extend(["--", query])
+    env = {**os.environ, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
+           "HF_HUB_DISABLE_TELEMETRY": "1", "PYTHONIOENCODING": "utf-8"}
+    try:
+        result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, env=env, timeout=60, check=False)
+    except subprocess.TimeoutExpired:
+        raise ValueError("Offline semantic search exceeded its 60-second deadline") from None
+    if result.returncode != 0:
+        raise ValueError("Offline semantic search failed; check local model and vector index")
+    payload = json.loads(result.stdout.decode("utf-8"))
+    if payload.get("mode") != "dense_multilingual":
+        raise ValueError("Unexpected semantic result format")
+    return payload
 
 @mcp.tool(annotations=READ)
 def archive_image(repo: str, path: str, blob: str) -> Image:
