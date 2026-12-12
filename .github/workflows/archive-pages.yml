@@ -54,14 +54,14 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/website"
-          cp site/index.html site/style.css site/app.js site/.nojekyll site/llms.txt site/files.html site/files.js site/research.html site/research.js "$RUNNER_TEMP/website/"
+          cp site/index.html site/style.css site/app.js site/.nojekyll site/llms.txt site/files.html site/files.js site/research.html site/research.js site/live-preview-poc.html "$RUNNER_TEMP/website/"
           cp "$RUNNER_TEMP/preview-loading.html" "$RUNNER_TEMP/website/"
           cp "$RUNNER_TEMP/preview-error.html" "$RUNNER_TEMP/website/"
           cp "$RUNNER_TEMP/tsx-preview-runtime.js" "$RUNNER_TEMP/website/"
           cp "$RUNNER_TEMP/archive-tailwind.css" "$RUNNER_TEMP/website/"
           cp "$RUNNER_TEMP/catalog.json" "$RUNNER_TEMP/website/"
           python scripts/export_public_research.py "$RUNNER_TEMP/website/research.json"
-          test "$(find "$RUNNER_TEMP/website" -maxdepth 1 -type f | wc -l)" -eq 15
+          test "$(find "$RUNNER_TEMP/website" -maxdepth 1 -type f | wc -l)" -eq 16
           cp -r "$RUNNER_TEMP/blobs" "$RUNNER_TEMP/website/blobs"
           python scripts/visual_reference_index.py --export-public "$RUNNER_TEMP/website/visual"
           ! grep -RIl -E '(ghp_[[:alnum:]]{20,}|github_pat_|BEGIN [A-Z ]+PRIVATE KEY)' "$RUNNER_TEMP/website"
