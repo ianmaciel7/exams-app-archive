@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """Contract tests for the shared, private, four-client Exams Archive plugin (stdlib only)."""
+import argparse
+import ast
 import json
+import sys
+from unittest.mock import patch, Mock
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +54,61 @@ class MultiAgentPluginTests(unittest.TestCase):
         self.assertIn(b"gzip_sha256",new)
         self.assertIn(b"component_catalog",new)
         self.assertTrue((PLUGIN / "skills/component-explorer/SKILL.md").is_file())
+    def test_unified_cli_routes(self):
+        sys.path.insert(0, str(PLUGIN / "scripts"))
+        self.addCleanup(sys.path.remove, str(PLUGIN / "scripts"))
+        import archive_cli_extensions as ext
+        parser = argparse.ArgumentParser()
+        ext.add_commands(parser.add_subparsers(dest="command", required=True))
+        with patch.dict(sys.modules, {"archive_recent": Mock()}):
+            recent = sys.modules["archive_recent"]
+            load_core = Mock(side_effect=AssertionError("recent must not load core or SQLite"))
+            args = parser.parse_args(["recent", "record", "issue", "--number", "362", "--offset", "5"])
+            self.assertIs(ext.dispatch(args, load_core), recent.record.return_value)
+            recent.record.assert_called_once_with("issue", 362, 5, 12000)
+            self.assertIs(ext.dispatch(parser.parse_args(["recent", "status"]), load_core), recent.status.return_value)
+        research, context, concepts = Mock(), Mock(), Mock()
+        research.audit.return_value = {"ok": True}
+        mods = {"research_index": research, "archive_context": context, "concept_packs": concepts}
+        load_core = mods.__getitem__
+        args = parser.parse_args(["research", "search", "QConcursos", "--kind", "visual", "--limit", "99"])
+        ext.dispatch(args, load_core)
+        self.assertEqual(research.search.call_args.args[1:], ("QConcursos", "visual", 50))
+        self.assertIn("record_provenance", ext.dispatch(parser.parse_args(["research", "audit"]), load_core))
+        self.assertIs(ext.dispatch(parser.parse_args(["concept", "resolve", "question"]), load_core), context.discover.return_value)
+        args = parser.parse_args(["concept", "context", "question", "options", "--snapshot", "test-revision"])
+        self.assertIs(ext.dispatch(args, load_core), context.retrieve.return_value)
+        self.assertEqual(context.retrieve.call_args.kwargs["revision"], "test-revision")
+
+    def test_every_mcp_tool_has_a_cli_route(self):
+        def tools(path):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            return {n.name for n in tree.body if isinstance(n, ast.FunctionDef)
+                    and any(ast.unparse(d).startswith("mcp.tool") for d in n.decorator_list)}
+        core = {
+            "search": ["search"], "graph": ["graph"], "context": ["context"],
+            "images": ["images"], "stats": ["stats"],
+            "components_list": ["components", "list"],
+            "component_render": ["components", "render"],
+            "component_capture": ["components", "capture"],
+            "component_screenshots": ["components", "screenshots"],
+            "component_screenshot_image": ["components", "export"],
+            "research_search": ["research", "search"],
+            "research_audit": ["research", "audit"],
+            "resolve_concept": ["concept", "resolve"],
+            "query_concept_context": ["concept", "context"],
+        }
+        self.assertEqual(tools(ROOT / "scripts/archive_mcp.py"), set(core))
+        for route in core.values():
+            proc = subprocess.run(
+                [sys.executable, str(PLUGIN / "scripts/archive_query.py"), *route, "--help"],
+                capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, (route, proc.stderr))
+        # Historical server tools are reachable through the generic protocol route.
+        self.assertIn("archive_recent_status", tools(PLUGIN / "scripts/archive_history_mcp.py"))
+        source = (PLUGIN / "scripts/archive_query.py").read_text(encoding="utf-8")
+        self.assertIn('commands.add_parser("call"', source)
+
     def test_private_archive_remains_separate(self):
         self.assertTrue((LEGACY / "plugin.json").is_file())
         self.assertTrue((ROOT / "manifests").exists())
