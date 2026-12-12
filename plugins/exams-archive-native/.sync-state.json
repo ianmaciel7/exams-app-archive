@@ -5,7 +5,7 @@
   "desired_version": "0.8.44",
   "last_published_release_id": null,
   "last_published_version": "0.8.43",
-  "status": "source-unified-pending-publication",
+  "status": "pending-post-commit-verification",
   "note": "0.8.44 unifies the ChatGPT 0.8.43 release (visual-comparison-gate skill, mcp-first visual route, visual-evidence-discovery gate, manifest capability and keywords) with canonical main (#175 persistent semantic worker and bundled-module priority; #172 recent/research/concept CLI routes). Not yet published or installed in any client. File-equivalence lists and verified_commit below still describe the 0.8.42 readback.",
   "verified_files": 0,
   "byte_identical_files": 0,
