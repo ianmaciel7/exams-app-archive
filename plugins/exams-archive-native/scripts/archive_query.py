@@ -681,11 +681,17 @@ def main() -> None:
     if len(sys.argv) > 1 and sys.argv[1] == "components":
         _load_core_module("component_catalog").main(sys.argv[2:])
         return
+    if len(sys.argv) > 1 and sys.argv[1] in ("recent", "research", "concept"):
+        _load_core_module("archive_cli_extensions").main(sys.argv[1:], _load_core_module)
+        return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("components", help="Reviewed component previews, capture and screenshot catalog")
     sub.add_parser("mcp", help="List or call the actual local MCP tools")
+    sub.add_parser("recent", help="Pinned December snapshot and verified release records")
+    sub.add_parser("research", help="Public research catalog (canonical checkout)")
+    sub.add_parser("concept", help="Resolve and retrieve pinned public concept context")
     p = sub.add_parser("sync", help="Download and verify private release index")
     p.add_argument("--force", action="store_true")
     p = sub.add_parser("search")

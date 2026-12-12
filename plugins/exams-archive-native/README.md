@@ -1,8 +1,9 @@
-# Exams Archive — pacote único multiagente (v0.8.41)
+# Exams Archive — pacote único multiagente (v0.8.43)
 
 Fonte canônica do plugin privado para **ChatGPT, Codex, Claude Code e Antigravity**: `plugins/exams-archive-native/` na branch `main` deste repositório. Nenhum backup histórico é publicado no pacote.
 
 ## Conteúdo
+- `skills/archive-cli`: roteamento CLI, fallback independente do PC e carregamento seletivo de skills.
 - `skills/mcp-first`: roteamento obrigatório para ferramentas MCP reais, fallback explícito e verificação de proveniência.
 - `scripts/archive_history_mcp.py`: servidor stdio histórico read-only empacotado, com `archive_search`, `archive_stats`, `archive_images`, `archive_recent_status` e `archive_recent_record`.
 - `skills/archive-research`: GitHub conectado e localização de histórico.
@@ -55,3 +56,6 @@ are separate acceptance gates. Preserve existing OAuth and private audience.
 ### Local MCP and CLI parity
 
 Run `python scripts/archive_query.py mcp list` to discover the actual server tool schemas, or `python scripts/archive_query.py mcp call archive_stats --args '{}'` to invoke an advertised tool. Use the same isolated Python environment as the MCP server (MCP SDK 1.x); no cloud migration or duplicate catalog is required. For component previews set `EXAMS_ARCHIVE_ROOT` to the canonical checkout. The local neural model may require a cold-start warmup; verify vector metadata and do not report an empty context or timeout as success.
+
+## Unified CLI (0.8.43)
+From the canonical checkout run `python plugins/exams-archive-native/scripts/archive_query.py --help`. Direct commands: `recent status`, `recent record issue --number 362`, `research search QUERY`, `research audit`, `concept resolve QUERY`, `concept context ID QUERY --snapshot SNAPSHOT`. They need only the Python standard library: recent records reuse the packaged recovery module without the legacy SQLite; research and concept commands require the canonical core scripts and catalogs. Components export PNG rather than returning an MCP image. The CLI does not provide native remote MCP connectivity or publish private indexes.

@@ -35,3 +35,5 @@ The source of truth is the GitHub repository `ianmaciel7/exams-app-archive`, esp
 
 ## Visibility and extensions
 The archive repository became public on 2026-11-24; check current visibility. Do not publish private queries, results, indexes or images in branches, Actions artifacts or Pages. Prefer an authorized private MCP connection, then local CLI for sensitive content. For graph/context/AST and component previews, see the canonical CLI and `component-explorer`; these capabilities require core scripts in the repository checkout.
+
+For independent CLI execution and newer December/research/concept commands, load `../archive-cli/SKILL.md`. Do not equate the November FTS5 release with December coverage.

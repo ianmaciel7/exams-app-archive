@@ -23,3 +23,6 @@ Official references: https://developers.openai.com/plugins/deploy/connect-chatgp
 
 ## December 2026 recovery route (0.8.38)
 The legacy FTS5 index is not proof of December coverage. Prefer real MCP archive_recent_status and archive_recent_record for December issues, PRs, timeline events, workflow inventory, local ref/commit inventory, Project 6 and issue fields. Use a record number and next_offset to page text. ZIP members are checked against the release asset SHA-256. For exact Git blobs use the original Git bundle plus the incremental bundle, checking prerequisite objects and commit/path. Fall back to connected GitHub reads of the same fixed sources if MCP is not registered. Distinguish missing CI logs, local ignored files, external attachments and metadata from recovered bytes. Do not publish credentials or private queries.
+
+## CLI fallback (0.8.43)
+Load `../archive-cli/SKILL.md` for the unified CLI when requested explicitly or when the relevant MCP is unavailable. In particular `recent status` and `recent record` reuse the same December recovery implementation. Public research and concept commands reuse canonical core modules. Do not label CLI or connected GitHub results as native MCP responses.

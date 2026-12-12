@@ -2,11 +2,11 @@
   "schema": 2,
   "source_of_truth": "ianmaciel7/exams-app-archive@main:plugins/exams-archive-native/",
   "plugin_id": "plugins_6b04aaa9fd848191a24525011f76e2bb",
-  "desired_version": "0.8.42",
+  "desired_version": "0.8.43",
   "last_published_release_id": null,
   "last_published_version": "0.8.42",
   "status": "pending-post-commit-verification",
-  "note": "0.8.42 published and read back. Installed Codex, Claude Code and Antigravity packages match all 61 source files. Local stdio catalog has 13 tools; remote vector search passed through the preserved tunnel. ChatGPT session discovery still lists 12 tools, so remote archive_image invocation and complete host acceptance remain unverified. Existing sessions require reload to use updated local MCP configuration.",
+  "note": "0.8.43 adds the recent, research and concept CLI routes and the archive-cli skill; it is not published or installed in any client. File-equivalence lists and verified_commit below describe the 0.8.42 readback. Previous release note: 0.8.42 published and read back. Installed Codex, Claude Code and Antigravity packages match all 61 source files. Local stdio catalog has 13 tools; remote vector search passed through the preserved tunnel. ChatGPT session discovery still lists 12 tools, so remote archive_image invocation and complete host acceptance remain unverified. Existing sessions require reload to use updated local MCP configuration.",
   "verified_files": 0,
   "byte_identical_files": 0,
   "json_semantic_equivalent_files": [
