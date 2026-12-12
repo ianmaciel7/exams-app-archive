@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from typing import Literal
 import uuid
-from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp import FastMCP, Image
 from mcp.types import ToolAnnotations
 import archive_query as cli
 
@@ -76,6 +76,170 @@ def archive_recent_record(kind: Literal["issue", "pull_request", "timeline", "pr
 def archive_recent_status() -> dict:
     """Read December snapshot counts, explicit gaps and release inventory."""
     return recent.status()
+
+
+@mcp.tool(annotations=READ)
+def archive_context(query: str, repo: str | None = None, limit: int = 20) -> dict:
+    """Retrieve linked historical context from the existing context index."""
+    import sqlite3
+    from contextlib import closing
+    module=cli._load_core_module("context_linker")
+    with closing(sqlite3.connect(cli.DEFAULT_CONTEXT_DB.resolve().as_uri()+"?mode=ro",uri=True,timeout=5)) as conn:
+        conn.row_factory=sqlite3.Row
+        conn.execute("PRAGMA query_only=ON")
+        return module.query_history(conn, checked(query), repo=checked(repo,150) if repo else None, limit=max(1,min(limit,100)))
+
+@mcp.tool(annotations=READ)
+def archive_graph(entity: str, repo: str | None = None, hops: int = 2, limit: int = 50) -> dict:
+    """Retrieve historical entity relationships and temporal supersession."""
+    import sqlite3
+    from contextlib import closing
+    module=cli._load_core_module("graph_linker")
+    with closing(sqlite3.connect(cli.DEFAULT_GRAPH_DB.resolve().as_uri()+"?mode=ro",uri=True,timeout=5)) as conn:
+        conn.row_factory=sqlite3.Row
+        conn.execute("PRAGMA query_only=ON")
+        return module.query_neighborhood(conn,checked(entity),repo=checked(repo,150) if repo else None,hops=max(1,min(hops,3)),limit=max(1,min(limit,100)))
+
+def _archive_git(args, timeout=15):
+    """Bound local Git reads; never inherit MCP protocol stdin or fetch remotely."""
+    import subprocess
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_NO_LAZY_FETCH": "1", "GIT_OPTIONAL_LOCKS": "0"}
+    return subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=timeout, check=True).stdout
+
+
+@mcp.tool(annotations=READ)
+def archive_tree(repo: str, sha: str, offset: int = 0, limit: int = 100) -> dict:
+    """List files from a restored archive mirror at an exact commit."""
+    import re, subprocess
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("Invalid repository or commit")
+    if repo == "exams-app-attempt-01" and not (cli.CACHE / "bundles" / (repo+".git") / "HEAD").is_file():
+        return cli._load_core_module("attempt_snapshot").tree(DB, repo, sha, offset, limit)
+    bare = cli.CACHE / "bundles" / (repo + ".git")
+    if not (bare / "HEAD").is_file():
+        raise ValueError("Archive mirror not restored")
+    rows = _archive_git(["git", f"--git-dir={bare}", "ls-tree", "-r", "--name-only", "-z", sha]).decode("utf-8").strip("\0").split("\0")
+    offset=max(0,offset); limit=max(1,min(limit,500))
+    return {"repo":repo,"sha":sha,"total":len(rows),"paths":rows[offset:offset+limit],"next_offset":offset+limit if offset+limit<len(rows) else None}
+
+@mcp.tool(annotations=READ)
+def archive_read(repo: str, sha: str, path: str, offset: int = 0, limit: int = 12000) -> dict:
+    """Read bounded text from an exact archived Git blob, with provenance."""
+    import re, subprocess, hashlib
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("Invalid repository or commit")
+    if not path or path.startswith("/") or ".." in path.split("/") or "\\" in path or re.search(r"(^|/)(\.env[^/]*|[^/]*\.(pem|key|pfx))$",path,re.I):
+        raise ValueError("Unsafe or sensitive path")
+    policy = cli._load_core_module("content_index")
+    policy.safe_path(path)
+    if policy.is_secret_path(path): raise ValueError("Sensitive path")
+    if repo == "exams-app-attempt-01" and not (cli.CACHE / "bundles" / (repo+".git") / "HEAD").is_file():
+        return cli._load_core_module("attempt_snapshot").read(DB, repo, sha, path, offset, limit)
+    bare=cli.CACHE / "bundles" / (repo+".git")
+    if not (bare/"HEAD").is_file(): raise ValueError("Archive mirror not restored")
+    cmd=["git",f"--git-dir={bare}"]
+    obj=sha+":"+path
+    size=int(_archive_git(cmd+["cat-file","-s",obj]))
+    if size>2000000: raise ValueError("Blob exceeds text read limit")
+    raw=_archive_git(cmd+["cat-file","blob",obj])
+    if b"\0" in raw: raise ValueError("Binary blob")
+    content=raw.decode("utf-8",errors="strict")
+    if policy.contains_secret_content(content): raise ValueError("Sensitive content")
+    offset=max(0,offset); limit=max(1,min(limit,30000))
+    return {"repo":repo,"sha":sha,"path":path,"sha256":hashlib.sha256(raw).hexdigest(),"total_chars":len(content),"text":content[offset:offset+limit],"next_offset":offset+limit if offset+limit<len(content) else None}
+
+@mcp.tool(annotations=READ)
+def archive_content_search(query: str, repo: str = "", limit: int = 10) -> dict:
+    """Search actual historical text using the archive FTS index, not embeddings."""
+    query=checked(query)
+    repo=checked(repo,150) if repo else ""
+    if repo == "exams-app-attempt-01":
+        return {"mode":"lexical_fts5_snapshot", "result":cli._load_core_module("attempt_snapshot").search(DB,query,repo,max(1,min(limit,30)))}
+    content = cli._load_core_module("content_index")
+    with content.open_read_db(cli.CACHE / "historical-content.sqlite") as conn:
+        rows=content.search(conn,query,repo=repo or None,limit=max(1,min(limit,30)))
+    conn.close()
+    return {"mode":"lexical_fts5", "result":rows}
+
+@mcp.tool(annotations=READ)
+def archive_ast(repo: str, sha: str, path: str) -> dict:
+    """Extract structural symbols from a verified historical text blob; never execute code."""
+    record=archive_read(repo,sha,path,0,30000)
+    if record.get("next_offset") is not None:
+        raise ValueError("Source exceeds bounded AST extraction limit")
+    module=cli._load_core_module("ast_chunker")
+    chunks=module.chunk_code(record["text"],language=Path(path).suffix or "text")
+    return {"repo":repo,"sha":sha,"path":path,"sha256":record["sha256"],"extractor_version":module.EXTRACTOR_VERSION,"chunks":[c.to_dict() for c in chunks]}
+
+@mcp.tool(annotations=READ)
+def archive_semantic_search(query: str, repo: str = "", limit: int = 10) -> dict:
+    """Search local neural multilingual vectors; partial index coverage is reported explicitly."""
+    # Windows NumPy can hang inside the MCP stdio process while loading native extensions.
+    # Execute the existing offline CLI with independent standard streams and a hard deadline.
+    import json
+    import subprocess
+    import sys
+    query = checked(query)
+    repo = checked(repo, 150) if repo else ""
+    script = cli._find_scripts_dir("archive_vectors") / "archive_vectors.py"
+    args = [sys.executable, str(script), "search", "--limit", str(max(1, min(limit, 30)))]
+    if repo:
+        args.extend(["--repo", repo])
+    args.extend(["--", query])
+    env = {**os.environ, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
+           "HF_HUB_DISABLE_TELEMETRY": "1", "PYTHONIOENCODING": "utf-8"}
+    try:
+        result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, env=env, timeout=60, check=False)
+    except subprocess.TimeoutExpired:
+        raise ValueError("Offline semantic search exceeded its 60-second deadline") from None
+    if result.returncode != 0:
+        raise ValueError("Offline semantic search failed; check local model and vector index")
+    payload = json.loads(result.stdout.decode("utf-8"))
+    if payload.get("mode") != "dense_multilingual":
+        raise ValueError("Unexpected semantic result format")
+    return payload
+
+@mcp.tool(annotations=READ)
+def archive_image(repo: str, path: str, blob: str) -> Image:
+    """Return a verified historical raster image by indexed repository, path and Git blob SHA, including deleted paths."""
+    import re
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", blob):
+        raise ValueError("Invalid repository or blob SHA")
+    if not path or len(path) > 1000 or path.startswith("/") or ".." in path.split("/") or "\\" in path:
+        raise ValueError("Unsafe path")
+    policy = cli._load_core_module("content_index")
+    policy.safe_path(path)
+    if policy.is_secret_path(path):
+        raise ValueError("Sensitive path")
+    extension = Path(path).suffix.lower()
+    formats = {".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".webp": "webp"}
+    if extension not in formats:
+        raise ValueError("Unsupported raster format")
+    with cli.read_db(DB) as conn:
+        row = conn.execute(
+            "SELECT i.bytes FROM images i JOIN repositories r ON r.id=i.repo_id "
+            "WHERE r.name=? AND i.path=? AND i.blob=? LIMIT 1", (repo, path, blob)
+        ).fetchone()
+    if row is None:
+        raise ValueError("Image is not indexed for this repository and path")
+    bare = cli.CACHE / "bundles" / (repo + ".git")
+    if not (bare / "HEAD").is_file():
+        raise ValueError("Archive mirror not restored")
+    cmd = ["git", f"--git-dir={bare}"]
+    size = int(_archive_git(cmd + ["cat-file", "-s", blob]))
+    if size != row[0] or not 0 < size <= 2_000_000:
+        raise ValueError("Image size mismatch or exceeds transport limit")
+    raw = _archive_git(cmd + ["cat-file", "blob", blob])
+    if len(raw) != size or hashlib.sha1(f"blob {size}".encode() + bytes([0]) + raw).hexdigest() != blob:
+        raise ValueError("Git blob integrity check failed")
+    fmt = formats[extension]
+    valid = ((fmt == "png" and raw.startswith(bytes.fromhex("89504e470d0a1a0a"))) or
+             (fmt == "jpeg" and raw.startswith(bytes.fromhex("ffd8ff"))) or
+             (fmt == "webp" and raw.startswith(b"RIFF") and raw[8:12] == b"WEBP"))
+    if not valid:
+        raise ValueError("Image signature does not match indexed extension")
+    return Image(data=raw, format=fmt)
 
 
 if __name__ == "__main__":

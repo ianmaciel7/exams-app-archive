@@ -1,9 +1,10 @@
 """Shared command routing for the packaged CLI; use the MCP's existing implementations."""
 from __future__ import annotations
 
+import argparse
+import json
 import sqlite3
 
-COMMANDS = frozenset(("recent", "research", "concept"))
 RECORD_KINDS = (
     "issue", "pull_request", "timeline", "project", "project_items", "project_fields",
     "public_project", "issue_field_definitions", "issue_field_values", "local_commits",
@@ -78,3 +79,10 @@ def dispatch(args, load_core):
                                 revision=checked(args.snapshot), product=args.product,
                                 limit=args.limit, max_bytes=args.max_bytes)
     raise ValueError("Unsupported CLI command")
+
+
+def main(argv, load_core):
+    parser = argparse.ArgumentParser(prog="archive_query.py")
+    add_commands(parser.add_subparsers(dest="command", required=True))
+    result = dispatch(parser.parse_args(argv), load_core)
+    print(json.dumps(result, ensure_ascii=False, indent=2))

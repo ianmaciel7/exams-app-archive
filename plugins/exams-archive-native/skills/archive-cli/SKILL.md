@@ -16,6 +16,7 @@ Use the canonical repository checkout at a known revision, not an invented insta
 5. UI fidelity: load `ui-fidelity`, `visual-evidence-discovery` and/or `component-explorer` only as needed. `images` returns metadata, not image bytes. Recover original bytes by verified source SHA/path or export reviewed captures via `components export ID --output FILE`. For QConcursos inspect actual screenshots and question states before changing a preview; separate historical evidence from fixture, design inference and current live UI.
 6. Motion: load `ui-motion` for source, triggers, timings, reduced-motion and evidence boundaries.
 7. Public research: `research search QUERY --kind visual`, `research audit`, `concept resolve QUERY`, then `concept context ID QUERY --snapshot SNAPSHOT`. These use canonical core scripts and public catalogs, not private history. Load `shared-ux-knowledge` only for relevant cross-plugin work.
+8. Other MCP tools: `mcp list` shows the historical server's actual tools and schemas and `mcp call TOOL --args JSON` invokes one (needs MCP SDK 1.x). `content search QUERY` and `vectors search QUERY` query the local lexical and dense indexes directly. The core-server research and concept tools are the commands in item 7.
 
 Use `components --help`, `search --help`, and the nested help for exact arguments. Component render/capture require reviewed source, dependencies and Playwright; no arbitrary historical execution. Do not duplicate the specialized skill bodies here.
 

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Contract tests for the shared, private, four-client Exams Archive plugin (stdlib only)."""
 import argparse
+import ast
 import json
 import sys
 from unittest.mock import patch, Mock
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,10 +49,6 @@ class MultiAgentPluginTests(unittest.TestCase):
     def test_fts5_script_is_preserved_identically(self):
         new=(PLUGIN / "scripts/archive_query.py").read_bytes()
         old=(LEGACY / "scripts/archive_query.py").read_bytes()
-        # The canonical CLI adds only explicit routing hooks; legacy stays byte-identical.
-        new = new.replace(b"    from archive_cli_extensions import add_commands, dispatch, COMMANDS\n", b"", 1)
-        new = new.replace(b"    add_commands(sub)\n", b"", 1)
-        new = new.replace(b"    if args.command in COMMANDS:\n        result = dispatch(args, _load_core_module)\n    elif args.command == \"sync\":", b"    if args.command == \"sync\":", 1)
         self.assertEqual(new,old,"Do not silently rewrite the historical FTS5 CLI")
         self.assertIn(b"def read_db(",new)
         self.assertIn(b"gzip_sha256",new)
@@ -81,6 +79,35 @@ class MultiAgentPluginTests(unittest.TestCase):
         args = parser.parse_args(["concept", "context", "question", "options", "--snapshot", "test-revision"])
         self.assertIs(ext.dispatch(args, load_core), context.retrieve.return_value)
         self.assertEqual(context.retrieve.call_args.kwargs["revision"], "test-revision")
+
+    def test_every_mcp_tool_has_a_cli_route(self):
+        def tools(path):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            return {n.name for n in tree.body if isinstance(n, ast.FunctionDef)
+                    and any(ast.unparse(d).startswith("mcp.tool") for d in n.decorator_list)}
+        core = {
+            "search": ["search"], "graph": ["graph"], "context": ["context"],
+            "images": ["images"], "stats": ["stats"],
+            "components_list": ["components", "list"],
+            "component_render": ["components", "render"],
+            "component_capture": ["components", "capture"],
+            "component_screenshots": ["components", "screenshots"],
+            "component_screenshot_image": ["components", "export"],
+            "research_search": ["research", "search"],
+            "research_audit": ["research", "audit"],
+            "resolve_concept": ["concept", "resolve"],
+            "query_concept_context": ["concept", "context"],
+        }
+        self.assertEqual(tools(ROOT / "scripts/archive_mcp.py"), set(core))
+        for route in core.values():
+            proc = subprocess.run(
+                [sys.executable, str(PLUGIN / "scripts/archive_query.py"), *route, "--help"],
+                capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, (route, proc.stderr))
+        # Historical server tools are reachable through the generic protocol route.
+        self.assertIn("archive_recent_status", tools(PLUGIN / "scripts/archive_history_mcp.py"))
+        source = (PLUGIN / "scripts/archive_query.py").read_text(encoding="utf-8")
+        self.assertIn('commands.add_parser("call"', source)
 
     def test_private_archive_remains_separate(self):
         self.assertTrue((LEGACY / "plugin.json").is_file())
