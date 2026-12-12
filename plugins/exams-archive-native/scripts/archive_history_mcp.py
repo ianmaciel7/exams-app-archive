@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from typing import Literal
 import uuid
-from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp import FastMCP, Image
 from mcp.types import ToolAnnotations
 import archive_query as cli
 
@@ -174,8 +174,73 @@ def archive_ast(repo: str, sha: str, path: str) -> dict:
 @mcp.tool(annotations=READ)
 def archive_semantic_search(query: str, repo: str = "", limit: int = 10) -> dict:
     """Search local neural multilingual vectors; partial index coverage is reported explicitly."""
-    module=cli._load_core_module("archive_vectors")
-    return module.search(checked(query),repo=checked(repo,150) if repo else None,limit=max(1,min(limit,30)))
+    # Windows NumPy can hang inside the MCP stdio process while loading native extensions.
+    # Execute the existing offline CLI with independent standard streams and a hard deadline.
+    import json
+    import subprocess
+    import sys
+    query = checked(query)
+    repo = checked(repo, 150) if repo else ""
+    script = cli._find_scripts_dir("archive_vectors") / "archive_vectors.py"
+    args = [sys.executable, str(script), "search", "--limit", str(max(1, min(limit, 30)))]
+    if repo:
+        args.extend(["--repo", repo])
+    args.extend(["--", query])
+    env = {**os.environ, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
+           "HF_HUB_DISABLE_TELEMETRY": "1", "PYTHONIOENCODING": "utf-8"}
+    try:
+        result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, env=env, timeout=60, check=False)
+    except subprocess.TimeoutExpired:
+        raise ValueError("Offline semantic search exceeded its 60-second deadline") from None
+    if result.returncode != 0:
+        raise ValueError("Offline semantic search failed; check local model and vector index")
+    payload = json.loads(result.stdout.decode("utf-8"))
+    if payload.get("mode") != "dense_multilingual":
+        raise ValueError("Unexpected semantic result format")
+    return payload
+
+@mcp.tool(annotations=READ)
+def archive_image(repo: str, path: str, blob: str) -> Image:
+    """Return a verified historical raster image by indexed repository, path and Git blob SHA, including deleted paths."""
+    import re
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", blob):
+        raise ValueError("Invalid repository or blob SHA")
+    if not path or len(path) > 1000 or path.startswith("/") or ".." in path.split("/") or "\\" in path:
+        raise ValueError("Unsafe path")
+    policy = cli._load_core_module("content_index")
+    policy.safe_path(path)
+    if policy.is_secret_path(path):
+        raise ValueError("Sensitive path")
+    extension = Path(path).suffix.lower()
+    formats = {".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".webp": "webp"}
+    if extension not in formats:
+        raise ValueError("Unsupported raster format")
+    with cli.read_db(DB) as conn:
+        row = conn.execute(
+            "SELECT i.bytes FROM images i JOIN repositories r ON r.id=i.repo_id "
+            "WHERE r.name=? AND i.path=? AND i.blob=? LIMIT 1", (repo, path, blob)
+        ).fetchone()
+    if row is None:
+        raise ValueError("Image is not indexed for this repository and path")
+    bare = cli.CACHE / "bundles" / (repo + ".git")
+    if not (bare / "HEAD").is_file():
+        raise ValueError("Archive mirror not restored")
+    cmd = ["git", f"--git-dir={bare}"]
+    size = int(_archive_git(cmd + ["cat-file", "-s", blob]))
+    if size != row[0] or not 0 < size <= 2_000_000:
+        raise ValueError("Image size mismatch or exceeds transport limit")
+    raw = _archive_git(cmd + ["cat-file", "blob", blob])
+    if len(raw) != size or hashlib.sha1(f"blob {size}".encode() + bytes([0]) + raw).hexdigest() != blob:
+        raise ValueError("Git blob integrity check failed")
+    fmt = formats[extension]
+    valid = ((fmt == "png" and raw.startswith(bytes.fromhex("89504e470d0a1a0a"))) or
+             (fmt == "jpeg" and raw.startswith(bytes.fromhex("ffd8ff"))) or
+             (fmt == "webp" and raw.startswith(b"RIFF") and raw[8:12] == b"WEBP"))
+    if not valid:
+        raise ValueError("Image signature does not match indexed extension")
+    return Image(data=raw, format=fmt)
+
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")

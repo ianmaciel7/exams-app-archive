@@ -176,7 +176,7 @@ def search(query, source=DEFAULT_SOURCE, vectors=DEFAULT_VECTORS, *, repo=None,
         vec.execute("ATTACH DATABASE ? AS source", (Path(source).resolve().as_uri()+"?mode=ro",))
         sql = """SELECT v.chunk_id,v.dimensions,v.vector,v.content_sha256 FROM vectors v
             JOIN source.content_chunks c ON c.id=v.chunk_id AND c.blob_sha=v.blob_sha
-            WHERE EXISTS (SELECT 1 FROM source.content_occurrences o WHERE o.blob_sha=c.blob_sha"""
+            WHERE EXISTS (SELECT 1 FROM source.content_occurrences o INDEXED BY idx_content_occ_blob WHERE o.blob_sha=c.blob_sha"""
         params = []
         if repo:
             sql += " AND o.repo=?"
