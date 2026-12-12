@@ -1,4 +1,4 @@
-# Exams Archive — pacote único multiagente (v0.8.43)
+# Exams Archive — pacote único multiagente (v0.8.44)
 
 Fonte canônica do plugin privado para **ChatGPT, Codex, Claude Code e Antigravity**: `plugins/exams-archive-native/` na branch `main` deste repositório. Nenhum backup histórico é publicado no pacote.
 
@@ -9,6 +9,7 @@ Fonte canônica do plugin privado para **ChatGPT, Codex, Claude Code e Antigravi
 - `skills/archive-research`: GitHub conectado e localização de histórico.
 - `skills/archive-search` + `scripts/archive_query.py`: FTS5 autenticado no ambiente local (Python stdlib e `gh`).
 - `skills/ui-fidelity`: recuperação de protótipos, capturas e componentes originais.
+- `skills/visual-comparison-gate`: gate obrigatório de inspeção de pixels originais e do alvo em toda comparação visual.
 - `skills/ui-motion`: transições e microinterações com evidência por SHA.
 - `skills/sync-bridge`: fluxo GitHub → publicação de releases, com divergência explícita.
 
@@ -59,3 +60,6 @@ Run `python scripts/archive_query.py mcp list` to discover the actual server too
 
 ## Unified CLI (0.8.43)
 From the canonical checkout run `python plugins/exams-archive-native/scripts/archive_query.py --help`. Direct commands: `recent status`, `recent record issue --number 362`, `research search QUERY`, `research audit`, `concept resolve QUERY`, `concept context ID QUERY --snapshot SNAPSHOT`. They need only the Python standard library: recent records reuse the packaged recovery module without the legacy SQLite; research and concept commands require the canonical core scripts and catalogs. Components export PNG rather than returning an MCP image. The CLI does not provide native remote MCP connectivity or publish private indexes.
+
+## Pacote unificado (0.8.44)
+Une a release ChatGPT 0.8.43 (skill `visual-comparison-gate`, passo visual obrigatório em `mcp-first` e gate em `visual-evidence-discovery`) com o `main` canônico: worker semântico persistente e prioridade dos módulos empacotados (#175) e rotas CLI `recent`, `research` e `concept` (#172). A publicação e a instalação em cada cliente continuam etapas verificadas à parte.

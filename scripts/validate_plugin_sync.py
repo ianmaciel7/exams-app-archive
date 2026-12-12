@@ -99,6 +99,7 @@ CANONICAL_FILES: tuple[str, ...] = (
     "skills/ui-fidelity/references/visual-source-catalog.md",
     "skills/ui-motion/SKILL.md",
     "skills/ui-motion/references/motion-taxonomy.md",
+    "skills/visual-comparison-gate/SKILL.md",
     "skills/visual-evidence-discovery/SKILL.md",
     "skills/whiteboard-tools-comments/SKILL.md",
 )
