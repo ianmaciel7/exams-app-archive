@@ -433,7 +433,9 @@ def _find_scripts_dir(required_module: str = "ast_chunker") -> Path:
                     env_root = os.path.expandvars(value)
         except OSError:
             pass
-    candidates: list[Path] = []
+    # Modules bundled beside this file win: a stale EXAMS_ARCHIVE_ROOT checkout must not
+    # replace the installed server or its libraries.
+    candidates: list[Path] = [here.parent]
     if env_root:
         candidates.append(Path(env_root) / "scripts")
         candidates.append(Path(env_root) / "plugins" / "exams-archive-native" / "scripts")

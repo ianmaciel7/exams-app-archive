@@ -171,31 +171,93 @@ def archive_ast(repo: str, sha: str, path: str) -> dict:
     chunks=module.chunk_code(record["text"],language=Path(path).suffix or "text")
     return {"repo":repo,"sha":sha,"path":path,"sha256":record["sha256"],"extractor_version":module.EXTRACTOR_VERSION,"chunks":[c.to_dict() for c in chunks]}
 
+# Importing torch and loading the model can take longer than one query deadline, so a
+# single worker process stays warm and keeps inference outside the MCP stdio process.
+WARMUP_SECONDS = 110
+QUERY_SECONDS = 60
+SEMANTIC_FAILED = "Offline semantic search failed; check local model and vector index"
+_worker = None
+
+def _vector_worker():
+    """Child entry point: load the model once, then answer one JSON request per line."""
+    import json
+    import sys
+    replies, sys.stdout = sys.stdout, sys.stderr
+    vectors = cli._load_core_module("archive_vectors")
+    vectors.get_model()
+    print(json.dumps({"ready": True}), file=replies, flush=True)
+    for line in sys.stdin:
+        try:
+            reply = vectors.search(**json.loads(line))
+        except Exception as error:
+            reply = {"error": type(error).__name__}
+        print(json.dumps(reply), file=replies, flush=True)
+
+def _start_worker():
+    import atexit
+    import queue
+    import subprocess
+    import sys
+    import threading
+    env = {**os.environ, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
+           "HF_HUB_DISABLE_TELEMETRY": "1"}
+    process = subprocess.Popen([sys.executable, "-X", "utf8", __file__, "--vector-worker"],
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.DEVNULL, env=env, text=True, encoding="utf-8")
+    lines = queue.Queue()
+    def pump():
+        for line in process.stdout:
+            lines.put(line)
+        lines.put("")
+    threading.Thread(target=pump, daemon=True).start()
+    atexit.register(process.kill)
+    return {"process": process, "lines": lines, "ready": False}
+
+def _stop_worker():
+    global _worker
+    if _worker is not None:
+        _worker["process"].kill()
+        _worker = None
+
+def _vector_search(request):
+    global _worker
+    import json
+    import queue
+    if _worker is None or _worker["process"].poll() is not None:
+        _worker = _start_worker()
+    worker = _worker
+    if not worker["ready"]:
+        try:
+            line = worker["lines"].get(timeout=WARMUP_SECONDS)
+        except queue.Empty:
+            # Keep loading: a retry reuses this worker instead of starting over.
+            raise ValueError("Semantic model is still loading; retry shortly") from None
+        if not line:
+            _stop_worker()
+            raise ValueError(SEMANTIC_FAILED)
+        worker["ready"] = True
+    try:
+        worker["process"].stdin.write(json.dumps(request) + "\n")
+        worker["process"].stdin.flush()
+        line = worker["lines"].get(timeout=QUERY_SECONDS)
+    except queue.Empty:
+        _stop_worker()
+        raise ValueError(f"Offline semantic search exceeded its {QUERY_SECONDS}-second deadline") from None
+    except OSError:
+        line = ""
+    if not line:
+        _stop_worker()
+        raise ValueError(SEMANTIC_FAILED)
+    return json.loads(line)
+
 @mcp.tool(annotations=READ)
 def archive_semantic_search(query: str, repo: str = "", limit: int = 10) -> dict:
     """Search local neural multilingual vectors; partial index coverage is reported explicitly."""
-    # Windows NumPy can hang inside the MCP stdio process while loading native extensions.
-    # Execute the existing offline CLI with independent standard streams and a hard deadline.
-    import json
-    import subprocess
-    import sys
     query = checked(query)
-    repo = checked(repo, 150) if repo else ""
-    script = cli._find_scripts_dir("archive_vectors") / "archive_vectors.py"
-    args = [sys.executable, str(script), "search", "--limit", str(max(1, min(limit, 30)))]
-    if repo:
-        args.extend(["--repo", repo])
-    args.extend(["--", query])
-    env = {**os.environ, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
-           "HF_HUB_DISABLE_TELEMETRY": "1", "PYTHONIOENCODING": "utf-8"}
-    try:
-        result = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE, env=env, timeout=60, check=False)
-    except subprocess.TimeoutExpired:
-        raise ValueError("Offline semantic search exceeded its 60-second deadline") from None
-    if result.returncode != 0:
-        raise ValueError("Offline semantic search failed; check local model and vector index")
-    payload = json.loads(result.stdout.decode("utf-8"))
+    repo = checked(repo, 150) if repo else None
+    payload = _vector_search({"query": query, "repo": repo, "limit": max(1, min(limit, 30))})
+    if "error" in payload:
+        raise ValueError(SEMANTIC_FAILED)
     if payload.get("mode") != "dense_multilingual":
         raise ValueError("Unexpected semantic result format")
     return payload
@@ -243,4 +305,8 @@ def archive_image(repo: str, path: str, blob: str) -> Image:
 
 
 if __name__ == "__main__":
-    mcp.run(transport="stdio")
+    import sys
+    if "--vector-worker" in sys.argv:
+        _vector_worker()
+    else:
+        mcp.run(transport="stdio")
