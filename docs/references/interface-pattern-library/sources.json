@@ -7930,8 +7930,17 @@
       "kind": "research-reference",
       "notes": "official informative guidance",
       "recorded_on": "2026-11-27"
+    },
+    {
+      "id": "name-that-ui",
+      "title": "NameThatUI — What Is This UI Element Called?",
+      "url": "https://namethatui.com/",
+      "kind": "cross-system-catalog",
+      "notes": "Visual dictionary of web and macOS interface elements; discover names, aliases and API symbols from natural-language descriptions. Editorial discovery, not a normative standard; cross-check platform documentation and accessibility guidance.",
+      "checked_on": "2026-12-12",
+      "storage": "link-only"
     }
   ],
   "retention_policy": "Preserve original URLs, dates, source types and original provenance. Append new sources on future UI/UX research, deduplicate by normalized URL and retain superseded links with status. Never silently delete links; check reachability and licenses when reusing. No private URLs or secrets.",
-  "updated_on": "2026-11-27"
+  "updated_on": "2026-12-12"
 }
