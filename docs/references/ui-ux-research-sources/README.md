@@ -43,6 +43,8 @@ Registrar URLs originais e redirects, datas de consulta, fonte e status (verific
 
 ## Diretório das fontes
 
+- [NameThatUI](https://namethatui.com/) — cross-system-catalog; verified 2026-12-12. Visual dictionary for web and macOS interface names, aliases and API symbols; discovery, not a normative source.
+
 - [UI Patterns](https://ui-patterns.com/patterns) — pattern-library; verified. Named problem/solution patterns; start here for vocabulary.
 - [UX Patterns for Developers](https://uxpatterns.dev/) — pattern-library; verified. Specimens, comparison guides, glossary and implementation trade-offs.
 - [The UXologist](https://theuxologist.com/patterns) — pattern-library; verified. Problem-led pattern discovery.
