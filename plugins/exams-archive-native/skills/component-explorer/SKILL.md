@@ -13,6 +13,8 @@ description: Use when asked to browse historical repository trees, inspect React
 - Leia primeiro `docs/COMPONENT-EXPLORER.md`, `docs/AGENT-ACCESS.md`, `scripts/component_catalog.py`, `scripts/archive_mcp.py` e `site/files.html` conforme a tarefa. Para reproduzir um componente existente, aplique também `ui-fidelity`, `ui-motion` e as referências de código, CSS, stories e screenshots. FTS5 isolado não prova aparência nem comportamento.
 - O explorador abre árvores Git de revisões públicas e arquivos restaurados localmente. O grafo aceita JSON do grafo nativo e relações estruturais do índice. Não diga que todo o histórico, todos os componentes ou relações semânticas já estão disponíveis automaticamente no site.
 
+- Para identificar o nome de um componente ou padrão visual a partir de uma descrição, consulte [NameThatUI](https://namethatui.com/), dicionário visual de elementos web e macOS, com nomes, aliases e símbolos de API. Use como descoberta terminológica, não como norma; confirme nomenclatura e semântica na documentação oficial da plataforma e nas fontes de acessibilidade. Registro canônico: `docs/references/interface-pattern-library/sources.json` (ID `name-that-ui`).
+
 ## CLI canônica e MCP local
 
 Use a raiz de um checkout revisado do archive, não presuma que as dependências ou o servidor já estejam instalados. O script do plugin é o espelho da CLI, mas os comandos novos importam módulos em `scripts/` da raiz (ou `EXAMS_ARCHIVE_ROOT`). A documentação canônica explica como preparar dependências React/esbuild, Python Playwright e Chromium. Consulte a CLI `--help` e a implementação atual antes de chamar.
