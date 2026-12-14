@@ -2402,6 +2402,24 @@
       ],
       "classification": "Applied documentary synthesis; related dimension or subtype, not universal independent geometry or runtime validation",
       "related_catalog": "docs/references/ui-ux-research-sources/app-shell-selection-guide-2026-11-27.md"
+    },
+    {
+      "id": "sidebar-hover-revealed-chevron",
+      "family": "navigation",
+      "name": "Collapsible Sidebar Group with Hover-revealed Chevron",
+      "aliases": [
+        "Hover-revealed Disclosure Chevron",
+        "Hover-only Chevron",
+        "Reveal on Hover"
+      ],
+      "kind": "Interaction pattern / local convention",
+      "definition": "On hover-capable pointers, show only the section label at rest; reveal the disclosure chevron next to the label on header hover and hide it on pointer leave, regardless of expanded state. Clicking the header toggles the section.",
+      "guardrail": "Reveal also on keyboard focus-visible; keep an affordance on touch/no-hover; use a semantic button with aria-expanded and Enter/Space activation. Reserve icon space to prevent layout shift. Test expanded/collapsed, hover/leave, keyboard and touch.",
+      "source_ids": [
+        "fabricator-sidebar-collapsible",
+        "apg"
+      ],
+      "classification": "Local strict-hover convention; Fabricator documents a related variant that keeps the chevron visible when collapsed. Documentation checked 2026-12-14; no runtime test."
     }
   ]
 }
