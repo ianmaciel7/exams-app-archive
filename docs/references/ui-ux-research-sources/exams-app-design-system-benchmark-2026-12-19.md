@@ -18,7 +18,7 @@ As medições do Grok e Capacities descritas neste documento foram fornecidas pe
 
 | Produto | Gatilho | Delay / largura | Conteúdo | Ação |
 |---|---|---|---|---|
-| Capacities 1.74.3 | Hover/interação contextual em propriedades | Properties: 300 ms; largura não confirmada | Propriedades e informação contextual do objeto | Consultar sem abandonar o objeto |
+| Capacities 1.74.3 | Hover sobre abas; hover sobre propriedades multi-select | Delay e largura não confirmados | Preview de objeto nas abas e pequeno card de preview em propriedades multi-select, conforme Release 66; cards universais de propriedades não comprovados | Consultar o objeto sem abri-lo pela aba; inspecionar o item multi-select |
 | Notion | Hover sobre link mention | Não publicado | Ícone, fonte, título e, quando suportado, conteúdo vinculado | Abrir o link |
 | Linear | Space sobre item em visualização compatível | Não publicado | Peek de issue ou projeto | Peek temporário ou alternado |
 | Obsidian | Hover sobre link interno, conforme configuração | Não publicado | Prévia da nota | Navegar para a nota |
@@ -31,7 +31,7 @@ Fontes oficiais:
 - [Obsidian — Page preview](https://obsidian.md/help/plugins/page-preview)
 - [Arc — Help Center](https://resources.arc.net/hc/en-us)
 
-Linear oferece a referência mais clara para inspeção rápida de itens. Capacities é referência para informação contextual associada a objetos. Notion diferencia link, mention e preview. Arc Peek é uma interação por clique, não um hover card convencional.
+Linear oferece a referência mais clara para inspeção rápida de itens. Capacities documenta preview de objetos ao passar o cursor sobre abas e pequeno card de preview ao passar o cursor sobre propriedades multi-select no Release 66. Isso não comprova cards universais para todas as propriedades. Notion diferencia link, mention e preview. Arc Peek é uma interação por clique, não um hover card convencional.
 
 **Recomendação para o Exams App:** preview inicial de 250 ms como hipótese de teste, largura de 320–360 px, conteúdo compacto e ação explícita de abertura. Esses números são parâmetros propostos, não medidas dos produtos.
 
@@ -242,7 +242,7 @@ Não generalizar essas curvas para todo o Grok.
 
 ### Capacities
 
-- Properties: 300 ms ease-out.
+- Properties: transição CSS de 300 ms ease-out; não é delay de hover preview.
 - Curva: cubic-bezier(0, 0, 0.2, 1).
 - Divisores: 1 px.
 - Layout varia conforme a largura disponível.
@@ -336,7 +336,7 @@ O preview deve permitir alterar tema, tamanho, variante e estado sem sair da pá
 - Small radius: 0,3 rem.
 - GenericCard e LinkSmallCard: radius base e borda.
 - Fontes Inter e Inter var embutidas; família computada não aferida.
-- Properties: transição de 300 ms ease-out, divisores de 1 px e layout variável conforme largura.
+- Properties: transição CSS de 300 ms ease-out (não é delay de hover preview), divisores de 1 px e layout variável conforme largura.
 
 Referência complementar: [Capacities Properties Style — índice de pesquisa no Exams Archive](https://github.com/ianmaciel7/exams-app-archive/blob/a1bd44286a1fc1bdd34232cf09627f88096d53ae/docs/references/ui-ux-research-sources/capacities-properties-style-2026-12-19/INDEX.md).
 
