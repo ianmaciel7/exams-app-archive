@@ -1,0 +1,84 @@
+{
+  "surface": "Grok Bot desktop, official Academy light-theme screenshots",
+  "verificationDate": "2026-12-19",
+  "method": "Public source PNG, sRGB pixel, top-left zero-based x/y. Values are rendered pixels, not app CSS tokens. Capture version and platform not confirmed.",
+  "theme": "light",
+  "evidence": "measured pixels",
+  "sources": {
+    "permissions": {
+      "width": 900,
+      "height": 701,
+      "url": "https://media.thoughtindustries.com/thoughtindustries/image/upload/v1/course-uploads/42a39400-2a4d-4832-9f8f-d98f7eeb4b5b/qesxwnl1og93-gb-bp-img-07-57ee9ce0ae4e.png"
+    },
+    "approval": {
+      "width": 542,
+      "height": 272,
+      "url": "https://media.thoughtindustries.com/thoughtindustries/image/upload/v1/course-uploads/42a39400-2a4d-4832-9f8f-d98f7eeb4b5b/we6fypidkvog-01-meet-grok-bot-img-06-ebcce3c8e5ec.png"
+    }
+  },
+  "colors": {
+    "settingsSurface": {
+      "hex": "#FCFCFC",
+      "source": "permissions",
+      "xy": [
+        570,
+        43
+      ]
+    },
+    "settingsList": {
+      "hex": "#FFFFFF",
+      "source": "permissions",
+      "xy": [
+        560,
+        260
+      ]
+    },
+    "sidebarSelected": {
+      "hex": "#EAEAEA",
+      "source": "permissions",
+      "xy": [
+        120,
+        101
+      ],
+      "neighborhood": "17/25 equal pixels"
+    },
+    "addRuleUnderPointer": {
+      "hex": "#363636",
+      "source": "permissions",
+      "xy": [
+        794,
+        632
+      ]
+    },
+    "approvalSurface": {
+      "hex": "#FFFFFF",
+      "source": "approval",
+      "xy": [
+        300,
+        47
+      ]
+    },
+    "approvalPrimary": {
+      "hex": "#1B1B1B",
+      "source": "approval",
+      "xy": [
+        477,
+        217
+      ]
+    },
+    "approvalSecondary": {
+      "hex": "#F3F3F3",
+      "source": "approval",
+      "xy": [
+        430,
+        225
+      ],
+      "neighborhood": "area also has #F2F2F2"
+    }
+  },
+  "unknown": [
+    "native CSS/token names",
+    "dark theme values",
+    "app font and motion timing"
+  ]
+}

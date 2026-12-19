@@ -1,0 +1,95 @@
+{
+  "surface": "Grok Bot product website",
+  "source": "https://grok.com/product/bot",
+  "verificationDate": "2026-12-19",
+  "method": "Computed CSS, Chromium 1363×936 CSS px, DPR 1, signed out; sRGB hex rounded. Not native app.",
+  "theme": "light",
+  "evidence": "measured",
+  "colors": {
+    "page": "#F8F8F6",
+    "header": "#F8F8F6EB",
+    "text": "#0A0A0A",
+    "featureBodyMuted": "#0A0A0ABF",
+    "primaryActionBackground": "#0A0A0A",
+    "primaryActionForeground": "#FDFDFC",
+    "secondaryActionInsetRing": "#0A0A0A1F",
+    "featureSurface": {
+      "css": "lab(95.021 0.167727 1.12774)",
+      "hexApprox": "#F2F0EE"
+    },
+    "computedContentBorder": "#E9E9E7"
+  },
+  "typography": {
+    "fontFamily": "xVf, xVf Fallback",
+    "h1": {
+      "size": 68,
+      "lineHeight": 69.36,
+      "weight": 525,
+      "tracking": -0.68
+    },
+    "h2": {
+      "size": 34,
+      "lineHeight": 39.1,
+      "weight": 525
+    },
+    "h3": {
+      "size": 24,
+      "lineHeight": 27.6,
+      "weight": 500
+    },
+    "featureBody": {
+      "size": 14.5,
+      "lineHeight": 21.75,
+      "weight": 400
+    },
+    "pageBody": {
+      "size": 16,
+      "lineHeight": 24,
+      "weight": 400
+    },
+    "cta": {
+      "size": 14,
+      "lineHeight": 19.6,
+      "weight": 550
+    }
+  },
+  "geometry": {
+    "headerHeight": 57,
+    "containerObserved": 1136,
+    "heroColumns": 12,
+    "heroColumnGap": 24,
+    "featureColumns": [
+      556,
+      556
+    ],
+    "featureGap": 24,
+    "featureCardRadius": 28,
+    "featureCardPadding": 28,
+    "ctaHeight": 36,
+    "ctaInlinePadding": 16,
+    "ctaGap": 6,
+    "ctaRadius": "pill"
+  },
+  "motion": {
+    "ctaColors": {
+      "durationMs": 200,
+      "delayMs": 0,
+      "curve": [
+        0.4,
+        0,
+        0.2,
+        1
+      ]
+    },
+    "headerBorderColor": {
+      "durationMs": 200,
+      "delayMs": 0,
+      "curve": [
+        0.4,
+        0,
+        0.2,
+        1
+      ]
+    }
+  }
+}
