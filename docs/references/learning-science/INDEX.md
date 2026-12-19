@@ -155,7 +155,7 @@ Criar cartões para distinções, prazos, requisitos e exceções; não converte
 
 **Evidências.**
 - Kobayashi (2005), meta-análise sobre efeitos da anotação e revisão de notas: benefícios dependem de condições de tomada de nota e de revisão, não apenas da existência do registro. DOI: https://doi.org/10.1207/s15326985ep4002_4.
-- Morehead, Dunlosky & Rawson (2019), replicação direta e mini-meta-análises de estudos sobre laptop versus manuscrito: não encontrou suporte robusto para vantagem universal do manuscrito na aprendizagem imediata sem estudo posterior. URL/DOI: https://doi.org/10.1037/xap0000221.
+- Schreier et al. (2021), replicação direta e mini-meta-análises de estudos sobre laptop versus manuscrito: não encontrou suporte robusto para vantagem universal do manuscrito na aprendizagem imediata sem estudo posterior. PMID: https://pubmed.ncbi.nlm.nih.gov/33539228/.
 - Meta-análise de 2022 sobre método de anotação, 36 artigos, 39 amostras e 77 efeitos: sob condições controladas, manuscrito versus digital não apresentou efeito médio significativo (g=-0,008; IC95% -0,18 a 0,16); distrações digitais podem explicar parte de resultados anteriores. DOI: https://doi.org/10.1016/j.cedpsych.2021.102025.
 - Izci & Akkoc (2024), meta-análise de mapas conceituais com estudos publicados entre 2005 e 2017: encontrou efeito agregado favorável ao desempenho acadêmico, com heterogeneidade entre estudos. DOI: https://doi.org/10.1016/j.heliyon.2023.e23290.
 
