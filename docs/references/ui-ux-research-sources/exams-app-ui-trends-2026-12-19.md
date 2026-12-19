@@ -41,3 +41,17 @@ As fontes convergem em cinco decisões: (1) uma escala tipográfica curta, com t
 | Motion | 120–160 ms para foco/feedback, 180–220 ms para abrir/fechar painéis; reduzir/remover deslocamentos em `prefers-reduced-motion`; não atrasar a leitura. Usar easing de saída na entrada; mola só se algum estado realmente ganhar legibilidade. |
 
 **Minha escolha:** manter os componentes Base UI/shadcn como infraestrutura acessível e trocar a camada visual pelo conjunto de tokens semânticos e composições do Exams App. [Theming oficial do shadcn](https://ui.shadcn.com/docs/theming). Primeiro comparar uma tela de questão real em desktop, mobile, teclado e tema escuro. Não redesenhar fluxos nem carregar fontes proprietárias.
+
+### Contraste da proposta (calculado, não aferido na interface)
+
+| Par | Claro | Escuro |
+|---|---:|---:|
+| Verde de foco no canvas | 7.55:1 | 10.39:1 |
+| Verde de foco na sidebar | 7.16:1 | 9.52:1 |
+| Duas superfícies neutras entre si | 1.05:1 | 1.09:1 |
+
+Nenhuma das oito cores de avatar alcança 4,5:1 como texto comum sobre a sidebar clara. Rosa mede 3,13:1 nesse fundo, e vermelho de avatar 3,44:1. Vermelho funcional observado no Grok (`#CD2834`) formaria 5,14:1 no canvas claro e 3,32:1 no escuro proposto, então não deve ser reaproveitado como token único de texto de erro. Os dois fundos neutros não bastam para mostrar seleção ou limites essenciais. Use foco visível e um sinal adicional, como ícone ou texto, para resultado, sem depender só de cor. Veja [contraste de texto](https://www.w3.org/TR/WCAG22/#contrast-minimum), [contraste não textual](https://www.w3.org/TR/WCAG22/#non-text-contrast) e [uso de cor](https://www.w3.org/TR/WCAG22/#use-of-color).
+
+Antes de publicar mudanças, teste em uma questão com texto longo: repouso, seleção, acerto/erro após enviar, foco por teclado e revisão. Asserções em desktop/mobile, os dois temas e movimento reduzido. Proposta, não aprovação para alterar os artefatos ativos.
+
+Nota de proveniência: [pesquisa independente de movimento de 01/12](https://github.com/ianmaciel7/exams-app-archive/blob/d38b5aea658e17793a9e9ff8ff9be356c0e9ebab/docs/references/grok-bot/animation-engine-research-2026-12-01.md) relata hipóteses de 260 ms para piscar e 350 ms para uma transição; são pistas de terceiro, não tempos medidos aqui nem parâmetros oficiais de produção.
