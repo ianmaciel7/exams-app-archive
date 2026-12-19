@@ -1,0 +1,43 @@
+{
+  "source": "https://grok.com/news/designing-grok-bot#who-is-this",
+  "verifiedOn": "2026-12-19",
+  "method": "Eight authored SVG foreground values in the public article's avatar figure. Demo palette only, not an inventory of the installed app or of its semantic tokens.",
+  "colors": [
+    {
+      "name": "Azul",
+      "hex": "#1084FE"
+    },
+    {
+      "name": "Laranja",
+      "hex": "#FF6700"
+    },
+    {
+      "name": "Verde-água",
+      "hex": "#00BCA6"
+    },
+    {
+      "name": "Vermelho vivo",
+      "hex": "#FF263C"
+    },
+    {
+      "name": "Rosa",
+      "hex": "#FF309B"
+    },
+    {
+      "name": "Roxo",
+      "hex": "#9159FE"
+    },
+    {
+      "name": "Âmbar",
+      "hex": "#FF9800"
+    },
+    {
+      "name": "Marrom",
+      "hex": "#97683D"
+    }
+  ],
+  "contrastAgainstWhite": {
+    "#FF263C": 3.75,
+    "#FF309B": 3.42
+  }
+}

@@ -13,6 +13,8 @@ import archive_query as cli
 mcp = FastMCP("exams-archive-history")
 READ = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 DB = Path(os.environ.get("EXAMS_ARCHIVE_INDEX", str(cli.DEFAULT_DB))).expanduser().resolve()
+MAX_IMAGE_BYTES = 2_000_000
+MAX_GIF_PIXELS = 4_194_304
 
 def fingerprint():
     if not DB.is_file():
@@ -274,10 +276,38 @@ def archive_semantic_search(query: str, repo: str = "", limit: int = 10) -> dict
         raise ValueError("Unexpected semantic result format")
     return payload
 
+def _gif_first_frame_png(raw: bytes) -> bytes:
+    """Render a bounded first display frame, leaving the indexed GIF intact."""
+    from io import BytesIO
+    try:
+        from PIL import Image as PillowImage
+    except ImportError as exc:
+        raise ValueError("GIF preview requires Pillow on the archive MCP server") from exc
+
+    try:
+        with PillowImage.open(BytesIO(raw), formats=["GIF"]) as source:
+            if not 0 < source.width * source.height <= MAX_GIF_PIXELS:
+                raise ValueError("GIF canvas exceeds the preview pixel limit")
+            # Pillow applies the first frame onto its logical canvas, including
+            # subrectangle placement and transparency. Do not read later frames.
+            with source.convert("RGBA") as first:
+                output = BytesIO()
+                first.save(output, format="PNG")
+    except PillowImage.DecompressionBombError as exc:
+        raise ValueError("GIF canvas exceeds the preview pixel limit") from exc
+    except (OSError, EOFError) as exc:
+        raise ValueError("GIF first display frame could not be decoded") from exc
+    png = output.getvalue()
+    if not 0 < len(png) <= MAX_IMAGE_BYTES:
+        raise ValueError("Generated GIF preview exceeds the image transport limit")
+    return png
+
+
 @mcp.tool(annotations=READ)
 def archive_image(repo: str, path: str, blob: str) -> Image:
-    """Return a verified historical raster image by indexed repository, path and Git blob SHA, including deleted paths."""
+    """Return a verified PNG, JPEG or WebP, or the first display frame of an indexed GIF as PNG. Includes deleted paths when the archive mirror contains the original blob."""
     import re
+    from subprocess import CalledProcessError
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", blob):
         raise ValueError("Invalid repository or blob SHA")
     if not path or len(path) > 1000 or path.startswith("/") or ".." in path.split("/") or "\\" in path:
@@ -287,7 +317,7 @@ def archive_image(repo: str, path: str, blob: str) -> Image:
     if policy.is_secret_path(path):
         raise ValueError("Sensitive path")
     extension = Path(path).suffix.lower()
-    formats = {".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".webp": "webp"}
+    formats = {".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".webp": "webp", ".gif": "gif"}
     if extension not in formats:
         raise ValueError("Unsupported raster format")
     with cli.read_db(DB) as conn:
@@ -301,18 +331,29 @@ def archive_image(repo: str, path: str, blob: str) -> Image:
     if not (bare / "HEAD").is_file():
         raise ValueError("Archive mirror not restored")
     cmd = ["git", f"--git-dir={bare}"]
-    size = int(_archive_git(cmd + ["cat-file", "-s", blob]))
-    if size != row[0] or not 0 < size <= 2_000_000:
-        raise ValueError("Image size mismatch or exceeds transport limit")
-    raw = _archive_git(cmd + ["cat-file", "blob", blob])
+    try:
+        size = int(_archive_git(cmd + ["cat-file", "-s", blob]))
+    except CalledProcessError as exc:
+        raise ValueError("Indexed image blob unavailable in the restored Git mirror") from exc
+    if size != row[0]:
+        raise ValueError("Git blob size does not match indexed image")
+    if not 0 < size <= MAX_IMAGE_BYTES:
+        raise ValueError("Original image exceeds the image transport limit or is empty")
+    try:
+        raw = _archive_git(cmd + ["cat-file", "blob", blob])
+    except CalledProcessError as exc:
+        raise ValueError("Image blob could not be read from the restored Git mirror") from exc
     if len(raw) != size or hashlib.sha1(f"blob {size}".encode() + bytes([0]) + raw).hexdigest() != blob:
         raise ValueError("Git blob integrity check failed")
     fmt = formats[extension]
     valid = ((fmt == "png" and raw.startswith(bytes.fromhex("89504e470d0a1a0a"))) or
              (fmt == "jpeg" and raw.startswith(bytes.fromhex("ffd8ff"))) or
-             (fmt == "webp" and raw.startswith(b"RIFF") and raw[8:12] == b"WEBP"))
+             (fmt == "webp" and raw.startswith(b"RIFF") and raw[8:12] == b"WEBP") or
+             (fmt == "gif" and raw.startswith((b"GIF87a", b"GIF89a"))))
     if not valid:
         raise ValueError("Image signature does not match indexed extension")
+    if fmt == "gif":
+        return Image(data=_gif_first_frame_png(raw), format="png")
     return Image(data=raw, format=fmt)
 
 

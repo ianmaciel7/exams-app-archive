@@ -1,0 +1,51 @@
+{
+  "surface": "Grok Bot desktop dark screenshot, third-party public reference",
+  "sourceOwner": "Publicly posted by a user, not the vendor",
+  "sourcePage": "https://forum.cursor.com/t/grok-bot-weekly-usage-hits-100-after-bot-to-bot-reviews-the-user-asked-to-stop/170271",
+  "officialThemeReference": "https://grok.com/product/bot/changelog",
+  "officialVisualReference": "https://grok.com/news/introducing-grok-bot",
+  "verificationDate": "2026-12-19",
+  "dimensions": [
+    1606,
+    1760
+  ],
+  "method": "RGB pixels; x/y zero-based; uniform 9×9 interior samples. No user, conversation, or original screenshot included.",
+  "version": "unknown",
+  "colors": {
+    "sidebar": {
+      "hex": "#111111",
+      "xy": [
+        522,
+        880
+      ]
+    },
+    "chatCanvas": {
+      "hex": "#070707",
+      "xy": [
+        1566,
+        880
+      ]
+    },
+    "messageSurface": {
+      "hex": "#262626",
+      "xy": [
+        923,
+        176
+      ]
+    },
+    "sidebarLowerPanel": {
+      "hex": "#181818",
+      "xy": [
+        361,
+        1496
+      ]
+    },
+    "alertSurface": {
+      "hex": "#261B1C",
+      "xy": [
+        1405,
+        1496
+      ]
+    }
+  }
+}

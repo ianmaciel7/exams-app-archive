@@ -19,9 +19,18 @@ Fonte canônica do plugin privado para **ChatGPT, Codex, Claude Code e Antigravi
 - **Antigravity**: após clone do repositório canônico, `agy plugin validate plugins/exams-archive-native` e `agy plugin install ./plugins/exams-archive-native`. Para distribuição direta por URL, verificar suporte da versão do cliente a subdiretórios de repositório.
 - **ChatGPT pessoal**: release privada atualizada via Plugin Creator com arquivos da fonte canônica; sync automática GitHub → publicação depende de workspace elegível e **não está habilitada** pela existência deste repositório. Para ferramentas MCP no navegador, conecte o servidor privado via Secure MCP Tunnel e registre-o em ChatGPT Plugins; a instalação das skills não cria uma conexão MCP remota.
 
-O script `archive_query.py` preserva compatibilidade com o legado e acrescenta rotas de conteúdo e vetores; para pesquisa local execute `python scripts/archive_query.py sync` dentro da pasta do plugin e então prefira o MCP real. O exemplo `references/mcp.local.example.json` deve ser adaptado pelo cliente stdio; não instala o servidor automaticamente. Smoke test: `uv run --no-project --with 'mcp>=1.9,<2' python scripts/test_archive_history_mcp.py`. O SDK v2 não suporta o import FastMCP legado. Consulte `skills/mcp-first/SKILL.md` para detalhes.
+O script `archive_query.py` preserva compatibilidade com o legado e acrescenta rotas de conteúdo e vetores; para pesquisa local execute `python scripts/archive_query.py sync` dentro da pasta do plugin e então prefira o MCP real. O exemplo `references/mcp.local.example.json` deve ser adaptado pelo cliente stdio; não instala o servidor automaticamente. Smoke test: `uv run --no-project --with 'mcp>=1.9,<2' --with 'Pillow>=12,<14' python scripts/test_archive_history_mcp.py`. O SDK v2 não suporta o import FastMCP legado. Consulte `skills/mcp-first/SKILL.md` para detalhes.
 
 O plugin histórico em `plugins/exams-archive/` foi preservado para recuperação/rollback, mas saiu do marketplace ativo. Ele não é removido automaticamente. Veja `docs/PLUGIN-SYNC.md`.
+
+Para abrir imagens, `archive_image` valida o blob de origem e mantém PNG, JPEG
+e WebP byte a byte. GIF vira uma prévia PNG estática do primeiro quadro visível;
+o original e seus metadados continuam preservados no acervo. O servidor precisa de
+Pillow para GIF; atualize o comando do túnel e reinicie-o. A entrada e o resultado
+têm teto de 2 MB e o GIF tem teto de 4.194.304 pixels. Um resultado de
+`archive_search` confirma só o índice: o espelho Git local ainda precisa conter
+o blob. O teste de imagem isolado usa `test_archive_image_mcp.py` no mesmo
+diretório do smoke test.
 
 ## Segurança
 O repositório foi tornado público em 24/11/2026. Verifique a visibilidade antes de usar Actions; nunca escrever consultas, resultados, índices, bundles, tokens ou imagens privadas em branches/Pages públicas. Toda alteração no pacote entra por GitHub, com CI e review; publicação ChatGPT é uma etapa explícita, não webhook.

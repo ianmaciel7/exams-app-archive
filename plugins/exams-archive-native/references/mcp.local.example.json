@@ -2,7 +2,7 @@
   "mcpServers": {
     "exams-archive-history": {
       "command": "uv",
-      "args": ["run", "--no-project", "--with", "mcp>=1.9,<2", "python", "/absolute/path/to/exams-archive-native/scripts/archive_history_mcp.py"]
+      "args": ["run", "--no-project", "--with", "mcp>=1.9,<2", "--with", "Pillow>=12,<14", "python", "/absolute/path/to/exams-archive-native/scripts/archive_history_mcp.py"]
     }
   }
 }
