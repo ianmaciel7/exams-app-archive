@@ -106,6 +106,8 @@ class ArchiveImageTransport(unittest.IsolatedAsyncioTestCase):
                 conn.execute("INSERT INTO images VALUES(?,?,?,?)",
                              (1, "large.png", large_blob, len(original_large)))
 
+            conn.close()
+
             # Only scratch data is available to the server. No user index or Git configuration.
             env = {"HOME": str(home), "USERPROFILE": str(home),
                    "EXAMS_ARCHIVE_INDEX": str(db), "GIT_CONFIG_NOSYSTEM": "1",
