@@ -4,6 +4,7 @@ Verificado em 19/12/2026. **O alvo é o Grok Bot, não o Grok Chat.** O app desk
 | Arquivo | O que mostra | Fonte | Data | Tema |
 |---|---|---|---|---|
 | [design-system/bot-desktop.md](design-system/bot-desktop.md) | Componentes, estados e cores observados nas capturas oficiais do app | Academy, docs e changelog oficial | 19/12/2026 | Claro observado; escuro documentado |
+| [design-system/bot-avatar.palette.json](design-system/bot-avatar.palette.json) | Oito cores de avatares, incluindo rosa e vermelho vivo; não são cores de erro | Figura do estudo de design oficial | 19/12/2026 | Demo clara |
 | [design-system/bot-desktop.palette.json](design-system/bot-desktop.palette.json) | Paleta do app em pixels, com coordenadas e fontes | PNGs oficiais da Academy | 19/12/2026 | Claro |
 | [design-system/bot-site.md](design-system/bot-site.md) | Paleta, tipografia, layout e transições do site de produto | Site oficial medido ao vivo | 19/12/2026 | Claro |
 | [design-system/bot-site.tokens.json](design-system/bot-site.tokens.json) | Tokens medidos do site, sem misturar o app | Chromium, 1363 × 936 px | 19/12/2026 | Claro |

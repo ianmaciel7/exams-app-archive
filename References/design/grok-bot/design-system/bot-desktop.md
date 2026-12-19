@@ -14,6 +14,7 @@ Nas seis capturas claras, o app usa superfícies brancas/quase brancas, item sel
 | Add rule sob o ponteiro | `#363636` | Permissões, (794,632); não prova um token de hover isolado |
 | Cartão de aprovação | `#FFFFFF` | Aprovação, (300,47) |
 | Ação Allow | `#1B1B1B` | Aprovação, (477,217) |
+| Texto de Terminal Denied | `#CD2834` | Sidebar + menu, (476,33); valor mais frequente entre os pixels vermelhos selecionados do texto |
 | Ação Not now | `#F3F3F3` | Aprovação, (430,225); área também apresenta `#F2F2F2` |
 
 As coordenadas têm origem no canto superior esquerdo. São pixels de PNG, não tokens de CSS. Veja [paleta estruturada](bot-desktop.palette.json).
@@ -32,3 +33,5 @@ As coordenadas têm origem no canto superior esquerdo. São pixels de PNG, não 
 A documentação descreve hover do avatar para ver atividade, painel lateral fixo que abre sem sair da conversa e controle em tela cheia. O artigo público demonstra seis estados animados de avatar e foi exercitado no navegador. Nenhuma dessas fontes estabelece duração, rigidez ou amplitude de animação do app Windows. O [guia experimental](https://grok.com/guides/bot/designing-grok-bot-with-grok-bot) apresenta conceitos de macOS, não parâmetros do build atual.
 
 **Para o Exams App (inferido):** testar seleção com fundo neutro suave e cor reservada para identificar estados importantes. No painel lateral, manter o conteúdo principal visível e entrar em tela cheia só quando o usuário solicitar. Não use os tokens do [site de produto](bot-site.md) para preencher os campos ainda desconhecidos do app.
+
+Não confunda o vermelho do texto de negação com o vermelho vivo da [demonstração de avatares](bot-avatar.palette.json). O segundo identifica um personagem, não um erro. O [manual de aparência](https://docs.grok.com/grok-bot/settings-and-notifications#appearance) explica que a cor do Bot pode ser aplicada a mensagens e cards 1:1, mas não publica a tabela completa de valores.

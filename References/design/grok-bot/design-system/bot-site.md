@@ -22,3 +22,8 @@ Medição em Chromium, 19/12/2026, sem login, viewport 1363 × 936 CSS px, DPR 1
 - Não foi medido: breakpoints exatos, tema escuro do site, z-index global, parâmetros de mola, cores semânticas completas ou identidade da biblioteca de ícones.
 
 **Para o Exams App (inferido):** usar como referência a hierarquia de superfícies. Fundo quase neutro, cartões um pouco mais quentes e ações essenciais em preto. Não adquirir a fonte, nem copiar marca ou código, e não transferir a paleta para o desktop sem validação.
+
+## Acentos dos avatares na documentação oficial
+Na [figura do estudo de design](https://grok.com/news/designing-grok-bot#who-is-this), a cor de frente declarada para o personagem rosa é **`#FF309B`** e para o personagem vermelho **`#FF263C`**. A demonstração contém [oito amostras legíveis](bot-avatar.palette.json), não a lista completa da versão instalada. O vermelho do avatar também foi confirmado em pixels da capa da publicação e na imagem de compartilhamento do site do Bot.
+
+Em branco, o contraste calculado é 3.42:1 (rosa) e 3.75:1 (vermelho vivo). Para o Exams App, use como acentos de identidade; não os copie como cor de texto pequeno nem confunda com o vermelho funcional de negação.
