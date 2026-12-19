@@ -32,6 +32,15 @@ têm teto de 2 MB e o GIF tem teto de 4.194.304 pixels. Um resultado de
 o blob. O teste de imagem isolado usa `test_archive_image_mcp.py` no mesmo
 diretório do smoke test.
 
+Para listar uma árvore, `archive_tree` aceita o SHA completo ou apenas o literal
+`HEAD`. A resposta inclui o SHA completo para repetir a consulta; `archive_read`
+continua exigindo esse SHA. Os nomes de índice `notes-app@old` e
+`notes-app@old-1` até `notes-app@old-11` são aceitos por árvore, leitura e
+imagens, mas cada um precisa do próprio espelho Git restaurado com esse nome.
+Para o snapshot recuperado da Attempt 01, `HEAD` usa o HEAD indexado ou, se
+houver exatamente um, o commit recuperado; não escolhe entre vários commits.
+A pesquisa de metadados não confirma a recuperação do espelho.
+
 ## Segurança
 O repositório foi tornado público em 24/11/2026. Verifique a visibilidade antes de usar Actions; nunca escrever consultas, resultados, índices, bundles, tokens ou imagens privadas em branches/Pages públicas. Toda alteração no pacote entra por GitHub, com CI e review; publicação ChatGPT é uma etapa explícita, não webhook.
 

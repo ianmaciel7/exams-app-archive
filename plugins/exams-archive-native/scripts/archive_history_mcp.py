@@ -2,6 +2,7 @@
 from __future__ import annotations
 import hashlib
 import os
+import re
 from pathlib import Path
 import threading
 from typing import Literal
@@ -103,6 +104,22 @@ def archive_graph(entity: str, repo: str | None = None, hops: int = 2, limit: in
         conn.execute("PRAGMA query_only=ON")
         return module.query_neighborhood(conn,checked(entity),repo=checked(repo,150) if repo else None,hops=max(1,min(hops,3)),limit=max(1,min(limit,100)))
 
+# The twelve embedded Notes history bundles use these exact index names.
+# "@" is not a generic repo syntax and is never treated as a revision selector.
+_REPOSITORY = re.compile(r"(?:[A-Za-z0-9_-]{1,150}|notes-app@old(?:-(?:[1-9]|1[01]))?)")
+_COMMIT_SHA = re.compile(r"[0-9a-f]{40}")
+
+
+def _archive_mirror(repo: str) -> Path:
+    if not _REPOSITORY.fullmatch(repo):
+        raise ValueError("Invalid archive repository name")
+    root = (cli.CACHE / "bundles").resolve()
+    mirror = root / (repo + ".git")
+    if mirror.resolve() != mirror:
+        raise ValueError("Archive mirror must not redirect to another directory")
+    return mirror
+
+
 def _archive_git(args, timeout=15):
     """Bound local Git reads; never inherit MCP protocol stdin or fetch remotely."""
     import subprocess
@@ -110,36 +127,84 @@ def _archive_git(args, timeout=15):
     return subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=timeout, check=True).stdout
 
 
+def _mirror_head(mirror: Path) -> str:
+    from subprocess import CalledProcessError
+
+    try:
+        # Only this fixed revision is passed; never interpolate caller selectors.
+        value = _archive_git(["git", f"--git-dir={mirror}", "rev-parse", "--verify",
+                              "--end-of-options", "HEAD^{commit}"]).strip().decode("ascii")
+    except (CalledProcessError, UnicodeDecodeError) as exc:
+        raise ValueError("Archive mirror HEAD does not resolve to a commit") from exc
+    if not _COMMIT_SHA.fullmatch(value):
+        raise ValueError("Archive mirror HEAD did not resolve to an exact commit SHA")
+    return value
+
+
+def _snapshot_head(repo: str) -> tuple[str, str]:
+    """Find a named HEAD or the single recovered commit, never a guessed branch."""
+    from contextlib import closing
+
+    with closing(cli.read_db(DB)) as conn:
+        refs_present = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='refs'").fetchone()
+        heads = conn.execute(
+            "SELECT DISTINCT f.sha FROM refs f JOIN repositories r ON r.id=f.repo_id "
+            "WHERE r.name=? AND f.name='HEAD' LIMIT 2", (repo,)).fetchall() if refs_present else []
+        if heads:
+            if len(heads) != 1 or not _COMMIT_SHA.fullmatch(heads[0][0]):
+                raise ValueError("Indexed HEAD is ambiguous; pass an exact commit SHA")
+            return heads[0][0], "indexed_HEAD"
+        rows = conn.execute(
+            "SELECT DISTINCT p.sha FROM attempt_01_provenance p JOIN repositories r ON r.id=p.repo_id "
+            "WHERE r.name=? LIMIT 2", (repo,)).fetchall()
+    if len(rows) != 1 or not _COMMIT_SHA.fullmatch(rows[0][0]):
+        raise ValueError("Snapshot HEAD is unavailable or ambiguous; pass an exact commit SHA")
+    return rows[0][0], "single_recovered_snapshot_commit"
+
+
 @mcp.tool(annotations=READ)
 def archive_tree(repo: str, sha: str, offset: int = 0, limit: int = 100) -> dict:
-    """List files from a restored archive mirror at an exact commit."""
-    import re, subprocess
-    if not re.fullmatch(r"[a-zA-Z0-9_-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", sha):
-        raise ValueError("Invalid repository or commit")
-    if repo == "exams-app-attempt-01" and not (cli.CACHE / "bundles" / (repo+".git") / "HEAD").is_file():
-        return cli._load_core_module("attempt_snapshot").tree(DB, repo, sha, offset, limit)
-    bare = cli.CACHE / "bundles" / (repo + ".git")
+    """List files at an exact commit SHA or literal HEAD; returned sha is always exact."""
+    if sha != "HEAD" and not _COMMIT_SHA.fullmatch(sha):
+        raise ValueError("Pass an exact commit SHA or literal HEAD")
+    bare = _archive_mirror(repo)
     if not (bare / "HEAD").is_file():
+        if repo == "exams-app-attempt-01":
+            head_source = None
+            if sha == "HEAD":
+                sha, head_source = _snapshot_head(repo)
+            record = cli._load_core_module("attempt_snapshot").tree(DB, repo, sha, offset, limit)
+            return {**record, "head_source": head_source} if head_source else record
         raise ValueError("Archive mirror not restored")
-    rows = _archive_git(["git", f"--git-dir={bare}", "ls-tree", "-r", "--name-only", "-z", sha]).decode("utf-8").strip("\0").split("\0")
-    offset=max(0,offset); limit=max(1,min(limit,500))
-    return {"repo":repo,"sha":sha,"total":len(rows),"paths":rows[offset:offset+limit],"next_offset":offset+limit if offset+limit<len(rows) else None}
+    resolved_head = sha == "HEAD"
+    if resolved_head:
+        sha = _mirror_head(bare)
+    paths = _archive_git(["git", f"--git-dir={bare}", "ls-tree", "-r", "--name-only", "-z", sha])
+    rows = paths.decode("utf-8").rstrip("\0").split("\0") if paths else []
+    offset, limit = max(0, offset), max(1, min(limit, 500))
+    result = {"repo": repo, "sha": sha, "total": len(rows), "paths": rows[offset:offset + limit],
+              "next_offset": offset + limit if offset + limit < len(rows) else None}
+    if resolved_head:
+        result["head_source"] = "git_mirror_HEAD"
+    return result
+
 
 @mcp.tool(annotations=READ)
 def archive_read(repo: str, sha: str, path: str, offset: int = 0, limit: int = 12000) -> dict:
     """Read bounded text from an exact archived Git blob, with provenance."""
-    import re, subprocess, hashlib
-    if not re.fullmatch(r"[a-zA-Z0-9_-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", sha):
-        raise ValueError("Invalid repository or commit")
+    if not _COMMIT_SHA.fullmatch(sha):
+        raise ValueError("Pass an exact commit SHA")
+    bare = _archive_mirror(repo)
     if not path or path.startswith("/") or ".." in path.split("/") or "\\" in path or re.search(r"(^|/)(\.env[^/]*|[^/]*\.(pem|key|pfx))$",path,re.I):
         raise ValueError("Unsafe or sensitive path")
     policy = cli._load_core_module("content_index")
     policy.safe_path(path)
     if policy.is_secret_path(path): raise ValueError("Sensitive path")
-    if repo == "exams-app-attempt-01" and not (cli.CACHE / "bundles" / (repo+".git") / "HEAD").is_file():
-        return cli._load_core_module("attempt_snapshot").read(DB, repo, sha, path, offset, limit)
-    bare=cli.CACHE / "bundles" / (repo+".git")
-    if not (bare/"HEAD").is_file(): raise ValueError("Archive mirror not restored")
+    if not (bare / "HEAD").is_file():
+        if repo == "exams-app-attempt-01":
+            return cli._load_core_module("attempt_snapshot").read(DB, repo, sha, path, offset, limit)
+        raise ValueError("Archive mirror not restored")
     cmd=["git",f"--git-dir={bare}"]
     obj=sha+":"+path
     size=int(_archive_git(cmd+["cat-file","-s",obj]))
@@ -306,10 +371,10 @@ def _gif_first_frame_png(raw: bytes) -> bytes:
 @mcp.tool(annotations=READ)
 def archive_image(repo: str, path: str, blob: str) -> Image:
     """Return a verified PNG, JPEG or WebP, or the first display frame of an indexed GIF as PNG. Includes deleted paths when the archive mirror contains the original blob."""
-    import re
     from subprocess import CalledProcessError
-    if not re.fullmatch(r"[a-zA-Z0-9_-]+", repo) or not re.fullmatch(r"[0-9a-f]{40}", blob):
-        raise ValueError("Invalid repository or blob SHA")
+    if not _COMMIT_SHA.fullmatch(blob):
+        raise ValueError("Pass an exact image blob SHA")
+    bare = _archive_mirror(repo)
     if not path or len(path) > 1000 or path.startswith("/") or ".." in path.split("/") or "\\" in path:
         raise ValueError("Unsafe path")
     policy = cli._load_core_module("content_index")
@@ -327,7 +392,6 @@ def archive_image(repo: str, path: str, blob: str) -> Image:
         ).fetchone()
     if row is None:
         raise ValueError("Image is not indexed for this repository and path")
-    bare = cli.CACHE / "bundles" / (repo + ".git")
     if not (bare / "HEAD").is_file():
         raise ValueError("Archive mirror not restored")
     cmd = ["git", f"--git-dir={bare}"]
