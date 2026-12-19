@@ -26,6 +26,7 @@ As medições do Grok e Capacities descritas neste documento foram fornecidas pe
 
 Fontes oficiais:
 - [Capacities — Navigation](https://docs.capacities.io/reference/navigation)
+- [Capacities — Release 66](https://capacities.io/whats-new/release-66)
 - [Notion — Links and backlinks](https://www.notion.com/help/create-links-and-backlinks)
 - [Linear — Custom views / Peek preview](https://linear.app/docs/custom-views)
 - [Obsidian — Page preview](https://obsidian.md/help/plugins/page-preview)
