@@ -1,0 +1,52 @@
+{
+  "checked": "2026-12-19",
+  "grok_chat_web": {
+    "page": "https://grok.com/",
+    "source": "DOM inline sprite and <use> references",
+    "id_template": "icon-{size}-{name}",
+    "view_box_side_by_size": {
+      "xs": 14,
+      "sm": 16,
+      "md": 20,
+      "lg": 22,
+      "xl": 32
+    },
+    "sample_names": [
+      "settings-gear",
+      "plus",
+      "arrow-up",
+      "image",
+      "pencil",
+      "code-simple"
+    ],
+    "rendered_samples_css_px": {
+      "settings_gear": 22,
+      "plus": 20,
+      "arrow_up": 20,
+      "theme_options": 16,
+      "starter_actions": 18
+    },
+    "path_redistribution": "No verified reusable license or official UI icon download located."
+  },
+  "grok_bot_demo": {
+    "page": "https://grok.com/news/designing-grok-bot#what-are-they-doing",
+    "format": "inline SVG",
+    "css_width_px": 128,
+    "css_height_px": 128,
+    "view_box": [
+      -15,
+      -15,
+      259,
+      259
+    ],
+    "states": [
+      "Idle",
+      "Working",
+      "Waiting",
+      "Blocked",
+      "Thinking",
+      "Done"
+    ],
+    "public_asset_kit_confirmed": false
+  }
+}
