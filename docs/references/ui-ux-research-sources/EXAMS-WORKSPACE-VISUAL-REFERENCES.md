@@ -1,6 +1,6 @@
 # Exams App — referências cruzadas de composição do workspace
 
-Data de verificação: 2026-12-20. Escopo: como distribuir navegação, abas, campos do objeto e contexto secundário na Fatia 1. Suplemento ao [índice da pesquisa](../RESEARCH-INDEX.md): não é outro catálogo de tokens, nem decisão, especificação ou confirmação de publicação.
+Data de verificação: 2026-12-20. Escopo: como distribuir navegação, abas, campos do objeto e contexto secundário na Fatia 1. Suplemento ao [índice da pesquisa](../../RESEARCH-INDEX.md): não é outro catálogo de tokens, nem decisão, especificação ou confirmação de publicação.
 
 | Referência | Evidência primária e o que ela sustenta | Hipótese para testar, não prescrição |
 | --- | --- | --- |
