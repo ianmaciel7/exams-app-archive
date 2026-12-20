@@ -1855,6 +1855,53 @@
       "playback": "not-tested",
       "duration_seconds": null,
       "visual_review": "not-performed"
+    },
+    {
+      "id": "official-moodle-quiz-draft-vs-submit",
+      "product": "Moodle",
+      "title": "Quiz review before final submission — Moodle",
+      "kind": "image",
+      "keywords": [
+        "exam",
+        "question",
+        "quiz",
+        "review",
+        "draft",
+        "answer saved",
+        "submission",
+        "map",
+        "prova",
+        "questão"
+      ],
+      "status": "link-only",
+      "source_url": "https://docs.moodle.org/502/en/Quiz#Student_view",
+      "media_url": "https://docs.moodle.org/500/en/images_en/0/06/Summaryofattempt.png",
+      "notes": "Official MoodleDocs 5.0 documentation capture, linked only. The reviewed preview shows saved answer status and separate return-to-attempt and final submit actions. MoodleDocs 5.2 describes the flow; image not represented as 5.2 UI, measured or approved Exams behavior.",
+      "license": "external link only; no copy retained",
+      "duration_seconds": null
+    },
+    {
+      "id": "official-anki-statistics-deck-period",
+      "product": "Anki",
+      "title": "Study statistics by deck and period — Anki desktop",
+      "kind": "image",
+      "keywords": [
+        "study",
+        "deck",
+        "review",
+        "statistics",
+        "progress",
+        "calendar",
+        "escopo",
+        "período",
+        "estudo"
+      ],
+      "status": "link-only",
+      "source_url": "https://docs.ankiweb.net/manual/stats",
+      "media_url": "https://github.com/ankitects/anki-manual/blob/main/src/media/Statistics.png",
+      "notes": "Official Anki manual desktop screenshot, verified visual state; original inspected blob a5eeefe41ebb97fac31941fbaf702ab589077511. Shows deck/collection and time scope plus independent empty and historical sections. Historical screenshot; no claim of current 2026 UI. Reference for future analytics, not Fatia 1 scope.",
+      "license": "external link only; no copy retained",
+      "duration_seconds": null
     }
   ]
 }
