@@ -56,13 +56,17 @@ def archive_stats() -> dict:
 
 @mcp.tool(annotations=READ)
 def archive_images(repo: str | None = None, deleted_only: bool = False,
-                   limit: int = 20) -> dict:
-    """List historical image metadata, not image bytes."""
+                   limit: int = 20, offset: int = 0, caption: str | None = None) -> dict:
+    """List historical image metadata, not image bytes; continue with page.next_offset.
+
+    Rows carry a caption when a private description exists; caption filters by its words."""
     checksum = fingerprint()
+    query = (checked(repo, 150) if repo else None, deleted_only, max(1, min(limit, 50)),
+             max(0, offset), checked(caption) if caption else None)
     with cli.read_db(DB) as conn:
-        data = cli.list_images(conn, checked(repo, 150) if repo else None,
-                               deleted_only, max(1, min(limit, 50)))
-    return envelope(data, checksum, "image metadata only")
+        data = cli.list_images(conn, *query)
+        page = cli.image_page(conn, *query)
+    return {**envelope(data, checksum, "image metadata only"), "page": page}
 
 
 # December snapshot tools do not depend on the legacy SQLite index.
