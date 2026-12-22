@@ -63,3 +63,17 @@ From the canonical checkout run `python plugins/exams-archive-native/scripts/arc
 
 ## Pacote unificado (0.8.44)
 Une a release ChatGPT 0.8.43 (skill `visual-comparison-gate`, passo visual obrigatório em `mcp-first` e gate em `visual-evidence-discovery`) com o `main` canônico: worker semântico persistente e prioridade dos módulos empacotados (#175) e rotas CLI `recent`, `research` e `concept` (#172). A publicação e a instalação em cada cliente continuam etapas verificadas à parte.
+
+## Descrições das fotos históricas
+
+As descrições ficam num arquivo **privado**, fora do Git: `~/.cache/exams-app-archive/image-captions.json`
+(ou `EXAMS_ARCHIVE_CAPTIONS`). Este repositório é público e as imagens vêm de repositórios históricos,
+por isso as descrições não são versionadas.
+
+```bash
+python scripts/archive_query.py captions-import descricoes.json      # id (blob), repo, commit, path, description, keywords
+python scripts/archive_query.py images --caption "grafo escuro"       # procurar pela descrição
+python scripts/archive_query.py images --limit 50 --offset 50 --with-total   # próxima página e total
+```
+
+No MCP, `archive_images` aceita `offset` e `caption` e devolve `page.total` e `page.next_offset`.

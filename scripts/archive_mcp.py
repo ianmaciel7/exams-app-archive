@@ -64,11 +64,18 @@ def context(query: str, repo: str | None = None, limit: int = 20):
 
 
 @mcp.tool()
-def images(repo: str | None = None, deleted_only: bool = False, limit: int = 20):
-    """Find indexed historical image references."""
+def images(repo: str | None = None, deleted_only: bool = False, limit: int = 20,
+           offset: int = 0, caption: str | None = None, include_total: bool = False):
+    """Find indexed historical image references; page with offset, include_total adds next_offset."""
     args = ["images", "--limit", str(max(1, min(limit, 50))), *repository_arg(repo)]
     if deleted_only:
         args.append("--deleted-only")
+    if offset > 0:
+        args += ["--offset", str(offset)]
+    if caption:
+        args.append("--caption=" + checked(caption))
+    if include_total:
+        args.append("--with-total")
     return invoke(*args)
 
 

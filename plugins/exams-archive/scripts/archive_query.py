@@ -23,6 +23,8 @@ CACHE = Path.home() / ".cache" / "exams-app-archive"
 DEFAULT_DB = CACHE / "full-index.sqlite"
 DEFAULT_GRAPH_DB = CACHE / "graph-linker.sqlite"
 DEFAULT_CONTEXT_DB = CACHE / "context-linker.sqlite"
+# Private descriptions of historical images, keyed by Git blob. Never committed.
+DEFAULT_CAPTIONS = CACHE / "image-captions.json"
 COLUMNS = ("repository", "kind", "sha", "path", "summary", "blob", "bytes", "deleted")
 
 
@@ -348,20 +350,89 @@ def build_results(conn: sqlite3.Connection, query: str, repo: str | None,
     return _interleave_by_kind(buckets, kinds, limit)
 
 
-def list_images(conn: sqlite3.Connection, repo: str | None,
-                deleted_only: bool, limit: int) -> list[dict]:
-    sql = """SELECT r.name AS repository,'image' AS kind,i.commit_sha AS sha,i.path AS path,
-             i.kind AS summary,i.blob AS blob,i.bytes AS bytes,(i.kind='deleted') AS deleted
-             FROM images i JOIN repositories r ON r.id=i.repo_id WHERE 1=1"""
-    params: list = []
+def captions_path() -> Path:
+    return Path(os.environ.get("EXAMS_ARCHIVE_CAPTIONS") or DEFAULT_CAPTIONS).expanduser()
+
+
+def load_captions(path: Path | None = None) -> dict[str, dict]:
+    """Return {blob: {"description", "keywords"}}; empty when no private file exists."""
+    path = path or captions_path()
+    if not path.is_file():
+        return {}
+    records = json.loads(path.read_text(encoding="utf-8"))["records"]
+    return {r["blob"]: {"description": r["description"], "keywords": r["keywords"]} for r in records}
+
+
+def _image_filter(repo: str | None, deleted_only: bool,
+                  caption: str | None, captions: dict[str, dict]) -> tuple[str, list]:
+    where, params = " WHERE 1=1", []
     if repo:
-        sql += " AND r.name=?"
+        where += " AND r.name=?"
         params.append(repo)
     if deleted_only:
-        sql += " AND i.kind='deleted'"
-    sql += " ORDER BY i.bytes DESC LIMIT ?"
-    params.append(limit)
-    return [dict(r) for r in conn.execute(sql, params)]
+        where += " AND i.kind='deleted'"
+    if caption:
+        terms = caption.casefold().split()
+        blobs = [blob for blob, c in captions.items()
+                 if all(t in " ".join([c["description"], *c["keywords"]]).casefold() for t in terms)]
+        where += f" AND i.blob IN ({','.join('?' * len(blobs))})"
+        params.extend(blobs)
+    return where, params
+
+
+def list_images(conn: sqlite3.Connection, repo: str | None,
+                deleted_only: bool, limit: int, offset: int = 0,
+                caption: str | None = None) -> list[dict]:
+    captions = load_captions()
+    where, params = _image_filter(repo, deleted_only, caption, captions)
+    sql = """SELECT r.name AS repository,'image' AS kind,i.commit_sha AS sha,i.path AS path,
+             i.kind AS summary,i.blob AS blob,i.bytes AS bytes,(i.kind='deleted') AS deleted
+             FROM images i JOIN repositories r ON r.id=i.repo_id""" + where
+    # Total order, so consecutive pages never overlap or skip rows.
+    sql += " ORDER BY i.bytes DESC,r.name,i.path,i.commit_sha,i.blob,i.kind LIMIT ? OFFSET ?"
+    rows = [dict(r) for r in conn.execute(sql, [*params, limit, max(0, offset)])]
+    for row in rows:
+        if row["blob"] in captions:
+            row["caption"] = captions[row["blob"]]
+    return rows
+
+
+def image_page(conn: sqlite3.Connection, repo: str | None, deleted_only: bool,
+               limit: int, offset: int = 0, caption: str | None = None) -> dict:
+    """Counts for the page that list_images returns with the same arguments."""
+    where, params = _image_filter(repo, deleted_only, caption, load_captions())
+    total = conn.execute(
+        "SELECT COUNT(*) FROM images i JOIN repositories r ON r.id=i.repo_id" + where,
+        params).fetchone()[0]
+    offset = max(0, offset)
+    return {"total": total, "offset": offset, "limit": limit,
+            "next_offset": offset + limit if offset + limit < total else None}
+
+
+def import_captions(source: Path, output: Path | None = None) -> dict:
+    """Merge described images (list of id/repo/commit/path/description/keywords) into the private file."""
+    output = (output or captions_path()).resolve()
+    if any((parent / ".git").exists() for parent in output.parents):
+        raise RuntimeError("Refusing to write private captions inside a Git checkout")
+    merged = {}
+    if output.is_file():
+        merged = {r["blob"]: r for r in json.loads(output.read_text(encoding="utf-8"))["records"]}
+    items = json.loads(source.read_text(encoding="utf-8"))
+    for item in items:
+        blob = str(item.get("id", item.get("blob", ""))).removeprefix("blob:")
+        description, keywords = item.get("description"), item.get("keywords")
+        if (not re.fullmatch("[0-9a-f]{40}", blob) or not isinstance(description, str)
+                or not description.strip() or not isinstance(keywords, list)
+                or not all(isinstance(k, str) for k in keywords)):
+            raise RuntimeError(f"Invalid caption record: {blob[:40] or '(no id)'}")
+        merged[blob] = {"blob": blob, "repository": item.get("repo"), "sha": item.get("commit"),
+                        "path": item.get("path"), "description": description, "keywords": keywords}
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temp = output.with_name(output.name + ".tmp")
+    temp.write_text(json.dumps({"version": 1, "records": list(merged.values())},
+                               ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    os.replace(temp, output)
+    return {"output": str(output), "imported": len(items), "records": len(merged), "private": True}
 
 
 def export_pages(conn: sqlite3.Connection, destination: Path) -> dict:
@@ -705,6 +776,12 @@ def main() -> None:
     p.add_argument("--repo")
     p.add_argument("--deleted-only", action="store_true")
     p.add_argument("--limit", type=int, default=20)
+    p.add_argument("--offset", type=int, default=0)
+    p.add_argument("--caption", help="Keep images whose private description has all these words")
+    p.add_argument("--with-total", action="store_true", help="Print total and next_offset with rows")
+    p = sub.add_parser("captions-import", help="Add private image descriptions (never committed)")
+    p.add_argument("source", type=Path)
+    p.add_argument("--output", type=Path)
     sub.add_parser("stats")
     p = sub.add_parser("export-pages")
     p.add_argument("--output", type=Path, required=True)
@@ -786,13 +863,19 @@ def main() -> None:
         )
         if result.get("blocked"):
             exit_code = 2
+    elif args.command == "captions-import":
+        result = import_captions(args.source, args.output)
     else:
         with read_db(args.db) as conn:
             if args.command == "search":
                 result = build_results(conn, args.query, args.repo, args.kind,
                                        max(1, min(args.limit, 100)))
             elif args.command == "images":
-                result = list_images(conn, args.repo, args.deleted_only, max(1, min(args.limit, 100)))
+                query = (args.repo, args.deleted_only, max(1, min(args.limit, 100)),
+                         args.offset, args.caption)
+                result = list_images(conn, *query)
+                if args.with_total:
+                    result = {**image_page(conn, *query), "rows": result}
             elif args.command == "stats":
                 result = [dict(row) for row in conn.execute(
                     """SELECT r.name AS repository,COUNT(DISTINCT c.sha) AS commits
