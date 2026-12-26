@@ -39,3 +39,12 @@ Sanitized connector discovery and official documentation; [reference](references
 python scripts/research_index.py "skills lifecycle" --product ClickUp --kind pattern
 python scripts/research_index.py "entity-filtering guide" --product Linear --kind pattern
 ```
+
+## Complete ClickUp / Linear catalogue and documentary visuals (2026-12-26)
+
+[Reference](references/ui-ux-research-sources/clickup-linear-catalog-visuals-2026-12-26.md) combines connector discovery and static publisher media. Retrieval of metadata is not proof of live behavior; images are link-only.
+
+```bash
+python scripts/research_index.py "Unified API operators" --product ClickUp --kind pattern
+python scripts/research_index.py "Advanced filter example" --product Linear --kind visual
+```
