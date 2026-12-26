@@ -48,3 +48,7 @@ python scripts/research_index.py "entity-filtering guide" --product Linear --kin
 python scripts/research_index.py "Unified API operators" --product ClickUp --kind pattern
 python scripts/research_index.py "Advanced filter example" --product Linear --kind visual
 ```
+
+## Open Artifact research index (2026-12-26)
+
+[One line per subject](references/open-artifact-research-index-2026-12-26.md) for the notes collected for the Open Artifact project: agent tools and parity (Figma MCP tool by tool, CLI/MCP/skills/API), tasks, projects and agents at work. Prose notes only; they add no records to the FTS5 projection.
