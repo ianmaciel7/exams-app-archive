@@ -50,6 +50,8 @@ Suboperators: `field.create.create_app_object_field`, `field.create.create_app_o
 
 ## Documentary visual references (M: static pixels, D: related help)
 
+Static observations are kept separately from conceptual descriptions: their complete text is searchable in the explicit public FTS index, while general conceptual retrieval uses the image title and product rather than treating visual notes as semantic definitions. This prevents accidental cross-domain matches without dropping observations or source links.
+
 | ID | Product | Reference image | Official source page | Observed static composition |
 |---|---|---|---|---|
 | cu-task-detail | ClickUp | [Task detail: introductory screenshot](https://help.clickup.com/hc/article_attachments/41413238301335) | [Help](https://help.clickup.com/hc/en-us/articles/10552031987735-Intro-to-tasks) | Two regions: context/title, two-column properties, blocking links, description and sections; right-hand activity timeline and composer. |
