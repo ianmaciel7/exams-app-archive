@@ -70,3 +70,14 @@ Observed first hand in a Claude project on 2026-12-25: each piece of work is a t
 working, blocked (waiting on the person), review ready, done, plus a checklist of steps. This maps to Open Artifact's
 doing, waiting for you (approve), waiting for you (check), done, and subtasks. Difference: there the task is one
 conversation with one agent; in Open Artifact the task belongs to a project and any connected agent can take it.
+
+## Circle running (seen 2026-12-26)
+
+Source: the live demo of `ln-dev7/circle` (MIT), https://circle.lndev.me, and its code. Text only, no image kept.
+
+- **Toolbar**: tabs "Active / Backlog / All issues" as pills on the left; on the right "Filter", a chart button, "Display" and "Agent".
+- **Display** is one popover for everything about how the list looks: a "List | Board" segmented control, "Grouping" and "Sub-grouping" selects, "Ordering" select, a switch "Order completed by recency", a "Completed issues" select, switches "Show sub-issues" and "Show empty groups", and "Display properties" as chips that toggle (ID, Status, Assignee, Priority, Labels, Project, Due date, Created, Cycle). The chips apply to list rows and board cards alike. Code: `components/layout/headers/display-options.tsx`.
+- **List row**, left to right: priority icon, id, status icon, bold title, then on the right label chips, project chip, cycle, due date, created date, assignee avatar. Group header: tinted with the status colour, icon, name, count, "+" at the right end. Code: `components/common/issues/issue-line.tsx`, `group-issues.tsx`.
+- **Board card**: priority icon and id at the top left, status icon at the top right; title on two lines at most; label and project chips; created date at the bottom left, avatar at the bottom right. Columns are 348 px wide with the same tinted header and "+". Dragging uses react-dnd; a drop shows "Drop to update status". Code: `issue-grid.tsx`.
+- **Filter**: a menu with a search box, then the fields (Status, Status type, Assignee, Priority, Labels, Project, Cycle), each opening its values. Circle does not write this itself: it uses bazza/ui's `data-table-filter` (`issue-filter-trigger.tsx`, `issue-filter-columns.tsx`), and the applied filters show as chips in a bar that appears only when there is one.
+- **Use in Open Artifact**: the prototype's "Exibir" panel, board card, column header and searchable filter menu follow these; the real Tasks tab has List, Board and Display. Rewritten without React-specific libraries or Tailwind; Circle is credited in the repository's NOTICE.
