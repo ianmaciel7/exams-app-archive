@@ -989,13 +989,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://help.clickup.com/hc/article_attachments/41413238301335",
       "page_url": "https://help.clickup.com/hc/en-us/articles/10552031987735-Intro-to-tasks",
-      "description": "Two regions: context/title, two-column properties, blocking links, description and sections; right-hand activity timeline and composer.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "web-image-retrieval",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Two regions: context/title, two-column properties, blocking links, description and sections; right-hand activity timeline and composer.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "cu-activity-rail",
@@ -1004,13 +1005,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://help.clickup.com/hc/article_attachments/45140702198167",
       "page_url": "https://help.clickup.com/hc/en-us/articles/29723182607127-Task-activity-and-comments",
-      "description": "Contextual vertical icon rail, counters, selected Comments panel. Current documentation discusses separate panels; October 2026 merge note is ambiguous.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "web-image-retrieval",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Contextual vertical icon rail, counters, selected Comments panel. Current documentation discusses separate panels; October 2026 merge note is ambiguous.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "cu-filter-entry",
@@ -1019,13 +1021,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://help.clickup.com/hc/article_attachments/16845092287383",
       "page_url": "https://help.clickup.com/hc/en-us/articles/6308875427223-Use-filters-to-search-tasks",
-      "description": "List/Board tabs, group-by status, subtask toggle and labeled filter button.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "web-image-retrieval",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "List/Board tabs, group-by status, subtask toggle and labeled filter button.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "cu-filter-builder",
@@ -1034,13 +1037,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://help.clickup.com/hc/article_attachments/16845290908823",
       "page_url": "https://help.clickup.com/hc/en-us/articles/6308875427223-Use-filters-to-search-tasks",
-      "description": "Field, operator and value selectors, AND/OR, add/delete, templates.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "web-image-retrieval",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Field, operator and value selectors, AND/OR, add/delete, templates.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "cu-skills-nav",
@@ -1049,13 +1053,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://help.clickup.com/hc/article_attachments/43344137710871",
       "page_url": "https://help.clickup.com/hc/en-us/articles/41776679399447-Create-and-use-AI-Skills",
-      "description": "Skills distinct from Artifacts, inbox and replies have badges.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "web-image-retrieval",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Skills distinct from Artifacts, inbox and replies have badges.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "cu-skills-create",
@@ -1064,13 +1069,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://help.clickup.com/hc/article_attachments/42011119608855",
       "page_url": "https://help.clickup.com/hc/en-us/articles/41776679399447-Create-and-use-AI-Skills",
-      "description": "Conversational creation presents a proposed reusable skill; review before use.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "web-image-retrieval",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Conversational creation presents a proposed reusable skill; review before use.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "cu-skills-slash",
@@ -1079,13 +1085,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://help.clickup.com/hc/article_attachments/43344143766167",
       "page_url": "https://help.clickup.com/hc/en-us/articles/41776679399447-Create-and-use-AI-Skills",
-      "description": "Popup distinguishes Sources and Skills; active query and skill entry.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "web-image-retrieval",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Popup distinguishes Sources and Skills; active query and skill entry.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "cu-skills-drive",
@@ -1094,13 +1101,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://help.clickup.com/hc/article_attachments/45080225518103",
       "page_url": "https://help.clickup.com/hc/en-us/articles/45020575265687-Use-AI-Drive",
-      "description": "Create/import, Installed/Mine/Templates, enabled/creator filters, search, list/grid.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "web-image-retrieval",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Create/import, Installed/Mine/Templates, enabled/creator filters, search, list/grid.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "cu-ai-drive",
@@ -1109,13 +1117,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://help.clickup.com/hc/article_attachments/45020934310679",
       "page_url": "https://help.clickup.com/hc/en-us/articles/45020575265687-Use-AI-Drive",
-      "description": "Central prompt with Skills selector, recent chats/tasks and grouped creation/organization/collaboration shortcuts.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "web-image-retrieval",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Central prompt with Skills selector, recent chats/tasks and grouped creation/organization/collaboration shortcuts.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "li-advanced-filter",
@@ -1124,13 +1133,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://webassets.linear.app/images/ornj730p/production/158daf78ba2d520b7152a70f6758f1b39582f037-976x636.png?auto=format&dpr=2&q=95&w=1440",
       "page_url": "https://linear.app/docs/filters",
-      "description": "Dark nested boolean groups; pills for field/operator/value, removal and scoped additions.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "web-image-retrieval",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Dark nested boolean groups; pills for field/operator/value, removal and scoped additions.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "li-filter-active",
@@ -1139,13 +1149,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://webassets.linear.app/images/ornj730p/production/26e1e266d76606fad8972baf4b57ed364aa2e4c1-2438x1126.png?auto=format&dpr=2&q=95&w=1440",
       "page_url": "https://linear.app/docs/filters",
-      "description": "Filter chips and removable predicates; grouped results show filtered/total counts, status icons/text and labels.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "cloud-browser public image",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Filter chips and removable predicates; grouped results show filtered/total counts, status icons/text and labels.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "li-view-sidebar",
@@ -1154,13 +1165,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://webassets.linear.app/images/ornj730p/production/128bab75f8039c255acfb3ca833c057153ed2e1e-2160x1326.png?auto=format&dpr=2&q=95&w=1440",
       "page_url": "https://linear.app/docs/custom-views",
-      "description": "List/board, display, notifications and sidebar controls; overview/insights, view title/description, visibility and owner, counts by assignees/labels/projects.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "cloud-browser public image",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "List/board, display, notifications and sidebar controls; overview/insights, view title/description, visibility and owner, counts by assignees/labels/projects.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "li-board-illustration",
@@ -1169,13 +1181,14 @@
       "kind": "illustration",
       "source_url": "https://webassets.linear.app/images/ornj730p/production/04115ca5eb44c3c6fc38d9998e6a7af068cb8b61-3424x1920.png?auto=format&dpr=2&q=95&w=1440",
       "page_url": "https://linear.app/docs/board-layout",
-      "description": "Stylized generic board with list/board toggle and display control; not an actual runtime screenshot.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "cloud-browser public image",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Stylized generic board with list/board toggle and display control; not an actual runtime screenshot.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "li-comment-activity",
@@ -1184,13 +1197,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://webassets.linear.app/images/ornj730p/production/ec0d3a41ec497dbb27653e26110d8a3cac29b964-1203x796.png?auto=format&dpr=2&q=95&w=1440",
       "page_url": "https://linear.app/docs/comment-on-issues",
-      "description": "Issue header/title/description/reactions, add sub-issues, activity events, card comment and composer/attachment.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "cloud-browser public image",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Issue header/title/description/reactions, add sub-issues, activity events, card comment and composer/attachment.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "li-comment-thread",
@@ -1199,13 +1213,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://webassets.linear.app/images/ornj730p/production/b22cee655d066d6090a4e6bf6c1617516fc607eb-1104x326.png?auto=format&dpr=2&q=95&w=1440",
       "page_url": "https://linear.app/docs/comment-on-issues",
-      "description": "Nested reply, reaction/reply/overflow controls, tooltip/keyboard hint and attached reply composer.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "cloud-browser public image",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Nested reply, reaction/reply/overflow controls, tooltip/keyboard hint and attached reply composer.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "li-skills-menu",
@@ -1214,13 +1229,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://webassets.linear.app/images/ornj730p/production/b5831a56a99dc4a2900cac94b3e8c96b676069b9-1174x1014.png?auto=format&dpr=2&q=95&w=1440",
       "page_url": "https://linear.app/docs/linear-agent",
-      "description": "Manage skills / Your skills menu associated with composer selector.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "cloud-browser public image",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Manage skills / Your skills menu associated with composer selector.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "li-skills-draft",
@@ -1229,13 +1245,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://webassets.linear.app/images/ornj730p/production/63b3ff36df33ee731bad0b8dc7bc183d1cec0652-1426x942.png?auto=format&dpr=2&q=95&w=1440",
       "page_url": "https://linear.app/docs/linear-agent",
-      "description": "Editable instructions and staged Cancel/Create action; sample workflow includes review before publishing.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "cloud-browser public image",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Editable instructions and staged Cancel/Create action; sample workflow includes review before publishing.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     },
     {
       "id": "li-skills-context",
@@ -1244,13 +1261,14 @@
       "kind": "documentary-screenshot",
       "source_url": "https://webassets.linear.app/images/ornj730p/production/be942ac7b04dbbe2a45b02838852f495c237cd51-3600x1920.png?auto=format&dpr=2&q=95",
       "page_url": "https://linear.app/changelog/2026-03-24-introducing-linear-agent",
-      "description": "Current issue context, skill chip, additional instructions, attach and send control.",
       "status": "link-only-static-pixels-inspected",
       "evidence": "official-public-static-image; pixels-inspected; runtime-and-target-unverified",
       "inspection_route": "cloud-browser public image",
       "license": "publisher image; rights not established; link-only",
       "recorded_on": "2026-12-26",
-      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified."
+      "limitations": "No image bytes redistributed; no sample identities copied; viewport/theme and interaction timing not measured. Current authenticated workspace and OA target were not visually verified.",
+      "observed_static": "Current issue context, skill chip, additional instructions, attach and send control.",
+      "search_scope": "Static publisher-image observation. Full observation searchable via explicit public FTS index; natural-language conceptual retrieval ranks title/product, not observational annotations as semantic definitions."
     }
   ]
 }
