@@ -49,6 +49,7 @@ SUPPLEMENTAL_CATALOGS = (
     ("microinteraction", "microinteraction-state-and-polish.json", "patterns", "motion"),
     ("agent-design-system", "agent-ready-design-system-completeness.json", "patterns", "design-system"),
     ("ai-native", "ai-native-product-design.json", "records", "ai-native-ux"),
+    ("mcp-skills", "clickup-linear-mcp-skills-2026-12-26.json", "records", "agent-contract"),
     ("space-views", "chatgpt-space-views-and-composable-pages-2026-11-26.json", "patterns", "workspace"),
     ("ai-product-views", "ai-product-views-and-artifacts-2026-11-26.json", "products", "ai-native-ux"),
     ("design-activities", "ux-design-activities-2026-11-25.json", "activities", "produto"),
