@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-12-26",
+  "scope": "public documentation and sanitized authenticated read-only connector observations; not UI or mutation verification",
+  "sources": [
+    {
+      "id": "clickup-mcp-tools",
+      "title": "ClickUp — Supported MCP tools",
+      "url": "https://developer.clickup.com/docs/mcp-tools",
+      "product": "ClickUp",
+      "kind": "official-documentation",
+      "status": "reviewed-public-documentation",
+      "recorded_on": "2026-12-26",
+      "license": "link-only; no third-party source copied",
+      "storage": "link-only"
+    },
+    {
+      "id": "clickup-mcp-connect",
+      "title": "ClickUp — Connect an AI assistant to ClickUp MCP",
+      "url": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server",
+      "product": "ClickUp",
+      "kind": "official-documentation",
+      "status": "reviewed-public-documentation",
+      "recorded_on": "2026-12-26",
+      "license": "link-only; no third-party source copied",
+      "storage": "link-only"
+    },
+    {
+      "id": "linear-mcp",
+      "title": "Linear — MCP server",
+      "url": "https://linear.app/docs/mcp",
+      "product": "Linear",
+      "kind": "official-documentation",
+      "status": "reviewed-public-documentation",
+      "recorded_on": "2026-12-26",
+      "license": "link-only; no third-party source copied",
+      "storage": "link-only"
+    },
+    {
+      "id": "linear-pricing",
+      "title": "Linear — Pricing and plan limits",
+      "url": "https://linear.app/pricing",
+      "product": "Linear",
+      "kind": "official-documentation",
+      "status": "reviewed-public-documentation",
+      "recorded_on": "2026-12-26",
+      "license": "link-only; no third-party source copied",
+      "storage": "link-only"
+    }
+  ],
+  "records": [
+    {
+      "id": "clickup-connector-discovery",
+      "title": "ClickUp MCP schema discovery and operators",
+      "product": "ClickUp",
+      "source_ids": [
+        "clickup-mcp-tools"
+      ],
+      "definition": "M — authenticated connector read-only discovery returned 83 tool definitions and 62 top-level model/operator pairs across 24 models (nested operators additional). get_schema returned ER relationships for tasks, lists, docs, pages and channels. This platform connector is not necessarily identical to the vendor's remote MCP. No mutation or ACL boundary was exercised.",
+      "guardrail": "Catalog and schema are not proof every action works; expose capabilities by permission, version and operation; defer loading large schemas.",
+      "tests": "Verify actual tool discovery, schema relationships, unknown field rejection and ACL denial.",
+      "evidence_status": "authenticated-read-only-catalog-observation; mutation-and-UI-unverified",
+      "recorded_on": "2026-12-26",
+      "license": "original synthesis; links only",
+      "reference_path": "docs/references/ui-ux-research-sources/clickup-linear-mcp-skills-2026-12-26.md"
+    },
+    {
+      "id": "clickup-skills-lifecycle",
+      "title": "ClickUp skills lifecycle and versioned composition",
+      "product": "ClickUp",
+      "source_ids": [
+        "clickup-mcp-tools"
+      ],
+      "definition": "M — connector catalog exposes search/get/create/update/delete skills; skill search returned zero entries in one authenticated workspace. Schema descriptions identify Markdown content, version, subskills, files and draft/active/disabled status. D — tool contract only; mutation untested.",
+      "guardrail": "No claim that built-in skills are absent; workspace skill inventory differs from connector tool registry. Prefer explicit versioning, scoped read, staged write, review and safe deletion.",
+      "tests": "Check version conflicts, file scope, subskill hierarchy and authorization with disposable fixtures.",
+      "evidence_status": "authenticated-read-only-catalog-observation; mutation-and-UI-unverified",
+      "recorded_on": "2026-12-26",
+      "license": "original synthesis; links only",
+      "reference_path": "docs/references/ui-ux-research-sources/clickup-linear-mcp-skills-2026-12-26.md"
+    },
+    {
+      "id": "clickup-mcp-free",
+      "title": "ClickUp MCP Free Forever quota and authentication",
+      "product": "ClickUp",
+      "source_ids": [
+        "clickup-mcp-connect",
+        "clickup-mcp-tools"
+      ],
+      "definition": "D — documentation reviewed 2026-12-26: 100 calls per user per rolling 24 hours on Free Forever, discovery initialize/tools/list excluded, no AI Super Credits for MCP calls, OAuth. Vendor documented remote tools differ from observed platform connector descriptions; no destructive operation executed.",
+      "guardrail": "Limit actual calls, cache read-only discovery, distinguish advertised delete operations from vendor policy, never infer authorization from a tool name.",
+      "tests": "Verify free-plan counters and exclusion behavior with minimal calls; no quota stress testing.",
+      "evidence_status": "vendor-documentation; account-usage-unverified",
+      "recorded_on": "2026-12-26",
+      "license": "original synthesis; links only",
+      "reference_path": "docs/references/ui-ux-research-sources/clickup-linear-mcp-skills-2026-12-26.md"
+    },
+    {
+      "id": "linear-typed-entity-discovery",
+      "title": "Linear MCP DescribeEntityTypes typed entity discovery",
+      "product": "Linear",
+      "source_ids": [
+        "linear-mcp"
+      ],
+      "definition": "M — authenticated connector catalog returned 190 tool definitions. DescribeEntityTypes returned schema for Issue, Comment, Project and UserSkill; Issue describes IDs, status, relations, parent/subissue, comments and state/history fields. Not every field or operation was invoked.",
+      "guardrail": "Selective field projection, stable IDs, explicit relation visibility and permission scope. Catalog schema does not establish live data or UI fidelity.",
+      "tests": "Verify authorization, nested fields and no unauthorized relationship expansion with synthetic objects.",
+      "evidence_status": "authenticated-read-only-catalog-observation; mutation-and-UI-unverified",
+      "recorded_on": "2026-12-26",
+      "license": "original synthesis; links only",
+      "reference_path": "docs/references/ui-ux-research-sources/clickup-linear-mcp-skills-2026-12-26.md"
+    },
+    {
+      "id": "linear-guide-filtering",
+      "title": "Linear builtin entity-filtering guide, custom views and personal skills",
+      "product": "Linear",
+      "source_ids": [
+        "linear-mcp"
+      ],
+      "definition": "M — ReadSkillGuide entity-filtering succeeded. It describes annotated typed filters, AND/OR blocks, nested collection predicates, selective fields, grep and pagination. Catalogue also advertises custom-views guide; it was not retrieved in this check. ListUserSkills returned zero in the personal scope only.",
+      "guardrail": "Differentiate builtin guide vs user-authored skill, enforce typed predicates and scope, limit results; no claim team skill lists are empty.",
+      "tests": "Reject unrecognized fields/operators and malformed Boolean blocks; test scoped, paginated, selective queries.",
+      "evidence_status": "authenticated-read-only-catalog-observation; mutation-and-UI-unverified",
+      "recorded_on": "2026-12-26",
+      "license": "original synthesis; links only",
+      "reference_path": "docs/references/ui-ux-research-sources/clickup-linear-mcp-skills-2026-12-26.md"
+    },
+    {
+      "id": "linear-mcp-free",
+      "title": "Linear MCP included in Free plan",
+      "product": "Linear",
+      "source_ids": [
+        "linear-mcp",
+        "linear-pricing"
+      ],
+      "definition": "D — pricing reviewed 2026-12-26 lists MCP included on Free with 250 issues and 2 teams; standard API rate limits and separately charged usage features still apply.",
+      "guardrail": "Never infer unlimited requests or paid automation from included MCP; recheck limits before changing scope.",
+      "tests": "Verify current plan and avoid paid features; do not create records merely to test quota.",
+      "evidence_status": "vendor-documentation; account-usage-unverified",
+      "recorded_on": "2026-12-26",
+      "license": "original synthesis; links only",
+      "reference_path": "docs/references/ui-ux-research-sources/clickup-linear-mcp-skills-2026-12-26.md"
+    }
+  ]
+}
