@@ -1,0 +1,83 @@
+# Task views, filters and open components (2026-12-25)
+
+Collected while prototyping a Tasks tab for Open Artifact. General knowledge, link-only: no vendor image is stored here
+because redistribution rights are not established. Each item says whether it was seen in a real screenshot or read
+from text. Companion to [ClickUp inventory](clickup/README.md) and [ReUI catalog](reui-2026-12-18.md).
+
+## ClickUp: what was observed
+
+Screenshots were the static images embedded in the official help articles (small, about 420 px wide). Not an
+authenticated runtime; hover and motion were not observed.
+
+| Piece | Evidence | Observation |
+| --- | --- | --- |
+| Views bar | real screenshot | A row of tabs under the location header, each with icon and label (Board, Calendar, List, Gantt, Timeline), "+ View" last. Selected tab: darker text and a 2 px underline, no pill. Source: https://help.clickup.com/hc/en-us/articles/19063083658135-Intro-to-the-Views-Bar |
+| Views bar order and menu | text only | Order is Overview, pinned, unpinned; overflow goes to a "more" menu; right click on a tab offers rename, pin, private, protect, duplicate, delete. Same source. |
+| Toolbar under the views bar | real screenshot | Rounded chips with icon and label. Left: "Group: Status", "Subtasks: Collapse all", "Columns". Then "Filters", "Me mode", "Assignees", "Show closed". An active chip gets a tinted fill; the filter chip becomes "1 Filter", "3 Filters". Right: search, "Customize", a solid "New task" button. |
+| Subtasks menu | real screenshot | Caption, then three choices (collapse all, expand all, as separate tasks) with a check on the current one and a hint line. |
+| Filter panel | real screenshot | Card titled "Filters" with a close button. Each row: "Where", field select, operator select (is, is not, greater than, has), value select (searchable list), trash icon. From the second row "Where" becomes an AND/OR switch. "+ Add filter" under the rows; nested groups are indented. Footer: help link and a "Templates" button for saved filters. Source: https://help.clickup.com/hc/en-us/articles/6308875427223-Use-filters-to-search-tasks |
+| List groups | real screenshot (partial) | Group header: caret, coloured status pill, count, "..." and "+". Text source adds "New" at the bottom of a group and collapse by caret (official help article "Customize List view" on help.clickup.com; exact address not recorded). |
+| Board | real screenshot (layout only) | Column tinted by status colour; header is a status pill and a count with "..." and "+"; white cards with title and a row of small icons (assignee, date, flag, tag); "+ Add Task" at the bottom of each column. Collapsed column not seen. Source: https://help.clickup.com/hc/en-us/articles/6310080798615-Add-a-Board-view |
+| Table | real screenshot (layout only) | Row numbers, Name, Assignee, Status pill, Due date, Priority flag, "+" as the last header to add a column; dense fixed-height rows. Cell editing and column pinning are text only. Source: https://help.clickup.com/hc/en-us/articles/6329890854935-Table-View-beta |
+| Calendar view of a list | not seen | Only a marketing mock-up of the planner calendar was found (https://clickup.com/features/calendar-view): sidebar with task search and sections, week grid, current-time line. Month/week of a list's Calendar view still to be captured. |
+| Two levels | real screenshot (partial) | "Everything" shows the same views bar and toolbar as a single list; a list shows its own name first; the board shot shows a "Space / List" breadcrumb. Sidebar tree not seen. |
+
+Notes for touch: a static screenshot does not show hover. On iOS a long press does not fire `contextmenu`, so a row
+menu needs a visible "more" button or a long-press timer.
+
+## Linear: display options and delegation (text only)
+
+Read through Context7 (`/websites/linear_app`). Views can group by status, assignee, project or priority, with
+display properties chosen per view. An issue is delegated to an agent while a person stays the assignee:
+https://linear.app/docs/agents-in-linear and https://linear.app/docs/assigning-issues.
+
+## Open components that match each piece
+
+Licence read from the licence file of each repository on 2026-12-25. All four are React with Tailwind and shadcn/ui,
+so a project that does not use that stack ports the behaviour and keeps the licence notice.
+
+| Piece | Open equivalent | Licence | Notes |
+| --- | --- | --- | --- |
+| Filter rows and active-filter chips | [bazzalabs/ui](https://github.com/bazzalabs/ui) `data-table-filter` | MIT | Active filter is one chip in four parts: subject, operator, value, remove. Has a mobile container with scroll. |
+| Board, calendar, list | [shadcnblocks/kibo](https://github.com/shadcnblocks/kibo) `packages/kanban`, `calendar`, `list` | MIT | Kanban uses dnd-kit. |
+| Board with keyboard moves, data table toolbar and filters | [sadmann7/diceui](https://github.com/sadmann7/diceui) | MIT | Has a kanban end-to-end test and data-table filter menus. |
+| Issue row, grouped list | [ln-dev7/circle](https://github.com/ln-dev7/circle) | MIT | Open clone of Linear's interface. |
+| Filters, Data Grid, Kanban, Calendar, Gantt | ReUI, see [reui-2026-12-18.md](reui-2026-12-18.md) | MIT for the free repository | Already catalogued here. |
+
+Search note: shoogle.dev (a search engine over shadcn registries) returned mostly shadcnblocks blocks, part of which
+are paid, when scraped; another session found Frimousse (emoji picker, MIT) through it. Check the licence at the
+source for every result.
+
+## Task tools for agents (MCP) compared
+
+| Capability | ClickUp MCP | Linear | Backlog.md (MIT) | Open Artifact `ArtifactTasks` (draft, 2026-12-25) |
+| --- | --- | --- | --- | --- |
+| Create, read, update a task | yes | yes | yes | yes (start, read, edit) |
+| Filter the list | yes (filter tasks) | yes | yes (`--ready` list) | not yet |
+| Move or reassign | yes (move, merge) | delegate to an agent, person stays assignee | yes | take and release; pass to another agent not yet |
+| Comments | yes | yes | ask and answer on a task | yes |
+| Done criteria | checklists | sub-issues | acceptance criteria (`--ac`) | not yet (planned as subtasks) |
+| Time tracking | yes | no | no | no |
+| Human approval step | no | no | no | yes: a task waits for the owner to approve or check |
+
+Sources: ClickUp MCP tool table at https://developer.clickup.com/docs/mcp-tools (Context7
+`/llmstxt/developer_clickup_llms_txt`); Linear docs above; https://github.com/MrLesk/Backlog.md. The Linear and
+Backlog.md columns were filled from documentation, not from running the tools.
+
+## Relation to Claude's own project tasks
+
+Observed first hand in a Claude project on 2026-12-25: each piece of work is a thread with one agent and the states
+working, blocked (waiting on the person), review ready, done, plus a checklist of steps. This maps to Open Artifact's
+doing, waiting for you (approve), waiting for you (check), done, and subtasks. Difference: there the task is one
+conversation with one agent; in Open Artifact the task belongs to a project and any connected agent can take it.
+
+## Circle running (seen 2026-12-26)
+
+Source: the live demo of `ln-dev7/circle` (MIT), https://circle.lndev.me, and its code. Text only, no image kept.
+
+- **Toolbar**: tabs "Active / Backlog / All issues" as pills on the left; on the right "Filter", a chart button, "Display" and "Agent".
+- **Display** is one popover for everything about how the list looks: a "List | Board" segmented control, "Grouping" and "Sub-grouping" selects, "Ordering" select, a switch "Order completed by recency", a "Completed issues" select, switches "Show sub-issues" and "Show empty groups", and "Display properties" as chips that toggle (ID, Status, Assignee, Priority, Labels, Project, Due date, Created, Cycle). The chips apply to list rows and board cards alike. Code: `components/layout/headers/display-options.tsx`.
+- **List row**, left to right: priority icon, id, status icon, bold title, then on the right label chips, project chip, cycle, due date, created date, assignee avatar. Group header: tinted with the status colour, icon, name, count, "+" at the right end. Code: `components/common/issues/issue-line.tsx`, `group-issues.tsx`.
+- **Board card**: priority icon and id at the top left, status icon at the top right; title on two lines at most; label and project chips; created date at the bottom left, avatar at the bottom right. Columns are 348 px wide with the same tinted header and "+". Dragging uses react-dnd; a drop shows "Drop to update status". Code: `issue-grid.tsx`.
+- **Filter**: a menu with a search box, then the fields (Status, Status type, Assignee, Priority, Labels, Project, Cycle), each opening its values. Circle does not write this itself: it uses bazza/ui's `data-table-filter` (`issue-filter-trigger.tsx`, `issue-filter-columns.tsx`), and the applied filters show as chips in a bar that appears only when there is one.
+- **Use in Open Artifact**: the prototype's "Exibir" panel, board card, column header and searchable filter menu follow these; the real Tasks tab has List, Board and Display. Rewritten without React-specific libraries or Tailwind; Circle is credited in the repository's NOTICE.
