@@ -63,3 +63,7 @@ From the canonical checkout run `python plugins/exams-archive-native/scripts/arc
 
 ## Pacote unificado (0.8.44)
 Une a release ChatGPT 0.8.43 (skill `visual-comparison-gate`, passo visual obrigatório em `mcp-first` e gate em `visual-evidence-discovery`) com o `main` canônico: worker semântico persistente e prioridade dos módulos empacotados (#175) e rotas CLI `recent`, `research` e `concept` (#172). A publicação e a instalação em cada cliente continuam etapas verificadas à parte.
+
+## Public research MCP (candidate; separate from historical index)
+
+`research_search` / `research_audit` in the canonical read-only history server use explicit approved public catalogs and in-memory FTS5. They need a current canonical checkout and fail closed if catalogs are missing or fail provenance verification. They never read or refresh `historical-content.sqlite`, and their catalog fingerprint is not a historical checksum. There is no client-controlled path or SQL. Direct registered MCP discovery and real readback are a separate deployment/authorization gate; this source change does not install, update or activate any existing tunnel. A canonical checkout may validate using `python scripts/research_index.py "skills lifecycle" --product ClickUp --kind pattern`.
