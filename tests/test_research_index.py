@@ -143,6 +143,28 @@ class ResearchIndexTests(unittest.TestCase):
             self.assertTrue(any(r["catalog"]=="space-views" for r in mod.search(db,"organizational contexts",limit=100)))
             self.assertTrue(any(r["catalog"]=="ai-product-views" for r in mod.search(db,"artifact lifecycle",product="Claude",limit=100)))
 
+    def test_clickup_linear_mcp_skill_research(self):
+        rows = mod.load_records()
+        batch = [r for r in rows if r["catalog"] == "mcp-skills"]
+        self.assertEqual(len(batch), 6)
+        self.assertEqual({r["product"] for r in batch}, {"ClickUp", "Linear"})
+        self.assertTrue(all(r["sources"] and r["date"] == "2026-12-26" for r in batch))
+        self.assertTrue(all("UI-unverified" in r["confidence"]
+                            or "usage-unverified" in r["confidence"] for r in batch))
+        self.assertTrue(mod.verify_record_provenance(batch)["integrity_passed"])
+        with sqlite3.connect(":memory:") as db:
+            mod.build(db, rows)
+            for query, product, ident in (
+                ("skills lifecycle", "ClickUp", "clickup-skills-lifecycle"),
+                ("entity-filtering guide", "Linear", "linear-guide-filtering"),
+                ("Free Forever quota", "ClickUp", "clickup-mcp-free"),
+                ("MCP included Free", "Linear", "linear-mcp-free"),
+            ):
+                with self.subTest(query=query):
+                    results = mod.search(db, query, "pattern", product=product, limit=100)
+                    self.assertTrue(any(r["record_id"] == ident for r in results))
+                    self.assertTrue(all(r["product"] == product for r in results))
+
     def test_product_graph_retrieval(self):
         rows = mod.load_records()
         graph_rows = [r for r in rows if r["catalog"] == "ai-product-graph"]

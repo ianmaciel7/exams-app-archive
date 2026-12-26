@@ -30,3 +30,12 @@ python scripts/research_index.py sidebar --product ClickUp --kind pattern
 python scripts/research_index.py "filter draft" --product ClickUp --kind pattern
 python scripts/research_index.py ClickUp --product ClickUp --kind source
 ```
+
+## MCP and skills reference — ClickUp / Linear (2026-12-26)
+
+Sanitized connector discovery and official documentation; [reference](references/ui-ux-research-sources/clickup-linear-mcp-skills-2026-12-26.md). Not a live UI or mutation test.
+
+```bash
+python scripts/research_index.py "skills lifecycle" --product ClickUp --kind pattern
+python scripts/research_index.py "entity-filtering guide" --product Linear --kind pattern
+```

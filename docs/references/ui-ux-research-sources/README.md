@@ -213,3 +213,7 @@ The same award-backed catalog now includes a domain-specific knowledge, science,
 ## Installed product evidence (2026-12-08)
 
 - [Capacities Desktop 1.74.3 — installed-build study](capacities-desktop-1.74.3-study-2026-12-08.md): read-only scan of all 582 textual bundle entries; adaptive shell, panel chrome, editor, motion, accessibility indicators, graph and search. Static evidence only; no proprietary code or media, no runtime validation.
+
+## ClickUp e Linear: MCP e skills (2026-12-26)
+
+- [Pesquisa e limites de evidência](clickup-linear-mcp-skills-2026-12-26.md) · [Registros estruturados](clickup-linear-mcp-skills-2026-12-26.json). Descoberta autenticada somente leitura e documentação oficial; sem validação visual ou de mutações. A projeção pública FTS5 inclui os registros sanitizados; não é indexação de dados privados.
