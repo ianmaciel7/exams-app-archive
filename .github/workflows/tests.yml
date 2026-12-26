@@ -79,6 +79,8 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Run MCP and browser integration smoke
         run: python tests/smoke_agent_browser.py
+      - name: Verify public research and historical MCP isolation
+        run: python tests/smoke_public_research_history_mcp.py
       - name: Exercise assessment transition demo in Chromium
         run: python tests/smoke_state_transitions.py
       - name: Render and test canonical token states in Chromium
