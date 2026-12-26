@@ -217,3 +217,7 @@ The same award-backed catalog now includes a domain-specific knowledge, science,
 ## ClickUp e Linear: MCP e skills (2026-12-26)
 
 - [Pesquisa e limites de evidência](clickup-linear-mcp-skills-2026-12-26.md) · [Registros estruturados](clickup-linear-mcp-skills-2026-12-26.json). Descoberta autenticada somente leitura e documentação oficial; sem validação visual ou de mutações. A projeção pública FTS5 inclui os registros sanitizados; não é indexação de dados privados.
+
+## ClickUp / Linear: complete MCP inventory and documentary images (2026-12-26)
+
+- [Complete tool inventory and original visual observations](clickup-linear-catalog-visuals-2026-12-26.md) · [Structured records](clickup-linear-catalog-visuals-2026-12-26.json): 273 named connector entries, 62 ClickUp operator pairs + 19 suboperators, 18 inspected public visual links including one illustration. Link-only, no account data, no runtime or UI parity claim.
