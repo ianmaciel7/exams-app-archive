@@ -186,6 +186,8 @@ class ResearchIndexTests(unittest.TestCase):
                           for p in ("ClickUp", "Linear")}, {"ClickUp": 9, "Linear": 9})
         self.assertEqual(len({r["record"]["source_url"] for r in visual}), 18)
         self.assertEqual(sum(r["record"]["kind"] == "illustration" for r in visual), 1)
+        self.assertTrue(all(r["record"].get("observed_static")
+                            and "description" not in r["record"] for r in visual))
         self.assertTrue(all(r["sources"] == [r["record"]["source_url"]]
                             and r["record"]["page_url"].startswith("https://")
                             and r["availability"] == "link-only-static-pixels-inspected"
@@ -199,6 +201,7 @@ class ResearchIndexTests(unittest.TestCase):
                 ("Skills tabs in AI Drive", "ClickUp", "visual", "cu-skills-drive"),
                 ("Advanced filter example", "Linear", "visual", "li-advanced-filter"),
                 ("Draft project update skill", "Linear", "visual", "li-skills-draft"),
+                ("activity events", "Linear", "visual", "li-comment-activity"),
             ):
                 with self.subTest(query=query):
                     matches = mod.search(db, query, kind, product=product, limit=100)
