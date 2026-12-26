@@ -49,6 +49,17 @@ async def check():
                     assert new["mode"] == "public_research_fts5" and new["catalog_checksum"] != digest
                     assert any(row["record_id"]==ident for row in new["result"])
                     assert all(row["product"]==product and row["catalog_path"].startswith("docs/references/") for row in new["result"])
+                # The merged #190 catalogue is now queried through real stdio,
+                # not merely checked through the local Python index.
+                expanded = payload(await session.call_tool("research_search",
+                    {"query":"Unified API operators","product":"ClickUp","kind":"pattern"}))
+                found = next(row for row in expanded["result"] if row["record_id"]=="clickup-unified-operators")
+                assert len(found["record"]["operator_pairs"]) == 62 and len(found["record"]["suboperators"]) == 19
+                visual = payload(await session.call_tool("research_search",
+                    {"query":"Advanced filter example","product":"Linear","kind":"visual"}))
+                found = next(row for row in visual["result"] if row["record_id"]=="li-advanced-filter")
+                assert found["record"]["observed_static"] and found["availability"]=="link-only-static-pixels-inspected"
+                assert visual["catalog_checksum"] == expanded["catalog_checksum"] == new["catalog_checksum"]
                 audit = payload(await session.call_tool("research_audit", {}))
                 assert audit["record_provenance"]["integrity_passed"]
                 assert audit["catalog_checksum"] == new["catalog_checksum"]
@@ -57,6 +68,6 @@ async def check():
                 assert hashlib.sha256(db.read_bytes()).hexdigest() == digest
                 print(json.dumps({"tools":len(tools),"old_historical_fixture_verified":True,
                                   "public_search_verified":True,"public_audit_verified":True,
-                                  "invalid_limit_rejected":True,"historical_fixture_unchanged":True}))
+                                  "invalid_limit_rejected":True,"historical_fixture_unchanged":True,"merged_catalog_verified":True}))
 if __name__ == "__main__":
     asyncio.run(check())
