@@ -163,6 +163,20 @@ def archive_content_search(query: str, repo: str = "", limit: int = 10) -> dict:
     return {"mode":"lexical_fts5", "result":rows}
 
 @mcp.tool(annotations=READ)
+def research_search(query: str, kind: Literal["pattern", "source", "visual", "view", "output", "flow", "contract", "availability", "creation-option"] | None = None,
+                    product: str | None = None, availability: str | None = None,
+                    limit: int = 20) -> dict:
+    """Search only approved public research catalogs; not historical or private data."""
+    bridge = cli._load_core_module("research_mcp_service")
+    return bridge.search(cli._load_core_module("research_index"), query, kind, product, availability, limit)
+
+@mcp.tool(annotations=READ)
+def research_audit() -> dict:
+    """Verify public catalog provenance and report public research coverage."""
+    bridge = cli._load_core_module("research_mcp_service")
+    return bridge.audit(cli._load_core_module("research_index"))
+
+@mcp.tool(annotations=READ)
 def archive_ast(repo: str, sha: str, path: str) -> dict:
     """Extract structural symbols from a verified historical text blob; never execute code."""
     record=archive_read(repo,sha,path,0,30000)
