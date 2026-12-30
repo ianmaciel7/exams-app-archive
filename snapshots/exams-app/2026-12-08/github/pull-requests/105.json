@@ -1,0 +1,39 @@
+{
+  "number": 105,
+  "type": "pull_request",
+  "title": "PR 2: Button, Switch, Badge primitives + component typings + visual button gate",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-02T00:28:35Z",
+  "updated_at": "2026-12-02T00:28:40Z",
+  "closed_at": "2026-12-02T00:28:38Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/105",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Implements PR 2 of the approved Design System Review & Completion Plan (Q7, Q8, Q12, Q13):\n- Adds Button (primary/secondary/ghost/icon, 44px mobile touch targets), Switch (role=switch, responsive Correção automática / Auto), and Badge (6 semantic tones)\n- Updates QuestionHeader (optional subject & status badges) and ThemeToggle (PT-BR preview)\n- Adds .d.ts files for ExamRow, QuestionHeader, AnnulledNotice, NavButtons, ThemeToggle, Button, Switch, Badge (ExamRow visual appearance preserved)\n- Adds Q7 side-by-side button hierarchy comparison inside Button preview for visual approval before modifying NavButtons/prototype\n- Verified with open-artifact check (0 errors, 0 warnings)",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/105#issuecomment-7330596102",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-02T00:28:40Z",
+      "updated_at": "2026-12-02T00:28:40Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-02T00:28:38Z",
+    "head": "feat/ds-primitives-components",
+    "head_sha": "e20d0bf6c7d47e1614e4f4c1f38bfb59587acd95",
+    "base": "dev",
+    "base_sha": "cf3a2aeb27891e38ee63dc4eaaa9430ca2c1389b",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

@@ -5,6 +5,8 @@ description: Use for App Shell versus Page Layout versus Content Layout, page te
 
 # Page composition — layout evidence and regression gate (2026-12-03)
 
+Read `../mcp-first/SKILL.md` for retrieval routing, `../ui-fidelity/SKILL.md` for historical evidence, and `../visual-comparison-gate/SKILL.md` before visual comparisons. Use only authorized historical records or public sources, and report missing or inaccessible evidence explicitly. Never execute legacy or untrusted third-party code; use owned or authorized synthetic fixtures for rendering and interaction checks. Public links and documentation do not grant permission to reuse third-party code or assets. Keep private screenshots and source material in the authorized channel; publish only generalized guidance and public citations.
+
 ## Layer ownership
 - App Shell: global navigation, toolbar, sidebar dimensions and collapse/overlay, workspace bounds.
 - Page Layout: scroll owner, page header, content width, container padding and shared grid.

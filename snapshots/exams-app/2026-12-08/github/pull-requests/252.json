@@ -1,0 +1,62 @@
+{
+  "number": 252,
+  "type": "pull_request",
+  "title": "[02 Define] Draft v0.1.0 Learning Workspace requirements",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-07T12:30:55Z",
+  "updated_at": "2026-12-07T18:54:14Z",
+  "closed_at": "2026-12-07T13:27:15Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/252",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Refs #158. Preliminary draft only. Native Open Artifact Docs and generated Markdown review snapshot. Native checker and export validated; all product acceptance tests remain unexecuted. Final review blocked by #246, #197, #245 and owner approval. No merge or implementation authorization.\n\n## Review candidate 0.2\n\n## Review candidate 0.2 - 2026-12-07\n\nFoundation accepted and integrated from dev 43a60915dc67381332abadcb5af9490581d00e58. All 130 selected source items were structurally audited: DATAPREV CNS003 Type 1 (70, 5 alternatives, 69 final-key matches and question 58 annulled); PPSA Desenvolvimento de Sistemas public matrix (60, 4 alternatives, 60 inline marks). All three source hashes match the canonical Foundation inventory. The standalone candidate-specific PPSA keys remain unavailable; no inferred keys, copied question text or personal data. This is not visual fidelity or runtime validation.\n\n- [Specification, native Docs export](https://github.com/ianmaciel7/exams-app/blob/8e5075fc95e153247c24b8e6ad28ffa87951335b/artifacts/v0.1.0/02-define/spec.md)\n- [Item-level structural audit](https://github.com/ianmaciel7/exams-app/blob/8e5075fc95e153247c24b8e6ad28ffa87951335b/artifacts/v0.1.0/02-define/pilot-structural-audit.json)\n- [Draft PR #252](https://github.com/ianmaciel7/exams-app/pull/252)\n\nFunctional defaults selected for owner review: complete selected pilots for personal local use, DATAPREV initially, two full questions per page, session-only state, explicit submission and retry, no direct deselection, annulled/ungraded feedback without invented answers, single-choice only, p95 local interaction target 100 ms (not measured). The repository is private; rights restrictions remain. #197 and #245 own independent format/fixture deliverables; #245 validates prepared item/media fidelity before use and #164 executes acceptance tests.\n\n**Status: ready for owner review, not approved or closed.** No stage 03 Ideation, implementation or merge authorized by this review candidate. Research #166 remains consolidated.\n\n",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/252#issuecomment-7483474971",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-07T13:26:27Z",
+      "updated_at": "2026-12-07T13:26:27Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"8e5075fc95e153247c24b8e6ad28ffa87951335b\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-07T13:26:23.400045Z\">2026-12-07T13:26:23.400045Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `8e5075f` | Draft marked ready |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/252#issuecomment-7483476256",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-07T13:26:30Z",
+      "updated_at": "2026-12-07T13:26:30Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-07T13:27:15Z",
+    "head": "ai/gtjqxss5w-define",
+    "head_sha": "35abd02b7b64ae50ea0cdc215670a61f93c3cac1",
+    "base": "dev",
+    "base_sha": "43a60915dc67381332abadcb5af9490581d00e58",
+    "draft": false,
+    "reviews": [
+      {
+        "source_url": "https://github.com/ianmaciel7/exams-app/pull/252#pullrequestreview-6222067888",
+        "author": "ianmaciel7",
+        "date": "2026-12-07T13:27:11Z",
+        "updated_at": null,
+        "state": "COMMENTED",
+        "path": null,
+        "line": null,
+        "body": "Review performed on 35abd02b7b64ae50ea0cdc215670a61f93c3cac1: native Open Artifact checker passed; exported Markdown matched native document; FR/NFR/BR/AC/D identifiers complete; 130 metadata-only item audit records checked (70 DATAPREV, 60 PPSA); git diff --check passed; scope and rights restrictions preserved. Only Define artifacts changed. Foundation CI is path-filtered and not triggered by this diff; no automated GitHub checks are listed. Owner requested review and integration into dev on 2026-12-07. This is an agent review comment, not an independent GitHub approval or executed prototype test. #197/#245 remain open for separate work.",
+        "kind": "review"
+      }
+    ],
+    "inline_comments": []
+  }
+}

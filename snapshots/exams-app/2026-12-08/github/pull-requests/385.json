@@ -1,0 +1,50 @@
+{
+  "number": 385,
+  "type": "pull_request",
+  "title": "feat(brand): apply Finalist 1 Corte across DS, High-Fidelity, Prototype and docs (#375)",
+  "state": "open",
+  "state_reason": null,
+  "created_at": "2026-12-08T22:54:11Z",
+  "updated_at": "2026-12-08T22:54:20Z",
+  "closed_at": null,
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/385",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "## Summary\nApplies **Brand Finalist 1 — Corte** (`Folha & Gabarito`) from `artifacts/v0.1.0/07-brand-exploration/round-6/` across all v0.1.0 stages in one synchronized PR targeting `dev`.\n\n> **Decision status:** **Decided by Claude, pending owner review** (#375). Owner brand approval remains pending; this PR is not merged.\n\n## Changes\n- **Design System (`08-design-system/`)**:\n  - Updated canonical tokens (`project/tokens.json`, `project/tokens.css`, `project/api/tokens.md`, `shadcn/src/index.css`, `project/components/shared/shadcn-preview.css`): `accent` `#1D56E8` / `#6E9BFF`, `accent-hover` `#1644BC` / `#87ADFF`, `accent-soft` `#EBF1FF` / `#15233A`, `brand-rule` `#1D56E8` / `#6E9BFF`.\n  - Replaced Round 5 Answer Sheet SVG with Corte SVGs (`corte-symbol.svg`, `corte-lockup.svg`, `corte-symbol-mono.svg`) and updated `assets/Logos/README.md`, `api/assets/Logos.md`, and `api/assets.md`.\n  - Updated canonical `Sidebar` (`sidebar.js`, `sidebar.css`) with the 24px Corte mark and bespoke hand-crafted vector `exams` wordmark; updated `SidebarToggle/preview.html`, `Drawer/preview.html`, `sidebar-annotated-spec.html`, `tools/token-parity.test.mjs`, and `README.md`.\n- **Motion & Brand parity mirrors (`09-motion-design/`, `09-motion-film/`, `07-brand-exploration/`)**:\n  - Mirrored canonical `tokens.json` / `tokens.css` to `09-motion-design/project/ds/examsds/`, synced `09-motion-film/db/modules/{scenes.json.json,base.css.json}` and `07-brand-exploration/project/Margem-Moderna.dc.html` specimens, and updated `07-brand-exploration/round-6/README.md`.\n- **Interactive Prototype (`11-interactive-prototype/`)**:\n  - Synced Corte accent tokens in `css/app.css`, byte-identical `css/sidebar.css` and `js/sidebar.js`, synthetic SVG accent in `data/synthetic.js`, `README.md`, and refreshed synthetic verification screenshots.\n- **High-Fidelity (`10-high-fidelity/`)**:\n  - Mirrored DS tokens and Logos into `project/ds/examsds/`, regenerated all 40 boards (28 states) and `snapshots.manifest.json` from the prototype via `scripts/build-from-prototype.mjs`, and updated `README.md`.\n- **Derived root snapshots**: Synced `DESIGN.md` frontmatter and `.impeccable/design.json`.\n\n## Verification\n- `python3 artifacts/v0.1.0/08-design-system/tools/contrast.py`: **116 / 116 pairs pass** (light lowest 4.57:1, dark lowest 4.87:1).\n- `python3 artifacts/v0.1.0/08-design-system/tools/color-parity.py`: **PASS**.\n- `node scripts/check-stage-consistency.mjs`: **Stage consistency: OK**.\n- `node --test tests/state.test.mjs` (in `11-interactive-prototype`): **28 / 28 pass**.\n- `node tests/browser-verify.mjs --no-local` (in `11-interactive-prototype`): **92 / 92 checks passed** (26 screenshots, 0 console errors/warnings).\n- `node scripts/leak-scan.mjs`: clean.\n- `git diff --check`: clean.\n- Visual inspection of light (`01-desktop-1280x800-initial.png`), collapsed rail (`07-desktop-sidebar-collapsed.png`), and dark (`10-dark-1280x800-feedback.png`) screenshots confirmed Corte mark, bespoke wordmark, and accent rendering.\n\nRelated to #375.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/385#issuecomment-7533872296",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T22:54:18Z",
+      "updated_at": "2026-12-08T22:54:18Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"7fab8d7ff1334f05c60fbb7db0bf69583d9dbbac\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-08T22:54:15.576851Z\">2026-12-08T22:54:15.576851Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `7fab8d7` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/385#issuecomment-7533872999",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T22:54:20Z",
+      "updated_at": "2026-12-08T22:54:20Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": null,
+    "head": "ai/c0r7e6a3p-apply-brand-corte",
+    "head_sha": "7fab8d7ff1334f05c60fbb7db0bf69583d9dbbac",
+    "base": "dev",
+    "base_sha": "b74e89925c6c23c89b861efb4f8087d710e768ce",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

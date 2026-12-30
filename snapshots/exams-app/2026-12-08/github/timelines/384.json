@@ -1,0 +1,345 @@
+{
+  "number": 384,
+  "events": [
+    {
+      "sha": "c0c31d4248390ca7c042e747f82c690f8833365d",
+      "node_id": "C_kwDOV6uQStoAKGMwYzMxZDQyNDgzOTBjYTdjMDQyZTc0N2Y4MmM2OTBmODgzMzM2NWQ",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/c0c31d4248390ca7c042e747f82c690f8833365d",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/c0c31d4248390ca7c042e747f82c690f8833365d",
+      "author": {
+        "name": "Ian",
+        "date": "2026-12-08T22:47:54Z"
+      },
+      "committer": {
+        "name": "Ian",
+        "date": "2026-12-08T22:47:54Z"
+      },
+      "tree": {
+        "sha": "3ff27e7eba164bb2d1b011caf382eafd079090b5",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/3ff27e7eba164bb2d1b011caf382eafd079090b5"
+      },
+      "message": "fix(sidebar): correct reorder, resize cancellation and focus continuity",
+      "parents": [
+        {
+          "sha": "b74e89925c6c23c89b861efb4f8087d710e768ce",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/b74e89925c6c23c89b861efb4f8087d710e768ce",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/b74e89925c6c23c89b861efb4f8087d710e768ce"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "90ca51799f7f91e4cf67e7b02b9d22aecf4738cc",
+      "node_id": "C_kwDOV6uQStoAKDkwY2E1MTc5OWY3ZjkxZTRjZjY3ZTdiMDJiOWQyMmFlY2Y0NzM4Y2M",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/90ca51799f7f91e4cf67e7b02b9d22aecf4738cc",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/90ca51799f7f91e4cf67e7b02b9d22aecf4738cc",
+      "author": {
+        "name": "Ian",
+        "date": "2026-12-08T22:47:57Z"
+      },
+      "committer": {
+        "name": "Ian",
+        "date": "2026-12-08T22:47:57Z"
+      },
+      "tree": {
+        "sha": "4b1ba1bbada3c68621efd20e33d69d9549f92c30",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/4b1ba1bbada3c68621efd20e33d69d9549f92c30"
+      },
+      "message": "fix(sidebar): correct reorder, resize cancellation and focus continuity",
+      "parents": [
+        {
+          "sha": "c0c31d4248390ca7c042e747f82c690f8833365d",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/c0c31d4248390ca7c042e747f82c690f8833365d",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/c0c31d4248390ca7c042e747f82c690f8833365d"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "345cf0786702327e55275dbb6d201a8e9e52b205",
+      "node_id": "C_kwDOV6uQStoAKDM0NWNmMDc4NjcwMjMyN2U1NTI3NWRiYjZkMjAxYThlOWU1MmIyMDU",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/345cf0786702327e55275dbb6d201a8e9e52b205",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/345cf0786702327e55275dbb6d201a8e9e52b205",
+      "author": {
+        "name": "Ian",
+        "date": "2026-12-08T22:49:05Z"
+      },
+      "committer": {
+        "name": "Ian",
+        "date": "2026-12-08T22:49:05Z"
+      },
+      "tree": {
+        "sha": "bd00a2348acda009ef1601edad2729683c7834de",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/bd00a2348acda009ef1601edad2729683c7834de"
+      },
+      "message": "test(sidebar): cover disclosure identity and DOM drag ordering",
+      "parents": [
+        {
+          "sha": "90ca51799f7f91e4cf67e7b02b9d22aecf4738cc",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/90ca51799f7f91e4cf67e7b02b9d22aecf4738cc",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/90ca51799f7f91e4cf67e7b02b9d22aecf4738cc"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "c680f14ad576565bfa94595b9303391a13811c53",
+      "node_id": "C_kwDOV6uQStoAKGM2ODBmMTRhZDU3NjU2NWJmYTk0NTk1YjkzMDMzOTFhMTM4MTFjNTM",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/c680f14ad576565bfa94595b9303391a13811c53",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/c680f14ad576565bfa94595b9303391a13811c53",
+      "author": {
+        "name": "Ian",
+        "date": "2026-12-08T22:49:58Z"
+      },
+      "committer": {
+        "name": "Ian",
+        "date": "2026-12-08T22:49:58Z"
+      },
+      "tree": {
+        "sha": "a2738d8b16279ec3da25f660e2a702c58f206ccb",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/a2738d8b16279ec3da25f660e2a702c58f206ccb"
+      },
+      "message": "fix(sidebar): reconcile shortcut rows by stable identity",
+      "parents": [
+        {
+          "sha": "345cf0786702327e55275dbb6d201a8e9e52b205",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/345cf0786702327e55275dbb6d201a8e9e52b205",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/345cf0786702327e55275dbb6d201a8e9e52b205"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "456dd3e4d208cdbf20e8472ce6c8095cbf32ed65",
+      "node_id": "C_kwDOV6uQStoAKDQ1NmRkM2U0ZDIwOGNkYmYyMGU4NDcyY2U2YzgwOTVjYmYzMmVkNjU",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/456dd3e4d208cdbf20e8472ce6c8095cbf32ed65",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/456dd3e4d208cdbf20e8472ce6c8095cbf32ed65",
+      "author": {
+        "name": "Ian",
+        "date": "2026-12-08T22:50:01Z"
+      },
+      "committer": {
+        "name": "Ian",
+        "date": "2026-12-08T22:50:01Z"
+      },
+      "tree": {
+        "sha": "3f77889c6e686be350d3fad21200a3b9c8617e9d",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/3f77889c6e686be350d3fad21200a3b9c8617e9d"
+      },
+      "message": "fix(sidebar): reconcile shortcut rows by stable identity",
+      "parents": [
+        {
+          "sha": "c680f14ad576565bfa94595b9303391a13811c53",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/c680f14ad576565bfa94595b9303391a13811c53",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/c680f14ad576565bfa94595b9303391a13811c53"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "89e5a6c2bbc7f9fd4bc75c31a311e028ea95e104",
+      "node_id": "C_kwDOV6uQStoAKDg5ZTVhNmMyYmJjN2Y5ZmQ0YmM3NWMzMWEzMTFlMDI4ZWE5NWUxMDQ",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/89e5a6c2bbc7f9fd4bc75c31a311e028ea95e104",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/89e5a6c2bbc7f9fd4bc75c31a311e028ea95e104",
+      "author": {
+        "name": "Ian",
+        "date": "2026-12-08T22:50:48Z"
+      },
+      "committer": {
+        "name": "Ian",
+        "date": "2026-12-08T22:50:48Z"
+      },
+      "tree": {
+        "sha": "ebf506204ad401ff9cba335c4c79a4b8857783b7",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/ebf506204ad401ff9cba335c4c79a4b8857783b7"
+      },
+      "message": "fix(sidebar): manage lifecycle and desktop section drag sessions",
+      "parents": [
+        {
+          "sha": "456dd3e4d208cdbf20e8472ce6c8095cbf32ed65",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/456dd3e4d208cdbf20e8472ce6c8095cbf32ed65",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/456dd3e4d208cdbf20e8472ce6c8095cbf32ed65"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "bf18a896ad8a1ce4a73a764527eead028667548a",
+      "node_id": "C_kwDOV6uQStoAKGJmMThhODk2YWQ4YTFjZTRhNzNhNzY0NTI3ZWVhZDAyODY2NzU0OGE",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/bf18a896ad8a1ce4a73a764527eead028667548a",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/bf18a896ad8a1ce4a73a764527eead028667548a",
+      "author": {
+        "name": "Ian",
+        "date": "2026-12-08T22:50:51Z"
+      },
+      "committer": {
+        "name": "Ian",
+        "date": "2026-12-08T22:50:51Z"
+      },
+      "tree": {
+        "sha": "2bdec86d96618eb045bf8d927fb718de05bbe46f",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/2bdec86d96618eb045bf8d927fb718de05bbe46f"
+      },
+      "message": "fix(sidebar): manage lifecycle and desktop section drag sessions",
+      "parents": [
+        {
+          "sha": "89e5a6c2bbc7f9fd4bc75c31a311e028ea95e104",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/89e5a6c2bbc7f9fd4bc75c31a311e028ea95e104",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/89e5a6c2bbc7f9fd4bc75c31a311e028ea95e104"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "919c9f3e1d5a691dd0e65f207e218defecacbb07",
+      "node_id": "C_kwDOV6uQStoAKDkxOWM5ZjNlMWQ1YTY5MWRkMGU2NWYyMDdlMjE4ZGVmZWNhY2JiMDc",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/919c9f3e1d5a691dd0e65f207e218defecacbb07",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/919c9f3e1d5a691dd0e65f207e218defecacbb07",
+      "author": {
+        "name": "Ian",
+        "date": "2026-12-08T22:51:45Z"
+      },
+      "committer": {
+        "name": "Ian",
+        "date": "2026-12-08T22:51:45Z"
+      },
+      "tree": {
+        "sha": "bd637a7abde88287f7429abd8e39656d45400937",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/bd637a7abde88287f7429abd8e39656d45400937"
+      },
+      "message": "style(sidebar): align disclosure and show section drop targets",
+      "parents": [
+        {
+          "sha": "bf18a896ad8a1ce4a73a764527eead028667548a",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/bf18a896ad8a1ce4a73a764527eead028667548a",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/bf18a896ad8a1ce4a73a764527eead028667548a"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "5ae7f10383740199d9a85e048a936d3f3c05ba7e",
+      "node_id": "C_kwDOV6uQStoAKDVhZTdmMTAzODM3NDAxOTlkOWE4NWUwNDhhOTM2ZDNmM2MwNWJhN2U",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/5ae7f10383740199d9a85e048a936d3f3c05ba7e",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/5ae7f10383740199d9a85e048a936d3f3c05ba7e",
+      "author": {
+        "name": "Ian",
+        "date": "2026-12-08T22:51:48Z"
+      },
+      "committer": {
+        "name": "Ian",
+        "date": "2026-12-08T22:51:48Z"
+      },
+      "tree": {
+        "sha": "4e0a618e352fea099bbe3d54aa986acc39297401",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/4e0a618e352fea099bbe3d54aa986acc39297401"
+      },
+      "message": "style(sidebar): align disclosure and show section drop targets",
+      "parents": [
+        {
+          "sha": "919c9f3e1d5a691dd0e65f207e218defecacbb07",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/919c9f3e1d5a691dd0e65f207e218defecacbb07",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/919c9f3e1d5a691dd0e65f207e218defecacbb07"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "86dea5eb308c5464d5b023b20fd6ec7f23abc52e",
+      "node_id": "C_kwDOV6uQStoAKDg2ZGVhNWViMzA4YzU0NjRkNWIwMjNiMjBmZDZlYzdmMjNhYmM1MmU",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/86dea5eb308c5464d5b023b20fd6ec7f23abc52e",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/86dea5eb308c5464d5b023b20fd6ec7f23abc52e",
+      "author": {
+        "name": "Ian",
+        "date": "2026-12-08T22:52:21Z"
+      },
+      "committer": {
+        "name": "Ian",
+        "date": "2026-12-08T22:52:21Z"
+      },
+      "tree": {
+        "sha": "89259ef46d30a5fccc3ea567c06af7435708d385",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/89259ef46d30a5fccc3ea567c06af7435708d385"
+      },
+      "message": "docs(sidebar): record candidate contract and outstanding acceptance gates",
+      "parents": [
+        {
+          "sha": "5ae7f10383740199d9a85e048a936d3f3c05ba7e",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/5ae7f10383740199d9a85e048a936d3f3c05ba7e",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/5ae7f10383740199d9a85e048a936d3f3c05ba7e"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    }
+  ]
+}

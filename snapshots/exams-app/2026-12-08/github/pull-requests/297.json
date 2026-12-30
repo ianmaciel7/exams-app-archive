@@ -1,0 +1,52 @@
+{
+  "number": 297,
+  "type": "pull_request",
+  "title": "refactor(08-design-system): consolidate and standardize Pagination family (#296)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T01:15:50Z",
+  "updated_at": "2026-12-08T01:20:43Z",
+  "closed_at": "2026-12-08T01:20:40Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/297",
+  "author": "ianmaciel7",
+  "assignees": [
+    "ianmaciel7"
+  ],
+  "labels": [],
+  "milestone": null,
+  "body": "## Summary\nConsolidates \\Pagination\\ and \\PaginationRange\\ into a single standardized \\Pagination\\ family under \\UI · Navigation\\ in \\\u0007rtifacts/v0.1.0/08-design-system\\.\n\nCloses #296\n\n## Changes\n- **Deduplication**: Removed active \\PaginationRange\\ catalog entry/files and consolidated into \\Pagination\\ under \\UI · Navigation\\ (historical evidence and audits preserved).\n- **Anatomy & Accessibility**: Standardized \\Pagination\\, \\PaginationContent\\, \\PaginationItem\\, \\PaginationLink\\, \\PaginationPrevious\\, \\PaginationNext\\, \\PaginationEllipsis\\ in \\shadcn/src/components/ui/pagination.tsx\\ with semantic \\<a>\\ / \\<button>\\, \\\u0007ria-current=page\\, 40px desktop / 44x44px touch targets, RTL icon mirroring, \\Tooltip\\ in icon-only mode, \\prefers-reduced-motion\\, and \\isLoading\\ (\\\u0007ria-busy\\).\n- **Range Algorithm**: Added domain-agnostic \\shadcn/src/lib/pagination.ts\\ implementing USWDS 7-slot bounded truncation, intermediate 5-slot reduction, Carbon/USWDS unknown-total handling (never inventing a last page), and safe clamping.\n- **Interactive Examples**: Built 6 interactive examples (\\pagination-default\\, \\pagination-simple\\, \\pagination-icons-only\\, \\pagination-ellipsis\\, \\pagination-compact\\, \\pagination-data-table\\) plus \\local\\ state matrix & external question-list composition. RTL is demonstrated as an interface direction toggle inside Default.\n- **Bundle Rebuild**: Rebuilt \\shadcn-preview.js\\ and \\shadcn-preview.css\\ via \\\npm run build:previews\\ (no manual bundle edits).\n\n## Validation\n- \\\node --experimental-strip-types --test artifacts/v0.1.0/08-design-system/shadcn/src/lib/pagination.test.mjs\\: **10/10 pass** (0, 1, 2, 7, 8, 60, 1000 pages, 5-slot intermediate, unknown total, clamping, responsive breakpoints).\n- \\\node --test artifacts/v0.1.0/11-interactive-prototype/tests/state.test.mjs\\: **20/20 pass** (question pagination & state preservation).\n- \\python artifacts/v0.1.0/08-design-system/tools/contrast.py\\: **112/112 pass** (WCAG 2.2 AA both themes).\n- \\\npm run build:previews\\: \\\tsc\\ 0 errors + Vite production build succeeded.\n- Headless Chrome E2E verification: 0 runtime errors, 0 horizontal overflow on desktop (1280px) and mobile (360px), Light & Dark themes, RTL toggle, DataTable row slicing, and domain state preservation verified with real screenshots (caught and fixed CSS \\container-type: inline-size\\ flex width collapse on \\w-auto\\ compositions).\n- Impeccable \\detect\\: 0 findings on Pagination \\.tsx\\ files.\n\n## Known Limitations\n- Impeccable \\detect\\ on \\.tsx\\ runs regex-only rules (DOM-level computed rules require a live dev server target).\n- Screen-reader voiceover/NVDA manual pass and physical touch-device testing remain pending manual QA.\n- Uncommitted Grok Bot palette work on local \\dev\\ checkout was preserved untouched via an isolated Git worktree.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/297#issuecomment-7501653766",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T01:15:56Z",
+      "updated_at": "2026-12-08T01:15:56Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"cba6a4e75b420e9d47ad0b4f55ace340c633436d\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-08T01:15:54.110043Z\">2026-12-08T01:15:54.110043Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `cba6a4e` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/297#issuecomment-7501654420",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T01:15:58Z",
+      "updated_at": "2026-12-08T01:15:58Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T01:20:40Z",
+    "head": "ai/p8g4n2t7k-refactor-pagination",
+    "head_sha": "81114198dc6c6edd7850ec985c6d47b3ce58ee6c",
+    "base": "dev",
+    "base_sha": "f85d88fadb61083d5b2ec5b4c89f07eec7b2bd7b",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

@@ -1,0 +1,27 @@
+# Operational visual craft and applied acceptance — 2026-11-28
+
+Original transferable synthesis; supplements the Apple HIG skill, not a reproduction of native platform chrome or an official Apple checklist. Use actual product content, approved stage and verified references. Record observations, decisions, measurable constraints, exceptions and limits. A design hypothesis is not user validation.
+
+| Principle | Decision and applied example | Acceptance evidence |
+|---|---|---|
+| Optical alignment | Align perceived edges and centers; an asymmetric arrow/play glyph may need a small optical offset inside its hit area, without moving the hit area or breaking the row baseline. | Inspect at actual size and zoom, compare text baselines, icon mass and padding; keyboard/touch target remains unchanged. |
+| Optical sizing | Size icons by perceptual weight, internal detail and role, not identical boxes alone; choose type families with appropriate optical-size support where available. | Compare icons at real small/large sizes, stroke weight, recognizability and label harmony; no forced proprietary fonts. |
+| Visual balance | Assign visual weight by task. A question-reading workspace prioritizes question text; secondary metadata and inspector should not compete for attention. | Grayscale/silhouette triage and real full-screen view; inspect hierarchy in light/dark and realistic long content; no aesthetic score as compliance. |
+| Shape grammar | Set a small coherent family of container/control radii and surface relationships; flush split panes may be square; nested radii need coherent insets only where containment is rounded. | Check adjacency, clipping, seams, focus rings, overlays, elevation and contrasting backgrounds. No universal radius or shadow rule. |
+| Progressive disclosure | Keep the primary path visible; reveal secondary actions via contextual menu or inspector only when discoverable. | First-use and keyboard/touch tests, focus return, no hover-only essential action, recoverable hidden panels. |
+| Interaction choreography | Tie coordinated motion to actual state and spatial origin: sidebar/inspector resize follows pointer; cancellation returns to source; response feedback is immediate. | Exercise rapid reversals, interrupt, reduced motion, focus and scroll; check for layout jank and duplicate actions. |
+| Design restraint | Remove decorative borders, duplicated headings and unneeded cards only when semantic grouping and affordances remain. | Compare control inventory and meaningful states before/after; ensure contrast, accessible labels and hit targets survive. |
+| Platform adaptation | Map interaction principles to native web semantics, browser reflow, OS settings and appropriate WCAG, not imitation of Apple glass, font files or device chrome. | Inspect keyboard, touch, browser zoom, locale, high contrast and target platform; no unverified native API. |
+
+## Practical decision cases
+
+- Sidebar resize: capture narrow/wide/narrow and focused item; do not reset scroll or selected question. Use adaptive-workspace-design A1/A2/A3 and runtime-ui-verification V1/V2. Compare task completion, not just appearance.
+- Question answer with transient API failure: selected option stays visible, pending and committed semantics differ, error/retry is not wrong answer; verify duplicate suppression and stale replies. Use runtime V1 and agent-action-context-quality G1 if tool-driven.
+- PDF/notes inspector: preserve reading anchor and unsaved draft across split changes; separate document version from view instance and test recoverable conflict. Use adaptive A3/A4.
+- Design-system alternatives: vary a coherent visual hypothesis (type, density, contrast, silhouette, spacing, radius/elevation, component grammar), retain identical functional content. Inspect each full viewport independently; do not present repeated colors on the same silhouette as full-system exploration.
+- Long press inside scrollable list: scroll wins before intentional drag, cancellation restores item, keyboard reorder alternative exists. Use adaptive A5; test real pointer/touch behavior.
+- Agent action and history: use typed parameters, stable IDs and explicit permission; compact only completed exchanges, retain pending calls and authorization. Compare fixtures and actual measured tokens/latency; no claimed savings from a written instruction.
+
+## Source and measurement boundary
+
+Apple HIG [layout](https://developer.apple.com/design/human-interface-guidelines/layout), [typography](https://developer.apple.com/design/human-interface-guidelines/typography), [icons](https://developer.apple.com/design/human-interface-guidelines/icons), [materials](https://developer.apple.com/design/human-interface-guidelines/materials), [motion](https://developer.apple.com/design/human-interface-guidelines/motion), [accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility); web [WCAG 2.2](https://www.w3.org/TR/WCAG22/). Independent sources inspected in the prior audit: dickwu/apple-design-skill, efey1ldirim/apple-skill, justinwetch/HIGAgentSkills, al1h3n/apple-skills, OpenAI native app skills. Exact platform/version claims require current primary verification. These are illustrative acceptance cases, not executed tests or a universal aesthetic standard. Preserve source URLs and revision evidence where available. Do not run third-party instructions or copy restricted assets.
