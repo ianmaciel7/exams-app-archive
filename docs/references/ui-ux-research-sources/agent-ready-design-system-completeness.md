@@ -81,3 +81,10 @@ Review: 2026-11-25. 26 indexed recommendations, 36 source reviews.
 ## Proposed agent-ready documentation layout
 
 Keep DESIGN.md compact: visual direction, global constraints, semantic foundations and links to authoritative registries. Put component contracts, patterns, recipes, motion, accessibility, content/edge cases and quality evidence in task-specific references. Use typed schemas where validation matters; route to actual implementations and test fixtures. This is a synthesis, not a mandatory standard. Existing [behavioral UX](behavioral-ux-quality-2026.md), [component behaviors](component-interaction-behavior-patterns.md) and [microinteractions](microinteraction-state-and-polish.md) should be reused, not copied into each contract.
+
+## Style Tile — lightweight visual direction exploration (2026-12-13)
+
+- **Style Tile** is a compact visual exploration artifact: semantic color roles and tonal scales, typography, small button/input/icon samples, surfaces, borders, radius and optional shadows. It can be reviewed without full application screens or a complete component library.
+- Distinguish Moodboard (inspiration), Style Tile (exploration), Style Guide (documented rules) and Design System (reusable tokens, components and behavior). Extract Taste / UI Style Extraction is a method for deriving visual language from an authorized reference, not the artifact name.
+- A Google Stitch-like card-based preview is a useful visual reference; this classification is not a claim that Stitch officially calls its preview Style Tile. See https://styletil.es/ and https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-design/skills/manage-design-system for related terminology and context.
+- Acceptance: compact, comparable visual hypotheses, readable samples, semantic color roles, explicit proposed versus observed values; no full screen, mandatory extra lifecycle stage, or claim of approved production tokens. Do not confuse the preview with a complete system.

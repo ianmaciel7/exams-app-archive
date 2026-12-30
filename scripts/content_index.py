@@ -494,6 +494,14 @@ def read_blobs_batch(repo: Path, blob_shas: list[str]) -> dict[str, bytes]:
     return out
 
 
+def open_read_db(path: Path) -> sqlite3.Connection:
+    """Open an existing snapshot without schema writes or silent creation."""
+    uri = path.resolve().as_uri() + "?mode=ro"
+    conn = sqlite3.connect(uri, uri=True, timeout=5)
+    conn.execute("PRAGMA query_only=ON")
+    return conn
+
+
 def open_db(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
@@ -1268,7 +1276,13 @@ def search(
     limit = max(1, min(int(limit), 100))
 
     sql = """
+        WITH matched AS MATERIALIZED (
+            SELECT rowid AS fts_rowid, blob_sha, start_line, end_line,
+                   bm25(content_fts) AS score
+            FROM content_fts WHERE content_fts MATCH ?
+        ), winners AS MATERIALIZED (
         SELECT
+            f.fts_rowid,
             o.repo,
             o.ref,
             o.commit_sha,
@@ -1282,11 +1296,10 @@ def search(
             o.status,
             CAST(f.start_line AS INTEGER) AS chunk_start_line,
             CAST(f.end_line AS INTEGER) AS chunk_end_line,
-            f.content,
-            bm25(content_fts) AS score
-        FROM content_fts f
+            f.score AS score
+        FROM matched f
         JOIN content_occurrences o ON o.blob_sha = f.blob_sha
-        WHERE content_fts MATCH ?
+        WHERE 1=1
     """
     params: list = [matcher]
 
@@ -1333,12 +1346,20 @@ def search(
         params.append(status.strip())
 
     sql += " ORDER BY score ASC, o.repo ASC, o.ref ASC, o.path ASC, chunk_start_line ASC LIMIT ?"
+    sql += """
+        )
+        SELECT w.repo, w.ref, w.commit_sha, w.commit_date, w.commit_author,
+               w.path, w.previous_path, w.extension, w.language, w.blob_sha,
+               w.status, w.chunk_start_line, w.chunk_end_line, f.content, w.score
+        FROM winners w JOIN content_fts f ON f.rowid = w.fts_rowid
+        ORDER BY w.score ASC, w.repo ASC, w.ref ASC, w.path ASC, w.chunk_start_line ASC
+    """
     params.append(limit)
 
     try:
         rows = conn.execute(sql, params).fetchall()
-    except sqlite3.OperationalError:
-        return []
+    except sqlite3.OperationalError as exc:
+        raise RuntimeError("Historical content query failed") from exc
 
     results: list[dict] = []
     for row in rows:
@@ -1951,7 +1972,7 @@ def main() -> None:
         )
     elif args.command == "search-commits":
         db_path = Path(args.db)
-        conn = open_db(db_path)
+        conn = open_read_db(db_path)
         try:
             value = search_commits(
                 conn,
@@ -1967,7 +1988,7 @@ def main() -> None:
             conn.close()
     elif args.command == "search-changes":
         db_path = Path(args.db)
-        conn = open_db(db_path)
+        conn = open_read_db(db_path)
         try:
             value = search_changes(
                 conn,
@@ -1983,7 +2004,7 @@ def main() -> None:
             conn.close()
     else:
         db_path = Path(args.db)
-        conn = open_db(db_path)
+        conn = open_db(db_path) if args.command == "ingest" else open_read_db(db_path)
         try:
             if args.command == "ingest":
                 value = ingest_repo(

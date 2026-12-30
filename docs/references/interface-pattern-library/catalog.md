@@ -203,3 +203,10 @@ Product-specific behavior and derived guardrails, not new universal principles. 
 - **gemini-notebook-chat-view-not-access-control:** Chat View hides source/artifact surfaces for a focused experience, but does not revoke underlying notebook access. Public artifact links have different sign-in behavior from whole notebook links. [Source](https://support.google.com/gemininotebook/answer/16206563?hl=en-CA).
 - **gemini-notebook-agentic-chat-source-boundary:** The chat guide describes source-grounded answers and citation navigation, but separately lists experimental agentic capabilities with or without sources (research, code and file/chart outputs). Do not equate these modes or promise all answers are source-only. [Source](https://support.google.com/gemininotebook/answer/16179559).
 - **gemini-notebook-first-source-suggested-output:** The notebook creation guide says some first-source sessions can generate an initial report, study aid or media artifact automatically once, outside normal generation limits. [Source](https://support.google.com/gemininotebook/answer/16206563?hl=en-CA).
+
+## Collapsible Sidebar Group with Hover-revealed Chevron (2026-12-14)
+
+- **ID:** `sidebar-hover-revealed-chevron`. Aliases: Hover-revealed Disclosure Chevron, Hover-only Chevron; interaction: Reveal on Hover.
+- **Local convention:** for sections such as Pinned and Recents, show only the label at rest, reveal the chevron beside it on header hover, hide it on leave (even when collapsed); click the header to expand/collapse. Keep layout stable.
+- **Accessibility:** reveal on keyboard focus-visible, use a semantic button with `aria-expanded` and Enter/Space, and show a persistent affordance on touch/no-hover devices. Test both section states and pointer/focus/touch transitions.
+- **Evidence:** [Fabricator UI sidebar](https://fabricator.sharphaw.com/docs/components/base/sidebar#collapsible-sections) documents a related variant that retains its chevron when closed. This stricter convention is not a universal taxonomy or a runtime-tested implementation. [ARIA APG](https://www.w3.org/WAI/ARIA/apg/example-index/).

@@ -1,0 +1,39 @@
+{
+  "number": 325,
+  "type": "pull_request",
+  "title": "docs(design): establish AI-readable product and design context",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T13:30:50Z",
+  "updated_at": "2026-12-08T13:38:07Z",
+  "closed_at": "2026-12-08T13:38:06Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/325",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Closes #322 after owner approval. Adds root PRODUCT.md, DESIGN.md and Impeccable schema-2 sidecar, extracted from incumbent tokens. Layout changes remain proposals; no runtime, brand approval or historical tag changes. Validation: JSON serialization and git diff --check. Impeccable launcher unavailable; live panel and Stitch lint not verified.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/325#issuecomment-7518537016",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T13:31:04Z",
+      "updated_at": "2026-12-08T13:33:21Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"8d004082b4490dc882a3ed835f70451537a07f9d\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ✅ Completed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-12-08T13:33:20.318272Z\">2026-12-08T13:33:20.318272Z</relative-time> | `8d00408` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T13:38:06Z",
+    "head": "ai/kdm57uyav-design-context",
+    "head_sha": "8d004082b4490dc882a3ed835f70451537a07f9d",
+    "base": "dev",
+    "base_sha": "fccbaa4406a689562bf301ada42446bdf41f2aa4",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}
