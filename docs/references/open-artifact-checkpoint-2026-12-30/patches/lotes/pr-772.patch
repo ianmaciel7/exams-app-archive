@@ -1,0 +1,84 @@
+diff --git a/e2e/host-home.test.mjs b/e2e/host-home.test.mjs
+index e35aae469..af6c3f543 100644
+--- a/e2e/host-home.test.mjs
++++ b/e2e/host-home.test.mjs
+@@ -34,6 +34,8 @@ import fs from 'node:fs';
+ import { createServer } from 'node:net';
+ import path from 'node:path';
+ import { after, before, describe, it } from 'node:test';
++import { emptySystemIndex } from '../packages/design-system-core/src/index.ts';
++import { importArchive } from '../packages/type-server/src/archive.ts';
+ import { findChrome, launch, screenshots } from './lib/browser.mjs';
+ import { zipFolder } from './lib/cloudflare.mjs';
+ import { until } from './lib/http.mjs';
+@@ -175,11 +177,17 @@ describe('cloud home page in Chrome', { skip: skip() }, () => {
+     removeTmp();
+   });
+ 
+-  it('uploads an artifact zip and opens it; a zip that is not one is refused in plain words', T, async () => {
++  async function signInOwner() {
+     const { browser, app } = ctx;
+     const page = await browser.load(ctx.signIn, { ready: "document.getElementById('key')?.value.length > 0", ignore: IGNORE });
+     await clickOn(page, "document.querySelector('form[action=\"/auth/owner-key\"] button[type=submit]')", 'Sign in');
+     assert.ok(await page.waitFor(`location.href === ${JSON.stringify(`${app}/`)} && !!document.querySelector('input[data-home-upload]')`, 20000), `no home page with Upload: ${await page.evaluate('location.href + "\\n" + document.body.innerText.slice(0, 400)')}`);
++    return page;
++  }
++
++  it('uploads an artifact zip and opens it; a zip that is not one is refused in plain words', T, async () => {
++    const { browser, app } = ctx;
++    const page = await signInOwner();
+ 
+     // 1. Upload → the Shell of the new artifact, its page drawn on its content origin.
+     await upload(page, ctx.zip);
+@@ -497,4 +505,51 @@ describe('cloud home page in Chrome', { skip: skip() }, () => {
+       await zh.close();
+     }
+   });
++
++  it('preserves a newer design system ZIP while its editor stays read-only across reload', T, async () => {
++    const dir = tmpDir('future-system');
++    const seed = path.join(dir, 'seed');
++    const index = emptySystemIndex('Harbor', new Date('2026-01-01T00:00:00Z'));
++    const files = {
++      'design-system.json': JSON.stringify({ ...index, v: 4, edition: 'Spring' }, null, 2) + '\n',
++      'tokens.json': '{"color":{"tokens":[{"name":"ink","value":"#123456"}]}}\n',
++      'README.md': '# Harbor guide\r\n\r\nUse ink for captions.\r\n',
++    };
++    fs.mkdirSync(path.join(seed, 'project'), { recursive: true });
++    fs.writeFileSync(path.join(seed, '.artifact.json'), JSON.stringify({ type: 'design-system', id: 'art_source' }));
++    for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(seed, 'project', name), text);
++    const zip = path.join(dir, 'Harbor.zip');
++    fs.writeFileSync(zip, await zipFolder(seed));
++
++    const page = ctx.home
++      ? await ctx.browser.load(ctx.app, { ready: "!!document.querySelector('input[data-home-upload]')", ignore: IGNORE })
++      : await signInOwner();
++    await upload(page, zip);
++    assert.ok(await page.waitFor("/^\\/a\\/art_[0-9a-z]+$/.test(location.pathname)", 30000), 'the ZIP did not open');
++    const id = await page.evaluate('location.pathname.slice(3)');
++    assert.notEqual(id, 'art_source');
++
++    for (const stage of ['opened', 'reloaded']) {
++      if (stage === 'reloaded') {
++        const start = await page.evaluate('performance.timeOrigin');
++        await page.cdp('Page.reload', { ignoreCache: true });
++        assert.ok(await page.waitFor(`window === top && performance.timeOrigin > ${start}`, 20000));
++      }
++      const overview = "document.body.innerText.includes('Use ink for captions.')";
++      assert.ok(await page.waitFor(`${overview} && document.body.innerText.includes('saved by a newer version of Open Artifacts. Update Open Artifacts to edit it.')`, 30000), stage);
++      assert.ok(await page.waitFor(`${overview} && ![...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Add section')`), stage);
++      await shots(page, `future-system-${stage}.png`);
++
++      const bytes = await page.evaluate(`fetch('/api/open-artifacts.artifact.archive?id=${id}').then(async response => {
++        if (!response.ok) throw new Error('Archive HTTP ' + response.status);
++        return Array.from(new Uint8Array(await response.arrayBuffer()));
++      })`);
++      const copy = path.join(dir, stage);
++      assert.equal((await importArchive(Buffer.from(bytes), copy)).type, 'design-system');
++      for (const [name, text] of Object.entries(files)) {
++        assert.deepEqual(fs.readFileSync(path.join(copy, 'project', name)), Buffer.from(text), stage + ' ' + name);
++      }
++    }
++    await page.close();
++  });
+ });

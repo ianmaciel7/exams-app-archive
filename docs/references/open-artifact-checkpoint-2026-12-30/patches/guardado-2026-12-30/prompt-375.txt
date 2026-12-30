@@ -1,0 +1,14 @@
+You are reviewing pull request 375 of the public repository ianmaciel7/open-artifact. The current directory is a checkout of the pull request's head commit. Read AGENTS.md first ("Sensitive changes" applies: this pull request changes the release gate).
+
+Inputs already downloaded (do not use the network, do not use git to change anything, do not edit repository files):
+- /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/pr-375.json, /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/pr-375-comments.json, /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/pr-375-reviews.json, /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/pr-375.diff
+
+A review by the agent "Dot" dated 2026-12-30 around 01:33 UTC says proof of the real flow is missing. Find that review/comment and read it carefully.
+
+Do this:
+1. State exactly what proof Dot asked for.
+2. Decide which parts of that proof can be produced locally without GitHub Actions, Cloudflare or any credentials (for example running the gate scripts against fixtures or recorded marker files). Produce those: run the commands, keep the real output.
+3. List exactly what cannot be proven from here and what someone with access must run (exact command or workflow, where, and what output would count as proof).
+4. As an independent reader of the sensitive files in the diff: can this change weaken a check, publish something, or read a secret? Findings first.
+
+Write /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/result-375.md in English, max 70 lines, with sections: Asked, Proven here (commands + trimmed real output), Not proven (exact steps), Sensitive read findings. No personal data, no local paths other than repository-relative ones, no tokens. Then print the same text.

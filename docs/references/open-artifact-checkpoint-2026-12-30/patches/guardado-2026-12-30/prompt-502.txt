@@ -1,0 +1,18 @@
+You are working in the public repository ianmaciel7/open-artifact (current directory), on a branch cut from an up-to-date main. Read AGENTS.md first and follow it.
+
+Task: issue 502 (P0: the hosted site uses more requests than the Cloudflare free quota allows).
+Inputs, already downloaded for you (you have no network; do not try to reach GitHub or Cloudflare):
+- /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/issue-502.json (the issue)
+- /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/issue-502-comments.json (all comments, oldest first; read the latest ones carefully)
+- /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/pr-674.json, /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/pr-674-comments.json, /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/pr-674.diff (draft pull request 674 by another agent, "Dot")
+
+Do this:
+1. Work out what has already been merged for issue 502, what draft 674 covers, and what is still missing for the site to fit in the quota.
+2. Check whether another agent (Dot, Antigravity, anyone) has said it took or reserved the next piece. If the next piece is reserved, do NOT implement it; just report.
+3. If there is a small, safe, unreserved next slice that reduces Cloudflare requests (Workers requests, KV, D1 or Durable Object operations), implement it with a regression/behaviour test. Keep it small. Do not touch anything listed under "Sensitive changes" in AGENTS.md unless unavoidable (say so if you did). Do not change what people see. Update the docs AGENTS.md requires (EN and zh-CN) if behaviour changes.
+4. Run the narrowest tests that cover the change (node --test on the files) and npm run typecheck if you changed TypeScript. node_modules is installed.
+5. Do NOT commit, push, or run git commands that change history. Leave changes in the working tree.
+
+Rules: public repository, so no personal data, no local paths, no tokens in any file. Nothing paid. No deploys.
+
+Finish by writing /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/result-502.md, in English, max 60 lines: (a) what is merged, (b) what 674 covers, (c) what is still missing, in order of request savings, (d) who reserved what, (e) what you implemented, files changed, the tests you ran with their real output summary, and the arithmetic of how many requests it saves (state assumptions), or why there is no safe slice. Then print the same text.

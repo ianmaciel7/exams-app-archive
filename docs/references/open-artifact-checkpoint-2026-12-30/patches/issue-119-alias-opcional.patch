@@ -1,0 +1,1057 @@
+diff --git a/docs/integrating/artifact-chat.md b/docs/integrating/artifact-chat.md
+index 1b9b306b..aab39398 100644
+--- a/docs/integrating/artifact-chat.md
++++ b/docs/integrating/artifact-chat.md
+@@ -3,11 +3,17 @@
+ [中文](artifact-chat.zh-CN.md)
+ 
+ On the hosted Open Artifacts Shell, the owner can enable directed messages from
+-the Chat pane: the **participants** button in its head (or the "turn mentions
+-on" link the pane shows while they are off). The owner chooses an alias and enrolls
+-specific existing OAuth connections with access and the comments scope. A tool
+-name, OAuth application name, or text starting with an @mention is not proof of
+-identity. The server binds every action to the owner-approved grant.
++the Chat pane: the **Chat participants** button in its head (or the "enable
++mentions" link the pane shows while they are off). The owner enrolls specific
++existing OAuth connections with access and the comments scope. Both enabling
++the chat (`enable_chat`) and enrolling a connection (`enroll_member`) suggest a
++default `@alias` from the owner's or connection's name (falling back when no
++ASCII letters exist) and make editing it optional: leaving `alias` blank or
++omitted uses the suggested collision-free alias, preserves existing aliases,
++keeps the connection's display name on the roster, and distinguishes colliding
++display names with their connection time and `@alias`. A tool name, OAuth
++application name, or text starting with an @mention is not proof of identity.
++The server binds every action to the owner-approved grant.
+ 
+ Once the owner has turned the chat on, every signed-in person who may comment
+ on the artifact (a commenter or an editor) takes part from the same pane: the
+@@ -38,11 +44,12 @@ told when mention suggestions open.
+ 
+ The participants section lists the agents in the conversation like people (a
+ square avatar, the name, the `@alias`, a remove button) and, under **Add
+-agent**, each connection not in it yet with the alias it would answer to and
+-one **Add** button. A right-click on a directed message, or its **more**
+-button, opens its actions: reply, mention the sender, copy the text. Rows and
+-the participants section fade in with a short rise, only where the person has
+-not asked for reduced motion.
++agent**, each connection not in it yet with its optional suggested alias and
++one **Add** button (connections sharing a name also show their connection time
++and distinct `@alias` suggestions). A right-click on a directed message, or its
++**more** button, opens its actions: reply, mention the sender, copy the text.
++Rows and the participants section fade in with a short rise, only where the
++person has not asked for reduced motion.
+ 
+ Prefix a draft with one or more `@aliases` to address it. Unknown aliases are
+ not sent to the ordinary Chat channel. Replies stay in the original thread and
+@@ -183,8 +190,8 @@ Two people have to say yes, and an agent can say neither:
+    settings (only one of the two, another address, a bad limit) does not stop
+    the site: waking Claude stays off and the site's log says why at start
+    (`config: waking Claude from the chat is off: …`), without the token.
+-2. **The artifact's owner** chooses "Pela tarefa do Claude na nuvem" under
+-   "Avisar na hora" for a participant in "Participantes do chat" (`set_wake`
++2. **The artifact's owner** chooses "Via Claude cloud task" under
++   "Notify right away" for a participant in "Chat participants" (`set_wake`
+    with `wake: "claude-routine"` on the owner's chat route). The choice is per
+    artifact and per participant, shown only on a site that has the trigger, and
+    gone when the participant is removed. Enrolling again starts with no wake.
+@@ -241,7 +248,7 @@ Again two sides have to act, and neither can act for the other:
+    connection has one address; subscribing again with it renews the
+    subscription, `events/unsubscribe` ends it, and it ends by itself when not
+    renewed before `refreshBefore`. The event cannot be polled or streamed.
+-2. **The artifact's owner** chooses "Pelo app conectado" for that participant
++2. **The artifact's owner** chooses "Via connected app" for that participant
+    (`set_wake` with `wake: "webhook"`). A subscription alone wakes nobody.
+ 
+ Each POST is signed as a Standard Webhook with the subscription's secret and
+diff --git a/docs/integrating/artifact-chat.zh-CN.md b/docs/integrating/artifact-chat.zh-CN.md
+index fe03bfcc..481b5081 100644
+--- a/docs/integrating/artifact-chat.zh-CN.md
++++ b/docs/integrating/artifact-chat.zh-CN.md
+@@ -2,10 +2,13 @@
+ 
+ [English](artifact-chat.md)
+ 
+-在托管的 Open Artifacts Shell 上，所有者可以在聊天面板里启用定向消息：点面板顶部的**参与者**按钮
+-（定向消息未启用时，面板里也有一个“启用提及”的链接）。
+-所有者选择一个别名，并登记具有访问权限和 comments 范围的特定现有 OAuth 连接。工具名、
+-OAuth 应用名或以 @提及开头的文本都不能证明身份。服务器把每个操作都绑定到所有者批准的授权。
++在托管的 Open Artifacts Shell 上，所有者可以在聊天面板里启用定向消息：点面板顶部的**聊天参与者**
++按钮（定向消息未启用时，面板里也有一个“开启提及”的链接）。所有者可以登记具有访问权限和
++comments 范围的特定现有 OAuth 连接。开启聊天（`enable_chat`）和登记连接（`enroll_member`）都会根据
++所有者或连接的名称建议默认 `@别名`（无 ASCII 字母时自动回退），并且把编辑别名设为可选：省略或留空
++`alias` 会自动使用不冲突的默认别名，保留已有别名，在名单中保留连接的显示名称，并在同名冲突时用连接
++时间和 `@别名` 加以区分。工具名、OAuth 应用名或以 @提及开头的文本都不能证明身份。服务器把每个操作都
++绑定到所有者批准的授权。
+ 
+ 所有者开启聊天后，每个已登录且可以评论该工件的人（评论者或编辑者）都在同一个面板里参与：
+ 第一次打开时，他们以自己名字的第一个词加入（该别名已被占用时会加上数字），并且和所有者一样
+@@ -24,9 +27,9 @@ OAuth 应用名或以 @提及开头的文本都不能证明身份。服务器把
+ 开始，按 Escape 也是取消。屏幕阅读器会读出日期和**Novas**分隔，并在提及建议出现时得到提示。
+ 
+ 参与者区域像列出人一样列出对话里的智能体（方形头像、名字、`@别名`、移除按钮），并在**添加智能体**
+-下面列出还没加入的每个连接：它将使用的别名和一个**添加**按钮。在定向消息上点右键，或点它的**更多**
+-按钮，会打开它的操作：回复、提及发送者、复制文本。消息行和参与者区域以短暂的上移淡入出现，
+-只在用户没有要求减少动态效果时才有。
++下面列出还没加入的每个连接：可选的建议别名和一个**添加**按钮（同名连接还会显示连接时间和可区分的
++`@别名` 建议）。在定向消息上点右键，或点它的**更多**按钮，会打开它的操作：回复、提及发送者、复制文本。
++消息行和参与者区域以短暂的上移淡入出现，只在用户没有要求减少动态效果时才有。
+ 
+ 在草稿前加上一个或多个 `@别名` 即可定向发送。未知别名不会发到普通的聊天通道。回复留在
+ 原线程中，不能加入没有收到父消息的接收者。标准的非定向聊天路径保持不变。
+@@ -132,8 +135,8 @@ GIF，并限制每个制品最多 200 张图片、每个参与者最多 8 张尚
+    发往别处。`OA_CHAT_WAKE_CLAUDE_PER_HOUR`（默认 20，最大 30）限制站点每小时发送的唤醒数。
+    这些设置有误（只设了其中一个、地址不对、上限不合法）不会让站点停止：唤醒 Claude 保持关闭，
+    站点启动时在日志中说明原因（`config: waking Claude from the chat is off: …`），不含令牌。
+-2. **制品所有者**在“Participantes do chat”里某个参与者的“Avisar na hora”下选择“Pela tarefa do
+-   Claude na nuvem”（所有者聊天路由上的 `set_wake`，`wake: "claude-routine"`）。该选择按制品、
++2. **制品所有者**在“聊天参与者”里某个参与者的“立即通知”下选择“通过 Claude 云端任务”
++   （所有者聊天路由上的 `set_wake`，`wake: "claude-routine"`）。该选择按制品、
+    按参与者生效，只在配置了触发器的站点上显示，移除参与者后即失效。重新加入时默认不唤醒。
+ 
+ 任务保存的提示词应说明如何处理唤醒，例如：
+@@ -177,7 +180,7 @@ ChatGPT、Dot 以及任何通过 webhook 接收 MCP 事件的客户端，由同
+    并在保存前用签名的挑战确认。一个连接只有一个地址；用同一地址再次订阅即续期，
+    `events/unsubscribe` 结束订阅，未在 `refreshBefore` 前续期则自动结束。该事件不能轮询或
+    流式接收。
+-2. **制品所有者**为该参与者选择“Pelo app conectado”（`set_wake`，`wake: "webhook"`）。只有
++2. **制品所有者**为该参与者选择“通过已连接的应用”（`set_wake`，`wake: "webhook"`）。只有
+    订阅不会唤醒任何人。
+ 
+ 每个 POST 用订阅的密钥按 Standard Webhooks 签名，不带正文，也不带发送者：
+diff --git a/e2e/artifact-directed-chat.test.mjs b/e2e/artifact-directed-chat.test.mjs
+index f9200de5..f24853bf 100644
+--- a/e2e/artifact-directed-chat.test.mjs
++++ b/e2e/artifact-directed-chat.test.mjs
+@@ -65,19 +65,23 @@ test('existing Ask pane sends, receives and marks as received through the real S
+     await page.goto(APP + '/fixture');
+     const input = page.locator('textarea');
+     const send = page.getByRole('button', { name: 'Enviar para mencionados' });
+-    const people = page.getByRole('button', { name: 'Participantes do chat' });
+-    // Before the chat is on, the pane says how to turn it on, and the field proposes the person's own name.
+-    await page.getByRole('button', { name: 'ative as menções' }).click();
+-    assert.equal(await page.getByLabel('Seu nome nas menções').inputValue(), 'IanFixture');
+-    await page.getByLabel('Seu nome nas menções').fill('Ian');
+-    await page.getByRole('button', { name: 'Ativar menções neste artefato' }).click();
++    const people = page.getByRole('button', { name: 'Chat participants' });
++    // Before the chat is on, the pane says how to turn it on, proposes the person's own name, and keeps editing optional.
++    await page.getByRole('button', { name: 'enable mentions' }).click();
++    const ownAlias = page.getByLabel('Your mention name (optional)');
++    assert.equal(await ownAlias.inputValue(), 'IanFixture');
++    // Clearing the optional mention name keeps the enable button active.
++    await ownAlias.fill('');
++    assert.equal(await page.getByRole('button', { name: 'Enable mentions in this artifact' }).isDisabled(), false);
++    await ownAlias.fill('Ian');
++    await page.getByRole('button', { name: 'Enable mentions in this artifact' }).click();
+     await page.getByText('Conversa', { exact: true }).waitFor();
+-    // Agents are added like people: one row each, with the name they answer to and one button.
++    // Agents are added like people: one row each, with a suggested default alias that can be left blank or edited.
+     for (const [alias, label] of [['Claude', 'Client <b>Example</b>'], ['ChatGPT', 'Desk App'], ['Gemini', 'Gemini fixture'], ['Dot', 'Dot fixture']]) {
+       const row = page.getByRole('listitem').filter({ hasText: label }).first();
+       await row.getByRole('textbox').fill(alias);
+-      await row.getByRole('button', { name: /^Adicionar / }).click();
+-      await page.getByRole('button', { name: 'Remover @' + alias }).waitFor();
++      await row.getByRole('button', { name: /^Add / }).click();
++      await page.getByRole('button', { name: 'Remove @' + alias }).waitFor();
+     }
+     await people.click();
+     await input.fill('@Missing Não mandar');
+diff --git a/packages/host/src/core/app/chat-roster.ts b/packages/host/src/core/app/chat-roster.ts
+index d631413d..6b01f209 100644
+--- a/packages/host/src/core/app/chat-roster.ts
++++ b/packages/host/src/core/app/chat-roster.ts
+@@ -12,6 +12,46 @@ export function chatWakeRoutes(config: { chatWake?: unknown; chatWakeWebhook?: b
+ const aliasPattern = /^[a-z][a-z0-9_-]{0,31}$/i;
+ const invalid = (message: string) => httpError('invalid_argument', message, { status: 400 });
+ 
++/** Derives a valid ASCII @alias base from a display name, falling back when no ASCII letters remain. */
++function baseAlias(label: string, fallback: string): string {
++  const cleaned = label.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_-]+/gi, '').replace(/^[^a-z]+/i, '').slice(0, 32);
++  return cleaned || fallback;
++}
++
++/** Picks the first case-insensitive alias from `base`, `base2`, `base3`, ... not in `taken`. */
++function uniqueAlias(base: string, taken: ReadonlySet<string>): string {
++  let alias = base.slice(0, 32);
++  for (let n = 2; taken.has(alias.toLowerCase()); n++) {
++    const suffix = String(n);
++    alias = base.slice(0, 32 - suffix.length) + suffix;
++  }
++  return alias;
++}
++
++/** Validates an optional custom alias: omitted or blank returns null; invalid non-empty throws 400. */
++function optionalCustomAlias(raw: unknown): string | null {
++  if (raw === undefined || raw === null) return null;
++  if (typeof raw !== 'string') throw invalid('Enter a valid @alias.');
++  const trimmed = raw.trim();
++  if (!trimmed) return null;
++  if (!aliasPattern.test(trimmed)) throw invalid('Enter a valid @alias.');
++  return trimmed;
++}
++
++/** Releases active alias rows whose OAuth grants were revoked, so a new connection can reuse their default alias. */
++async function releaseRevokedAliases(driver: SqlDriver, artifactId: string, now: string): Promise<void> {
++  await driver.run(
++    "UPDATE artifact_chat_members AS m SET disabled_at = ? WHERE m.artifact_id = ? AND m.client_id <> '' AND m.disabled_at IS NULL " +
++    'AND NOT (' + ACTIVE_CHAT_MEMBER + ')',
++    [now, artifactId],
++  );
++}
++
++async function takenAliases(driver: SqlDriver, artifactId: string): Promise<Set<string>> {
++  const rows = await driver.all<{ alias: string }>('SELECT alias FROM artifact_chat_members WHERE artifact_id = ? AND disabled_at IS NULL', [artifactId]);
++  return new Set(rows.map((row) => row.alias.toLowerCase()));
++}
++
+ type Grant = { grant_id: string; client_id: string; label: string; created_at: string; scopes: string };
+ type Member = { id: string; alias: string; label: string; client_id: string; user_id: string; wake: string | null };
+ const validGrants = `SELECT g.token_id AS grant_id, g.client_id, COALESCE(c.name, 'Connected app') AS label, t.created_at, t.scopes
+@@ -81,13 +121,42 @@ export async function manageChatRoster(
+     return { disabled: changes > 0 };
+   }
+   if (body.action === 'enable_chat') {
+-    const alias = body.alias;
+-    if (typeof alias !== 'string' || !aliasPattern.test(alias)) throw invalid('Enter a valid @alias.');
+-    await driver.run(
+-      "INSERT INTO artifact_chat_members (artifact_id, participant_id, alias, label, user_id, client_id, grant_id) VALUES (?, ?, ?, ?, ?, '', '') ON CONFLICT (artifact_id, user_id, grant_id) DO NOTHING",
+-      [artifactId, randomId('chatmember', 12), alias, ownerName, ownerId],
++    const custom = optionalCustomAlias(body.alias);
++    const existing = await driver.get<{ alias: string }>(
++      "SELECT alias FROM artifact_chat_members WHERE artifact_id = ? AND user_id = ? AND grant_id = ''",
++      [artifactId, ownerId],
+     );
+-    return { enabled: true };
++    if (existing) return { enabled: true, alias: existing.alias };
++    await releaseRevokedAliases(driver, artifactId, now);
++    const label = ownerName.trim().slice(0, 80) || custom || 'owner';
++    if (custom !== null) {
++      const { changes } = await driver.run(
++        "INSERT INTO artifact_chat_members (artifact_id, participant_id, alias, label, user_id, client_id, grant_id) VALUES (?, ?, ?, ?, ?, '', '') ON CONFLICT DO NOTHING",
++        [artifactId, randomId('chatmember', 12), custom, ownerName, ownerId],
++      );
++      if (changes) return { enabled: true, alias: custom };
++      const raced = await driver.get<{ alias: string }>(
++        "SELECT alias FROM artifact_chat_members WHERE artifact_id = ? AND user_id = ? AND grant_id = ''",
++        [artifactId, ownerId],
++      );
++      if (raced) return { enabled: true, alias: raced.alias };
++      throw httpError('conflict', 'That @alias is already in use.', { status: 409 });
++    }
++    const base = baseAlias(ownerName, 'owner');
++    for (let attempt = 0; attempt < 5; attempt++) {
++      const alias = uniqueAlias(base, await takenAliases(driver, artifactId));
++      const { changes } = await driver.run(
++        "INSERT INTO artifact_chat_members (artifact_id, participant_id, alias, label, user_id, client_id, grant_id) VALUES (?, ?, ?, ?, ?, '', '') ON CONFLICT DO NOTHING",
++        [artifactId, randomId('chatmember', 12), alias, label, ownerId],
++      );
++      if (changes) return { enabled: true, alias };
++      const raced = await driver.get<{ alias: string }>(
++        "SELECT alias FROM artifact_chat_members WHERE artifact_id = ? AND user_id = ? AND grant_id = ''",
++        [artifactId, ownerId],
++      );
++      if (raced) return { enabled: true, alias: raced.alias };
++    }
++    throw httpError('conflict', 'Could not reserve a default @alias.', { status: 409 });
+   }
+   const args = [ownerId, ownerId, resource, now];
+   const grants = await driver.all<Grant>(validGrants, args);
+@@ -102,32 +171,54 @@ export async function manageChatRoster(
+   const ownRow = (m: Member) => !m.client_id && m.user_id === ownerId;
+   if (body.action === 'roster_options') {
+     const existing = await driver.all<{ grant_id: string }>('SELECT grant_id FROM artifact_chat_members WHERE artifact_id = ?', [artifactId]);
+-    return { enabled: members.some(ownRow),
++    const enabled = members.some(ownRow);
++    const taken = new Set(members.map((m) => m.alias.toLowerCase()));
++    const suggestedOwn = enabled ? undefined : uniqueAlias(baseAlias(ownerName, 'owner'), taken);
++    const candidateRows = candidates
++      .filter(g => !existing.some(r => r.grant_id === g.grant_id))
++      .map(({ ref, label, created_at }) => {
++        const suggested_alias = uniqueAlias(baseAlias(label, 'agent'), taken);
++        taken.add(suggested_alias.toLowerCase());
++        return { ref, label, created_at, suggested_alias };
++      });
++    return {
++      enabled,
++      ...(suggestedOwn ? { suggested_alias: suggestedOwn } : {}),
+       members: members.filter(m => !ownRow(m)).map(({ id, alias, label, client_id, wake }) => ({ id, alias, label,
+         ...(client_id ? {} : { person: true }),
+         ...(wakeAvailable && client_id ? { wake: wake !== null && wakeRoutes.includes(wake) ? wake : false } : {}) })),
+       ...(wakeAvailable ? { wake_routes: [...wakeRoutes] } : {}),
+-      candidates: candidates.filter(g => !existing.some(r => r.grant_id === g.grant_id))
+-        .map(({ ref, label, created_at }) => ({ ref, label, created_at })) };
++      candidates: candidateRows,
++    };
+   }
+   if (body.action !== 'enroll_member') throw invalid('Choose a roster action.');
+   if (!members.some(ownRow)) throw invalid('Enable the artifact chat first.');
+-  const alias = body.alias;
++  const custom = optionalCustomAlias(body.alias);
+   const selected = candidates.find(g => g.ref === body.connection);
+-  if (typeof alias !== 'string' || !aliasPattern.test(alias) || !selected) throw invalid('Choose an authorized connection and a valid @alias.');
++  if (!selected) throw invalid('Choose an authorized connection.');
+   // A member whose grant was revoked is no longer listed, so the owner could not remove it: release its alias here.
+-  await driver.run(
+-    "UPDATE artifact_chat_members AS m SET disabled_at = ? WHERE m.artifact_id = ? AND m.client_id <> '' AND m.disabled_at IS NULL " +
+-    'AND NOT (' + ACTIVE_CHAT_MEMBER + ')',
+-    [now, artifactId],
+-  );
+-  const { changes } = await driver.run(
++  await releaseRevokedAliases(driver, artifactId, now);
++  const insertSql =
+     'INSERT INTO artifact_chat_members (artifact_id, participant_id, alias, label, user_id, client_id, grant_id) ' +
+     'SELECT ?, ?, ?, ?, g.user_id, g.client_id, g.token_id FROM oauth_grants g JOIN agent_tokens t ON t.id = g.token_id ' +
+     'WHERE g.token_id = ? AND g.user_id = ? AND t.user_id = ? AND g.resource = ? AND t.revoked_at IS NULL AND t.access_expires_at > ? ' +
+-    'ON CONFLICT DO NOTHING',
+-    [artifactId, randomId('chatmember', 12), alias, alias, selected.grant_id, ...args],
+-  );
+-  if (!changes) throw httpError('conflict', 'This connection or alias could not be enrolled.', { status: 409 });
+-  return { enrolled: true };
++    'ON CONFLICT DO NOTHING';
++  if (custom !== null) {
++    const { changes } = await driver.run(insertSql, [artifactId, randomId('chatmember', 12), custom, custom, selected.grant_id, ...args]);
++    if (!changes) throw httpError('conflict', 'This connection or alias could not be enrolled.', { status: 409 });
++    return { enrolled: true, alias: custom };
++  }
++  const base = baseAlias(selected.label, 'agent');
++  const label = selected.label.trim().slice(0, 80);
++  for (let attempt = 0; attempt < 5; attempt++) {
++    const alias = uniqueAlias(base, await takenAliases(driver, artifactId));
++    const { changes } = await driver.run(insertSql, [artifactId, randomId('chatmember', 12), alias, label || alias, selected.grant_id, ...args]);
++    if (changes) return { enrolled: true, alias };
++    const already = await driver.get<{ ok: number }>(
++      'SELECT 1 AS ok FROM artifact_chat_members WHERE artifact_id = ? AND user_id = ? AND grant_id = ?',
++      [artifactId, ownerId, selected.grant_id],
++    );
++    if (already) break;
++  }
++  throw httpError('conflict', 'This connection or alias could not be enrolled.', { status: 409 });
+ }
+diff --git a/packages/host/test/app-chat-optional-alias.test.ts b/packages/host/test/app-chat-optional-alias.test.ts
+new file mode 100644
+index 00000000..ae7086b0
+--- /dev/null
++++ b/packages/host/test/app-chat-optional-alias.test.ts
+@@ -0,0 +1,238 @@
++/**
++ * Enabling directed chat and enrolling authorized connections without requiring
++ * a mention name, with collision-safe defaults and identity-bound delivery.
++ */
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { APP, CONFIG_CLIENT, CONFIG_REDIRECT, makeMcpHost } from './mcp-fixture.ts';
++
++const ALIAS = /^[a-z][a-z0-9_-]{0,31}$/i;
++
++function mulberry32(seed: number): () => number {
++  let state = seed >>> 0;
++  return () => {
++    state = (state + 0x6d2b79f5) >>> 0;
++    let t = Math.imul(state ^ (state >>> 15), 1 | state);
++    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++  };
++}
++
++test('enabling chat does not require filling a mention name, including for non-ASCII or numeric owner names', async () => {
++  const host = await makeMcpHost();
++  try {
++    for (const [displayName, expectedPrefix] of [
++      ['Maria Silva', 'MariaSilva'],
++      ['12345', 'owner'],
++      ['陈伟', 'owner'],
++      ['', 'owner'],
++    ] as const) {
++      const person = await host.person(displayName || 'OwnerFallback');
++      if (displayName === '') {
++        await host.catalog.driver.run('UPDATE users SET name = ? WHERE id = ?', ['', person.user.id]);
++      }
++      const artifact = await host.artifact(person.user);
++      const post = (body: Record<string, unknown>) =>
++        host.fetch('/api/open-artifacts.artifacts.chat', { cookie: person.cookie, origin: APP, body: { ...body, id: artifact.id } });
++
++      const before = await (await post({ action: 'roster_options' })).json() as { enabled: boolean; suggested_alias?: string };
++      assert.equal(before.enabled, false);
++      assert.equal(before.suggested_alias, expectedPrefix, `roster_options suggested_alias for "${displayName}"`);
++
++      // Invalid explicit alias is still rejected.
++      assert.equal((await post({ action: 'enable_chat', alias: '123 bad' })).status, 400);
++      assert.equal((await post({ action: 'enable_chat', alias: '@Maria' })).status, 400);
++
++      // Omitting alias succeeds without requiring the owner to type one.
++      const enabledRes = await post({ action: 'enable_chat' });
++      const enabled = await enabledRes.json() as { enabled?: boolean; alias?: string };
++      assert.equal(enabledRes.status, 200, JSON.stringify(enabled));
++      assert.equal(enabled.enabled, true);
++      assert.equal(enabled.alias, expectedPrefix);
++      assert.match(enabled.alias!, ALIAS);
++
++      // Calling enable_chat again keeps the existing alias unchanged.
++      const repeat = await (await post({ action: 'enable_chat', alias: '' })).json() as { enabled?: boolean; alias?: string };
++      assert.equal(repeat.enabled, true);
++      assert.equal(repeat.alias, expectedPrefix);
++
++      const roster = await (await post({ action: 'participants' })).json() as { self: string; participants: Array<{ id: string; alias: string; label: string }> };
++      const self = roster.participants.find((p) => p.id === roster.self);
++      assert.equal(self?.alias, expectedPrefix);
++    }
++  } finally {
++    await host.close();
++  }
++});
++
++test('enrolling connections without alias suggests distinguishable names on collision, preserves existing aliases, and keeps delivery bound to the grant', async () => {
++  const host = await makeMcpHost({
++    env: {
++      OA_OAUTH_CLIENTS: JSON.stringify([
++        { client_id: CONFIG_CLIENT, client_name: 'Claude Code', redirect_uris: [CONFIG_REDIRECT] },
++        { client_id: 'numeric-client', client_name: '12345', redirect_uris: [CONFIG_REDIRECT] },
++        { client_id: 'cjk-client', client_name: '助手', redirect_uris: [CONFIG_REDIRECT] },
++      ]),
++    },
++  });
++  try {
++    const owner = await host.person('Ada');
++    const artifact = await host.artifact(owner.user);
++    const post = (body: Record<string, unknown>) =>
++      host.fetch('/api/open-artifacts.artifacts.chat', { cookie: owner.cookie, origin: APP, body: { ...body, id: artifact.id } });
++    const call = (token: string, args: Record<string, unknown>) =>
++      host.tool(token, 'ArtifactChat', { ...args, url: 'open-artifacts://artifact/' + artifact.id }) as Promise<Record<string, unknown>>;
++
++    // Three separate OAuth connections with the exact same display name "Claude Code", plus non-ASCII and numeric ones.
++    const claude1 = await host.connect(owner.cookie, { clientId: CONFIG_CLIENT, redirectUri: CONFIG_REDIRECT });
++    host.advance(1_000);
++    const claude2 = await host.connect(owner.cookie, { clientId: CONFIG_CLIENT, redirectUri: CONFIG_REDIRECT });
++    host.advance(1_000);
++    const claude3 = await host.connect(owner.cookie, { clientId: CONFIG_CLIENT, redirectUri: CONFIG_REDIRECT });
++    host.advance(1_000);
++    const numeric = await host.connect(owner.cookie, { clientId: 'numeric-client', redirectUri: CONFIG_REDIRECT });
++    host.advance(1_000);
++    const cjk = await host.connect(owner.cookie, { clientId: 'cjk-client', redirectUri: CONFIG_REDIRECT });
++
++    assert.equal((await post({ action: 'enable_chat', alias: '' })).status, 200);
++
++    type Candidate = { ref: string; label: string; created_at: string; suggested_alias?: string };
++    type Options = { enabled: boolean; members: Array<{ id: string; alias: string; label: string }>; candidates: Candidate[] };
++
++    const firstOptions = await (await post({ action: 'roster_options' })).json() as Options;
++    const claudeCandidates = firstOptions.candidates.filter((c) => c.label === 'Claude Code');
++    assert.equal(claudeCandidates.length, 3);
++    assert.deepEqual(claudeCandidates.map((c) => c.suggested_alias), ['ClaudeCode', 'ClaudeCode2', 'ClaudeCode3']);
++    const fallbackCandidates = firstOptions.candidates.filter((c) => c.label === '12345' || c.label === '助手');
++    assert.deepEqual(fallbackCandidates.map((c) => c.suggested_alias), ['agent', 'agent2']);
++
++    // Enroll first Claude Code without alias -> gets default alias ClaudeCode and preserves label "Claude Code".
++    const enroll1Res = await post({ action: 'enroll_member', connection: claudeCandidates[0]!.ref });
++    const enroll1 = await enroll1Res.json() as { enrolled?: boolean; alias?: string };
++    assert.equal(enroll1Res.status, 200, JSON.stringify(enroll1));
++    assert.equal(enroll1.alias, 'ClaudeCode');
++
++    // Enroll second Claude Code with blank alias -> preserves existing ClaudeCode, gets ClaudeCode2.
++    const enroll2Res = await post({ action: 'enroll_member', connection: claudeCandidates[1]!.ref, alias: '   ' });
++    const enroll2 = await enroll2Res.json() as { enrolled?: boolean; alias?: string };
++    assert.equal(enroll2Res.status, 200, JSON.stringify(enroll2));
++    assert.equal(enroll2.alias, 'ClaudeCode2');
++
++    // Explicitly requesting an existing alias returns 409 and never mutates the existing member.
++    assert.equal((await post({ action: 'enroll_member', connection: claudeCandidates[2]!.ref, alias: 'ClaudeCode' })).status, 409);
++
++    // Optional custom edit still works for the third connection.
++    const enroll3Res = await post({ action: 'enroll_member', connection: claudeCandidates[2]!.ref, alias: 'Reviewer' });
++    const enroll3 = await enroll3Res.json() as { enrolled?: boolean; alias?: string };
++    assert.equal(enroll3Res.status, 200, JSON.stringify(enroll3));
++    assert.equal(enroll3.alias, 'Reviewer');
++
++    // Numeric and CJK connection names enroll cleanly without requiring manual alias entry.
++    for (const candidate of fallbackCandidates) {
++      const res = await post({ action: 'enroll_member', connection: candidate.ref });
++      const body = await res.json() as { enrolled?: boolean; alias?: string };
++      assert.equal(res.status, 200, JSON.stringify(body));
++      assert.match(body.alias!, ALIAS);
++    }
++
++    const rosterAfter = await (await post({ action: 'roster_options' })).json() as Options;
++    const byAlias = new Map(rosterAfter.members.map((m) => [m.alias, m]));
++    assert.equal(byAlias.get('ClaudeCode')?.label, 'Claude Code');
++    assert.equal(byAlias.get('ClaudeCode2')?.label, 'Claude Code');
++    assert.equal(byAlias.get('Reviewer')?.label, 'Reviewer');
++    assert.equal(byAlias.get('agent')?.label, fallbackCandidates[0]!.label);
++    assert.equal(byAlias.get('agent2')?.label, fallbackCandidates[1]!.label);
++
++    // Delivery stays strictly bound to each connection's authenticated grant, never to the shared display name.
++    // Note: roster_options orders grants newest-first, so claudeCandidates[0] is claude3, [1] is claude2, [2] is claude1.
++    const sendToFirst = await post({ action: 'send', to: ['@ClaudeCode'], text: 'Only for first slot', request_id: 'opt-alias-send-1' });
++    assert.equal(sendToFirst.status, 200);
++    const sendToSecond = await post({ action: 'send', to: ['@ClaudeCode2'], text: 'Only for second slot', request_id: 'opt-alias-send-2' });
++    assert.equal(sendToSecond.status, 200);
++
++    const p3 = (await call(claude3.access_token, { action: 'pending' })).deliveries as Array<{ text: string }>;
++    const p2 = (await call(claude2.access_token, { action: 'pending' })).deliveries as Array<{ text: string }>;
++    const p1 = (await call(claude1.access_token, { action: 'pending' })).deliveries as Array<{ text: string }>;
++    assert.deepEqual(p3.map((d) => d.text), ['Only for first slot']);
++    assert.deepEqual(p2.map((d) => d.text), ['Only for second slot']);
++    assert.deepEqual(p1.map((d) => d.text), []);
++
++    // Non-ASCII and numeric connections also receive only what is addressed to their own assigned alias.
++    const sendToFallback = await post({ action: 'send', to: ['@agent'], text: 'For fallback 1', request_id: 'opt-alias-send-3' });
++    assert.equal(sendToFallback.status, 200);
++    const cjkPending = (await call(cjk.access_token, { action: 'pending' })).deliveries as Array<{ text: string }>;
++    const numPending = (await call(numeric.access_token, { action: 'pending' })).deliveries as Array<{ text: string }>;
++    assert.deepEqual([cjkPending.map((d) => d.text), numPending.map((d) => d.text)].sort((a, b) => b.length - a.length), [['For fallback 1'], []]);
++  } finally {
++    await host.close();
++  }
++});
++
++test('generated connection names always enroll with valid, unique aliases without modifying earlier aliases', async () => {
++  const seed = 1192026;
++  const rng = mulberry32(seed);
++  const pool = [
++    'Claude',
++    'claude',
++    'Claude Code',
++    'Claude-Code',
++    'Dot (ChatGPT)',
++    'Conexão 7',
++    '12345',
++    '助手',
++    '🤖 Bot',
++    '   ',
++    'a'.repeat(45),
++    'A'.repeat(45),
++  ];
++  const clients = Array.from({ length: 18 }, (_, i) => ({
++    client_id: `gen-client-${i}`,
++    client_name: pool[Math.floor(rng() * pool.length)]!,
++    redirect_uris: [CONFIG_REDIRECT],
++  }));
++  const host = await makeMcpHost({ env: { OA_OAUTH_CLIENTS: JSON.stringify(clients) } });
++  try {
++    const owner = await host.person('SeedOwner');
++    const artifact = await host.artifact(owner.user);
++    for (const client of clients) {
++      await host.connect(owner.cookie, { clientId: client.client_id, redirectUri: CONFIG_REDIRECT });
++      host.advance(10);
++    }
++    const post = (body: Record<string, unknown>) =>
++      host.fetch('/api/open-artifacts.artifacts.chat', { cookie: owner.cookie, origin: APP, body: { ...body, id: artifact.id } });
++    const enabled = await (await post({ action: 'enable_chat' })).json() as { enabled: boolean; alias: string };
++    assert.equal(enabled.enabled, true, `seed=${seed}`);
++    assert.match(enabled.alias, ALIAS, `seed=${seed}`);
++
++    const seenAliases = new Set<string>([enabled.alias.toLowerCase()]);
++    const enrolledOrder: Array<{ id: string; alias: string }> = [];
++
++    for (;;) {
++      const options = await (await post({ action: 'roster_options' })).json() as {
++        members: Array<{ id: string; alias: string }>;
++        candidates: Array<{ ref: string; suggested_alias?: string }>;
++      };
++      // Every previously enrolled member kept its exact alias.
++      for (const prev of enrolledOrder) {
++        const current = options.members.find((m) => m.id === prev.id);
++        assert.equal(current?.alias, prev.alias, `seed=${seed} existing alias mutated`);
++      }
++      if (!options.candidates.length) break;
++      const next = options.candidates[0]!;
++      assert.match(next.suggested_alias ?? '', ALIAS, `seed=${seed} suggested_alias`);
++      const res = await post({ action: 'enroll_member', connection: next.ref });
++      const body = await res.json() as { enrolled?: boolean; alias?: string };
++      assert.equal(res.status, 200, `seed=${seed} ${JSON.stringify(body)}`);
++      assert.match(body.alias!, ALIAS, `seed=${seed}`);
++      assert.equal(seenAliases.has(body.alias!.toLowerCase()), false, `seed=${seed} duplicate alias ${body.alias}`);
++      seenAliases.add(body.alias!.toLowerCase());
++      const after = await (await post({ action: 'roster_options' })).json() as { members: Array<{ id: string; alias: string }> };
++      const added = after.members.find((m) => m.alias === body.alias);
++      assert.ok(added, `seed=${seed} enrolled member missing`);
++      enrolledOrder.push({ id: added.id, alias: added.alias });
++    }
++    assert.equal(enrolledOrder.length, clients.length, `seed=${seed}`);
++  } finally {
++    await host.close();
++  }
++});
+diff --git a/packages/shell/src/lib/i18n.ts b/packages/shell/src/lib/i18n.ts
+index 150a87b6..8cc4fa58 100644
+--- a/packages/shell/src/lib/i18n.ts
++++ b/packages/shell/src/lib/i18n.ts
+@@ -996,6 +996,40 @@ const EN = {
+   updateFailedKept: 'It stays on the version it was.',
+   updateRetry: 'Try again',
+   updateClose: 'Close',
++
++  // ---- directed chat participants
++  chatParticipants: 'Chat participants',
++  chatEnablePrompt: 'Turn on mentions to chat here with your agents. Each one reads and answers only the messages it receives in this artifact.',
++  chatOwnAliasLabel: 'Your mention name (optional)',
++  chatEnableButton: 'Enable mentions in this artifact',
++  chatEnableHintPrefix: 'To chat here with other agents, ',
++  chatEnableHintAction: 'enable mentions',
++  chatEnableHintSuffix: '.',
++  chatEnabledDone: 'Mentions enabled as @{alias}.',
++  chatInConversation: 'In this conversation',
++  chatNoAgentsYet: 'No agents in this chat yet.',
++  chatWakeLabel: 'Notify @{alias} right away',
++  chatWakeTitle: 'Notify right away',
++  chatWakeOff: 'Do not notify',
++  chatWakeWebhook: 'Via connected app',
++  chatWakeClaude: 'Via Claude cloud task',
++  chatWakeOnDone: '@{alias} will be notified right away.',
++  chatWakeOffDone: '@{alias} will not be notified right away.',
++  chatRemoveMember: 'Remove @{alias}',
++  chatMemberRemoved: '@{alias} left the conversation.',
++  chatAddAgentHeading: 'Add agent',
++  chatAddAgentButton: 'Add',
++  chatAddAgentLabel: 'Add {name}',
++  chatAddAgentDistinguished: 'Add {name} (@{alias})',
++  chatMemberAliasOptional: 'Mention name for {name} (optional)',
++  chatMemberAliasOptionalDistinguished: 'Mention name for {name} (@{alias}, optional)',
++  chatAgentAdded: '@{alias} joined the conversation.',
++  chatAllAgentsAdded: 'All agents connected to your account are already here. To bring another one, connect its app to this artifact.',
++  chatConnectedAt: '{name} · connected {when}',
++  chatLoadParticipantsFailed: 'Could not load participants.',
++  chatUpdateParticipantsFailed: 'Could not update participants. Check the connection and try again.',
++  chatAliasConflict: 'That mention name is already in use. Choose another name or leave it blank to use the suggested one.',
++  chatLoading: 'Loading…',
+ } as const;
+ 
+ /** A message key. */
+@@ -1953,6 +1987,39 @@ const ZH: Partial<Record<MessageKey, string>> = {
+   updateFailedKept: '它还是原来的版本。',
+   updateRetry: '重试',
+   updateClose: '关闭',
++
++  chatParticipants: '聊天参与者',
++  chatEnablePrompt: '开启提及后，可以在这里和你的智能体聊天。每个智能体只读取并回复在这个作品里发给它的消息。',
++  chatOwnAliasLabel: '你的提及名称（可选）',
++  chatEnableButton: '在这个作品中开启提及',
++  chatEnableHintPrefix: '要在这里和其他智能体聊天，请',
++  chatEnableHintAction: '开启提及',
++  chatEnableHintSuffix: '。',
++  chatEnabledDone: '已开启提及，你的名称为 @{alias}。',
++  chatInConversation: '当前对话中的参与者',
++  chatNoAgentsYet: '目前还没有智能体加入。',
++  chatWakeLabel: '立即通知 @{alias}',
++  chatWakeTitle: '立即通知',
++  chatWakeOff: '不通知',
++  chatWakeWebhook: '通过已连接的应用',
++  chatWakeClaude: '通过 Claude 云端任务',
++  chatWakeOnDone: '将立即通知 @{alias}。',
++  chatWakeOffDone: '不会立即通知 @{alias}。',
++  chatRemoveMember: '移除 @{alias}',
++  chatMemberRemoved: '@{alias} 已离开对话。',
++  chatAddAgentHeading: '添加智能体',
++  chatAddAgentButton: '添加',
++  chatAddAgentLabel: '添加 {name}',
++  chatAddAgentDistinguished: '添加 {name}（@{alias}）',
++  chatMemberAliasOptional: '{name} 的提及名称（可选）',
++  chatMemberAliasOptionalDistinguished: '{name}（@{alias}）的提及名称（可选）',
++  chatAgentAdded: '@{alias} 已加入对话。',
++  chatAllAgentsAdded: '你账号下已连接的智能体都在这里了。要添加其他智能体，请先将它的应用连接到这个作品。',
++  chatConnectedAt: '{name} · 连接于 {when}',
++  chatLoadParticipantsFailed: '没能加载参与者。',
++  chatUpdateParticipantsFailed: '没能更新参与者，请检查连接后再试。',
++  chatAliasConflict: '该提及名称已被使用。请换一个名称，或留空以使用建议名称。',
++  chatLoading: '正在加载…',
+ };
+ 
+ /** A supported locale. */
+diff --git a/packages/shell/src/shell/components/AskPane.tsx b/packages/shell/src/shell/components/AskPane.tsx
+index 8342a0ba..69d38544 100644
+--- a/packages/shell/src/shell/components/AskPane.tsx
++++ b/packages/shell/src/shell/components/AskPane.tsx
+@@ -27,10 +27,10 @@ import { Button, IconButton, Menu, MenuItem, cn, isComposingKey } from '@openart
+ import { OwnerBadge } from '../../components/OwnerBadge.tsx';
+ import { ago, copyText } from '../../lib/format.ts';
+ import { cloudAskLine } from '../../lib/cloud.ts';
+-import { t, type MessageKey } from '../../lib/i18n.ts';
++import { locale, t, type MessageKey } from '../../lib/i18n.ts';
+ import { ask, showAsk } from '../actions.ts';
+ import { clearDraft, leaveDraft, moveDraft, requestKey, takeDraft } from '../ask-draft.ts';
+-import { DirectedChatError, applyChatMention, chatRequest, chatTimeline, clockTime, continuesRun, dayKey, dayLabel, defaultAlias, directedRoute, draftEnterAction, excerpt, holdsDirectedDrafts, mentionPrefix, nextMentionFocus, receiptLine, showsDirectedChat, unreceivedIds, type ChatMessage, type ChatPerson, type ChatRoster } from '../directed-chat.ts';
++import { DirectedChatError, applyChatMention, candidateChoices, chatRequest, chatTimeline, clockTime, continuesRun, dayKey, dayLabel, directedRoute, draftEnterAction, excerpt, holdsDirectedDrafts, mentionPrefix, nextMentionFocus, optionalAliasInput, receiptLine, senderDisplayName, showsDirectedChat, suggestedChatAlias, unreceivedIds, type ChatCandidate, type ChatMessage, type ChatPerson, type ChatRoster } from '../directed-chat.ts';
+ import { QUICK_REACTIONS, oneEmoji, chatMessageLink, linkedChatMessage, pinnedMessages, reactionNames, replyPreview } from '../directed-chat.ts';
+ import { CHAT_IMAGES_PER_MESSAGE, chatImageSource, uploadChatImage, type ChatImage } from '../chat-image.ts';
+ import { openExternal } from '../bridge.ts';
+@@ -41,20 +41,27 @@ import { HandOverPicker, IdleApps, offersHandOver, useHandOverChoices } from './
+ 
+ type RosterOptions = {
+   enabled: boolean;
++  suggested_alias?: string;
+   members: Array<ChatPerson & { wake?: string | false }>;
+   /** The routes by which the site can wake agents: only with one is the choice shown. */
+   wake_routes?: string[];
+-  candidates: Array<{ ref: string; label: string; created_at: string }>;
++  candidates: ChatCandidate[];
+ };
+ 
+ const ChatEmojiPicker = lazy(() => import('./ChatEmojiPicker.tsx'));
+ 
+-const ALIAS = /^[a-z][a-z0-9_-]{0,31}$/i;
+ const FIELD = 'mt-1 block h-7 w-full min-w-0 rounded-control border border-line bg-surface px-2 text-xs text-fg outline-none focus:border-accent';
+ 
++function shortConnectionTime(iso: string): string {
++  const date = new Date(iso);
++  if (Number.isNaN(date.getTime())) return '';
++  return date.toLocaleString(locale === 'zh-CN' ? 'zh-CN' : undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
++}
++
+ /**
+  * Who takes part in the artifact's directed chat, under the pane's head: the agents already in it (each can be taken
+- * out) and the owner's other connections, to add. Before the chat is on, the one field that turns it on.
++ * out) and the owner's other connections, to add. Before the chat is on, turning it on proposes the owner's name and
++ * keeps editing the mention alias optional.
+  */
+ function ChatParticipants({ artifactId, ownName, onChanged }: { artifactId: string; ownName: string; onChanged: () => void }) {
+   const [options, setOptions] = useState<RosterOptions | null>(null);
+@@ -63,73 +70,101 @@ function ChatParticipants({ artifactId, ownName, onChanged }: { artifactId: stri
+   const [names, setNames] = useState<Record<string, string>>({});
+   const [status, setStatus] = useState('');
+   const [busy, setBusy] = useState(false);
+-  /** Reads the roster; with nothing typed, proposes a name: the owner's own before the chat is on, else the only connection's. */
++  /** Reads the roster; keeps custom edits untouched only while typing, and resets after roster changes. */
+   async function load(): Promise<void> {
+     const next = await chatRequest<RosterOptions>(artifactId, 'roster_options');
+     setOptions(next);
+     setAliasEdited(false);
+-    setAlias(next.enabled ? '' : defaultAlias(ownName));
++    setAlias(next.enabled ? '' : (next.suggested_alias || suggestedChatAlias(ownName, new Set(), 'owner')));
+   }
+   useEffect(() => {
+-    void load().catch(() => setStatus('Não foi possível carregar os participantes.'));
++    void load().catch(() => setStatus(t('chatLoadParticipantsFailed')));
+   }, [artifactId]);
+-  async function change(action: string, payload: Record<string, unknown>, done: string) {
++  async function change<R extends Record<string, unknown>>(action: string, payload: Record<string, unknown>, done: (result: R) => string, clearRef?: string) {
+     if (busy) return;
+     setBusy(true); setStatus('');
+     try {
+-      await chatRequest(artifactId, action, payload);
++      const result = await chatRequest<R>(artifactId, action, payload);
++      if (clearRef) {
++        setNames((prev) => {
++          const next = { ...prev };
++          delete next[clearRef];
++          return next;
++        });
++      }
+       await load();
+       onChanged();
+-      setStatus(done);
+-    } catch { setStatus('Não foi possível atualizar. Confira a conexão e use um nome ainda não reservado.'); }
++      setStatus(done(result));
++    } catch (error) {
++      setStatus(error instanceof DirectedChatError && error.status === 409 ? t('chatAliasConflict') : t('chatUpdateParticipantsFailed'));
++    }
+     finally { setBusy(false); }
+   }
+-  const valid = ALIAS.test(alias);
+-  return <section aria-label="Participantes do chat" className="shrink-0 border-b border-line bg-surface-2 px-3.5 py-3 text-xs motion-safe:animate-[oa-rise_160ms_ease-out]">
+-    {options && !options.enabled ? <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); if (valid) void change('enable_chat', { connection: '', alias }, 'Menções ativadas.'); }}>
+-      <p className="m-0 text-fg-muted">Ative as menções para conversar aqui com os seus agentes. Cada um lê e responde só às mensagens que receber neste artefato.</p>
+-      <label className="block font-medium">Seu nome nas menções
+-        <input className={FIELD} value={alias} maxLength={32} onChange={(e) => { setAliasEdited(true); setAlias(e.target.value); }} />
++  const suggestedOwn = options?.suggested_alias || suggestedChatAlias(ownName, new Set(), 'owner');
++  const ownCheck = optionalAliasInput(aliasEdited ? alias : undefined);
++  const choices = options?.enabled ? candidateChoices(options.members, options.candidates) : [];
++  return <section aria-label={t('chatParticipants')} className="shrink-0 border-b border-line bg-surface-2 px-3.5 py-3 text-xs motion-safe:animate-[oa-rise_160ms_ease-out]">
++    {options && !options.enabled ? <form className="space-y-2" onSubmit={(event) => {
++      event.preventDefault();
++      if (!ownCheck.valid) return;
++      const payload = ownCheck.custom ? { connection: '', alias: ownCheck.custom } : { connection: '' };
++      void change<{ alias?: string }>('enable_chat', payload, (res) => t('chatEnabledDone', { alias: res.alias ?? ownCheck.custom ?? suggestedOwn }));
++    }}>
++      <p className="m-0 text-fg-muted">{t('chatEnablePrompt')}</p>
++      <label className="block font-medium">{t('chatOwnAliasLabel')}
++        <input className={FIELD} value={aliasEdited ? alias : suggestedOwn} placeholder={suggestedOwn} maxLength={32}
++          aria-invalid={!ownCheck.valid || undefined} onChange={(e) => { setAliasEdited(true); setAlias(e.target.value); }} />
+       </label>
+-      <Button type="submit" size="md" variant="primary" disabled={busy || !valid}>Ativar menções neste artefato</Button>
++      <Button type="submit" size="md" variant="primary" disabled={busy || !ownCheck.valid}>{t('chatEnableButton')}</Button>
+     </form> : null}
+     {options?.enabled ? <div className="space-y-3">
+       <div>
+-        <p className="mb-1 mt-0 font-medium">Nesta conversa</p>
++        <p className="mb-1 mt-0 font-medium">{t('chatInConversation')}</p>
+         {options.members.length ? <ul className="m-0 list-none p-0">
+           {options.members.map((p, i) => <li key={p.id} className="flex h-9 items-center gap-2.5">
+             <ChatAvatar at={i + 1} name={p.alias} agent={!p.person} />
+             <span className="min-w-0 flex-1 truncate"><span className="font-medium text-fg">{p.label || p.alias}</span> <span className="text-fg-muted">@{p.alias}</span></span>
+-            {options.wake_routes?.length && !p.person ? <select aria-label={'Avisar @' + p.alias + ' na hora'} title="Avisar na hora" disabled={busy} value={p.wake || ''}
++            {options.wake_routes?.length && !p.person ? <select aria-label={t('chatWakeLabel', { alias: p.alias })} title={t('chatWakeTitle')} disabled={busy} value={p.wake || ''}
+               className="h-7 max-w-28 shrink-0 rounded-control border border-line bg-surface px-1 text-xs text-fg outline-none focus:border-accent"
+-              onChange={(e) => void change('set_wake', { member_id: p.id, wake: e.target.value || false }, e.target.value ? '@' + p.alias + ' será avisado na hora.' : '@' + p.alias + ' não será avisado na hora.')}>
+-              <option value="">Não avisar</option>
+-              {options.wake_routes.map((route) => <option key={route} value={route}>{route === 'webhook' ? 'Pelo app conectado' : 'Pela tarefa do Claude na nuvem'}</option>)}
++              onChange={(e) => void change('set_wake', { member_id: p.id, wake: e.target.value || false }, () => t(e.target.value ? 'chatWakeOnDone' : 'chatWakeOffDone', { alias: p.alias }))}>
++              <option value="">{t('chatWakeOff')}</option>
++              {options.wake_routes.map((route) => <option key={route} value={route}>{route === 'webhook' ? t('chatWakeWebhook') : t('chatWakeClaude')}</option>)}
+             </select> : null}
+-            <IconButton size="sm" label={'Remover @' + p.alias} icon={<X className="size-3.5" />} disabled={busy}
+-              onClick={() => void change('disable_member', { member_id: p.id }, '@' + p.alias + ' saiu da conversa.')} />
++            <IconButton size="sm" label={t('chatRemoveMember', { alias: p.alias })} icon={<X className="size-3.5" />} disabled={busy}
++              onClick={() => void change('disable_member', { member_id: p.id }, () => t('chatMemberRemoved', { alias: p.alias }))} />
+           </li>)}
+-        </ul> : <p className="m-0 text-fg-muted">Nenhum agente participa ainda.</p>}
++        </ul> : <p className="m-0 text-fg-muted">{t('chatNoAgentsYet')}</p>}
+       </div>
+       <div>
+-        <p className="mb-1 mt-0 font-medium">Adicionar agente</p>
+-        {options.candidates.length ? <ul className="m-0 list-none p-0">
+-          {options.candidates.map((c, i) => {
+-            const name = names[c.ref] ?? defaultAlias(c.label);
+-            const ok = ALIAS.test(name);
+-            return <li key={c.ref} className="flex h-9 items-center gap-2.5" title={c.label + ' · conectado em ' + new Date(c.created_at).toLocaleString('pt-BR')}>
+-              <ChatAvatar at={options.members.length + i + 1} name={name || c.label} agent />
+-              <span className="min-w-0 flex-1 truncate text-fg">{c.label}</span>
+-              <span className="text-fg-muted">@</span>
+-              <input className="h-7 w-24 rounded-control border border-line bg-surface px-1.5 text-xs text-fg outline-none focus:border-accent" value={name} maxLength={32}
+-                aria-label={'Nome de ' + c.label + ' na conversa'} aria-invalid={!ok || undefined} onChange={(e) => setNames((prev) => ({ ...prev, [c.ref]: e.target.value }))} />
+-              <Button size="sm" disabled={busy || !ok} aria-label={'Adicionar ' + c.label} onClick={() => void change('enroll_member', { connection: c.ref, alias: name }, '@' + name + ' entrou na conversa.')}>Adicionar</Button>
++        <p className="mb-1 mt-0 font-medium">{t('chatAddAgentHeading')}</p>
++        {choices.length ? <ul className="m-0 list-none p-0">
++          {choices.map(({ candidate: c, suggested, duplicateLabel }, i) => {
++            const edited = c.ref in names;
++            const value = edited ? names[c.ref]! : suggested;
++            const check = optionalAliasInput(edited ? names[c.ref] : undefined);
++            const when = shortConnectionTime(c.created_at);
++            return <li key={c.ref} className="flex min-h-9 items-center gap-2 py-1" title={when ? t('chatConnectedAt', { name: c.label, when }) : c.label}>
++              <ChatAvatar at={options.members.length + i + 1} name={c.label || check.custom || suggested} agent />
++              <span className="min-w-0 flex-1">
++                <span className="block truncate text-fg">{c.label}</span>
++                {duplicateLabel && when ? <span className="block truncate text-[11px] text-fg-muted">{when}</span> : null}
++              </span>
++              <span aria-hidden className="text-fg-muted">@</span>
++              <input className="h-7 w-24 rounded-control border border-line bg-surface px-1.5 text-xs text-fg outline-none focus:border-accent" value={value} placeholder={suggested} maxLength={32}
++                aria-label={duplicateLabel ? t('chatMemberAliasOptionalDistinguished', { name: c.label, alias: suggested }) : t('chatMemberAliasOptional', { name: c.label })}
++                aria-invalid={!check.valid || undefined} onChange={(e) => setNames((prev) => ({ ...prev, [c.ref]: e.target.value }))} />
++              <Button size="sm" disabled={busy || !check.valid}
++                aria-label={duplicateLabel ? t('chatAddAgentDistinguished', { name: c.label, alias: suggested }) : t('chatAddAgentLabel', { name: c.label })}
++                onClick={() => void change<{ alias?: string }>('enroll_member', { connection: c.ref, ...(check.custom ? { alias: check.custom } : {}) },
++                  (res) => t('chatAgentAdded', { alias: res.alias ?? check.custom ?? suggested }), c.ref)}>
++                {t('chatAddAgentButton')}
++              </Button>
+             </li>;
+           })}
+-        </ul> : <p className="m-0 text-fg-muted">Todos os agentes ligados à sua conta já estão aqui. Para trazer outro, conecte o app dele a este artefato.</p>}
++        </ul> : <p className="m-0 text-fg-muted">{t('chatAllAgentsAdded')}</p>}
+       </div>
+     </div> : null}
+-    <span role="status" className="block text-fg-muted not-empty:mt-2">{options || status ? status : 'Carregando…'}</span>
++    <span role="status" className="block text-fg-muted not-empty:mt-2">{options || status ? status : t('chatLoading')}</span>
+   </section>;
+ }
+ 
+@@ -492,7 +527,7 @@ export function AskPane() {
+   // The first message the person has not seen yet: the "Novas" line goes over it.
+   const firstNewId = chat.find((m) => m.sender_id !== roster?.self && (fresh.has(m.id) || unreceived.includes(m.id)))?.id;
+   const nameOf = (message: ChatMessage): string =>
+-    message.sender_id === roster?.self ? 'Você' : message.sender_label ?? roster?.participants.find((p) => p.id === message.sender_id)?.label ?? 'Participante';
++    senderDisplayName(message.sender_id, message.sender_label, roster, 'Você', 'Participante');
+   /** Pictures uploaded for the message being written. */
+   const [pictures, setPictures] = useState<ChatImage[]>([]);
+   const [uploading, setUploading] = useState(0);
+@@ -659,7 +694,7 @@ export function AskPane() {
+       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line pl-3.5 pr-1.5">
+         <span className="min-w-0 flex-1 truncate font-medium">{chatEnabled ? 'Conversa' : agent}</span>
+         {chatEnabled ? null : <OwnerBadge state={ownerStatus} {...(badgeLabel ? { label: badgeLabel } : {})} />}
+-        {ownsChat ? <IconButton label="Participantes do chat" active={people} icon={<Users className="size-4" />} size="lg" onClick={() => setPeople((open) => !open)} /> : null}
++        {ownsChat ? <IconButton label={t('chatParticipants')} active={people} icon={<Users className="size-4" />} size="lg" onClick={() => setPeople((open) => !open)} /> : null}
+         <IconButton label={t('hideAsk')} icon={<X className="size-4" />} size="lg" onClick={() => showAsk(false)} />
+       </div>
+       {ownsChat && people ? <ChatParticipants key={boot.id} artifactId={boot.id} ownName={boot.cloud?.user?.name ?? ''} onChanged={() => setReload((n) => n + 1)} /> : null}
+@@ -668,7 +703,7 @@ export function AskPane() {
+         {chatEnabled ? null : note ? <p className="mb-3.5 mt-0 text-xs text-fg-muted">{note}</p> : <div className="mb-3.5" />}
+         {assignable && choices && !handsOver && !boot.empty ? <TakeOverPrompt choices={choices} /> : null}
+         {chatOff && ownsChat && !people ? <p className="mb-3.5 mt-0 text-xs text-fg-muted">
+-          Para conversar aqui com outros agentes, <button type="button" className="rounded-sm text-accent underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent" onClick={() => setPeople(true)}>ative as menções</button>.
++          {t('chatEnableHintPrefix')}<button type="button" className="rounded-sm text-accent underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent" onClick={() => setPeople(true)}>{t('chatEnableHintAction')}</button>{t('chatEnableHintSuffix')}
+         </p> : null}
+         {chatEnabled && pinnedMessages(chat).length ? <section aria-label="Mensagens fixadas" className="sticky top-0 z-10 -mx-1 mb-2 rounded-lg border border-line bg-surface px-1 py-1 shadow-sm motion-safe:animate-[oa-rise_180ms_ease-out]">
+           <ul className="m-0 flex max-h-24 list-none flex-col overflow-y-auto p-0">
+@@ -730,7 +765,7 @@ export function AskPane() {
+                 <li data-testid="directed-message" data-message-id={message.id} onContextMenu={(event) => { if (gone) return; event.preventDefault(); setRowMenu({ message, x: event.clientX, y: event.clientY }); }}
+                   {...(gone ? {} : longPress((x, y) => setRowMenu({ message, x, y })))}
+                   className={cn('group relative -mx-2 flex gap-2.5 rounded-lg px-2 text-[13px] transition-colors duration-100 hover:bg-hover focus-within:bg-hover motion-safe:animate-[oa-rise_180ms_ease-out] [@media(hover:none)]:pr-10 [@media(hover:none)]:[-webkit-touch-callout:none]', (rowMenu?.message.id === message.id || shownId === message.id) && 'bg-hover', shownId === message.id && 'ring-1 ring-accent', run ? 'py-0.5' : 'mt-2 py-1')}>
+-                  {run ? <time dateTime={message.sent_at} className="w-6 shrink-0 select-none pt-1 text-center text-[9px] tabular-nums leading-none text-fg-muted opacity-0 transition-opacity duration-100 group-focus-within:opacity-100 group-hover:opacity-100">{clockTime(message.sent_at)}</time> : <span className="pt-0.5"><ChatAvatar at={placeOf(message.sender_id)} name={self ? ownName || name : name} agent={!self && !roster.participants.find((p) => p.id === message.sender_id)?.person} /></span>}
++                  {run ? <time dateTime={message.sent_at} className="w-6 shrink-0 select-none pt-1 text-center text-[9px] tabular-nums leading-none text-fg-muted opacity-0 transition-opacity duration-100 group-focus-within:opacity-100 group-hover:opacity-100">{clockTime(message.sent_at)}</time> : <span className="pt-0.5"><ChatAvatar at={placeOf(message.sender_id)} name={self ? ownName || name : message.sender_label || from?.label || from?.alias || name} agent={!self && !roster.participants.find((p) => p.id === message.sender_id)?.person} /></span>}
+                   <div className="min-w-0 flex-1">
+                     {run ? null : <div className="flex items-baseline gap-1.5">
+                       <span className="min-w-0 truncate font-medium text-fg">{name}</span>
+diff --git a/packages/shell/src/shell/directed-chat.ts b/packages/shell/src/shell/directed-chat.ts
+index 3f50fe7c..275921f0 100644
+--- a/packages/shell/src/shell/directed-chat.ts
++++ b/packages/shell/src/shell/directed-chat.ts
+@@ -85,6 +85,76 @@ export function defaultAlias(label: string): string {
+   const base = label.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_-]+/gi, '').replace(/^[^a-z]+/i, '').slice(0, 32);
+   return base;
+ }
++const CHAT_ALIAS = /^[a-z][a-z0-9_-]{0,31}$/i;
++/** Validates an optional alias input: blank or omitted means use the suggested default. */
++export function optionalAliasInput(value: string | undefined): { valid: boolean; custom?: string } {
++  if (value === undefined) return { valid: true };
++  const trimmed = value.trim();
++  if (!trimmed) return { valid: true };
++  return CHAT_ALIAS.test(trimmed) ? { valid: true, custom: trimmed } : { valid: false };
++}
++/** A valid, collision-free @alias suggested from a visible name, never colliding with `taken` (case-insensitive). */
++export function suggestedChatAlias(label: string, taken: ReadonlySet<string>, fallback = 'agent'): string {
++  const base = defaultAlias(label) || fallback;
++  let candidate = base.slice(0, 32);
++  for (let n = 2; taken.has(candidate.toLowerCase()); n++) {
++    const suffix = String(n);
++    candidate = base.slice(0, 32 - suffix.length) + suffix;
++  }
++  return candidate;
++}
++export type ChatCandidate = { ref: string; label: string; created_at: string; suggested_alias?: string };
++/** Pair each unenrolled connection with a collision-free suggested alias and whether its display name collides. */
++export function candidateChoices(
++  members: readonly Pick<ChatPerson, 'alias' | 'label'>[],
++  candidates: readonly ChatCandidate[],
++): Array<{ candidate: ChatCandidate; suggested: string; duplicateLabel: boolean }> {
++  const labelCounts = new Map<string, number>();
++  const bump = (raw: string) => {
++    const key = raw.trim().toLowerCase();
++    if (key) labelCounts.set(key, (labelCounts.get(key) ?? 0) + 1);
++  };
++  for (const m of members) bump(m.label || m.alias);
++  for (const c of candidates) bump(c.label);
++  const taken = new Set(members.map((m) => m.alias.toLowerCase()));
++  return candidates.map((candidate) => {
++    const serverSuggested = candidate.suggested_alias && CHAT_ALIAS.test(candidate.suggested_alias) && !taken.has(candidate.suggested_alias.toLowerCase())
++      ? candidate.suggested_alias : null;
++    const suggested = serverSuggested ?? suggestedChatAlias(candidate.label, taken, 'agent');
++    taken.add(suggested.toLowerCase());
++    const key = candidate.label.trim().toLowerCase();
++    return { candidate, suggested, duplicateLabel: key !== '' && (labelCounts.get(key) ?? 0) > 1 };
++  });
++}
++/** A participant's display name; appends `(@alias)` only when another participant shares the same visible name. */
++export function participantDisplayName(
++  person: Pick<ChatPerson, 'id' | 'alias' | 'label'>,
++  participants: readonly Pick<ChatPerson, 'id' | 'alias' | 'label'>[],
++): string {
++  const base = person.label.trim() || person.alias;
++  const key = base.toLowerCase();
++  const collides = participants.some((other) => other.id !== person.id && (other.label.trim() || other.alias).toLowerCase() === key);
++  return collides ? `${base} (@${person.alias})` : base;
++}
++/** Sender name in a message row, reply quote or pinned bar; distinguishes colliding display names with `(@alias)`. */
++export function senderDisplayName(
++  senderId: string,
++  senderLabel: string | null | undefined,
++  roster: ChatRoster | null,
++  selfName: string,
++  fallback: string,
++): string {
++  if (senderId === roster?.self) return selfName;
++  const person = roster?.participants.find((p) => p.id === senderId);
++  const base = senderLabel?.trim() || person?.label.trim() || person?.alias || fallback;
++  if (person && roster) {
++    const key = base.toLowerCase();
++    if (roster.participants.some((other) => other.id !== person.id && (other.label.trim() || other.alias).toLowerCase() === key)) {
++      return `${base} (@${person.alias})`;
++    }
++  }
++  return base;
++}
+ /**
+  * Where the Ask box's draft goes. `destinations`: the aliases to send to, or null when the draft is addressed but cannot
+  * go (an unknown alias, or directed chat no longer available); `directed` false sends it as an ordinary Ask.
+@@ -212,7 +282,11 @@ export const QUICK_REACTIONS = ['👍', '❤️', '😂', '🎉', '👀', '✅']
+ 
+ /** Who reacted with one emoji, for its label: "Você, Claude". */
+ export function reactionNames(by: readonly string[], roster: ChatRoster): string {
+-  return by.map((id) => (id === roster.self ? 'Você' : roster.participants.find((p) => p.id === id)?.label ?? 'Alguém')).join(', ');
++  return by.map((id) => {
++    if (id === roster.self) return 'Você';
++    const person = roster.participants.find((p) => p.id === id);
++    return person ? participantDisplayName(person, roster.participants) : 'Alguém';
++  }).join(', ');
+ }
+ 
+ /** The text when it is one emoji and nothing else (the host checks the same), else null. */
+diff --git a/packages/shell/test/directed-chat.test.ts b/packages/shell/test/directed-chat.test.ts
+index 5a36a77f..46a8c15a 100644
+--- a/packages/shell/test/directed-chat.test.ts
++++ b/packages/shell/test/directed-chat.test.ts
+@@ -223,3 +223,79 @@ test('Enter in the draft: a held key never picks a second time or sends, a new p
+   }
+   assert.equal(draftEnterAction({ ...press, key: 'a' }, true), null);
+ });
++
++test('optional mention name helpers accept empty input, suggest collision-free defaults, and distinguish colliding names', async () => {
++  const { candidateChoices, optionalAliasInput, participantDisplayName, reactionNames, senderDisplayName, suggestedChatAlias } = await import('../src/shell/directed-chat.ts');
++  const { translate } = await import('../src/lib/i18n.ts');
++
++  // Empty or whitespace-only optional alias is valid and omits custom alias.
++  assert.deepEqual(optionalAliasInput(undefined), { valid: true });
++  assert.deepEqual(optionalAliasInput(''), { valid: true });
++  assert.deepEqual(optionalAliasInput('   '), { valid: true });
++  assert.deepEqual(optionalAliasInput('  Claude_1  '), { valid: true, custom: 'Claude_1' });
++  assert.deepEqual(optionalAliasInput('123'), { valid: false });
++  assert.deepEqual(optionalAliasInput('bad name'), { valid: false });
++
++  // Collision-free alias suggestion across many generated inputs (printed seed).
++  const seed = 119042;
++  let state = seed;
++  const nextInt = (max: number) => {
++    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
++    return state % max;
++  };
++  const samples = ['Claude', 'claude', 'Claude Code', '123', '助手', '', 'x'.repeat(40), 'Conexão'];
++  const taken = new Set<string>();
++  for (let i = 0; i < 40; i++) {
++    const picked = samples[nextInt(samples.length)]!;
++    const alias = suggestedChatAlias(picked, taken, 'agent');
++    assert.match(alias, /^[a-z][a-z0-9_-]{0,31}$/i, `seed=${seed} i=${i}`);
++    assert.equal(taken.has(alias.toLowerCase()), false, `seed=${seed} i=${i} collision ${alias}`);
++    taken.add(alias.toLowerCase());
++  }
++
++  // Candidate choices flag colliding labels and assign unique suggested aliases without mutating existing ones.
++  const choices = candidateChoices(
++    [{ alias: 'Claude', label: 'Claude' }],
++    [
++      { ref: 'r1', label: 'Claude', created_at: '2026-12-20T10:00:00Z' },
++      { ref: 'r2', label: 'Dot', created_at: '2026-12-20T11:00:00Z' },
++      { ref: 'r3', label: 'Dot', created_at: '2026-12-20T12:00:00Z' },
++      { ref: 'r4', label: '123', created_at: '2026-12-20T13:00:00Z' },
++    ],
++  );
++  assert.deepEqual(choices.map((c) => ({ ref: c.candidate.ref, suggested: c.suggested, duplicateLabel: c.duplicateLabel })), [
++    { ref: 'r1', suggested: 'Claude2', duplicateLabel: true },
++    { ref: 'r2', suggested: 'Dot', duplicateLabel: true },
++    { ref: 'r3', suggested: 'Dot2', duplicateLabel: true },
++    { ref: 'r4', suggested: 'agent', duplicateLabel: false },
++  ]);
++
++  // Colliding participant display names include (@alias); unique display names stay unchanged.
++  const collidingRoster = {
++    self: 'me',
++    participants: [
++      { id: 'me', alias: 'Ada', label: 'Ada' },
++      { id: 'c1', alias: 'Claude', label: 'Claude Code' },
++      { id: 'c2', alias: 'Claude2', label: 'Claude Code' },
++      { id: 'd1', alias: 'Dot', label: 'Dot' },
++    ],
++  };
++  assert.equal(participantDisplayName(collidingRoster.participants[1]!, collidingRoster.participants), 'Claude Code (@Claude)');
++  assert.equal(participantDisplayName(collidingRoster.participants[2]!, collidingRoster.participants), 'Claude Code (@Claude2)');
++  assert.equal(participantDisplayName(collidingRoster.participants[3]!, collidingRoster.participants), 'Dot');
++  assert.equal(senderDisplayName('c2', 'Claude Code', collidingRoster, 'Você', 'Participante'), 'Claude Code (@Claude2)');
++  assert.equal(senderDisplayName('d1', 'Dot', collidingRoster, 'Você', 'Participante'), 'Dot');
++  assert.equal(reactionNames(['c1', 'c2', 'd1'], collidingRoster), 'Claude Code (@Claude), Claude Code (@Claude2), Dot');
++
++  // Shell catalog provides both English and Chinese strings for the chat participants UI.
++  for (const key of [
++    'chatParticipants',
++    'chatOwnAliasLabel',
++    'chatEnableButton',
++    'chatAddAgentHeading',
++    'chatAddAgentButton',
++    'chatAliasConflict',
++  ] as const) {
++    assert.notEqual(translate('zh-CN', key), translate('en', key), key);
++  }
++});

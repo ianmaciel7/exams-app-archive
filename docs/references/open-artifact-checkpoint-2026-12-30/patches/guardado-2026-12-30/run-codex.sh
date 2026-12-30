@@ -1,0 +1,9 @@
+S=/tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila; T=$(( $(date -u -d 'today 20:57' +%s) - $(date -u +%s) )); [ $T -gt 0 ] && sleep $T
+cx(){ timeout $1 codex exec --sandbox workspace-write "$2" </dev/null > $S/codex-$3.log 2>&1; echo "codex $3 rc=$? $(date -u +%T)"; }
+cd $S/r513b && cx 1500 "$(cat PROMPT.txt)" 513b; wc -c review-513b.md
+cd /home/user/wt-issue-136-t2 && cx 1500 "$(cat $S/review-patch-prompt.txt)" rev-136-t2; cp task-input/codex-review.md /mnt/project-files/fila-codex/issue-136-t2-revisao-codex.md 2>/dev/null
+if grep -qE '^<<<<<<<' /home/user/wt-776b/docs/types/page.md; then cd /home/user/wt-776b && cx 3000 "$(cat task-input/PROMPT.txt)" 776; git add -A . && git reset -q task-input 2>/dev/null; git diff --cached HEAD > /mnt/project-files/fila-codex/passo-b-776-v2.patch; tail -c 4000 $S/codex-776.log > /mnt/project-files/fila-codex/passo-b-776-v2.md; fi
+[ -f /home/user/verif/task-input/provas.md ] || { cd /home/user/verif && cx 2400 "$(cat task-input/PROMPT-provas.txt)" provas; cp task-input/provas.md /mnt/project-files/fila-codex/provas-fechar.md 2>/dev/null; }
+cd /home/user/wt-issue-240 && cx 1500 "$(cat $S/review-patch-prompt.txt)" rev-240; cp task-input/codex-review.md /mnt/project-files/fila-codex/issue-240-revisao-codex.md 2>/dev/null
+cd /home/user/wt-513fix && cx 3000 "$(cat task-input/PROMPT.txt)" 513fix; git add -A . && git reset -q task-input 2>/dev/null; git diff --cached > /mnt/project-files/tarefas/patches/513-revisao.patch; cp task-input/nota.md /mnt/project-files/tarefas/patches/513-revisao.md 2>/dev/null
+[ -f /home/user/verif/task-input/area5.md ] || { cd /home/user/verif && cx 3300 "$(cat task-input/PROMPT-area5.txt)" area5; cp task-input/area5.md /mnt/project-files/fila-codex/area5-criterios.md 2>/dev/null; }

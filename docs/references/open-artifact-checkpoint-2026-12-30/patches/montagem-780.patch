@@ -1,0 +1,124 @@
+diff --git a/deploy/cloudflare/RELEASE-VALIDATION.md b/deploy/cloudflare/RELEASE-VALIDATION.md
+index 163664a4..3f7368cb 100644
+--- a/deploy/cloudflare/RELEASE-VALIDATION.md
++++ b/deploy/cloudflare/RELEASE-VALIDATION.md
+@@ -16,7 +16,7 @@ Workers Builds runs `deploy-existing.mjs` on each push to the production branch.
+ 2. Checks the existing bindings (D1, Durable Objects, secrets, origins) and refuses if they differ.
+ 3. Waits for successful Linux and Windows push workflows on the exact main commit. Pull request jobs, other commits and skipped jobs do not satisfy this gate. The check is read-only. It waits until 17.5 minutes after the build's checkout, because Cloudflare ends a build at 20 minutes and publishing needs the rest; if both results are not available by then, activation stops. A lookup GitHub refuses for a moment (403, 429, 5xx, a network error) is tried again within that time, and a check that cannot be read stops the activation too.
+ 4. Ensures Worker subdomain routing keeps `workers.dev` enabled with version/preview URLs disabled (`enabled: true, previews_enabled: false`). `wrangler versions upload`/`deploy` does not update subdomain routing, so when upgrading from an older deployment with `previews_enabled: true` the script calls `POST /accounts/{account_id}/workers/scripts/{script_name}/subdomain` with `{"enabled":true,"previews_enabled":false}` after push checks pass and before uploading a version. If the deploy token cannot update that setting (or if `workers.dev` is disabled), activation stops before upload; disable Preview/version URLs in Cloudflare (**Worker > Settings > Domains & Routes**) or via that API call and re-run.
+-5. Runs a dry run, uploads the version, checks that the upload kept every binding, verifies subdomain routing again, and refuses if another version went live meanwhile.
++5. Runs a dry run, uploads the version, checks that the upload kept every binding (reading the new version again after 1, 2 and 4 seconds when the API answers 404 for it just after the upload; nothing else is retried), verifies subdomain routing again, and refuses if another version went live meanwhile.
+ 6. Activates the version at 100%, verifies subdomain routing after activation, and logs the commit and the version it replaced.
+ 
+ Workers Builds sets `CI=true` and has no browser. If the production command runs `npm test` before this script, a test that fails without Chrome whenever `CI` is set stops every release before the gate: let such a test skip when `WORKERS_CI` is set. GitHub's runs of the same commit, which the gate requires, still run it.
+diff --git a/deploy/cloudflare/deploy-existing.mjs b/deploy/cloudflare/deploy-existing.mjs
+index cd4cc3a4..ae03cd4d 100644
+--- a/deploy/cloudflare/deploy-existing.mjs
++++ b/deploy/cloudflare/deploy-existing.mjs
+@@ -10,6 +10,7 @@ import { releaseCheckState, releaseDeadline, waitForReleaseChecks } from './rele
+ import { assertManualPromotionMain, manualPromotionReader } from './promotion-main-guard.mjs';
+ 
+ import { assertProductionRouting, ensureProductionRouting } from './route-policy.mjs';
++import { readUploadedVersion } from './uploaded-version.mjs';
+ 
+ const here = fileURLToPath(new URL('.', import.meta.url));
+ // The fifth argument is optional and no longer a gate: older build settings still pass a version ID there.
+@@ -34,7 +35,7 @@ const api = async (path, init = {}) => {
+     signal: AbortSignal.timeout(30000),
+   });
+   const body = await response.json();
+-  if (!response.ok || !body.success) throw new Error('Cloudflare preflight failed: ' + response.status + ' ' + path);
++  if (!response.ok || !body.success) throw Object.assign(new Error('Cloudflare preflight failed: ' + response.status + ' ' + path), { status: response.status });
+   return body.result;
+ };
+ const script = '/workers/scripts/' + config.name;
+@@ -107,7 +108,8 @@ try {
+   const records = readFileSync(outputFile, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line));
+   const version = records.findLast(record => record.type === 'version-upload' && record.worker_name === config.name)?.version_id;
+   if (!uuid.test(version ?? '')) throw new Error('Wrangler did not report a version ID; nothing will be activated.');
+-  const uploaded = await api(script + '/versions/' + version);
++  // The API can take a moment to show a version it has just accepted.
++  const uploaded = await readUploadedVersion(() => api(script + '/versions/' + version));
+   const next = uploaded.resources?.bindings ?? [];
+   for (const original of bindings) {
+     const actual = next.find(b => b.name === original.name && b.type === original.type);
+diff --git a/deploy/cloudflare/uploaded-version.mjs b/deploy/cloudflare/uploaded-version.mjs
+new file mode 100644
+index 00000000..af51524f
+--- /dev/null
++++ b/deploy/cloudflare/uploaded-version.mjs
+@@ -0,0 +1,18 @@
++// Reads the version that was just uploaded. The Workers API can answer 404 for a version for a moment after
++// the upload that made it (seen 0.2 s after), so only that answer is read again, a few times. Nothing else is
++// retried here: not another status, not the upload, not the activation.
++const WAITS_MS = [1000, 2000, 4000];
++
++export async function readUploadedVersion(read, { sleep = (ms) => new Promise((done) => setTimeout(done, ms)) } = {}) {
++  let first;
++  for (let attempt = 0; ; attempt++) {
++    try {
++      return await read();
++    } catch (error) {
++      if (error?.status !== 404) throw error;
++      first ??= error;
++      if (attempt === WAITS_MS.length) throw first;
++      await sleep(WAITS_MS[attempt]);
++    }
++  }
++}
+diff --git a/deploy/cloudflare/uploaded-version.test.mjs b/deploy/cloudflare/uploaded-version.test.mjs
+new file mode 100644
+index 00000000..f69624ca
+--- /dev/null
++++ b/deploy/cloudflare/uploaded-version.test.mjs
+@@ -0,0 +1,50 @@
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { test } from 'node:test';
++import { fileURLToPath } from 'node:url';
++import { readUploadedVersion } from './uploaded-version.mjs';
++
++const notFound = () => Object.assign(new Error('Cloudflare preflight failed: 404 /workers/scripts/open-artifacts/versions/x'), { status: 404 });
++
++test('a version that is not readable yet is read again, then used', async () => {
++  const waited = [];
++  let reads = 0;
++  const version = await readUploadedVersion(async () => {
++    if (++reads < 3) throw notFound();
++    return { id: 'x' };
++  }, { sleep: async (ms) => void waited.push(ms) });
++  assert.deepEqual(version, { id: 'x' });
++  assert.equal(reads, 3);
++  assert.deepEqual(waited, [1000, 2000]);
++});
++
++test('a version that never shows fails with the first read\'s message after three waits', async () => {
++  const waited = [];
++  let reads = 0;
++  await assert.rejects(
++    readUploadedVersion(async () => { reads++; throw notFound(); }, { sleep: async (ms) => void waited.push(ms) }),
++    /Cloudflare preflight failed: 404 \/workers\/scripts\/open-artifacts\/versions\/x/,
++  );
++  assert.equal(reads, 4);
++  assert.deepEqual(waited, [1000, 2000, 4000]);
++});
++
++test('any other failure is not read again', async () => {
++  for (const status of [400, 401, 403, 429, 500, 503, undefined]) {
++    let reads = 0;
++    await assert.rejects(
++      readUploadedVersion(async () => { reads++; throw Object.assign(new Error('failed ' + status), { status }); }, {
++        sleep: async () => assert.fail('must not wait on ' + status),
++      }),
++      new RegExp('failed ' + status),
++    );
++    assert.equal(reads, 1);
++  }
++});
++
++test('the release reads only the uploaded version through the retry, and its API errors carry the status', () => {
++  const deploy = readFileSync(fileURLToPath(new URL('./deploy-existing.mjs', import.meta.url)), 'utf8');
++  assert.match(deploy, /const uploaded = await readUploadedVersion\(\(\) => api\(script \+ '\/versions\/' \+ version\)\);/);
++  assert.equal(deploy.split('readUploadedVersion(').length - 1, 1, 'nothing else is retried: not the upload, not the activation');
++  assert.match(deploy, /Object\.assign\(new Error\('Cloudflare preflight failed: ' \+ response\.status \+ ' ' \+ path\), \{ status: response\.status \}\)/);
++});

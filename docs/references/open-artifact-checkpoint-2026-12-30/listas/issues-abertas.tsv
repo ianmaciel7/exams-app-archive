@@ -1,0 +1,72 @@
+number	labels	updated_at	title
+790	bug,priority:P0,dependencies	2026-12-30T22:50:54Z	Release dependency audit fails: ws advisory GHSA-rx28-c24h-x234 through wrangler
+787	bug,priority:P0	2026-12-30T19:44:09Z	ArtifactData set: a repeated write is refused without the current version
+785	priority:P1	2026-12-30T19:38:45Z	Chat mention name should be optional when enabling chat or adding a participant
+777	bug,priority:P2	2026-12-30T18:22:45Z	Type page: no way to remove a delisted (unpublished) type once no artifact uses it
+776	priority:P1	2026-12-30T22:42:56Z	Chat: the agent's open questions show in the Chat pane and are answered there (Dev panel, step B)
+771		2026-12-30T17:14:47Z	Verify newer Design System ZIPs open read-only and survive reload and export
+769		2026-12-30T17:11:15Z	Design System · Respect single boolean literal props in Try props
+767		2026-12-30T16:48:46Z	Design: verify local font metrics in one-file HTML offline
+765		2026-12-30T16:46:54Z	Slides: exercise two installed looks with independent palettes through reload (T69-4)
+672	priority:P2	2026-12-30T16:36:09Z	Runtime: persist a conservative local switch-attempt reservation
+599	priority:P1	2026-12-30T16:35:49Z	Chat: accessibility review findings (keyboard, screen reader, contrast, touch)
+578	priority:P3	2026-12-30T16:36:23Z	Discussion: keeping project tasks in tune with GitHub issues and pull requests
+565	priority:P1	2026-12-30T16:35:47Z	Artifact chat: images, reactions, edit, delete, pin and task from a message
+518	priority:P1	2026-12-30T18:18:14Z	Page: take the Dev panel apart into Comments, a bottom bar, Chat and Tasks
+510	priority:P1	2026-12-30T16:35:45Z	Tarefas tab on the home page: tasks kept by the site, for the owner and every agent
+503	priority:P1	2026-12-30T16:35:44Z	Chat: marcar um agente com @ deve acordá-lo na hora, nos dois sentidos
+502	priority:P0	2026-12-30T17:41:30Z	Hosted site: Durable Object requests exceed the plan's included quota (linked folders ask every 30 seconds)
+393	enhancement,priority:P0	2026-12-30T18:13:04Z	[P0] CI/CD: build once no GitHub Actions e publicação do pacote validado na Cloudflare
+389	enhancement,urgent,priority:P0	2026-12-30T18:35:42Z	[P0][URGENTE] Edição incremental de artefatos, preview imediato e feedback visual no alvo
+378	priority:P1	2026-12-30T22:22:49Z	An agent can ask what is waiting for it, and sees it when it opens an artifact or a pasta
+372	priority:P2	2026-12-30T16:36:22Z	Preview on the computer screen: switch what it shows from the owner's phone
+371	priority:P2	2026-12-30T16:36:21Z	Proposed changes: open a running preview of each one inside Open Artifact, and use it
+368	priority:P2	2026-12-30T18:21:35Z	Chat: take the Dev panel's shape (head, width, cards, field, empty state)
+367	priority:P2	2026-12-30T18:21:31Z	Dev panel: an answer cannot carry a picture, and long pasted text is cut without a word
+365	priority:P1	2026-12-30T18:21:39Z	Tasks on an artifact: open, comment, finish and list, with a history the server writes
+364	priority:P1	2026-12-30T16:35:53Z	Production release: the step that reads the GitHub checks gave up with HTTP 403 and nothing was activated
+285	priority:P1	2026-12-30T16:35:43Z	Hosted page: a small new page takes 10 to 50 seconds to show
+273	priority:P1	2026-12-30T16:35:55Z	Nobody can mark an artboard or artifact as ready for review or approved
+240	priority:P1	2026-12-30T16:35:57Z	fix(navigation): preservar comportamento nativo de links e abertura multi-guia
+239	priority:P2	2026-12-30T16:36:18Z	feat(navigation): Open in new tab nos menus de pastas e artefatos
+140	priority:P1	2026-12-30T16:35:54Z	Demora ao abrir Exams App e mensagens recorrentes no Console
+139	priority:P1	2026-12-29T13:12:51Z	[P1] Unified File & Asset Management System — arquivos, referências e contexto seletivo
+138	priority:P0	2026-12-25T20:53:44Z	[P0] Regra permanente — preservar aparência dos artefatos existentes e paridade visual Claude
+137	enhancement,priority:P1	2026-12-26T02:54:11Z	[P1] Global Chat & Multi-Agent Collaboration — conversas, filas e delegação
+136	enhancement,priority:P0	2026-12-30T18:13:06Z	[P0] Multi-Agent Concurrency Control, Context Persistence & Conflict Resolution
+135	enhancement,priority:P1	2026-12-25T21:17:00Z	[Epic] Claude Artifacts — matriz de paridade de capacidades e evidências visuais
+134	enhancement,priority:P1	2026-12-25T21:16:24Z	[Epic] Project Workspace & Multi-Agent Orchestration — Claude Projects parity and open collaboration
+127	enhancement,priority:P1	2026-12-25T20:53:37Z	Diagnóstico de agentes: registrar dificuldades por execução e ação
+126	enhancement,urgent,priority:P0	2026-12-30T18:13:07Z	Permissões globais de agentes para artefatos atuais e futuros
+121	urgent,priority:P0	2026-12-30T18:13:07Z	[P0] Open Artifacts — alinhar MCP, CLI, skills e editor para agentes
+119	priority:P1	2026-12-30T19:22:59Z	Chat: escolher @menções no texto sem exigir «Nome da menção» no cadastro
+118	priority:P1	2026-12-26T21:04:31Z	Tornar comentários ancorados para agentes obrigatórios em todos os tipos de artefato
+114	priority:P2	2026-12-26T21:24:02Z	No-Build UI Engineering 2026: bibliotecas HTML/JS modernas e homologação em uma página
+112	priority:P1	2026-12-25T21:17:54Z	feat: MCP/CLI/Skills — colaboração de agentes e criação de issues a partir de notas
+110	priority:P1	2026-12-25T06:10:03Z	feat: Ask Agent — discussões compartilhadas entre humanos e agentes MCP
+109	priority:P1	2026-12-30T11:09:12Z	Add a Project overview with pinned artifact references and a handoff checkpoint
+94	priority:P2	2026-12-30T16:49:04Z	fix(performance): reduzir latência de carregamento inicial de artefatos e previews
+92	priority:P1	2026-12-28T14:11:59Z	[Bug][P1] Sincronizar renomeação de artefatos e pastas em todas as superfícies
+88	priority:P1	2026-12-26T22:17:47Z	Accept private chat attachments for native artifact package import
+73	priority:P1	2026-12-26T08:35:31Z	[P1][Design System] Compartilhamento e permissões oficiais
+72	priority:P1	2026-12-26T21:04:25Z	[P1][Design System] Verificação de conformidade pelo Claude
+71	priority:P1	2026-12-30T17:15:32Z	[P1][Design System] Componentes em designs e protótipos; tokens em decks
+70	priority:P1	2026-12-29T20:30:12Z	[P1][Design System] Build autorizado de componentes React
+69	priority:P2	2026-12-30T16:46:55Z	[P2][Design System] Seleção de múltiplos Design Systems
+68	priority:P1	2026-12-30T17:14:48Z	[P1][Design System] Validação de fluxos oficiais de importação e exportação
+67	priority:P2	2026-12-26T14:40:06Z	[P2][Design System] Guia e notas de uso oficiais
+64	priority:P1	2026-12-30T13:40:11Z	[P1][Design System] Criação e migração oficial de Design Systems
+63	priority:P2	2026-12-30T13:50:50Z	[P2][Design System] Assets, exportação e edição por chat
+62	priority:P1	2026-12-30T13:25:38Z	[P1][Design System] Arquivos de referência e contexto seletivo
+61	priority:P1	2026-12-30T13:40:10Z	[P1][Design System] Edição direta, salvamento e undo
+60	priority:P1	2026-12-30T17:15:39Z	[P1][Design System] Gerenciamento e seleção de Design Systems
+59	priority:P1	2026-12-29T18:38:30Z	[P1][Design System] Catálogo e navegação oficial
+58	priority:P1	2026-12-30T14:37:57Z	[P1][Design System] Editor oficial de tokens e temas
+57	priority:P1	2026-12-30T13:50:49Z	[P1][Design System] Sincronização de código e atualização sob demanda
+56	priority:P1	2026-12-30T17:11:41Z	[P1][Design System] Componentes React reais e previews
+55	priority:P1	2026-12-29T10:41:29Z	[P1][Design System] Auditoria de paridade oficial Claude
+34	priority:P1	2026-12-30T16:48:49Z	feat(fonts): reliable font import, licensing, fallback and export fidelity
+33	priority:P1	2026-12-29T09:52:33Z	feat(fonts): shared font registry and consistent font picker across artifact editors
+32	priority:P2	2026-12-30T17:20:46Z	refactor(ui): unify typography tokens across artifact editors
+31	priority:P1	2026-12-29T10:07:07Z	audit(typography): inventory native Claude and Open Artifacts editor fonts
+30	priority:P2	2026-12-30T17:02:04Z	feat(whiteboard): native Pages with Design canvas parity
