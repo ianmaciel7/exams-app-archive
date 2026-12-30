@@ -1,0 +1,27 @@
+{
+  "number": 384,
+  "type": "pull_request",
+  "title": "fix(sidebar): harden adaptive workspace navigation interactions",
+  "state": "open",
+  "state_reason": null,
+  "created_at": "2026-12-08T22:52:33Z",
+  "updated_at": "2026-12-08T22:52:33Z",
+  "closed_at": null,
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/384",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "## Scope\nSidebar 1.3 candidate, incremental hardening of #361 / #360; preserves v0.1.0 approved navigation and identity, plain JS/CSS and no runtime dependencies.\n\n- Correct visual insertion index and alphabetical-to-manual transition.\n- Reconcile shortcut groups/rows by identity; avoid remounting on selection and disclosure; restore focus.\n- Cancel pointer resize on blur/cancel/capture loss and defer persistence; validate stored shortcuts and IME submission.\n- Add desktop section dragging, edge scroll, drag cleanup, lifecycle disposal, disclosure alignment and drop indicators.\n- Keep DS and prototype JS/CSS byte-identical. Add SB-13 DOM-event regression.\n\n## Acceptance blockers\nLocal Windows device was switched off before runtime verification and High-Fidelity regeneration. This is intentionally draft; do not merge before browser tests, generated High-Fidelity snapshots, stage consistency, native artifact synchronization, visual review, touch/AT and any remaining issue-specific work. No test pass or visual approval claimed. Preserve #362 cross-stage governance. Touch drag remains unverified; existing menu-based alternative retained.",
+  "comments": [],
+  "pull_request": {
+    "merged_at": null,
+    "head": "fix/sidebar-1.3-interactions",
+    "head_sha": "86dea5eb308c5464d5b023b20fd6ec7f23abc52e",
+    "base": "dev",
+    "base_sha": "b74e89925c6c23c89b861efb4f8087d710e768ce",
+    "draft": true,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

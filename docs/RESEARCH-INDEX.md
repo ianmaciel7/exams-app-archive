@@ -20,3 +20,35 @@ python scripts/research_index.py sortable --product dnd-kit --availability archi
 ```
 
 A persisted database now reconciles added, changed and removed records. The public CLI filters by product, source URL, availability, confidence and date range before ranking/limit. The optional local MCP adapter exposes research_search and research_audit. The graph contains only explicit catalog-to-source URL citations; it does not imply equivalence, historical decisions, verified links or actual UI behavior. Audit counts distinguish modality, declared availability and unknown product, with query hit counts rather than invented recall. These are partial deliveries for #64, #65, #67, #72, #74 and #75; no private corpus is ingested and no agent runtime is asserted.
+
+## ClickUp product research
+
+The explicitly approved ClickUp pattern projection links the shared source register and retains original batch pointers, review status and proposed QA. It is a set of product-specific observations rather than a universal pattern taxonomy or verified live UI.
+
+```bash
+python scripts/research_index.py sidebar --product ClickUp --kind pattern
+python scripts/research_index.py "filter draft" --product ClickUp --kind pattern
+python scripts/research_index.py ClickUp --product ClickUp --kind source
+```
+
+## MCP and skills reference — ClickUp / Linear (2026-12-26)
+
+Sanitized connector discovery and official documentation; [reference](references/ui-ux-research-sources/clickup-linear-mcp-skills-2026-12-26.md). Not a live UI or mutation test.
+
+```bash
+python scripts/research_index.py "skills lifecycle" --product ClickUp --kind pattern
+python scripts/research_index.py "entity-filtering guide" --product Linear --kind pattern
+```
+
+## Complete ClickUp / Linear catalogue and documentary visuals (2026-12-26)
+
+[Reference](references/ui-ux-research-sources/clickup-linear-catalog-visuals-2026-12-26.md) combines connector discovery and static publisher media. Retrieval of metadata is not proof of live behavior; images are link-only.
+
+```bash
+python scripts/research_index.py "Unified API operators" --product ClickUp --kind pattern
+python scripts/research_index.py "Advanced filter example" --product Linear --kind visual
+```
+
+## Open Artifact research index (2026-12-26)
+
+[One line per subject](references/open-artifact-research-index-2026-12-26.md) for the notes collected for the Open Artifact project: agent tools and parity (Figma MCP tool by tool, CLI/MCP/skills/API), tasks, projects and agents at work. Prose notes only; they add no records to the FTS5 projection.

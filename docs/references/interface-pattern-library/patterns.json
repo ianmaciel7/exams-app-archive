@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-26",
+  "as_of": "2026-11-27",
   "scope": "general UI/UX",
   "patterns": [
     {
@@ -1906,6 +1906,520 @@
       ],
       "classification": "official help documentation; acceptance checks not executed",
       "product": "Gemini Notebook (formerly NotebookLM)"
+    },
+    {
+      "id": "shell.holy-grail",
+      "family": "app-shell-taxonomy",
+      "name": "Holy Grail Layout",
+      "kind": "geometry",
+      "definition": "Header, footer, central main content and two side regions.",
+      "guardrail": "Test narrow-screen reflow and landmark order.",
+      "aliases": [
+        "holy grail",
+        "layout santo graal"
+      ],
+      "source_ids": [
+        "app-shell-s1"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.header-first",
+      "family": "app-shell-taxonomy",
+      "name": "Header-first Shell",
+      "kind": "geometry subtype",
+      "definition": "Header spans the full shell width above side regions.",
+      "guardrail": "Verify header navigation remains discoverable on small screens.",
+      "aliases": [
+        "header first",
+        "cabeçalho primeiro"
+      ],
+      "source_ids": [
+        "app-shell-s2"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.sidebar-first",
+      "family": "app-shell-taxonomy",
+      "name": "Sidebar-first Shell",
+      "kind": "geometry subtype",
+      "definition": "Sidebar spans the shell height alongside the header and main region.",
+      "guardrail": "Check sidebar collapse and header width.",
+      "aliases": [
+        "sidebar first",
+        "barra lateral primeiro"
+      ],
+      "source_ids": [
+        "app-shell-s2"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.horizontal-split",
+      "family": "app-shell-taxonomy",
+      "name": "Horizontal Split Shell",
+      "kind": "orientation subtype",
+      "definition": "Stacked independent upper and lower panes separated by a horizontal divider.",
+      "guardrail": "Provide keyboard resizing and minimum pane heights.",
+      "aliases": [
+        "horizontal split",
+        "split horizontal"
+      ],
+      "source_ids": [
+        "app-shell-s3",
+        "app-shell-s4a",
+        "app-shell-s4b"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.mixed-split",
+      "family": "app-shell-taxonomy",
+      "name": "Mixed Split Shell",
+      "kind": "multi-pane subtype",
+      "definition": "Combines stacked and side-by-side panes in one workspace.",
+      "guardrail": "Verify minimum sizes, focus and nested resize behavior.",
+      "aliases": [
+        "mixed split",
+        "divisão mista"
+      ],
+      "source_ids": [
+        "app-shell-s3",
+        "app-shell-s4a",
+        "app-shell-s4b"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.list-detail-detail",
+      "family": "app-shell-taxonomy",
+      "name": "List–Detail–Detail Shell",
+      "kind": "hierarchical pane relationship",
+      "definition": "Three related levels of navigation or detail, not a contextual inspector by default.",
+      "guardrail": "Preserve selection and hierarchical back navigation on narrow screens.",
+      "aliases": [
+        "list detail detail",
+        "lista detalhe detalhe"
+      ],
+      "source_ids": [
+        "app-shell-s5",
+        "app-shell-s6"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.supporting-pane",
+      "family": "app-shell-taxonomy",
+      "name": "Supporting Pane Layout",
+      "kind": "complementary pane relationship",
+      "definition": "Primary content alongside supporting information or tools.",
+      "guardrail": "Keep primary task visible and make pane controls accessible.",
+      "aliases": [
+        "supporting pane",
+        "painel auxiliar",
+        "contextual inspector"
+      ],
+      "source_ids": [
+        "app-shell-s7",
+        "app-shell-s8"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.feed",
+      "family": "app-shell-taxonomy",
+      "name": "Feed Shell",
+      "kind": "content composition",
+      "definition": "A stream of content arranged in one or more adaptive columns.",
+      "guardrail": "Preserve reading order and scroll position.",
+      "aliases": [
+        "feed layout",
+        "fluxo de conteúdo"
+      ],
+      "source_ids": [
+        "app-shell-s7"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.flexible-column",
+      "family": "app-shell-taxonomy",
+      "name": "Flexible Column Layout",
+      "kind": "adaptive multi-pane subtype",
+      "definition": "Columns expand, collapse or change proportion with navigation and space.",
+      "guardrail": "Test back navigation, selection and responsive column transitions.",
+      "aliases": [
+        "flexible columns",
+        "colunas flexíveis"
+      ],
+      "source_ids": [
+        "app-shell-s5"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.constrained-width",
+      "family": "app-shell-taxonomy",
+      "name": "Constrained Content Shell",
+      "kind": "sizing modifier",
+      "definition": "Main content occupies a constrained readable width inside the shell.",
+      "guardrail": "Test zoom, long content and narrow width; not a separate shell family.",
+      "aliases": [
+        "constrained width",
+        "largura máxima"
+      ],
+      "source_ids": [
+        "app-shell-s9"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.drawer-first",
+      "family": "app-shell-taxonomy",
+      "name": "Drawer-first Shell",
+      "kind": "navigation composition",
+      "definition": "Primary navigation is revealed in an off-canvas drawer rather than a permanent sidebar.",
+      "guardrail": "Provide visible trigger, focus return and keyboard dismissal.",
+      "aliases": [
+        "drawer first",
+        "gaveta de navegação"
+      ],
+      "source_ids": [
+        "app-shell-s10"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.workbench",
+      "family": "app-shell-taxonomy",
+      "name": "Workbench Shell",
+      "kind": "IDE-like composition",
+      "definition": "Editors, navigation, inspectors and optional lower tools/status surfaces form a workspace.",
+      "guardrail": "Verify tab ownership and panel visibility; cross-index IDE shell rather than count independently.",
+      "aliases": [
+        "workbench",
+        "IDE shell",
+        "bancada de trabalho"
+      ],
+      "source_ids": [
+        "app-shell-s3"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.dockable",
+      "family": "app-shell-taxonomy",
+      "name": "Dockable / Tiling Workspace",
+      "kind": "workspace arrangement",
+      "definition": "Panels may be arranged or docked into configurable regions.",
+      "guardrail": "Provide non-drag alternatives, restore defaults and preserve work.",
+      "aliases": [
+        "docking",
+        "tiling",
+        "painéis acopláveis"
+      ],
+      "source_ids": [
+        "app-shell-s4a",
+        "app-shell-s4b"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.multi-window",
+      "family": "app-shell-taxonomy",
+      "name": "Multi-window / Popout Shell",
+      "kind": "window management",
+      "definition": "Workspace content can open in separate windows.",
+      "guardrail": "Test focus, closing, recovery and unsaved changes.",
+      "aliases": [
+        "popout",
+        "multi window",
+        "múltiplas janelas"
+      ],
+      "source_ids": [
+        "app-shell-s4a",
+        "app-shell-s4b",
+        "app-shell-s11"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.console",
+      "family": "app-shell-taxonomy",
+      "name": "Console Workspace",
+      "kind": "workspace composition",
+      "definition": "Workspace tabs and subtabs organize related records with utility surfaces.",
+      "guardrail": "Test tab hierarchy, closing and context retention.",
+      "aliases": [
+        "console workspace",
+        "subtabs",
+        "utility bar"
+      ],
+      "source_ids": [
+        "app-shell-s12"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.hub-spoke",
+      "family": "app-shell-taxonomy",
+      "name": "Hub-and-Spoke",
+      "kind": "navigation topology",
+      "definition": "A central hub leads to distinct destinations or task flows.",
+      "guardrail": "Make return paths clear; topology is not a unique geometry.",
+      "aliases": [
+        "hub and spoke",
+        "central de navegação"
+      ],
+      "source_ids": [
+        "app-shell-s13a",
+        "app-shell-s13b"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.drill-down",
+      "family": "app-shell-taxonomy",
+      "name": "Hierarchical Drill-Down",
+      "kind": "navigation topology",
+      "definition": "Users move progressively through related levels of information.",
+      "guardrail": "Preserve back behavior, breadcrumbs where useful and selected state.",
+      "aliases": [
+        "drill down",
+        "navegação hierárquica"
+      ],
+      "source_ids": [
+        "app-shell-s6",
+        "app-shell-s13a"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.suite",
+      "family": "app-shell-taxonomy",
+      "name": "Suite Navigation Shell",
+      "kind": "navigation scope",
+      "definition": "Global product or suite navigation combines with local product navigation.",
+      "guardrail": "Distinguish global and local scope; avoid redundant destinations.",
+      "aliases": [
+        "suite navigation",
+        "global local navigation",
+        "navegação global local"
+      ],
+      "source_ids": [
+        "app-shell-s14"
+      ],
+      "classification": "Dated documentary synthesis and search-excerpt evidence; not universal taxonomy, measured benefit, or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md"
+    },
+    {
+      "id": "shell.sdi",
+      "family": "app-shell-taxonomy",
+      "name": "Single Document Interface (SDI)",
+      "kind": "document management",
+      "definition": "One document per top-level window; choose when independent document windows match the task.",
+      "guardrail": "Compare with tabbed workspace when frequent document switching would increase window-management effort.",
+      "aliases": [
+        "SDI",
+        "single document interface",
+        "interface de documento único"
+      ],
+      "source_ids": [
+        "shell-selection-sdi"
+      ],
+      "classification": "Applied documentary synthesis; related dimension or subtype, not universal independent geometry or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-selection-guide-2026-11-27.md"
+    },
+    {
+      "id": "shell.mdi",
+      "family": "app-shell-taxonomy",
+      "name": "Multiple Document Interface (MDI)",
+      "kind": "document management",
+      "definition": "Multiple child document windows within one parent window; consider when internal overlapping windows serve a demonstrated expert task.",
+      "guardrail": "Do not confuse with separate top-level windows or peer split; test focus, z-order, keyboard and restore.",
+      "aliases": [
+        "MDI",
+        "multiple document interface",
+        "interface de múltiplos documentos"
+      ],
+      "source_ids": [
+        "shell-selection-sdi"
+      ],
+      "classification": "Applied documentary synthesis; related dimension or subtype, not universal independent geometry or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-selection-guide-2026-11-27.md"
+    },
+    {
+      "id": "shell.tdi",
+      "family": "app-shell-taxonomy",
+      "name": "Tabbed Document Interface (TDI)",
+      "kind": "document management subtype",
+      "definition": "Independent documents are organized into tabs; specialization of tabbed workspace, not a new geometric family.",
+      "guardrail": "Distinguish document tabs from navigation sections and command ribbon tabs; preserve unsaved work and tab state.",
+      "aliases": [
+        "TDI",
+        "tabbed document interface",
+        "interface de documentos em abas"
+      ],
+      "source_ids": [
+        "app-shell-s3",
+        "app-shell-s13a"
+      ],
+      "classification": "Applied documentary synthesis; related dimension or subtype, not universal independent geometry or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-selection-guide-2026-11-27.md"
+    },
+    {
+      "id": "shell.ribbon",
+      "family": "app-shell-taxonomy",
+      "name": "Ribbon-Based Shell",
+      "kind": "command-centric composition",
+      "definition": "Categorized command tabs and groups expose extensive document operations.",
+      "guardrail": "Prefer simpler toolbars for limited commands; verify command discovery, keyboard and narrow viewport.",
+      "aliases": [
+        "ribbon",
+        "ribbon shell",
+        "faixa de opções"
+      ],
+      "source_ids": [
+        "shell-selection-ribbon"
+      ],
+      "classification": "Applied documentary synthesis; related dimension or subtype, not universal independent geometry or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-selection-guide-2026-11-27.md"
+    },
+    {
+      "id": "shell.map-list",
+      "family": "app-shell-taxonomy",
+      "name": "Map + List / Detail Workspace",
+      "kind": "spatial content composition",
+      "definition": "Synchronize map selection and list or details for location-driven discovery.",
+      "guardrail": "Not a unique geometry; provide text and keyboard alternatives and preserve selection.",
+      "aliases": [
+        "map list",
+        "map detail",
+        "mapa e lista"
+      ],
+      "source_ids": [
+        "shell-selection-map-list"
+      ],
+      "classification": "Applied documentary synthesis; related dimension or subtype, not universal independent geometry or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-selection-guide-2026-11-27.md"
+    },
+    {
+      "id": "shell.resource-detail-hub",
+      "family": "app-shell-taxonomy",
+      "name": "Resource Detail Hub",
+      "kind": "resource page template",
+      "definition": "Dedicated resource overview with properties, actions and related resources when detail exceeds a transient preview.",
+      "guardrail": "Keep primary action clear; do not count as independent shell geometry.",
+      "aliases": [
+        "resource hub",
+        "resource detail page",
+        "central de detalhes"
+      ],
+      "source_ids": [
+        "shell-selection-resource-details"
+      ],
+      "classification": "Applied documentary synthesis; related dimension or subtype, not universal independent geometry or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-selection-guide-2026-11-27.md"
+    },
+    {
+      "id": "shell.region-roles",
+      "family": "app-shell-taxonomy",
+      "name": "Shell Region Responsibilities",
+      "kind": "architecture decision dimension",
+      "definition": "Distinguish global/local navigation, document tabs, primary content, supporting context, inspector, action and status bars from physical position.",
+      "guardrail": "Specify ownership, landmarks, scroll and RTL leading/trailing behavior; right placement does not imply inspector.",
+      "aliases": [
+        "shell region",
+        "chrome ownership",
+        "responsabilidade das regiões"
+      ],
+      "source_ids": [
+        "shell-selection-carbon-global-header",
+        "shell-selection-carbon-shell-header",
+        "shell-selection-atlassian-layout"
+      ],
+      "classification": "Applied documentary synthesis; related dimension or subtype, not universal independent geometry or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-selection-guide-2026-11-27.md"
+    },
+    {
+      "id": "shell.responsive-transition",
+      "family": "app-shell-taxonomy",
+      "name": "Responsive Shell Transition Policy",
+      "kind": "behavior and architecture decision",
+      "definition": "Choose navigation and pane adaptations from task and available window width while preserving destination identity and context.",
+      "guardrail": "Test focus, back, selection, unsaved work, resize and reflow; use measured content needs instead of universal breakpoints.",
+      "aliases": [
+        "responsive shell",
+        "adaptive shell",
+        "transição responsiva"
+      ],
+      "source_ids": [
+        "shell-selection-adaptive-nav",
+        "shell-selection-adaptive-dos",
+        "shell-selection-apple-sidebars",
+        "shell-selection-apple-tab-bars"
+      ],
+      "classification": "Applied documentary synthesis; related dimension or subtype, not universal independent geometry or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-selection-guide-2026-11-27.md"
+    },
+    {
+      "id": "shell.selection-method",
+      "family": "app-shell-taxonomy",
+      "name": "App Shell Selection Method",
+      "kind": "applied decision framework",
+      "definition": "Choose topology, placement, pane semantics, chrome ownership, domain composition and behavior independently from task, IA, switching frequency and simultaneous context.",
+      "guardrail": "Compare alternatives using representative tasks, completion, errors, context switches, state loss and accessibility; no fabricated scores.",
+      "aliases": [
+        "app shell decision",
+        "shell selection",
+        "como escolher app shell",
+        "critérios de escolha"
+      ],
+      "source_ids": [
+        "shell-selection-nng-ia",
+        "shell-selection-nng-vertical",
+        "shell-selection-nng-hamburger",
+        "app-shell-s7",
+        "app-shell-s8"
+      ],
+      "classification": "Applied documentary synthesis; related dimension or subtype, not universal independent geometry or runtime validation",
+      "related_catalog": "docs/references/ui-ux-research-sources/app-shell-selection-guide-2026-11-27.md"
+    },
+    {
+      "id": "sidebar-hover-revealed-chevron",
+      "family": "navigation",
+      "name": "Collapsible Sidebar Group with Hover-revealed Chevron",
+      "aliases": [
+        "Hover-revealed Disclosure Chevron",
+        "Hover-only Chevron",
+        "Reveal on Hover"
+      ],
+      "kind": "Interaction pattern / local convention",
+      "definition": "On hover-capable pointers, show only the section label at rest; reveal the disclosure chevron next to the label on header hover and hide it on pointer leave, regardless of expanded state. Clicking the header toggles the section.",
+      "guardrail": "Reveal also on keyboard focus-visible; keep an affordance on touch/no-hover; use a semantic button with aria-expanded and Enter/Space activation. Reserve icon space to prevent layout shift. Test expanded/collapsed, hover/leave, keyboard and touch.",
+      "source_ids": [
+        "fabricator-sidebar-collapsible",
+        "apg"
+      ],
+      "classification": "Local strict-hover convention; Fabricator documents a related variant that keeps the chevron visible when collapsed. Documentation checked 2026-12-14; no runtime test."
     }
   ]
 }

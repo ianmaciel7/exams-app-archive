@@ -1,0 +1,62 @@
+{
+  "number": 255,
+  "type": "pull_request",
+  "title": "Prepare source-backed pilot data fixtures",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-07T13:37:58Z",
+  "updated_at": "2026-12-07T18:54:13Z",
+  "closed_at": "2026-12-07T13:56:31Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/255",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Issue #245. Private local generation of 130 candidates, SHA-256 provenance, stable IDs, 13 passing synthetic tests and deterministic schema upgrade. No source question text committed. Visual transcription/media review remains pending; PPSA item 52 has explicit source-page-only options. Draft, not final acceptance.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/255#issuecomment-7484257819",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-07T13:56:17Z",
+      "updated_at": "2026-12-07T13:56:17Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"e49a0004b5408713fffa3113711809fa13f34501\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-07T13:56:14.973541Z\">2026-12-07T13:56:14.973541Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `e49a000` | Draft marked ready |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/255#issuecomment-7484258657",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-07T13:56:19Z",
+      "updated_at": "2026-12-07T13:56:19Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-07T13:56:31Z",
+    "head": "ai/m7ohkyrpv-data-fixtures",
+    "head_sha": "e49a0004b5408713fffa3113711809fa13f34501",
+    "base": "dev",
+    "base_sha": "b1c31f76b01117303b950ef0672fc109c1c1624c",
+    "draft": false,
+    "reviews": [
+      {
+        "source_url": "https://github.com/ianmaciel7/exams-app/pull/255#pullrequestreview-6222522774",
+        "author": "ianmaciel7",
+        "date": "2026-12-07T13:56:28Z",
+        "updated_at": null,
+        "state": "COMMENTED",
+        "path": null,
+        "line": null,
+        "body": "Agent review: 13 synthetic tests and Python compilation passed; 130 source items/590 options, 130 key statuses, 8 shared stimuli, 21 locally cropped images and descriptions, and 728 ordered targets verified. Only metadata and tools committed. All 38 source exam pages and 21 crops inspected; independent PDF text comparison passed. No runtime prototype or independent reviewer approval claimed. Owner authorized completion and integration. Exact rendered typography/layout and assistive-technology acceptance remain #164. No GitHub CI checks listed for this scoped diff.",
+        "kind": "review"
+      }
+    ],
+    "inline_comments": []
+  }
+}

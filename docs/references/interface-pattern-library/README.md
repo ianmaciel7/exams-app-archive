@@ -84,3 +84,15 @@ No claims of a market-share ranking or universal effectiveness. Primary document
 
 - [16 observations and three documented sequences](../ui-ux-research-sources/ai-product-editor-contracts-2026-11-26.md)
 - Graph: 348 nodes, 528 edges. Official text-derived contracts are explicitly distinct from runtime observations. No visual or motion measurement claim.
+
+## Native artifact portal, library and editor-shell QA — 2026-11-27
+
+- [Source-backed implementation guidance and case study](../../../plugins/exams-archive-native/skills/artifact-portal-qa/SKILL.md): Open Artifact v0.17.0 static Playground vs persistent host; canonical stage order, native library tokens, authentic thumbnails, Grid/List, integrated Shell controls, public deployment verification and preservation of the screenshot fallback.
+- Upstream source and immutable Exam App CI evidence are linked in the skill. Element coverage and CI deployment do not establish visual parity, persistence, accessibility conformance or public cache freshness. Later project changes require separate runtime verification.
+- Shared knowledge: the private UX specialist and Open Artifact skill packages were updated and read back; local runtime binaries are unchanged. This is an implementation case study, not a new universal UX standard.
+
+## App Shell taxonomy — 2026-11-27
+
+- [App Shell taxonomy and gap review](../ui-ux-research-sources/app-shell-taxonomy-2026-11-27.md): geometry, navigation topology, pane relationships, workspace management and domain compositions; 18 gap records with sources and QA. Not a universal taxonomy or runtime validation.
+
+- [Selection guide](../ui-ux-research-sources/app-shell-selection-guide-2026-11-27.md): decision and rejection criteria for 48 prior labels, additional dimensions, responsive policy and acceptance criteria. Indexed as 27 app-shell taxonomy records total (18 prior + 9 new); general register contains 175 patterns and 711 source records at this update. Both private plugins read back (UX 1.10.42; Exams Archive 0.8.23). Catalog validation does not imply full CI execution or live UI testing.

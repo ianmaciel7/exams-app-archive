@@ -43,6 +43,8 @@ Registrar URLs originais e redirects, datas de consulta, fonte e status (verific
 
 ## Diretório das fontes
 
+- [NameThatUI](https://namethatui.com/) — cross-system-catalog; verified 2026-12-12. Visual dictionary for web and macOS interface names, aliases and API symbols; discovery, not a normative source.
+
 - [UI Patterns](https://ui-patterns.com/patterns) — pattern-library; verified. Named problem/solution patterns; start here for vocabulary.
 - [UX Patterns for Developers](https://uxpatterns.dev/) — pattern-library; verified. Specimens, comparison guides, glossary and implementation trade-offs.
 - [The UXologist](https://theuxologist.com/patterns) — pattern-library; verified. Problem-led pattern discovery.
@@ -184,3 +186,44 @@ Registrar URLs originais e redirects, datas de consulta, fonte e status (verific
 ## Generative UI research examples
 
 [Google Research reference](google-research-generative-ui-evidence-2026-11-26.md) · [JSON](google-research-generative-ui-evidence-2026-11-26.json)
+
+## Product-specific research: ClickUp
+
+- [Initial coverage audit](clickup-coverage-audit-2026-11-27.md)
+- [Expanded ClickUp interaction inventory](clickup/README.md) — official-source summaries, visual links, and explicit runtime gaps.
+- [Machine-readable ClickUp inventory](clickup/inventory.json)
+
+## Laws of UX — 30 concepts (2026-11-27)
+
+[Applied catalog](laws-of-ux-2026-11-27.md) · [Structured inventory](laws-of-ux-2026-11-27.json). All 30 concept pages reviewed; external full-text research and plugin publication are separate verification steps.
+
+## Brand identity and color systems
+
+- [Decision guide](brand-identity-color-systems-2026-11-27.md) and [structured records](brand-identity-color-systems-2026-11-27.json): 17 structured records and 34 sources bridging brand strategy, harmony, psychology, science, engineering, accessibility, governance and visual perception, including Stroop interference, opponent processing, constancy, CIECAM16, color discrimination and Feature Congestion. Public abstracts and excerpts reviewed; no full-book/standard audit or product tests.
+
+## Award-backed art direction — 2025–2026
+
+[Research catalog](award-backed-art-direction-2025-2026.md) · [Structured evidence](award-backed-art-direction-2025-2026.json). Nine award directories, six studios, award cases and task-fit evaluation protocol. Distinguish awards from demonstrated usability.
+
+The same award-backed catalog now includes a domain-specific knowledge, science, learning and editorial benchmark (Google Learn About, Aithyra, Rankless, Allen Brain Map, Searching for Birds, Quanta, Scientific American, Nature and Ai3X A320) plus clearly unapproved Knowledge/Mastery/Connections exploration hypotheses.
+
+- [Apple HIG, material hierarchy and interaction craft — 2026-11-27](apple-hig-design-craft-2026-11-27.md) — native versus web guidance, material map, hierarchy, shape, feedback, motion and anti-slop acceptance.
+
+
+## Installed product evidence (2026-12-08)
+
+- [Capacities Desktop 1.74.3 — installed-build study](capacities-desktop-1.74.3-study-2026-12-08.md): read-only scan of all 582 textual bundle entries; adaptive shell, panel chrome, editor, motion, accessibility indicators, graph and search. Static evidence only; no proprietary code or media, no runtime validation.
+
+## ClickUp e Linear: MCP e skills (2026-12-26)
+
+- [Pesquisa e limites de evidência](clickup-linear-mcp-skills-2026-12-26.md) · [Registros estruturados](clickup-linear-mcp-skills-2026-12-26.json). Descoberta autenticada somente leitura e documentação oficial; sem validação visual ou de mutações. A projeção pública FTS5 inclui os registros sanitizados; não é indexação de dados privados.
+
+## ClickUp / Linear: complete MCP inventory and documentary images (2026-12-26)
+
+- [Complete tool inventory and original visual observations](clickup-linear-catalog-visuals-2026-12-26.md) · [Structured records](clickup-linear-catalog-visuals-2026-12-26.json): 273 named connector entries, 62 ClickUp operator pairs + 19 suboperators, 18 inspected public visual links including one illustration. Link-only, no account data, no runtime or UI parity claim.
+
+## Open Artifact: agent tools and parity (2026-12-25 and 2026-12-26)
+
+- [Figma MCP, tool by tool, against Open Artifact](figma-mcp-tool-by-tool-vs-open-artifact-2026-12-25.md): tool list seen first hand, tools not run; Open Artifact side read in code where marked "checked".
+- [CLI, MCP tools, skills and API of Open Artifact: what is in tune](open-artifact-cli-mcp-skills-api-parity-2026-12-26.md): first-hand reading of the public repository at one commit; dated snapshot.
+- [Index of the notes kept for the Open Artifact project](../open-artifact-research-index-2026-12-26.md).
