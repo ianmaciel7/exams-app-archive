@@ -1,0 +1,463 @@
+{
+  "id": "brand-identity-color-systems-2026-11-27",
+  "date": "2026-11-27",
+  "scope": "public excerpts and original synthesis; no product audit",
+  "records": [
+    {
+      "id": "brand-strategy-identity",
+      "title": "Brand strategy and identity",
+      "definition": "Define audience, problem, competitive alternatives, positioning, promise, personality and brand architecture; use research and brief before visual explorations. Separate brand voice, logo, typography, imagery, color and motion; build usage rules for product, marketing and print. Compare 2–3 directions against same brief, not arbitrary hue associations. Test recognition, differentiation and task performance; obtain owner approval.",
+      "source_ids": [
+        "wheeler",
+        "ibm-color"
+      ],
+      "limit": "Method synthesis; no universal number of alternatives."
+    },
+    {
+      "id": "color-harmony",
+      "title": "Color theory and harmony",
+      "definition": "Hue, lightness/value, chroma and saturation are distinct; tint/shade/tone are traditional mixing concepts, not exact CSS operations. Explore monochromatic, analogous, complementary, split-complementary, triadic, tetradic and square harmonies as hypotheses. Wheel angles depend on chosen color model. Vary hierarchy and surface area; compare identical foreground colors on differing surrounds (simultaneous contrast).",
+      "source_ids": [
+        "adobe-harmony",
+        "albers"
+      ],
+      "limit": "Educational methods, not accessibility guarantees or causal laws."
+    },
+    {
+      "id": "color-psychology",
+      "title": "Color perception and psychology",
+      "definition": "Color can influence affect, cognition and behavior; context, culture, task, prior learning and stimulus properties moderate effects. Do not claim blue always means trust or red always means danger. Test matched alternatives with representative users, neutral wording, counterbalanced order, controlled contrast and recorded uncertainty.",
+      "source_ids": [
+        "elliot-maier",
+        "albers"
+      ],
+      "limit": "Review abstract explicitly notes limits to generalization; no full-paper audit."
+    },
+    {
+      "id": "color-science",
+      "title": "Color science and reproduction",
+      "definition": "RGB is additive; CMYK device/print-dependent subtractive process. HSL/HSV are useful selection models, not perceptually uniform. CIE XYZ/Lab/LCH and Oklab/OKLCH describe color differently; OKLCH L is perceptual lightness, C chroma, H hue, not WCAG luminance. sRGB and Display P3 have different gamuts. Specify target space, white point/profile where relevant, gamut-map and verify output; for print use actual ICC profiles and proof, not universal RGB-to-CMYK conversion. CSS Color 4/5 maturity and browser support are separate.",
+      "source_ids": [
+        "css4-2026",
+        "css5-2026",
+        "icc",
+        "icc-cie"
+      ],
+      "limit": "Draft specifications are not guarantees of browser behavior."
+    },
+    {
+      "id": "color-system-engineering",
+      "title": "Color system engineering",
+      "definition": "Choose seed, neutrals and distinct semantic families; derive ramps with target gamut, role contrast and usable chroma. Map primitive → semantic → component/state tokens; retain on-color pairs. Brand logo may differ from action accent. Material tonal palettes, Radix 12-step role scales and IBM 12 grades are distinct conventions, not interchangeable. Use semantic roles for surface/text/border/action/status/selection/focus/data; specify default/hover/pressed/disabled/selected/invalid and theme mappings. Check alpha against actual backdrop, gradients at worst case, and forced colors.",
+      "source_ids": [
+        "material-tonal",
+        "radix-scale",
+        "ibm-color",
+        "carbon-color",
+        "css4-2026"
+      ],
+      "limit": "No mandatory ramp count or 60/30/10 ratio."
+    },
+    {
+      "id": "color-accessibility-evaluation",
+      "title": "Accessibility and evaluation",
+      "definition": "WCAG 2.2 AA normal text 4.5:1; large text 3:1; applicable non-text cues 3:1 against adjacent colors. Evaluate exceptions and exact pairs without rounding up. Redundant labels/icons/patterns; test color-vision simulation, keyboard focus, forced colors, both themes, screenshots and assistive technology. Categorical/sequential/diverging encodings by data semantics. Contrast automation is necessary but not sufficient.",
+      "source_ids": [
+        "wcag",
+        "wcag-nontext",
+        "carbon-color"
+      ],
+      "limit": "APCA is not a WCAG 2.2 substitute; actual product audit still required."
+    },
+    {
+      "id": "color-governance",
+      "title": "Governance and handoff",
+      "definition": "Record role, value, color space, allowed pairs, forbidden uses, theme overrides, contrast tests, owner and source. Review changes with versioned token diff, alias resolution, visual regression and migration plan; maintain brand guidelines separate from product tokens and cross-reference them. Tools: Adobe palette guidance for exploration; browser rendered fixtures and existing archive test suite for verification. Track unresolved issues and compare same tasks before/after.",
+      "source_ids": [
+        "wheeler",
+        "carbon-color",
+        "css4-2026",
+        "wcag"
+      ],
+      "limit": "Proposed operational workflow; no claim that tests were run here."
+    },
+    {
+      "id": "color-gestalt-grouping",
+      "title": "Gestalt similarity, figure-ground and competing cues",
+      "definition": "Similar hues can group objects; figure-ground and proximity can reinforce or compete. Apply consistent color to equivalent roles and combine labels/shape/spacing; test whether users identify the groups correctly.",
+      "source_ids": [
+        "wagemans-gestalt-2012",
+        "gestalt-competition"
+      ],
+      "limit": "Perceptual grouping is context-sensitive, not an exclusive color law."
+    },
+    {
+      "id": "color-visual-search",
+      "title": "Preattentive features, selective attention and Guided Search 6.0",
+      "definition": "Hue can guide visual search; top-down goals, bottom-up salience, history, reward and scene context influence priority. Compare time to find and error rates with matched distractors; avoid competing accent colors.",
+      "source_ids": [
+        "wolfe-guided-search-6",
+        "wolfe-visual-search"
+      ],
+      "limit": "Guidance is not a guarantee of instantaneous detection; Guided Search 6.0 is a newer model, not a normative standard."
+    },
+    {
+      "id": "color-isolation-memory",
+      "title": "Von Restorff isolation versus salience",
+      "definition": "Distinctiveness can improve memory in isolation paradigms; visual salience and memory are separate outcomes. Use a distinct meaningful accent sparingly, measure detection and recall separately.",
+      "source_ids": [
+        "isolation-effect",
+        "wolfe-guided-search-6"
+      ],
+      "limit": "Does not establish conversion or task success."
+    },
+    {
+      "id": "color-context-adaptation",
+      "title": "Simultaneous color contrast and chromatic adaptation",
+      "definition": "Surround changes perceived color; temporal adaptation and contextual induction are distinct contributors. Compare the same token on actual surfaces, themes and ambient viewing conditions; validate separately from numerical WCAG contrast.",
+      "source_ids": [
+        "simultaneous-contrast",
+        "color-induction"
+      ],
+      "limit": "Mechanisms and magnitude depend on conditions; do not infer a universal correction factor."
+    },
+    {
+      "id": "color-stroop-interference",
+      "title": "Stroop effect and semantic color interference",
+      "definition": "Conflicting word meaning and ink color can interfere with a color-naming task. In product design, avoid conflicting learned status colors and labels; use consistent text, icon and color for success/error. Compare congruent and conflicting alternatives with identical task, contrast and content; measure response time, errors and comprehension.",
+      "source_ids": [
+        "stroop-1935",
+        "macleod-1991",
+        "wcag-use-color"
+      ],
+      "limit": "Experimental color-word effect is not proof of a universal red/green convention or a fixed UI performance penalty; localize and test. Color labels are a design extrapolation."
+    },
+    {
+      "id": "color-opponent-processing",
+      "title": "Opponent processing and color vision",
+      "definition": "Trichromatic cone signals are processed by opponent neural mechanisms; historical red–green and blue–yellow appearance models are not identical to physiological channels. Distinguish opponent encoding from complementary wheel hues, and account for variation in color vision; pair status color with labels/icons and validate with representative users.",
+      "source_ids": [
+        "hurvich-jameson-1957",
+        "opponent-reassessment-2023",
+        "wcag-use-color"
+      ],
+      "limit": "Historical Hering/Hurvich–Jameson links between neural opponency and unique hue appearance are challenged; do not treat them as settled or use them as palette-generation rules."
+    },
+    {
+      "id": "color-constancy",
+      "title": "Color constancy and viewing conditions",
+      "definition": "Perceived surface color may remain relatively stable as illumination changes; constancy is imperfect and differs by scene, stimulus and observer. Distinguish it from chromatic adaptation, simultaneous contrast and display color management. For product QA compare identical tokens in actual themes and device/ambient conditions, with calibrated reference where fidelity matters.",
+      "source_ids": [
+        "foster-2011",
+        "witzel-gegenfurtner-2018"
+      ],
+      "limit": "Reflective-surface laboratory results do not directly establish color behavior on emissive displays; no claim of guaranteed constancy."
+    },
+    {
+      "id": "color-appearance-ciecam16",
+      "title": "CIECAM16, CAM16, CAT16 and CAM16-UCS",
+      "definition": "CIE 248:2022 CIECAM16 supersedes CIECAM02 report CIE 159:2004; uses viewing-condition-dependent transforms of XYZ to appearance correlates and a chromatic adaptation transform. CAM16 is the underlying appearance model, CAT16 the adaptation transform, CAM16-UCS a derived approximately uniform space. Useful for calibrated cross-media appearance matching and color-difference research. Record white point, adapting luminance, background and surround; validate implementation against published reference values before use.",
+      "source_ids": [
+        "ciecam16-2022",
+        "cam16-2017"
+      ],
+      "limit": "Not a CSS-required space, mandatory design system algorithm or replacement for WCAG. Full CIE report not reviewed; do not implement equations from summary."
+    },
+    {
+      "id": "color-discrimination-delta-e",
+      "title": "Color discrimination, MacAdam ellipses and Delta E",
+      "definition": "MacAdam's psychophysical experiments show that chromaticity discrimination varies across the color diagram under specified viewing conditions. Delta E measures color difference in a stated model: distinguish Euclidean CIELAB ΔE76, CIEDE2000 ΔE00 (ISO/CIE 11664-6:2022), OKLab distance and CAM16-UCS distance. Use one documented metric for brand tolerance or token drift and compare actual rendered adjacent state colors; test recognition without hue alone.",
+      "source_ids": [
+        "macadam-1942",
+        "ciede2000-2022",
+        "cam16-2017",
+        "wcag-use-color"
+      ],
+      "limit": "No universal ΔE=1 just-noticeable threshold or mandatory spacing between palette steps. ΔE is not WCAG contrast, and discriminability depends on area, context, observer, luminance and viewing conditions."
+    },
+    {
+      "id": "color-feature-congestion",
+      "title": "Feature Congestion, visual clutter and color competition",
+      "definition": "Rosenholtz et al. compare Feature Congestion, Subband Entropy and Edge Density; color variability contributes to clutter in their experiments. Reserve accent for meaningful priorities; separate category/status/selection encoding; use neutral secondary surfaces and redundant labels. Compare matched task screens with varied color complexity, measure search time, errors and missed states; preserve information and avoid hiding essential cues.",
+      "source_ids": [
+        "rosenholtz-2007",
+        "mit-clutter"
+      ],
+      "limit": "No universal maximum hue count, saturation threshold or guarantee of task performance. Feature Congestion is a research measure, not an accessibility criterion."
+    }
+  ],
+  "sources": [
+    {
+      "id": "wheeler",
+      "title": "Wiley — Designing Brand Identity, 6th ed.",
+      "url": "https://www.wiley.com/en-sg/designing-brand-identity-a-comprehensive-guide-to-the-world-of-brands-and-branding-6th-edition-p-9781119984818",
+      "status": "publisher contents; book not read",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "albers",
+      "title": "Yale — Interaction of Color",
+      "url": "https://yalebooks.yale.edu/book/9780300179354/interaction-of-color/",
+      "status": "publisher description; book not read",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "elliot-maier",
+      "title": "Elliot & Maier 2014, Annual Review of Psychology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23808916/",
+      "status": "peer-reviewed review abstract",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "adobe-harmony",
+      "title": "Adobe — Colour Palette Guide",
+      "url": "https://www.adobe.com/uk/creativecloud/design/discover/color-palette.html",
+      "status": "educational guidance",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "css4-2026",
+      "title": "W3C CSS Color 4, 2026-10-29 CRD",
+      "url": "https://www.w3.org/TR/2026/CRD-css-color-4-20261029/",
+      "status": "candidate recommendation draft",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "css5-2026",
+      "title": "W3C CSS Color 5, 2026-11-16",
+      "url": "https://www.w3.org/TR/2026/WD-css-color-5-20261116/",
+      "status": "working draft",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "icc",
+      "title": "ICC specifications",
+      "url": "https://www.color.org/icc_specs2/",
+      "status": "official profile specification summary",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "icc-cie",
+      "title": "ICC/CIE colorimetry data",
+      "url": "https://registry.color.org/colorimetry-data/",
+      "status": "official data reference",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "material-tonal",
+      "title": "Material color utilities — dynamic color scheme",
+      "url": "https://github.com/material-foundation/material-color-utilities/blob/main/concepts/dynamic_color_scheme.md",
+      "status": "official library documentation",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "radix-scale",
+      "title": "Radix Colors — Understanding the scale",
+      "url": "https://github.com/radix-ui/website/blob/main/data/colors/docs/palette-composition/understanding-the-scale.mdx",
+      "status": "official library documentation",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "ibm-color",
+      "title": "IBM Design Language — Color",
+      "url": "https://www.ibm.com/design/language/color/",
+      "status": "official brand guidance",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "carbon-color",
+      "title": "Carbon — Color",
+      "url": "https://www.carbondesignsystem.com/building-blocks/foundations/color/overview",
+      "status": "official product guidance",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "wcag",
+      "title": "WCAG 2.2",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "status": "normative recommendation, related excerpt reviewed",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "wcag-nontext",
+      "title": "W3C Understanding Non-text Contrast",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
+      "status": "informative guidance",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "wagemans-gestalt-2012",
+      "title": "Wagemans et al. — A century of Gestalt psychology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22845751/",
+      "status": "research-search-excerpt-reviewed",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "wolfe-guided-search-6",
+      "title": "Wolfe — Guided Search 6.0",
+      "url": "https://doi.org/10.3758/s13423-020-01859-9",
+      "status": "research-search-excerpt-reviewed",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "wolfe-visual-search",
+      "title": "Wolfe — Visual Search",
+      "url": "https://doi.org/10.1146/annurev-vision-091718-015048",
+      "status": "research-search-excerpt-reviewed",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "isolation-effect",
+      "title": "What explains the von Restorff effect?",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0749596X17300864",
+      "status": "research-search-excerpt-reviewed",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "simultaneous-contrast",
+      "title": "Basic characteristics of simultaneous color contrast revisited",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22983761/",
+      "status": "research-search-excerpt-reviewed",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "color-induction",
+      "title": "An empirical explanation of color contrast",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC18850/",
+      "status": "research-search-excerpt-reviewed",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "gestalt-competition",
+      "title": "Grouping by proximity or similarity?",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/9797920/",
+      "status": "research-search-excerpt-reviewed",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "stroop-1935",
+      "title": "Stroop — Studies of interference in serial verbal reactions",
+      "url": "https://doi.org/10.1037/h0054651",
+      "status": "original study, abstract",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "macleod-1991",
+      "title": "MacLeod — Half a century of research on the Stroop effect",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/2034749/",
+      "status": "review, abstract",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "hurvich-jameson-1957",
+      "title": "Hurvich & Jameson — An opponent-process theory of color vision",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/13505974/",
+      "status": "historical study, bibliographic record",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "opponent-reassessment-2023",
+      "title": "Color appearance and the end of Hering’s Opponent-Colors Theory",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37394292/",
+      "status": "critical review, abstract",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "foster-2011",
+      "title": "Foster — Color constancy",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/20849875/",
+      "status": "review, abstract",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "witzel-gegenfurtner-2018",
+      "title": "Witzel & Gegenfurtner — Color Perception: Objects, Constancy, and Categories",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30004833/",
+      "status": "review, abstract",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "ciecam16-2022",
+      "title": "CIE 248:2022 — CIECAM16",
+      "url": "https://www.cie.co.at/publications/cie-2016-colour-appearance-model-colour-management-systems-ciecam16",
+      "status": "official report description, full paid report not read",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "cam16-2017",
+      "title": "Li et al. — CAM16, CAT16, and CAM16-UCS",
+      "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/col.22131",
+      "status": "original article excerpt",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "macadam-1942",
+      "title": "MacAdam — Visual Sensitivities to Color Differences in Daylight",
+      "url": "https://www.wip.osapublishing.org/josa/abstract.cfm?uri=josa-32-5-247",
+      "status": "original article abstract",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "ciede2000-2022",
+      "title": "ISO/CIE 11664-6:2022 — CIEDE2000",
+      "url": "https://www.iso.org/standard/82662.html",
+      "status": "official standard summary; full text not read",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "rosenholtz-2007",
+      "title": "Rosenholtz, Li & Nakano — Measuring visual clutter",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/18217832/",
+      "status": "original article abstract",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "mit-clutter",
+      "title": "MIT Persci — Visual Clutter",
+      "url": "https://persci.mit.edu/research/clutter/",
+      "status": "research project description",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    },
+    {
+      "id": "wcag-use-color",
+      "title": "W3C — Understanding SC 1.4.1 Use of Color",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color",
+      "status": "official informative guidance",
+      "checked_on": "2026-11-27",
+      "storage": "link-only"
+    }
+  ]
+}

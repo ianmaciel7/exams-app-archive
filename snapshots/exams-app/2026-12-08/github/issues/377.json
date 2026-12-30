@@ -1,0 +1,23 @@
+{
+  "number": 377,
+  "type": "issue",
+  "title": "[Define] v0.9.0 - Prototype Consolidation",
+  "state": "open",
+  "state_reason": null,
+  "created_at": "2026-12-08T22:15:18Z",
+  "updated_at": "2026-12-08T22:15:18Z",
+  "closed_at": null,
+  "source_url": "https://github.com/ianmaciel7/exams-app/issues/377",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": {
+    "number": 22,
+    "title": "v0.9.0 - Prototype Consolidation",
+    "description": "Generation 01 - Learning. Integrate all prior native Open Artifact Pages and capabilities in a single cumulative lightweight prototype. Validate actual local/host persistence and Firebase compatibility with a small isolated proof of concept only if supported; no Next.js, custom production backend or unnecessary infrastructure. Verify stable IDs, provenance, history, plans, results, refresh/reopen, import of prepared data, and cross-stage artifact parity. Use artifacts/v0.9.0/. No release approval inferred.",
+    "state": "open",
+    "due_on": null
+  },
+  "body": "Define supported persistence, data contracts, Firebase compatibility probe, host constraints, fallback, and acceptance criteria; document security and no production architecture.",
+  "comments": []
+}

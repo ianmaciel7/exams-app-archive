@@ -1,0 +1,39 @@
+{
+  "number": 148,
+  "type": "pull_request",
+  "title": "chore(design-system): generated Icon API formatting",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-03T14:05:58Z",
+  "updated_at": "2026-12-03T14:06:05Z",
+  "closed_at": "2026-12-03T14:06:02Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/148",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Accepts the Design System generator output for \\`api/components/Icon.md\\` (one blank line), so the working tree stays clean.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/148#issuecomment-7380888683",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-03T14:06:04Z",
+      "updated_at": "2026-12-03T14:06:04Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-03T14:06:02Z",
+    "head": "chore/icon-api-regen",
+    "head_sha": "967c9a4fda4074541ac96dc8417558395453a55c",
+    "base": "dev",
+    "base_sha": "f1b1a19457e2e55415961859157c0f786093c118",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

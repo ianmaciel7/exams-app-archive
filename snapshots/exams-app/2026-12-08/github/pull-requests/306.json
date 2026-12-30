@@ -1,0 +1,50 @@
+{
+  "number": 306,
+  "type": "pull_request",
+  "title": "fix(design-system): apply accessibility and responsive UX patterns",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T11:54:13Z",
+  "updated_at": "2026-12-08T12:11:53Z",
+  "closed_at": "2026-12-08T12:11:50Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/306",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Follow-up to #279. Keeps the existing token values and visual direction. Does not approve the design, change the release tag, or close the acceptance issue.\n\n- Native specimens: distinguish static Drawer imagery from a live native modal with keyboard focus/dismissal/return, and wire SidebarToggle to real control targets.\n- Base UI/shadcn examples: accessible names, valid menu/listbox structure, responsive mobile layout, contrast, and restored default/RTL Pagination examples. Source and generated gallery assets travel together.\n- Covers all 30 concepts from Laws of UX and cross-checks Nielsen's ten heuristics with concrete application, criteria, and out-of-scope distinctions. References from the prototype visual proposal remain in #304.\n\nEvidence: 102 gallery cards, initial states in both themes, without targeted axe violations or document overflow at 320/768/1440 CSS px; 535/535 official initial example renders at 900px; native Drawer and SidebarToggle keyboard checks in light/dark; 116/116 contrast token pairs. No claim about all interactive states, screen readers, physical touch, zoom, or the native Open Artifact host.\n\nIntegration: the canonical stylesheet matches the Motion Design and High Fidelity mirrors, and the vendored prototype stylesheet is synchronized on #304. Re-ran 20 state tests and 66 Chromium checks on the synthetic prototype.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/306#issuecomment-7516067913",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T11:54:20Z",
+      "updated_at": "2026-12-08T11:54:20Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"46c1d70f5ac1d8ef6c4deb64555e6d2645c06699\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-08T11:54:17.320126Z\">2026-12-08T11:54:17.320126Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `46c1d70` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/306#issuecomment-7516068743",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T11:54:22Z",
+      "updated_at": "2026-12-08T11:54:22Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T12:11:50Z",
+    "head": "ai/d8q4m2v7c-design-system-accessibility-ux",
+    "head_sha": "2f56a76803ad81cf82daabbfad43d2eb32d48921",
+    "base": "dev",
+    "base_sha": "c82fef23740c8dc5e376e3c867f151e3634d456d",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}
