@@ -102,3 +102,25 @@ What `goshops-com/open-clickup` shows, from its README and `components/views/`:
 - **Task**: opens as a modal addressed by a query parameter, so the link can be shared.
 
 Use in Open Artifact: the prototype's multi-select, bulk bar and end-of-group "+ Nova tarefa" row follow this repository, rewritten without React or Tailwind and credited in the file. Not taken: Gantt, custom fields, time tracking.
+
+### More references checked on 2026-12-30
+
+Shallow clones read on 2026-12-30; nothing installed or run. "Checked" below means the file was opened or listed in the clone. Anything not listed here was not read.
+
+| Source | Licence, as read | Use |
+|---|---|---|
+| `wzhudev/reverse-linear-sync-engine` (commit `45dc91e`) | No LICENSE file. The README ends with "Creative Commons Attribution 4.0 International". It is a written study, not a library. | Ideas, with attribution if quoted. |
+| `go2usman/flowspace` (`a272e27`) | LICENSE: MIT. README says future cloud-only features will be proprietary. | Copy with credit. |
+| `tuan3w/linearapp_clone` (`cdba4ff`) | LICENSE: MIT, 2021. | Copy with credit. |
+| `croffasia/itsaplan` (`6a6bb92`) | LICENSE: AGPL-3.0. README: `packages/runner` alone is Apache-2.0; a commercial licence is offered. | Ideas only. No code into an Apache-2.0 project, except possibly `packages/runner` after reading its own LICENSE. |
+| `AshishS-1123/ClickUp-Clone` (`7048750`) | No LICENSE file. | Ideas only. |
+| Article "Attack of the SaaS Clones", https://martinalderson.com/posts/attack-of-the-saas-clones | Not read here; address reported by another session. | Not assessed. |
+
+Files that exist and are the ones to read before porting (listed, not yet read line by line):
+
+- FlowSpace: `packages/flowspace-front/src/components/tasks/` has `task-list.tsx`, `kanban-board.tsx`, `kanban-column.tsx`, `task-card.tsx`, `task-detail-panel.tsx`.
+- Linear App Clone: `src/pages/Home/IssueList.tsx`, `IssueRow.tsx`, `IssueContextMenu.tsx`; `src/pages/Board/IssueBoard.tsx`, `IssueCol.tsx`, `IssueItem.tsx`; `src/components/IssueFilterModal.tsx`, `TopFilter.tsx`, `ViewOptionMenu.tsx`, `IssueModal.tsx`; `src/components/contextmenu/` (status, priority, label menus).
+- Linear sync study: the README uses the terms bootstrap, `lastSyncId`, delta packet, `SyncAction`, `TransactionQueue` and the queues `createdTransactions`, `queuedTransactions`, `executingTransactions`, `completedButUnsyncedTransactions` (term counts checked with a search; the explanation itself was not read). Relevant to real-time tasks: one increasing sync id per workspace and a local queue of pending changes.
+- Itsaplan: agent code under `apps/api/src/modules/agents/` (core, approvals, runner, schedules); the word "delegate" appears there. How a person and an agent share an issue was not read.
+
+A summary written by another agent from web search results, without access to the repositories, is kept outside this archive; its unverified claims are not repeated here.
