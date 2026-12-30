@@ -52,3 +52,7 @@ python scripts/research_index.py "Advanced filter example" --product Linear --ki
 ## Open Artifact research index (2026-12-26)
 
 [One line per subject](references/open-artifact-research-index-2026-12-26.md) for the notes collected for the Open Artifact project: agent tools and parity (Figma MCP tool by tool, CLI/MCP/skills/API), tasks, projects and agents at work. Prose notes only; they add no records to the FTS5 projection.
+
+## Claude, ClickUp and Linear public references (2026-12-30)
+
+[Comparative note](references/ui-ux-research-sources/claude-clickup-linear-public-references-2026-12-30.md) and 14 registered link-only source records use the existing FTS5 source projection. Examples: `Open Claude UI`, `Open ClickUp`, `Itsaplan`, `FlowSpace`, `Linear Sync Engine`. These retrieve sources, not runtime validation or proprietary code.

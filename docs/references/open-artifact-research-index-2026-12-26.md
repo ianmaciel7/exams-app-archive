@@ -26,6 +26,8 @@ vendor image and nothing personal, then add a line here.
 | ClickUp and Linear: complete connector catalogue and documentary images (link only) | [clickup-linear-catalog-visuals-2026-12-26.md](ui-ux-research-sources/clickup-linear-catalog-visuals-2026-12-26.md) |
 | ClickUp inventory: components, flows, properties, review behaviours | [clickup/README.md](ui-ux-research-sources/clickup/README.md) |
 
+| Claude, ClickUp and Linear: third-party public references (Projects, Artifacts, tasks, component UX) | [claude-clickup-linear-public-references-2026-12-30.md](ui-ux-research-sources/claude-clickup-linear-public-references-2026-12-30.md) |
+
 ## Related notes that were already in the archive
 
 | Subject | Note |
