@@ -7939,6 +7939,15 @@
       "notes": "Visual dictionary of web and macOS interface elements; discover names, aliases and API symbols from natural-language descriptions. Editorial discovery, not a normative standard; cross-check platform documentation and accessibility guidance.",
       "checked_on": "2026-12-12",
       "storage": "link-only"
+    },
+    {
+      "id": "fabricator-sidebar-collapsible",
+      "title": "Fabricator UI — Sidebar, Collapsible sections",
+      "url": "https://fabricator.sharphaw.com/docs/components/base/sidebar#collapsible-sections",
+      "kind": "component-documentation",
+      "checked_on": "2026-12-14",
+      "storage": "link-only",
+      "notes": "Documents chevron reveal on hover and continued visibility when collapsed; strict hover-only is a separate local convention."
     }
   ],
   "retention_policy": "Preserve original URLs, dates, source types and original provenance. Append new sources on future UI/UX research, deduplicate by normalized URL and retain superseded links with status. Never silently delete links; check reachability and licenses when reusing. No private URLs or secrets.",
