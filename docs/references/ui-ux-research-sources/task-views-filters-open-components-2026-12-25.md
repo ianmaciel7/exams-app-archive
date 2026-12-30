@@ -81,3 +81,24 @@ Source: the live demo of `ln-dev7/circle` (MIT), https://circle.lndev.me, and it
 - **Board card**: priority icon and id at the top left, status icon at the top right; title on two lines at most; label and project chips; created date at the bottom left, avatar at the bottom right. Columns are 348 px wide with the same tinted header and "+". Dragging uses react-dnd; a drop shows "Drop to update status". Code: `issue-grid.tsx`.
 - **Filter**: a menu with a search box, then the fields (Status, Status type, Assignee, Priority, Labels, Project, Cycle), each opening its values. Circle does not write this itself: it uses bazza/ui's `data-table-filter` (`issue-filter-trigger.tsx`, `issue-filter-columns.tsx`), and the applied filters show as chips in a bar that appears only when there is one.
 - **Use in Open Artifact**: the prototype's "Exibir" panel, board card, column header and searchable filter menu follow these; the real Tasks tab has List, Board and Display. Rewritten without React-specific libraries or Tailwind; Circle is credited in the repository's NOTICE.
+
+## Open clones of ClickUp and Linear (searched 2026-12-30)
+
+Found with a GitHub repository search for "clickup clone" and "linear clone", sorted by stars. The licence was read in each repository's LICENSE file only where stated. Code read, not run. No image kept.
+
+| Repository | What it is | Licence | Last push seen |
+|---|---|---|---|
+| `goshops-com/open-clickup` | Self-hostable ClickUp clone: hierarchy, List, Board, Calendar, Gantt and Table, saved view per list, bulk actions, command palette. Next.js, React, Tailwind, Radix, dnd-kit. | MIT (LICENSE read) | 2026-11-23 |
+| `tuan3w/linearapp_clone` | Linear clone in React and Tailwind. | MIT (as GitHub reports; LICENSE not opened) | 2024-08-16 |
+| `ln-dev7/circle` | Linear clone, see "Circle running" above. | MIT | see above |
+| `techmely/tickup`, `AshishS-1123/ClickUp-Clone`, `thenameiswiiwin/linear-clone` | Clones with no licence file reported by GitHub. | none stated: read for ideas only, copy nothing | 2023 |
+
+What `goshops-com/open-clickup` shows, from its README and `components/views/`:
+
+- **List** (`list-view.tsx`): a header row with column names (name, assignee, due date, priority, custom fields); groups headed by a coloured status pill with the count and "+ Add Task"; a "+ Add Task" row at the end of each group; a subtask toggle and comment count beside the title; tags as chips before the assignee avatars.
+- **View tabs**: List, Board, Calendar, Gantt, Table, then "+ View"; on the right Assignee, Filter, Sort, search and the "Add Task" button.
+- **Bulk bar** (`bulk-bar.tsx`): fixed at the bottom centre, dark, with a count badge and "selected", then Status, Priority and Assign menus that open upwards, Delete, and a clear button. Selection works in List, Board and Table; the README lists keyboard `J`/`K` to move, `X` to select, `E` or Enter to open.
+- **View state** (`lib/view-state.ts`): filters (priorities, assignees, tags), one sort field with direction, group by status, assignee, priority or none; applied on the client and saved per view.
+- **Task**: opens as a modal addressed by a query parameter, so the link can be shared.
+
+Use in Open Artifact: the prototype's multi-select, bulk bar and end-of-group "+ Nova tarefa" row follow this repository, rewritten without React or Tailwind and credited in the file. Not taken: Gantt, custom fields, time tracking.
