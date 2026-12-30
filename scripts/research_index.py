@@ -8,6 +8,7 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 from collections import Counter
+from contextlib import closing
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +22,7 @@ CATALOGS = (
     ("general-sources", "interface-pattern-library/sources.json", "sources", "source"),
     ("research-sources", "ui-ux-research-sources/sources.json", "sources", "source"),
     ("visual", "visual-evidence-library/manifest.json", "records", "visual"),
+    ("mcp-visual", "ui-ux-research-sources/clickup-linear-catalog-visuals-2026-12-26.json", "visuals", "visual"),
     ("grok-assets", "grok-bot/media/manifest.json", "assets", "visual"),
     ("grok-links", "grok-bot/media/manifest.json", "external_media", "visual"),
 )
@@ -49,6 +51,8 @@ SUPPLEMENTAL_CATALOGS = (
     ("microinteraction", "microinteraction-state-and-polish.json", "patterns", "motion"),
     ("agent-design-system", "agent-ready-design-system-completeness.json", "patterns", "design-system"),
     ("ai-native", "ai-native-product-design.json", "records", "ai-native-ux"),
+    ("mcp-skills", "clickup-linear-mcp-skills-2026-12-26.json", "records", "agent-contract"),
+    ("mcp-catalog", "clickup-linear-catalog-visuals-2026-12-26.json", "records", "agent-contract"),
     ("space-views", "chatgpt-space-views-and-composable-pages-2026-11-26.json", "patterns", "workspace"),
     ("ai-product-views", "ai-product-views-and-artifacts-2026-11-26.json", "products", "ai-native-ux"),
     ("design-activities", "ux-design-activities-2026-11-25.json", "activities", "produto"),
@@ -334,7 +338,7 @@ def load_records(*, base=BASE):
                 "product": item.get("product"),
                 "confidence": item.get("evidence") or item.get("classification") or (item.get("status") if item.get("product") == "ClickUp" else None),
                 "license": item.get("license"),
-                "availability": item.get("status") if namespace == "visual" else
+                "availability": item.get("status") if namespace in {"visual", "mcp-visual"} else
                     ("archived-blob-declared" if namespace == "grok-assets" else
                      "link-only" if namespace.endswith("sources") or namespace == "grok-links" else "documented"),
                 "record": item})
@@ -425,6 +429,8 @@ def build(db, records):
     incoming = {}
     for row in records:
         ident = row["id"]
+        if not isinstance(ident, str) or not ident:
+            raise ValueError("Projected record ID must be a non-empty string")
         if ident in incoming:
             raise ValueError(f"Duplicate id: {ident}")
         incoming[ident] = (row, json.dumps(row, ensure_ascii=False, sort_keys=True))
@@ -437,8 +443,11 @@ def build(db, records):
     fts_rows = {}
     for ident, title, body in db.execute("SELECT id, title, body FROM research_fts"):
         fts_rows.setdefault(ident, []).append((title, body))
-    removed = sorted(previous.keys() - incoming.keys())
-    orphaned_fts = fts_rows.keys() - incoming.keys()
+    # Old SQLite TEXT PRIMARY KEY tables can contain NULL IDs. Report and
+    # remove malformed extras deterministically instead of sorting mixed types.
+    id_order = lambda ident: (ident is not None, str(ident))
+    removed = sorted(previous.keys() - incoming.keys(), key=id_order)
+    orphaned_fts = sorted(fts_rows.keys() - incoming.keys(), key=id_order)
     changed = sorted(ident for ident, (row, payload) in incoming.items()
                      if previous.get(ident) != (row["kind"], row["catalog"], payload)
                      or fts_rows.get(ident) != [(row["title"], payload)])
@@ -447,8 +456,8 @@ def build(db, records):
         for ident in orphaned_fts:
             db.execute("DELETE FROM research_fts WHERE id IS ?", (ident,))
         for ident in removed:
-            db.execute("DELETE FROM research_fts WHERE id=?", (ident,))
-            db.execute("DELETE FROM research WHERE id=?", (ident,))
+            db.execute("DELETE FROM research_fts WHERE id IS ?", (ident,))
+            db.execute("DELETE FROM research WHERE id IS ?", (ident,))
         for ident in changed:
             row, payload = incoming[ident]
             db.execute("DELETE FROM research_fts WHERE id=?", (ident,))
@@ -505,9 +514,12 @@ def index_membership(db, records):
     """
     expected = {}
     for row in records:
-        if row["id"] in expected:
-            raise ValueError(f"Duplicate id: {row['id']}")
-        expected[row["id"]] = row
+        ident = row["id"]
+        if not isinstance(ident, str) or not ident:
+            raise ValueError("Projected record ID must be a non-empty string")
+        if ident in expected:
+            raise ValueError(f"Duplicate id: {ident}")
+        expected[ident] = row
     metadata = {ident: (kind, catalog, payload) for ident, kind, catalog, payload in
                 db.execute("SELECT id, kind, catalog, payload FROM research")}
     fts = {}
@@ -645,7 +657,7 @@ def main():
     if args.verify_index:
         if args.db == ":memory:" or not Path(args.db).is_file():
             p.error("--verify-index requires an existing --db file")
-        with sqlite3.connect(Path(args.db).resolve().as_uri() + "?mode=ro", uri=True) as db:
+        with closing(sqlite3.connect(Path(args.db).resolve().as_uri() + "?mode=ro", uri=True)) as db:
             out = index_membership(db, records)
         print(json.dumps(out, ensure_ascii=False, indent=2))
         raise SystemExit(0 if out["integrity_passed"] else 1)

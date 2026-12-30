@@ -1,0 +1,50 @@
+{
+  "number": 381,
+  "type": "pull_request",
+  "title": "docs(brand): Round 6c brand finalists and 2026 clean identity research (#375)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T22:29:59Z",
+  "updated_at": "2026-12-08T22:45:01Z",
+  "closed_at": "2026-12-08T22:44:58Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/381",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "## Purpose\nAdvances #375 (building on draft PR #374) by documenting real 2026 clean software identity references and presenting **3 bespoke Round 6c brand finalists** for explicit owner selection.\n\n> **Owner gate preserved:** No brand has been selected or applied to Design System (`08-design-system/`), Motion (`09-motion-design/`), High-Fidelity (`10-high-fidelity/`), Interactive Prototype (`11-interactive-prototype/`), `DESIGN.md`, or `PRODUCT.md`. Refs #375 (keeps #375 open until owner choice and subsequent synchronized propagation).\n\n## Scope & Files Changed\n- `artifacts/1-research/sources/08-visual-foundations-brand/clean-identities-2026/README.md` & `provenance.json` — comparative study of 11 real 2026 clean identities (Linear, Raycast, Arc, Granola, Notion, Mercury, Things, Readwise, Claude, Mistral, Perplexity) + Grok Bot aesthetic benchmark, cross-referencing existing local screenshots in `artifacts/1-research/sources/`.\n- `artifacts/v0.1.0/07-brand-exploration/round-6/` — preserves historical Round 6a (`round-6a-rejected.png`) and Round 6b (`round-6b-candidates.png`) from draft PR #374 and adds Round 6c:\n  - `round-6c-finalists.png` — 2x side-by-side comparison board of the 3 finalists (**1 · Corte**, **2 · Fólio**, **3 · Rubrica**).\n  - `round-6c-stress-test.png` — 2x technical proof sheet (16 / 20 / 24 / 32 / 48 px on light, dark, and monochrome + semantic non-collision test against `#1E7A3C`, `#C0262B`, `#8A5200`).\n  - `svgs/` — 15 standalone hand-crafted vector SVG files (`icon-light`, `icon-dark`, `icon-mono`, `lockup-light`, `lockup-dark`) with bespoke `<path>` wordmarks (zero font dependencies).\n  - `tools/board-6c.py` — reproducible SVG exporter, WCAG 2.2 contrast validator, and Playwright 2x board renderer.\n  - `README.md` — updated Round 6 summary and approval gate.\n\n## Validation\n- `python3 artifacts/v0.1.0/07-brand-exploration/round-6/tools/board-6c.py`: **21 / 21 WCAG 2.2 contrast pairs passed** (lowest `5.23:1`, requirement `4.5:1`); 15 SVGs exported; both 2x PNGs visually inspected.\n- `git diff --check`: passed with 0 issues.\n- Confirmed zero changes outside `artifacts/1-research/sources/08-visual-foundations-brand/clean-identities-2026/` and `artifacts/v0.1.0/07-brand-exploration/round-6/`.\n\n## Known Limitations\n- Direct outbound HTTP/browser screenshot capture was blocked in the sandboxed VM (`CURL_BLOCKED`), so no new third-party website screenshots were scraped; existing local screenshots in `artifacts/1-research/sources/` are cross-referenced and official guideline URLs were audited via browse/search.\n- GitHub Projects V2 metadata could not be read/updated via `gh project` (`Resource not accessible by integration`).\n- Brand approval remains pending explicit owner selection; no propagation to DS/screens/prototype performed.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/381#issuecomment-7533317633",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T22:30:07Z",
+      "updated_at": "2026-12-08T22:30:07Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"2be53ac4673432b2968d279073e524e184ffe9a7\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-08T22:30:03.689865Z\">2026-12-08T22:30:03.689865Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `2be53ac` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/381#issuecomment-7533318459",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T22:30:09Z",
+      "updated_at": "2026-12-08T22:30:09Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T22:44:58Z",
+    "head": "ai/br6f7k2m9-brand-round-6-finalists",
+    "head_sha": "2be53ac4673432b2968d279073e524e184ffe9a7",
+    "base": "dev",
+    "base_sha": "9d459a4d21d3088dc2476f9d8d70c6bd50e16add",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "number": 280,
+  "type": "pull_request",
+  "title": "[d8q4m2v7c] [08 Design System] Repair catalog interaction and reconcile evidence",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-07T20:46:09Z",
+  "updated_at": "2026-12-07T20:47:40Z",
+  "closed_at": "2026-12-07T20:46:55Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/280",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Refs #279 and historical #174. Coordinates with #275; preserves its scope and the published release tag.\n\n## Changes\n- Preserve dates/ranges and min bounds across months; fix DatePicker focus and value lifecycle.\n- Improve Select, Tooltip and Toast lifecycle, disclosure navigation, Carousel swipe and both Resizable orientations.\n- Synchronize generator, previews and API guides. Reconcile current artifact path, status and evidence.\n\n## Validation\n- 44/44 additional scripted interaction checks, light and dark.\n- 85 catalog specimens rendered; 49 defined probes, zero failures; constrained 360px container overflow: none.\n- 99/99 reference responsibilities demonstrated under the catalog audit's narrow definition; 152 captured official names with overlaps, zero unlisted.\n- 88/88 semantic token contrast pairs passed. JS syntax and git diff checks passed.\n- Integrated the latest dev documentation-only commit e03a4252 without conflict.\n\n## Limitations\nThis does not certify WCAG, physical touch, manual gallery inspection, assistive technology or owner design approval. See the audit for remaining component variants and acceptance gaps. No new dependencies or production framework; tokens and provisional brand are preserved. Do not automatically close #279 or represent this PR as design approval.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/280#issuecomment-7495620329",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-07T20:46:19Z",
+      "updated_at": "2026-12-07T20:47:40Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"b9f61ed9021cf296671f18018318c7d78e194af9\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ✅ Completed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-12-07T20:47:39.883149Z\">2026-12-07T20:47:39.883149Z</relative-time> | `b9f61ed` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-07T20:46:55Z",
+    "head": "ai/d8q4m2v7c-design-system-remediation",
+    "head_sha": "b9f61ed9021cf296671f18018318c7d78e194af9",
+    "base": "dev",
+    "base_sha": "e03a4252104cddca4039337fb449e37f78bedd5a",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

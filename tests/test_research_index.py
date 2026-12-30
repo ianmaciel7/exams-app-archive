@@ -1,6 +1,13 @@
 import importlib.util
+import contextlib
+import hashlib
+import io
+import json
 import sqlite3
+import sys
+import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location("research_index", Path(__file__).resolve().parents[1] / "scripts/research_index.py")
@@ -97,6 +104,73 @@ class ResearchIndexTests(unittest.TestCase):
             self.assertFalse(mod.search(db, "orphan"))
             self.assertEqual(len(mod.search(db, "beta")), 1)
 
+    def test_index_membership_repairs_malformed_extras_and_is_idempotent(self):
+        records = [{"id": i, "kind": "pattern", "catalog": "fixture", "title": i}
+                   for i in ("stable", "stale", "missing")]
+        with sqlite3.connect(":memory:") as db:
+            mod.build(db, records)
+            stable = db.execute("SELECT rowid FROM research_fts WHERE id='stable'").fetchone()
+            db.execute("UPDATE research_fts SET title='wrong', body='wrong' WHERE id='stale'")
+            db.execute("DELETE FROM research WHERE id='missing'")
+            db.execute("INSERT INTO research VALUES (NULL,'pattern','fixture','null')")
+            db.execute("INSERT INTO research VALUES ('extra','pattern','fixture','extra')")
+            db.execute("INSERT INTO research_fts VALUES (NULL,'null','null')")
+            db.execute("INSERT INTO research_fts VALUES ('orphan','orphan','orphan')")
+            before = mod.index_membership(db, records)
+            self.assertFalse(before["integrity_passed"])
+            self.assertEqual(before["matched_records"], 1)
+            self.assertEqual(before["missing_metadata_ids"], ["missing"])
+            self.assertEqual(before["stale_fts_ids"], ["stale"])
+            self.assertEqual(before["unexpected_metadata_ids"], [None, "extra"])
+            self.assertEqual(before["unexpected_fts_ids"], [None, "orphan"])
+            self.assertEqual(mod.build(db, records),
+                             {"added": 1, "updated": 1, "removed": 2, "unchanged": 1})
+            self.assertTrue(mod.index_membership(db, records)["integrity_passed"])
+            self.assertEqual(db.execute("SELECT rowid FROM research_fts WHERE id='stable'").fetchone(), stable)
+            self.assertEqual(mod.build(db, records),
+                             {"added": 0, "updated": 0, "removed": 0, "unchanged": 3})
+            empty = mod.index_membership(db, [])
+            self.assertIsNone(empty["membership_percent"])
+            self.assertFalse(empty["integrity_passed"])
+
+    def test_index_membership_rejects_invalid_projection_without_writes(self):
+        record = {"id": "valid", "kind": "pattern", "catalog": "fixture", "title": "valid"}
+        with sqlite3.connect(":memory:") as db:
+            mod.build(db, [record])
+            before = list(db.execute("SELECT * FROM research"))
+            for rows in ([record, record], [{**record, "id": None}], [{**record, "id": ""}]):
+                with self.subTest(rows=rows):
+                    with self.assertRaises(ValueError):
+                        mod.build(db, rows)
+                    with self.assertRaises(ValueError):
+                        mod.index_membership(db, rows)
+                    self.assertEqual(list(db.execute("SELECT * FROM research")), before)
+                    self.assertTrue(mod.index_membership(db, [record])["integrity_passed"])
+
+    def test_verify_index_cli_is_read_only_and_reports_drift(self):
+        records = [{"id": "a", "kind": "pattern", "catalog": "fixture", "title": "alpha"}]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.sqlite"
+            with contextlib.closing(sqlite3.connect(path)) as db:
+                mod.build(db, records)
+                db.execute("DELETE FROM research_fts WHERE id='a'")
+                db.commit()
+            def verify(expected_code):
+                before = hashlib.sha256(path.read_bytes()).hexdigest()
+                out = io.StringIO()
+                with mock.patch.object(mod, "load_records", return_value=records), \
+                        mock.patch.object(sys, "argv", ["research_index.py", "--verify-index", "--db", str(path)]), \
+                        contextlib.redirect_stdout(out):
+                    with self.assertRaises(SystemExit) as raised:
+                        mod.main()
+                self.assertEqual(raised.exception.code, expected_code)
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), before)
+                return json.loads(out.getvalue())
+            self.assertEqual(verify(1)["missing_fts_ids"], ["a"])
+            with contextlib.closing(sqlite3.connect(path)) as db:
+                mod.build(db, records)
+            self.assertTrue(verify(0)["integrity_passed"])
+
     def test_real_public_catalog_membership(self):
         records = mod.load_records()
         with sqlite3.connect(":memory:") as db:
@@ -179,6 +253,70 @@ class ResearchIndexTests(unittest.TestCase):
             mod.build(db,rows)
             self.assertTrue(any(r["catalog"]=="space-views" for r in mod.search(db,"organizational contexts",limit=100)))
             self.assertTrue(any(r["catalog"]=="ai-product-views" for r in mod.search(db,"artifact lifecycle",product="Claude",limit=100)))
+
+    def test_clickup_linear_mcp_skill_research(self):
+        rows = mod.load_records()
+        batch = [r for r in rows if r["catalog"] == "mcp-skills"]
+        self.assertEqual(len(batch), 6)
+        self.assertEqual({r["product"] for r in batch}, {"ClickUp", "Linear"})
+        self.assertTrue(all(r["sources"] and r["date"] == "2026-12-26" for r in batch))
+        self.assertTrue(all("UI-unverified" in r["confidence"]
+                            or "usage-unverified" in r["confidence"] for r in batch))
+        self.assertTrue(mod.verify_record_provenance(batch)["integrity_passed"])
+        with sqlite3.connect(":memory:") as db:
+            mod.build(db, rows)
+            for query, product, ident in (
+                ("skills lifecycle", "ClickUp", "clickup-skills-lifecycle"),
+                ("entity-filtering guide", "Linear", "linear-guide-filtering"),
+                ("Free Forever quota", "ClickUp", "clickup-mcp-free"),
+                ("MCP included Free", "Linear", "linear-mcp-free"),
+            ):
+                with self.subTest(query=query):
+                    results = mod.search(db, query, "pattern", product=product, limit=100)
+                    self.assertTrue(any(r["record_id"] == ident for r in results))
+                    self.assertTrue(all(r["product"] == product for r in results))
+
+    def test_complete_mcp_catalog_and_documentary_visual_evidence(self):
+        rows = mod.load_records()
+        batch = [r for r in rows if r["catalog"] == "mcp-catalog"]
+        visual = [r for r in rows if r["catalog"] == "mcp-visual"]
+        by_product = {}
+        for row in batch:
+            names = row["record"].get("tool_names", [])
+            if names:
+                by_product.setdefault(row["product"], []).extend(names)
+                self.assertEqual(row["record"]["count"], len(names))
+        self.assertEqual({p: len(n) for p, n in by_product.items()},
+                         {"ClickUp": 83, "Linear": 190})
+        self.assertTrue(all(len(set(names)) == len(names) for names in by_product.values()))
+        ops = next(r["record"] for r in batch if r["record_id"] == "clickup-unified-operators")
+        self.assertEqual(len(set(ops["operator_pairs"])), 62)
+        self.assertEqual(len(set(ops["suboperators"])), 19)
+        self.assertEqual(len(visual), 18)
+        self.assertEqual({p: sum(r["product"] == p for r in visual)
+                          for p in ("ClickUp", "Linear")}, {"ClickUp": 9, "Linear": 9})
+        self.assertEqual(len({r["record"]["source_url"] for r in visual}), 18)
+        self.assertEqual(sum(r["record"]["kind"] == "illustration" for r in visual), 1)
+        self.assertTrue(all(r["record"].get("observed_static")
+                            and "description" not in r["record"] for r in visual))
+        self.assertTrue(all(r["sources"] == [r["record"]["source_url"]]
+                            and r["record"]["page_url"].startswith("https://")
+                            and r["availability"] == "link-only-static-pixels-inspected"
+                            and "runtime-and-target-unverified" in r["confidence"]
+                            for r in visual))
+        self.assertTrue(mod.verify_record_provenance(batch + visual)["integrity_passed"])
+        with sqlite3.connect(":memory:") as db:
+            mod.build(db, rows)
+            for query, product, kind, ident in (
+                ("Unified API operators", "ClickUp", "pattern", "clickup-unified-operators"),
+                ("Skills tabs in AI Drive", "ClickUp", "visual", "cu-skills-drive"),
+                ("Advanced filter example", "Linear", "visual", "li-advanced-filter"),
+                ("Draft project update skill", "Linear", "visual", "li-skills-draft"),
+                ("activity events", "Linear", "visual", "li-comment-activity"),
+            ):
+                with self.subTest(query=query):
+                    matches = mod.search(db, query, kind, product=product, limit=100)
+                    self.assertTrue(any(r["record_id"] == ident for r in matches))
 
     def test_product_graph_retrieval(self):
         rows = mod.load_records()
