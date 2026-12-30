@@ -2,6 +2,8 @@
 
 Research synthesis from the shared UI/UX discussion; not a complete literature review or proof of implementation. References are in the canonical source register. Distinguish standards, guidance, heuristics, trends and candidate sources. Existing [microinteraction catalog](microinteraction-state-and-polish.md), [behavioral UX](behavioral-ux-quality-2026.md), [component interactions](component-interaction-behavior-patterns.md) and [design system completeness](agent-ready-design-system-completeness.md) remain authoritative for their detailed scope. This cross-index does not replace them.
 
+For icon/text composition, see [icon and text alignment: geometry, perception and verification](icon-text-alignment-foundations-2026-12-30.md) (#130), with source status, contextual keyline decisions and a proposed verification plan.
+
 ## Color selection and semantic roles
 
 **Aliases:** cores, paleta, OKLCH, design tokens, color hierarchy.
