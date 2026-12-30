@@ -142,6 +142,12 @@ Calculated for documented opaque sRGB pairs, not observed runtime compliance: te
 
 Record component, from, event, guard, to, side effect, visual feedback, focus, announcement, motion technique, duration/easing (only if verified), cancellation/reversal, fallback, evidence source, test and status. Example (proposed, not observed): unanswered → selected → submitting → correct/incorrect/error; error can retry; cancellation and stale responses must be handled. Semantic result independent from animation. For each transition gather original source and before/during/after evidence when licensed, never infer motion from still images.
 
+## Typography reference — JetBrains Mono
+
+**Decision:** Consider JetBrains Mono for code, technical identifiers and numeric timers; keep the primary interface font independently selected. Validate legibility, responsive width, font fallbacks, tabular figures and whether code ligatures are appropriate. The font is distributed under OFL-1.1.
+
+**Sources:** [JetBrains — official specimen and installation](https://www.jetbrains.com/lp/mono/); [JetBrainsMono — official repository and license](https://github.com/JetBrains/JetBrainsMono); [Google Fonts — JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono).
+
 ## Research backlog
 
 [#103 color](https://github.com/ianmaciel7/exams-app-archive/issues/103), [#104 foundations](https://github.com/ianmaciel7/exams-app-archive/issues/104), [#105 states/transitions](https://github.com/ianmaciel7/exams-app-archive/issues/105), [#102 coverage](https://github.com/ianmaciel7/exams-app-archive/issues/102), [#94 benchmark integrity](https://github.com/ianmaciel7/exams-app-archive/issues/94). Expand primary literature and current 2026 sources; no claim of full extraction or implementation. No restricted media copied.
