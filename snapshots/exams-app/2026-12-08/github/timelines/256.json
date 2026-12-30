@@ -1,0 +1,1306 @@
+{
+  "number": 256,
+  "events": [
+    {
+      "sha": "15b9d3e73dcf439e0f916f9202299a16e1c1762a",
+      "node_id": "C_kwDOV6uQStoAKDE1YjlkM2U3M2RjZjQzOWUwZjkxNmY5MjAyMjk5YTE2ZTFjMTc2MmE",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/15b9d3e73dcf439e0f916f9202299a16e1c1762a",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/15b9d3e73dcf439e0f916f9202299a16e1c1762a",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T13:42:47Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T13:42:47Z"
+      },
+      "tree": {
+        "sha": "96be525e6aeddd37128e41c355e84230aadd7de7",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/96be525e6aeddd37128e41c355e84230aadd7de7"
+      },
+      "message": "docs(ideation): compare learning workspace concepts",
+      "parents": [
+        {
+          "sha": "0363a5f638c86a831d627b9e20e12896ca75d2d9",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/0363a5f638c86a831d627b9e20e12896ca75d2d9",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/0363a5f638c86a831d627b9e20e12896ca75d2d9"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "created_at": "2026-12-07T13:43:09Z",
+      "updated_at": "2026-12-07T13:43:09Z",
+      "source": {
+        "type": "issue",
+        "issue": {
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/167",
+          "repository_url": "https://api.github.com/repos/ianmaciel7/exams-app",
+          "labels_url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/167/labels{/name}",
+          "comments_url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/167/comments",
+          "events_url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/167/events",
+          "html_url": "https://github.com/ianmaciel7/exams-app/issues/167",
+          "id": 6778342259,
+          "node_id": "I_kwDOV6uQSs8AAAABlAVLcw",
+          "number": 167,
+          "title": "[a98ddd2a8] [03 Ideation] Explore v0.1.0 solutions",
+          "user": {
+            "login": "ianmaciel7",
+            "id": 52354240,
+            "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+            "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/ianmaciel7",
+            "html_url": "https://github.com/ianmaciel7",
+            "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+            "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+            "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+            "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+            "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+            "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "labels": [
+            {
+              "id": 13212761532,
+              "node_id": "LA_kwDOV6uQSs8AAAADE4q9vA",
+              "url": "https://api.github.com/repos/ianmaciel7/exams-app/labels/enhancement",
+              "name": "enhancement",
+              "color": "a2eeef",
+              "default": true,
+              "description": "New feature or request",
+              "archived_at": null,
+              "archived_by": null
+            },
+            {
+              "id": 13333038269,
+              "node_id": "LA_kwDOV6uQSs8AAAADGrYEvQ",
+              "url": "https://api.github.com/repos/ianmaciel7/exams-app/labels/area:%20questions",
+              "name": "area: questions",
+              "color": "C5DEF5",
+              "default": false,
+              "description": "Experiencia de aprendizagem com questoes",
+              "archived_at": null,
+              "archived_by": null
+            },
+            {
+              "id": 13333038410,
+              "node_id": "LA_kwDOV6uQSs8AAAADGrYFSg",
+              "url": "https://api.github.com/repos/ianmaciel7/exams-app/labels/release:%20prototype",
+              "name": "release: prototype",
+              "color": "BFDADC",
+              "default": false,
+              "description": "Entrega de prototipo, nao producao",
+              "archived_at": null,
+              "archived_by": null
+            },
+            {
+              "id": 13333071459,
+              "node_id": "LA_kwDOV6uQSs8AAAADGraGYw",
+              "url": "https://api.github.com/repos/ianmaciel7/exams-app/labels/stage:%20ideation",
+              "name": "stage: ideation",
+              "color": "D4C5F9",
+              "default": false,
+              "description": "Exploracao de solucoes",
+              "archived_at": null,
+              "archived_by": null
+            },
+            {
+              "id": 13341749455,
+              "node_id": "LA_kwDOV6uQSs8AAAADGzrwzw",
+              "url": "https://api.github.com/repos/ianmaciel7/exams-app/labels/generation:%20learning",
+              "name": "generation: learning",
+              "color": "548D72",
+              "default": false,
+              "description": "Roadmap generation: Learning",
+              "archived_at": null,
+              "archived_by": null
+            }
+          ],
+          "state": "closed",
+          "locked": false,
+          "assignees": [
+            {
+              "login": "ianmaciel7",
+              "id": 52354240,
+              "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+              "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/ianmaciel7",
+              "html_url": "https://github.com/ianmaciel7",
+              "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+              "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+              "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+              "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+              "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+              "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            }
+          ],
+          "milestone": {
+            "url": "https://api.github.com/repos/ianmaciel7/exams-app/milestones/1",
+            "html_url": "https://github.com/ianmaciel7/exams-app/milestone/1",
+            "labels_url": "https://api.github.com/repos/ianmaciel7/exams-app/milestones/1/labels",
+            "id": 20173157,
+            "node_id": "MI_kwDOV6uQSs4BM9Fl",
+            "number": 1,
+            "title": "v0.1.0 - Learning Workspace",
+            "description": "## Current roadmap scope - 2026-12-08 (owner-approved redistribution)\nGeneration 01 spans v0.1.0-v1.0.0. Learning foundation: preserve approved baseline and current open issues. Basic source PDF/document viewing or link to original, read-only contest/exam/board/role navigation and existing pin/shortcut support; no advanced PDF reader or general object CRUD. Do not reopen historical closed issues merely for roadmap change.\n\nAll releases are lightweight native Open Artifact Pages, not Next.js or production architecture. Firebase only as minimal compatible persistence after validation; report unsupported host limitations. Prior descriptions below are historical where they conflict; preserve evidence and approval gates.\n\n---\n# v0.1.0 - Learning Workspace (first release, personal use, native Open Artifact prototype)\n\n**Status 2026-12-08:** baseline delivered and approved; one owner-requested delta (application foundation + complete Sidebar) is still open. Source of truth is `dev` (`artifacts/`). The previous long description was archived (it mixed history with current scope).\n\n## Delivered baseline (closed issues, stages 01-13)\nRead-only DATAPREV 2026 and PPSA 2025 questions: paginated reading list, explicit Answer, elimination, official answer key and annuled questions, display options, per-person persistence, brand B Prumo, Design System 08, Motion, high-fidelity, interactive prototype, validation and release record. Sidebar 1.1.0 (#354). Approval ledger (#309, #308), artifact sync (#312), native conformance (#358).\n\n## Open work (what is actually missing)\n- #360 Application foundation: App Shell, Home, contest detail, Settings, profile, page patterns, basic tabs. Parent of #361.\n- #361 Complete interactive Sidebar component family in the Design System (pins, shortcut sections, menus, ordering, footer, responsive).\n- #362 Governance: eliminate artifact drift and enforce cross-stage synchronization (Definition of Done).\n- #365 Cloud agent environment (infra, PR #366; PR #364 superseded).\n- PR #363 (draft) is a partial delivery for #360-#362; do not merge until visual review and acceptance.\n\n## Out of scope (other milestones)\nSearch v0.2.0, Daily Practice v0.3.0, Assessment v0.4.0, Scheduled v0.5.0, Analytics v0.6.0, v1.0.0 validation, v3.0.0 multi-space/advanced shell. No backend, auth, database or CRUD.\n\n## Closure rule\nClose only after owner approval with a requirement-to-evidence matrix for #360-#362 and no stale artifacts. Archive of the old description: project file `backups/milestone-v0.1.0-description-2026-12-08.md`.\n\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+            "creator": {
+              "login": "ianmaciel7",
+              "id": 52354240,
+              "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+              "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/ianmaciel7",
+              "html_url": "https://github.com/ianmaciel7",
+              "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+              "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+              "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+              "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+              "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+              "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "open_issues": 2,
+            "closed_issues": 61,
+            "state": "open",
+            "created_at": "2026-12-03T20:49:51Z",
+            "updated_at": "2026-12-08T22:45:07Z",
+            "due_on": null,
+            "closed_at": null
+          },
+          "comments": 0,
+          "created_at": "2026-12-03T21:01:24Z",
+          "updated_at": "2026-12-07T16:19:48Z",
+          "closed_at": "2026-12-07T16:19:48Z",
+          "assignee": {
+            "login": "ianmaciel7",
+            "id": 52354240,
+            "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+            "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/ianmaciel7",
+            "html_url": "https://github.com/ianmaciel7",
+            "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+            "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+            "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+            "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+            "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+            "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+            "type": "User",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "author_association": "OWNER",
+          "issue_field_values": [
+            {
+              "issue_field_id": 50826254,
+              "node_id": "IFSSV_kgDOAU4HGA",
+              "data_type": "single_select",
+              "issue_field_name": "Priority",
+              "value": 89002252,
+              "single_select_option": {
+                "id": 89002252,
+                "name": "P1",
+                "color": "orange"
+              }
+            },
+            {
+              "issue_field_id": 50826255,
+              "node_id": "IFSSV_kgDOAVEOJA",
+              "data_type": "single_select",
+              "issue_field_name": "Stage",
+              "value": 89072127,
+              "single_select_option": {
+                "id": 89072127,
+                "name": "Ideation",
+                "color": "pink"
+              }
+            },
+            {
+              "issue_field_id": 50826256,
+              "node_id": "IFSSV_kgDOAVcjZA",
+              "data_type": "single_select",
+              "issue_field_name": "Size",
+              "value": 89002264,
+              "single_select_option": {
+                "id": 89002264,
+                "name": "M",
+                "color": "green"
+              }
+            },
+            {
+              "issue_field_id": 50826257,
+              "node_id": "IFSSV_kgDOAU4HGQ",
+              "data_type": "single_select",
+              "issue_field_name": "Approval",
+              "value": 89002267,
+              "single_select_option": {
+                "id": 89002267,
+                "name": "Pending",
+                "color": "yellow"
+              }
+            }
+          ],
+          "type": {
+            "id": 175558080,
+            "node_id": "IT_kwDOAx7cwM4Kds3A",
+            "name": "Task",
+            "description": "A specific piece of work",
+            "color": "yellow",
+            "created_at": "2026-08-20T23:29:26Z",
+            "updated_at": "2026-08-20T23:29:26Z",
+            "is_enabled": true
+          },
+          "status": {
+            "id": 5,
+            "name": "Done",
+            "category": "completed"
+          },
+          "active_lock_reason": null,
+          "sub_issues_summary": {
+            "total": 0,
+            "completed": 0,
+            "percent_completed": 0
+          },
+          "parent_issue_url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/165",
+          "issue_dependencies_summary": {
+            "blocked_by": 0,
+            "total_blocked_by": 1,
+            "blocking": 0,
+            "total_blocking": 3
+          },
+          "repository": {
+            "id": 1470861386,
+            "node_id": "R_kgDOV6uQSg",
+            "name": "exams-app",
+            "full_name": "ianmaciel7/exams-app",
+            "private": false,
+            "owner": {
+              "login": "ianmaciel7",
+              "id": 52354240,
+              "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+              "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/ianmaciel7",
+              "html_url": "https://github.com/ianmaciel7",
+              "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+              "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+              "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+              "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+              "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+              "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "html_url": "https://github.com/ianmaciel7/exams-app",
+            "description": null,
+            "fork": false,
+            "url": "https://api.github.com/repos/ianmaciel7/exams-app",
+            "forks_url": "https://api.github.com/repos/ianmaciel7/exams-app/forks",
+            "keys_url": "https://api.github.com/repos/ianmaciel7/exams-app/keys{/key_id}",
+            "collaborators_url": "https://api.github.com/repos/ianmaciel7/exams-app/collaborators{/collaborator}",
+            "teams_url": "https://api.github.com/repos/ianmaciel7/exams-app/teams",
+            "hooks_url": "https://api.github.com/repos/ianmaciel7/exams-app/hooks",
+            "issue_events_url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events{/number}",
+            "events_url": "https://api.github.com/repos/ianmaciel7/exams-app/events",
+            "assignees_url": "https://api.github.com/repos/ianmaciel7/exams-app/assignees{/user}",
+            "branches_url": "https://api.github.com/repos/ianmaciel7/exams-app/branches{/branch}",
+            "tags_url": "https://api.github.com/repos/ianmaciel7/exams-app/tags",
+            "blobs_url": "https://api.github.com/repos/ianmaciel7/exams-app/git/blobs{/sha}",
+            "git_tags_url": "https://api.github.com/repos/ianmaciel7/exams-app/git/tags{/sha}",
+            "git_refs_url": "https://api.github.com/repos/ianmaciel7/exams-app/git/refs{/sha}",
+            "trees_url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees{/sha}",
+            "statuses_url": "https://api.github.com/repos/ianmaciel7/exams-app/statuses/{sha}",
+            "languages_url": "https://api.github.com/repos/ianmaciel7/exams-app/languages",
+            "stargazers_url": "https://api.github.com/repos/ianmaciel7/exams-app/stargazers",
+            "contributors_url": "https://api.github.com/repos/ianmaciel7/exams-app/contributors",
+            "subscribers_url": "https://api.github.com/repos/ianmaciel7/exams-app/subscribers",
+            "subscription_url": "https://api.github.com/repos/ianmaciel7/exams-app/subscription",
+            "commits_url": "https://api.github.com/repos/ianmaciel7/exams-app/commits{/sha}",
+            "git_commits_url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits{/sha}",
+            "comments_url": "https://api.github.com/repos/ianmaciel7/exams-app/comments{/number}",
+            "issue_comment_url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/comments{/number}",
+            "contents_url": "https://api.github.com/repos/ianmaciel7/exams-app/contents/{+path}",
+            "compare_url": "https://api.github.com/repos/ianmaciel7/exams-app/compare/{base}...{head}",
+            "merges_url": "https://api.github.com/repos/ianmaciel7/exams-app/merges",
+            "archive_url": "https://api.github.com/repos/ianmaciel7/exams-app/{archive_format}{/ref}",
+            "downloads_url": "https://api.github.com/repos/ianmaciel7/exams-app/downloads",
+            "issues_url": "https://api.github.com/repos/ianmaciel7/exams-app/issues{/number}",
+            "pulls_url": "https://api.github.com/repos/ianmaciel7/exams-app/pulls{/number}",
+            "milestones_url": "https://api.github.com/repos/ianmaciel7/exams-app/milestones{/number}",
+            "notifications_url": "https://api.github.com/repos/ianmaciel7/exams-app/notifications{",
+            "labels_url": "https://api.github.com/repos/ianmaciel7/exams-app/labels{/name}",
+            "releases_url": "https://api.github.com/repos/ianmaciel7/exams-app/releases{/id}",
+            "deployments_url": "https://api.github.com/repos/ianmaciel7/exams-app/deployments",
+            "created_at": "2026-11-24T21:32:35Z",
+            "updated_at": "2026-12-09T00:38:35Z",
+            "pushed_at": "2026-12-09T00:38:20Z",
+            "git_url": "git://github.com/ianmaciel7/exams-app.git",
+            "ssh_url": "git@github.com:ianmaciel7/exams-app.git",
+            "clone_url": "https://github.com/ianmaciel7/exams-app.git",
+            "svn_url": "https://github.com/ianmaciel7/exams-app",
+            "homepage": null,
+            "size": 520637,
+            "stargazers_count": 0,
+            "watchers_count": 0,
+            "language": null,
+            "has_issues": true,
+            "has_projects": true,
+            "has_downloads": false,
+            "has_wiki": true,
+            "has_pages": false,
+            "has_discussions": false,
+            "forks_count": 0,
+            "mirror_url": null,
+            "archived": false,
+            "disabled": false,
+            "open_issues_count": 77,
+            "license": null,
+            "allow_forking": true,
+            "is_template": false,
+            "web_commit_signoff_required": false,
+            "has_pull_requests": true,
+            "pull_request_creation_policy": "all",
+            "topics": [],
+            "visibility": "public",
+            "forks": 0,
+            "open_issues": 77,
+            "watchers": 0,
+            "default_branch": "main",
+            "permissions": {
+              "admin": false,
+              "maintain": false,
+              "push": false,
+              "triage": false,
+              "pull": false
+            }
+          },
+          "body": "## Current deliverable — methodology and proportionality review (2026-12-07)\n\nThis section supersedes prior status summaries; earlier notes remain as history. Define 0.3 (#158/#197/#245) and milestone #1 are integrated. Board identity and path unchanged; historical detailed board and decision record remain available at commit [5692d37d](https://github.com/ianmaciel7/exams-app/tree/5692d37d9026f74459069728c79da028cce14d89/artifacts/v0.1.0/03-ideation).\n\n- [x] Separate four requirement-linked HMW challenges and divergent exploration (12 candidate/supporting mechanisms) from convergent evaluation.\n- [x] Compare four paired low-fidelity solution mechanisms within approved scope, including desktop/tablet/mobile concepts. Historical one-item and parallel-column alternatives are not current candidates.\n- [x] Record qualitative tradeoffs, recommendation, assumptions and downstream handoff in the concise English decision record.\n- [x] Native board revised: 131 active elements versus 775 previously; checker zero findings; before/after captures inspected. No user testing or runtime acceptance claimed.\n- [x] Official NN/g, Design Council, Google Design Sprint and IDEO consulted; Google pages opened without extractable body, official indexed excerpts used. Specialist UI/UX v1.12.15 and project memory updated.\n- [x] Owner approved the recommended direction on 2026-12-07. The decision record and board were integrated into `dev` via [PR #256](https://github.com/ianmaciel7/exams-app/pull/256) at [`bc314876`](https://github.com/ianmaciel7/exams-app/commit/bc3148761234530551107929d28d3786964ae397). Next stage: [#170](https://github.com/ianmaciel7/exams-app/issues/170).\n\n[Before](https://github.com/ianmaciel7/exams-app/blob/5ed9ff961d52fa1fdfc0b1b3f17a4bc777106b2b/artifacts/v0.1.0/03-ideation-evidence/ideation-before-simplification.png) · [After](https://github.com/ianmaciel7/exams-app/blob/5ed9ff961d52fa1fdfc0b1b3f17a4bc777106b2b/artifacts/v0.1.0/03-ideation-evidence/ideation-after-simplification.png) · [Decision record](https://github.com/ianmaciel7/exams-app/blob/5ed9ff961d52fa1fdfc0b1b3f17a4bc777106b2b/artifacts/v0.1.0/03-ideation.md) · [PR #256](https://github.com/ianmaciel7/exams-app/pull/256). No scope expansion or merge.\n\n## Final methodological review — 2026-12-07\n\n- [x] Four explicit assumptions/open questions tied to Define and downstream verification: reading/source fidelity, scissors/accessibility, correction/exception states, navigation/continuity.\n- [x] Three-moment solution storyboard for recommended concept A (draft selection/elimination → explicit Answer → feedback/local Retry), each 1280 × 720; synthetic content, not a complete user flow.\n- [x] Native checker zero findings; 541 editable elements; 4K overview visually reviewed. [Board capture](https://github.com/ianmaciel7/exams-app/blob/ai/a98ddd2a8-ideation/artifacts/v0.1.0/03-ideation-evidence/board-final-methodology.png), [decision record](https://github.com/ianmaciel7/exams-app/blob/ai/a98ddd2a8-ideation/artifacts/v0.1.0/03-ideation.md), commit `13d9ece0`.\n- [ ] Owner approval of concept A before merge/closure and progression to #170. No user, runtime, accessibility or animation tests claimed; no scope expansion.\n\n## Final Define reconciliation and sketch review — 2026-12-07\n\n- [x] Reconcile final Define #158/#197/#245 and latest dev ff39f561410de90e24805de41b8ccb51cce080b0; all integrated. Historical preliminary gate notes below are superseded.\n- [x] Redraw three aligned 1280 × 720 sketches with proportionate controls, contextual exam metadata, stable synthetic IDs, five-option examples, scissors and restoration, explicit Answer, feedback/Retry and pagination.\n- [x] Add supporting studies for elimination/response states, single sidebar toggle and desktop/mobile adaptation, rich content and exceptional feedback/data states. No workspace tabs, right panel, search, filters or other out-of-scope modules.\n- [x] Native checker zero findings; visual 4K overview inspected; 342 editable elements. [Capture](https://github.com/ianmaciel7/exams-app/blob/ai/a98ddd2a8-ideation/artifacts/v0.1.0/03-ideation-evidence/board-define-reconciled.png), [decision record](https://github.com/ianmaciel7/exams-app/blob/ai/a98ddd2a8-ideation/artifacts/v0.1.0/03-ideation.md), commit ab43907c.\n- [ ] Owner direction approval before #170 and merge/closure. No final design, animation execution or runtime acceptance claimed.\n\n## Complete five-area Ideation board — 2026-12-07\n\n- [x] Reframe four HMW design challenges from the integrated Define, eight divergent ideas grouped by challenge, retain A/B/C, on-board qualitative evaluation, explicit decision/handoff.\n- [x] Retain all 34 prior elements and native artifact identity; add 25 elements (59 total); native checker zero findings; final 1440×900 overview inspected at 54% zoom, fine text requires zoom.\n- [x] Record primary NN/g, Design Council and Google Design Sprint references, and durable process guidance in `.serena/memories/ideation-workflow.md` and Specialist UI/UX plugin v1.12.14 (`product-ideation-board`).\n- [x] [Board evidence](https://github.com/ianmaciel7/exams-app/blob/ai/a98ddd2a8-ideation/artifacts/v0.1.0/03-ideation-evidence/board-five-areas.png), [decision record](https://github.com/ianmaciel7/exams-app/blob/ai/a98ddd2a8-ideation/artifacts/v0.1.0/03-ideation.md), commit `387a3119`, [draft PR #256](https://github.com/ianmaciel7/exams-app/pull/256).\n- [ ] Reconcile latest Define deliverables and obtain owner approval before closure/merge. Remote dev advanced independently during this work; do not infer approval or change other worktrees.\n\n## Independent Ideation review — 2026-12-07\n\n- [x] Native board visual inspection before/after at 1440 × 900, 75% zoom; corrected similarity of A/C, clarified pagination and local actions; 34 elements, native checker zero findings.\n- [x] Qualitative decision matrix against integrated FR/NFR requirements; concept A recommended, B/C retained as rejected alternatives.\n- [x] Official QConcursos help and public markup, H5P official docs and pinned MIT source revisions reviewed; historical ExamTopics captures inspected and hashed (live website unavailable). No live interactive or license clearance claimed for proprietary references.\n- [x] [Evidence image](https://github.com/ianmaciel7/exams-app/blob/ai/a98ddd2a8-ideation/artifacts/v0.1.0/03-ideation-evidence/board-review.png) and [decision record](https://github.com/ianmaciel7/exams-app/blob/ai/a98ddd2a8-ideation/artifacts/v0.1.0/03-ideation.md) pushed to draft PR #256 at `11d490d8`.\n- [ ] Reconcile #197 and #245, verify any still-needed runtime reference behavior before reuse, and obtain owner approval; no merge or progression to #170.\n\n## Parallel Ideation delivery — 2026-12-07\n\nThe owner authorized preliminary Ideation in parallel with the remaining Define work. Use the separate linked branch `ai/a98ddd2a8-ideation` and isolated worktree. No final approval or transition to #170 before reconciliation with #197 and #245 and owner approval.\n\n- [x] Compare three concepts and document benefits, risks and a recommendation consistent with the existing consolidated Page Layout.\n- [x] Create native Open Artifact whiteboard (33 elements; checker: zero findings) and English decision record.\n- [x] Open [draft PR #256](https://github.com/ianmaciel7/exams-app/pull/256) against dev, commit `15b9d3e7`.\n- [ ] Reconcile final Define deliverables #197 and #245 and obtain owner approval before closing or advancing.\n- [x] Review accessible official reference documentation, pinned source licenses and historical captures; live interactive checks remain limited, as documented below. No product runtime acceptance claimed.\n\nDeliverables: [native whiteboard folder](https://github.com/ianmaciel7/exams-app/tree/ai/a98ddd2a8-ideation/artifacts/v0.1.0/03-ideation), [decision record](https://github.com/ianmaciel7/exams-app/blob/ai/a98ddd2a8-ideation/artifacts/v0.1.0/03-ideation.md), [local board](http://127.0.0.1:4800/a/art_0mxdbkzwo62475bba7189ed14). Canonical path `03-ideation/` matches the stage number; legacy `04-ideation/` was never created in dev. Other paths are untouched.\n\n## Objetivo\nExplorar alternativas de experiência para visualizar, responder, corrigir e navegar entre questões, com exploração preliminar em paralelo autorizada; aprovação final após a conclusão dos gates aplicáveis de Define.\n\n- [x] Explorar fluxos e soluções compatíveis com os requisitos aprovados.\n- [x] Comparar opções e documentar decisões.\n- [ ] Obter aprovação antes de Design.\n\nArtefato esperado: exploração de soluções no Open Artifact. Criado e vinculado no draft PR #256. Não ampliar o escopo.\n\n## Contrato e organização da release\n- Responsável por: Explorar soluções para os requisitos aprovados e comparar alternativas.\n- Deve conter: Hipóteses, conceitos, alternativas, vantagens, riscos, referências e justificativa da direção escolhida.\n- Não deve conter/fazer: Adicionar requisitos sem aprovação, fixar prematuramente a aparência final ou produzir o app integrado.\n- Conclusão: Direção escolhida e justificativa registrada; alternativas descartadas preservadas quando úteis.\n\n**Local/entrega:** artifacts/v0.1.0/03-ideation/ (whiteboard), criado em branch separada; integração e aprovação pendentes.\n\n[Contrato completo da milestone](https://github.com/ianmaciel7/exams-app/milestone/1).\n\n## Refinamento do Learning Workspace — provas e lista de questões\n\nComparar alternativas de composição do workspace, organização das provas na sidebar e leitura da lista. Explorar direção premium/minimalista e comparar padrões de interação sem antecipar design final.\n\n[Direção e limites completos na milestone](https://github.com/ianmaciel7/exams-app/milestone/1).\n\n## Referência aprovada — Page Layout consolidado (03/12/2026)\n\n- [x] Registrar escolha da direção Page Layout consolidado: layout alinhado ao início, scroll único de leitura, largura independente do enunciado, CSS consolidado e controle contextual local; preservar alternativas anteriores como exploração.\n\n[Especificações completas da milestone](https://github.com/ianmaciel7/exams-app/milestone/1).\n\n## Roadmap vigente — 04/12/2026\nv0.1.0 — Learning Workspace. Consultar o recorte vigente na [milestone #1](https://github.com/ianmaciel7/exams-app/milestone/1). A v1.0.0 fecha apenas Learning; a v5.3.0 é integração geral. Herdar versões anteriores pela ordem semântica, não pelo ID. Open Artifact page, sem infraestrutura de produção. Até v1.0.0 conteúdo de prova/questão/gabarito é somente leitura na UI, alimentado externamente por arquivos/scripts/CLI; não antecipar agrupamentos persistentes, gestão de conhecimento ou administração. Referências históricas a artefatos preservam seus URLs; não presumir que foram migrados. Aprovação pendente até evidência.\n\n## Notion-style public UI references — December 2026\n\n**Study focus:** Reading composition, hierarchy, component states and navigation within the approved v0.1.0 scope. Do not introduce block editing, advanced panes or knowledge features merely because a benchmark includes them.\n\n- [AFFiNE source](https://github.com/toeverything/AFFiNE) · [Web app](https://app.affine.pro/) — workspace composition.\n- [Zotion source](https://github.com/adityaphasu/notion-clone) · [Demo](https://zotion-app.vercel.app/) — collapsible sidebar and navigation.\n- [Docmost source](https://github.com/docmost/docmost) · [Web app](https://app.docmost.com/) — reading layout and hierarchy.\n- [EdgeEver source](https://github.com/tianma-if/edgeever) · [Demo](https://demo.edgeever.org/) — navigation and panel composition.\n- [BlockNote source](https://github.com/TypeCellOS/BlockNote) · [Examples](https://www.blocknotejs.org/examples) — rich content rendering and component interaction.\n- [Flowplan source](https://github.com/yannicschuller/flowplan) · [Demo](https://flowplan.org/en/demo) — learning UI.\n\nSee [Foundation #246](https://github.com/ianmaciel7/exams-app/issues/246) and [archived Research #166](https://github.com/ianmaciel7/exams-app/issues/166) for the full catalog. Research only; previews may require login, be static or unavailable. Verify source revision, license, runtime behavior and accessibility. No scope, dependency or approval changes.\n\n## Premium public-source product references — December 2026\n\n- **LearnHouse** — [Source](https://github.com/learnhouse/learnhouse) · [Official demo gallery](https://docs.learnhouse.app/demos) — learning experience and visual composition.\n- **LearnHouse Practice** — [Demo source](https://github.com/learnhouse/headless-examples) · [Official demo](https://docs.learnhouse.app/demos/practice) — practice flows; exclude future-release features.\n- **H5P Multiple Choice** — [Source](https://github.com/h5p/h5p-multi-choice) · [Interactive example](https://h5p.org/multichoice) — answer controls and feedback.\n- **H5P Question Set** — [Source](https://github.com/h5p/h5p-question-set) · [Interactive example](https://h5p.org/question-set) — question navigation.\n- **HeyForm** — [Source](https://github.com/heyform/heyform) · [Product preview](https://heyform.net/) — response controls.\n\nResearch only. See [Foundation #246](https://github.com/ianmaciel7/exams-app/issues/246) and [archived Research #166](https://github.com/ianmaciel7/exams-app/issues/166). Product sites are not interactive demos; hosted apps may require login. Verify actual rendered behavior, source revision, licensing and accessibility. No changes to release scope, dependencies, stack, or approvals.\n\n## Anki and Readwise-style UI research — December 2026\n\n- **AnkiDroid** — [Public source](https://github.com/ankidroid/Anki-Android) · [Official visual preview](https://ankidroid.org/) — mobile study controls and responsive interaction.\n- **LearnHouse Practice** — [Public source](https://github.com/learnhouse/learnhouse) · [Demo source](https://github.com/learnhouse/headless-examples) · [Demo gallery](https://docs.learnhouse.app/demos) — study controls and polished feedback.\n- **Mochi** — [Official visual preview](https://mochi.cards/) — minimal study UI; proprietary.\n\nResearch only: examine only relevant interactions within the approved issue scope. Do not introduce a separate Flashcard object, early SRS, or unrelated reader features. Product sites and historical screenshots are not live demos; hosted apps may require sign-in. Verify rendered behavior, source revision, license and accessibility before reuse. No dependency installation, architecture decision, scope change or implementation approval. See [Foundation #246](https://github.com/ianmaciel7/exams-app/issues/246) and [archived Research #166](https://github.com/ianmaciel7/exams-app/issues/166).\n\n\n## Research consolidation - 2026-12-07\n\nOwner decision (2026-12-07): Research is a continuous shared activity within Foundation #246 and the relevant release stages, not a separate numbered stage or approval gate. #166 is consolidated, not deleted; retain its full catalog, evidence and history. Review applicable sources, record URLs/revisions/dates/screenshots/observations/limitations and gaps, and verify runtime behavior, accessibility and licensing before reuse. Apply only the approved release scope. Resolve research gaps within the responsible stage and its existing approval gate. No new implementation scope, no inferred approval, no repeated research. Existing artifact paths and historical links are preserved. Full preserved catalog: https://github.com/ianmaciel7/exams-app/issues/246#issuecomment-7482827163\n",
+          "reactions": {
+            "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/167/reactions",
+            "total_count": 0,
+            "+1": 0,
+            "-1": 0,
+            "laugh": 0,
+            "hooray": 0,
+            "confused": 0,
+            "heart": 0,
+            "rocket": 0,
+            "eyes": 0
+          },
+          "timeline_url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/167/timeline",
+          "performed_via_github_app": {
+            "id": 1144995,
+            "client_id": "Iv23liVemv8A9if9v0F2",
+            "slug": "chatgpt-codex-connector",
+            "node_id": "A_kwHOAOQ6Gs4AEXij",
+            "owner": {
+              "login": "openai",
+              "id": 14957082,
+              "node_id": "MDEyOk9yZ2FuaXphdGlvbjE0OTU3MDgy",
+              "avatar_url": "https://avatars.githubusercontent.com/u/14957082",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/openai",
+              "html_url": "https://github.com/openai",
+              "followers_url": "https://api.github.com/users/openai/followers",
+              "following_url": "https://api.github.com/users/openai/following{/other_user}",
+              "gists_url": "https://api.github.com/users/openai/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/openai/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/openai/subscriptions",
+              "organizations_url": "https://api.github.com/users/openai/orgs",
+              "repos_url": "https://api.github.com/users/openai/repos",
+              "events_url": "https://api.github.com/users/openai/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/openai/received_events",
+              "type": "Organization",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "name": "ChatGPT Codex Connector",
+            "description": "Bring ChatGPT and Codex to your GitHub repositories.",
+            "external_url": "https://www.chatgpt.com",
+            "html_url": "https://github.com/apps/chatgpt-codex-connector",
+            "created_at": "2025-02-14T01:37:05Z",
+            "updated_at": "2026-09-23T18:52:59Z",
+            "permissions": {
+              "actions": "write",
+              "checks": "read",
+              "contents": "write",
+              "emails": "read",
+              "issues": "write",
+              "metadata": "read",
+              "pull_requests": "write",
+              "statuses": "read",
+              "workflows": "write"
+            },
+            "events": [
+              "check_run",
+              "check_suite",
+              "commit_comment",
+              "issues",
+              "issue_comment",
+              "pull_request",
+              "pull_request_review",
+              "pull_request_review_comment",
+              "pull_request_review_thread",
+              "repository",
+              "status",
+              "sub_issues"
+            ]
+          },
+          "state_reason": "completed",
+          "pinned_comment": null
+        }
+      },
+      "event": "cross-referenced"
+    },
+    {
+      "sha": "11d490d8c6628db088e3967da15a68e6f7b090f6",
+      "node_id": "C_kwDOV6uQStoAKDExZDQ5MGQ4YzY2MjhkYjA4OGUzOTY3ZGExNWE2OGU2ZjdiMDkwZjY",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/11d490d8c6628db088e3967da15a68e6f7b090f6",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/11d490d8c6628db088e3967da15a68e6f7b090f6",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T13:47:59Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T13:47:59Z"
+      },
+      "tree": {
+        "sha": "ff953d4507583f042375f1088655c1992c606201",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/ff953d4507583f042375f1088655c1992c606201"
+      },
+      "message": "docs(ideation): validate board and benchmark decision",
+      "parents": [
+        {
+          "sha": "15b9d3e73dcf439e0f916f9202299a16e1c1762a",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/15b9d3e73dcf439e0f916f9202299a16e1c1762a",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/15b9d3e73dcf439e0f916f9202299a16e1c1762a"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "387a3119b2f5205e8256204a67df5d6b5bc25383",
+      "node_id": "C_kwDOV6uQStoAKDM4N2EzMTE5YjJmNTIwNWU4MjU2MjA0YTY3ZGY1ZDZiNWJjMjUzODM",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/387a3119b2f5205e8256204a67df5d6b5bc25383",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/387a3119b2f5205e8256204a67df5d6b5bc25383",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T13:55:42Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T13:55:42Z"
+      },
+      "tree": {
+        "sha": "1d6d8c05da945696422a802be023d35f4c3a827a",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/1d6d8c05da945696422a802be023d35f4c3a827a"
+      },
+      "message": "docs(ideation): complete five-area exploration workflow",
+      "parents": [
+        {
+          "sha": "11d490d8c6628db088e3967da15a68e6f7b090f6",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/11d490d8c6628db088e3967da15a68e6f7b090f6",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/11d490d8c6628db088e3967da15a68e6f7b090f6"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "6e9cb4e171beeca507382145d918604952577f5e",
+      "node_id": "C_kwDOV6uQStoAKDZlOWNiNGUxNzFiZWVjYTUwNzM4MjE0NWQ5MTg2MDQ5NTI1NzdmNWU",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/6e9cb4e171beeca507382145d918604952577f5e",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/6e9cb4e171beeca507382145d918604952577f5e",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:03:55Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:03:55Z"
+      },
+      "tree": {
+        "sha": "f71013af245b7e0f0f6b97450781b039d1ccb53e",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/f71013af245b7e0f0f6b97450781b039d1ccb53e"
+      },
+      "message": "docs(ideation): replace schematic concepts with pen sketches",
+      "parents": [
+        {
+          "sha": "387a3119b2f5205e8256204a67df5d6b5bc25383",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/387a3119b2f5205e8256204a67df5d6b5bc25383",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/387a3119b2f5205e8256204a67df5d6b5bc25383"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "d6cf1b43762da593cd4408f609ade915578125fa",
+      "node_id": "C_kwDOV6uQStoAKGQ2Y2YxYjQzNzYyZGE1OTNjZDQ0MDhmNjA5YWRlOTE1NTc4MTI1ZmE",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/d6cf1b43762da593cd4408f609ade915578125fa",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/d6cf1b43762da593cd4408f609ade915578125fa",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:09:25Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:09:25Z"
+      },
+      "tree": {
+        "sha": "7ef9792e2c8dd6fa8a0583017aeb803920f61074",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/7ef9792e2c8dd6fa8a0583017aeb803920f61074"
+      },
+      "message": "docs(ideation): refine paper sketch legibility and annotations",
+      "parents": [
+        {
+          "sha": "6e9cb4e171beeca507382145d918604952577f5e",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/6e9cb4e171beeca507382145d918604952577f5e",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/6e9cb4e171beeca507382145d918604952577f5e"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "5c21d73368ba345cd5f0487a1c13f4ab83603d95",
+      "node_id": "C_kwDOV6uQStoAKDVjMjFkNzMzNjhiYTM0NWNkNWYwNDg3YTFjMTNmNGFiODM2MDNkOTU",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/5c21d73368ba345cd5f0487a1c13f4ab83603d95",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/5c21d73368ba345cd5f0487a1c13f4ab83603d95",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:14:31Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:14:31Z"
+      },
+      "tree": {
+        "sha": "874203c812e50a7057d50b96e53f09a4b64b629e",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/874203c812e50a7057d50b96e53f09a4b64b629e"
+      },
+      "message": "docs(ideation): enlarge concepts to desktop viewports",
+      "parents": [
+        {
+          "sha": "d6cf1b43762da593cd4408f609ade915578125fa",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/d6cf1b43762da593cd4408f609ade915578125fa",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/d6cf1b43762da593cd4408f609ade915578125fa"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "addb657a90f6f018e3da7672e389eeb3d5e74c91",
+      "node_id": "C_kwDOV6uQStoAKGFkZGI2NTdhOTBmNmYwMThlM2RhNzY3MmUzODllZWIzZDVlNzRjOTE",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/addb657a90f6f018e3da7672e389eeb3d5e74c91",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/addb657a90f6f018e3da7672e389eeb3d5e74c91",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:17:47Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:17:47Z"
+      },
+      "tree": {
+        "sha": "19426fe9bfd8c460d90d8e50dfff70ee878b34c9",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/19426fe9bfd8c460d90d8e50dfff70ee878b34c9"
+      },
+      "message": "Merge remote-tracking branch 'origin/dev' into ai/a98ddd2a8-ideation",
+      "parents": [
+        {
+          "sha": "5c21d73368ba345cd5f0487a1c13f4ab83603d95",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/5c21d73368ba345cd5f0487a1c13f4ab83603d95",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/5c21d73368ba345cd5f0487a1c13f4ab83603d95"
+        },
+        {
+          "sha": "ff39f561410de90e24805de41b8ccb51cce080b0",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/ff39f561410de90e24805de41b8ccb51cce080b0",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/ff39f561410de90e24805de41b8ccb51cce080b0"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "ab43907c412712b9faaff3550019ddf8419ea26a",
+      "node_id": "C_kwDOV6uQStoAKGFiNDM5MDdjNDEyNzEyYjlmYWFmZjM1NTAwMTlkZGY4NDE5ZWEyNmE",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/ab43907c412712b9faaff3550019ddf8419ea26a",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/ab43907c412712b9faaff3550019ddf8419ea26a",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:21:32Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:21:32Z"
+      },
+      "tree": {
+        "sha": "69c158447555a13734caac7fce589bf4b66d3aea",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/69c158447555a13734caac7fce589bf4b66d3aea"
+      },
+      "message": "docs(ideation): reconcile final Define and interaction sketches",
+      "parents": [
+        {
+          "sha": "addb657a90f6f018e3da7672e389eeb3d5e74c91",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/addb657a90f6f018e3da7672e389eeb3d5e74c91",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/addb657a90f6f018e3da7672e389eeb3d5e74c91"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "13d9ece06f17c9a7a283388a5bf80f0ea8937742",
+      "node_id": "C_kwDOV6uQStoAKDEzZDllY2UwNmYxN2M5YTdhMjgzMzg4YTViZjgwZjBlYTg5Mzc3NDI",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/13d9ece06f17c9a7a283388a5bf80f0ea8937742",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/13d9ece06f17c9a7a283388a5bf80f0ea8937742",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:27:14Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:27:14Z"
+      },
+      "tree": {
+        "sha": "43ddc30127bf7d2fa2a22743c2feccbfb1ababf1",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/43ddc30127bf7d2fa2a22743c2feccbfb1ababf1"
+      },
+      "message": "docs(ideation): record hypotheses and solution storyboard",
+      "parents": [
+        {
+          "sha": "ab43907c412712b9faaff3550019ddf8419ea26a",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/ab43907c412712b9faaff3550019ddf8419ea26a",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/ab43907c412712b9faaff3550019ddf8419ea26a"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "e4e8b30f2be429dcc9c16f0441a4cc7b1105991e",
+      "node_id": "C_kwDOV6uQStoAKGU0ZThiMzBmMmJlNDI5ZGNjOWMxNmYwNDQxYTRjYzdiMTEwNTk5MWU",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/e4e8b30f2be429dcc9c16f0441a4cc7b1105991e",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/e4e8b30f2be429dcc9c16f0441a4cc7b1105991e",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:36:23Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:36:23Z"
+      },
+      "tree": {
+        "sha": "ea4cc317a637ea629b53f2a067719095b19faf3b",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/ea4cc317a637ea629b53f2a067719095b19faf3b"
+      },
+      "message": "docs(ideation): refine sidebar items and question anatomy",
+      "parents": [
+        {
+          "sha": "13d9ece06f17c9a7a283388a5bf80f0ea8937742",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/13d9ece06f17c9a7a283388a5bf80f0ea8937742",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/13d9ece06f17c9a7a283388a5bf80f0ea8937742"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "5692d37d9026f74459069728c79da028cce14d89",
+      "node_id": "C_kwDOV6uQStoAKDU2OTJkMzdkOTAyNmY3NDQ1OTA2OTcyOGM3OWRhMDI4Y2NlMTRkODk",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/5692d37d9026f74459069728c79da028cce14d89",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/5692d37d9026f74459069728c79da028cce14d89",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:39:57Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:39:57Z"
+      },
+      "tree": {
+        "sha": "4c1a8fdcaf46a6425759bcfc62dd5163d3cb53c6",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/4c1a8fdcaf46a6425759bcfc62dd5163d3cb53c6"
+      },
+      "message": "docs(ideation): remove sidebar active indicator bar",
+      "parents": [
+        {
+          "sha": "e4e8b30f2be429dcc9c16f0441a4cc7b1105991e",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/e4e8b30f2be429dcc9c16f0441a4cc7b1105991e",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/e4e8b30f2be429dcc9c16f0441a4cc7b1105991e"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "5ed9ff961d52fa1fdfc0b1b3f17a4bc777106b2b",
+      "node_id": "C_kwDOV6uQStoAKDVlZDlmZjk2MWQ1MmZhMWZkZmMwYjFiM2YxN2E0YmM3NzcxMDZiMmI",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/5ed9ff961d52fa1fdfc0b1b3f17a4bc777106b2b",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/5ed9ff961d52fa1fdfc0b1b3f17a4bc777106b2b",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:50:02Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:50:02Z"
+      },
+      "tree": {
+        "sha": "6a371c523499c4d4a3ca3d285a46b0cf8e674663",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/6a371c523499c4d4a3ca3d285a46b0cf8e674663"
+      },
+      "message": "docs(ideation): simplify exploration and preserve approved scope",
+      "parents": [
+        {
+          "sha": "5692d37d9026f74459069728c79da028cce14d89",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/5692d37d9026f74459069728c79da028cce14d89",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/5692d37d9026f74459069728c79da028cce14d89"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "2b0745a43b5378b318dd0b4ca9a10ae953501fe6",
+      "node_id": "C_kwDOV6uQStoAKDJiMDc0NWE0M2I1Mzc4YjMxOGRkMGI0Y2E5YTEwYWU5NTM1MDFmZTY",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/2b0745a43b5378b318dd0b4ca9a10ae953501fe6",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/2b0745a43b5378b318dd0b4ca9a10ae953501fe6",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:55:21Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T14:55:21Z"
+      },
+      "tree": {
+        "sha": "e8a2176d9d710165887ed485783b87765ee1401a",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/e8a2176d9d710165887ed485783b87765ee1401a"
+      },
+      "message": "docs(ideation): enlarge paired concept sketches for readability",
+      "parents": [
+        {
+          "sha": "5ed9ff961d52fa1fdfc0b1b3f17a4bc777106b2b",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/5ed9ff961d52fa1fdfc0b1b3f17a4bc777106b2b",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/5ed9ff961d52fa1fdfc0b1b3f17a4bc777106b2b"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "a678d0ab57bb113519339a482149d1dbc0579ec3",
+      "node_id": "C_kwDOV6uQStoAKGE2NzhkMGFiNTdiYjExMzUxOTMzOWE0ODIxNDlkMWRiYzA1NzllYzM",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/a678d0ab57bb113519339a482149d1dbc0579ec3",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/a678d0ab57bb113519339a482149d1dbc0579ec3",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T15:26:30Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T15:26:41Z"
+      },
+      "tree": {
+        "sha": "c46b77d0378b0b95e5f73ea683bc06a07ebfc624",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/c46b77d0378b0b95e5f73ea683bc06a07ebfc624"
+      },
+      "message": "docs(ideation): rebuild solution exploration",
+      "parents": [
+        {
+          "sha": "2b0745a43b5378b318dd0b4ca9a10ae953501fe6",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/2b0745a43b5378b318dd0b4ca9a10ae953501fe6",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/2b0745a43b5378b318dd0b4ca9a10ae953501fe6"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "434282bc0055c4b4e1807978acc7b4a4cf677e1f",
+      "node_id": "C_kwDOV6uQStoAKDQzNDI4MmJjMDA1NWM0YjRlMTgwNzk3OGFjYzdiNGE0Y2Y2NzdlMWY",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/434282bc0055c4b4e1807978acc7b4a4cf677e1f",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/434282bc0055c4b4e1807978acc7b4a4cf677e1f",
+      "author": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T15:30:23Z"
+      },
+      "committer": {
+        "name": "Ian Maciel",
+        "date": "2026-12-07T15:30:23Z"
+      },
+      "tree": {
+        "sha": "c1f302171c9e309e714fbd47af4b8ba20a496229",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/c1f302171c9e309e714fbd47af4b8ba20a496229"
+      },
+      "message": "docs(ideation): clarify sidebar and pagination",
+      "parents": [
+        {
+          "sha": "a678d0ab57bb113519339a482149d1dbc0579ec3",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/a678d0ab57bb113519339a482149d1dbc0579ec3",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/a678d0ab57bb113519339a482149d1dbc0579ec3"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "sha": "7785d3d6d42130aa3546aecb4e67e0d3b1e55f70",
+      "node_id": "C_kwDOV6uQStoAKDc3ODVkM2Q2ZDQyMTMwYWEzNTQ2YWVjYjRlNjdlMGQzYjFlNTVmNzA",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/7785d3d6d42130aa3546aecb4e67e0d3b1e55f70",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/7785d3d6d42130aa3546aecb4e67e0d3b1e55f70",
+      "author": {
+        "name": "Ian",
+        "date": "2026-12-07T16:18:56Z"
+      },
+      "committer": {
+        "name": "Ian",
+        "date": "2026-12-07T16:18:56Z"
+      },
+      "tree": {
+        "sha": "b1edd2c7a503b4e65e440e794be4a61475eb67d1",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/b1edd2c7a503b4e65e440e794be4a61475eb67d1"
+      },
+      "message": "Record approval of v0.1.0 ideation direction (#167)",
+      "parents": [
+        {
+          "sha": "434282bc0055c4b4e1807978acc7b4a4cf677e1f",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/434282bc0055c4b4e1807978acc7b4a4cf677e1f",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/434282bc0055c4b4e1807978acc7b4a4cf677e1f"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      },
+      "event": "committed"
+    },
+    {
+      "id": 38509251161,
+      "node_id": "RFRE_lADOV6uQSs8AAAABmCLb0M8AAAAI91SKWQ",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/38509251161",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "ready_for_review",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-07T16:19:14Z",
+      "performed_via_github_app": null
+    },
+    {
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/comments/7488438644",
+      "html_url": "https://github.com/ianmaciel7/exams-app/pull/256#issuecomment-7488438644",
+      "issue_url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/256",
+      "id": 7488438644,
+      "node_id": "IC_kwDOV6uQSs8AAAABvliBdA",
+      "user": {
+        "login": "chatgpt-codex-connector[bot]",
+        "id": 199175422,
+        "node_id": "BOT_kgDOC98s_g",
+        "avatar_url": "https://avatars.githubusercontent.com/in/1144995",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D",
+        "html_url": "https://github.com/apps/chatgpt-codex-connector",
+        "followers_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/followers",
+        "following_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/following{/other_user}",
+        "gists_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/subscriptions",
+        "organizations_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/orgs",
+        "repos_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/repos",
+        "events_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/received_events",
+        "type": "Bot",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "created_at": "2026-12-07T16:19:28Z",
+      "updated_at": "2026-12-07T16:20:46Z",
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"7785d3d6d42130aa3546aecb4e67e0d3b1e55f70\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ✅ Completed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-12-07T16:20:45.526825Z\">2026-12-07T16:20:45.526825Z</relative-time> | `7785d3d` | Draft marked ready |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "author_association": "NONE",
+      "reactions": {
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/comments/7488438644/reactions",
+        "total_count": 0,
+        "+1": 0,
+        "-1": 0,
+        "laugh": 0,
+        "hooray": 0,
+        "confused": 0,
+        "heart": 0,
+        "rocket": 0,
+        "eyes": 0
+      },
+      "performed_via_github_app": {
+        "id": 1144995,
+        "client_id": "Iv23liVemv8A9if9v0F2",
+        "slug": "chatgpt-codex-connector",
+        "node_id": "A_kwHOAOQ6Gs4AEXij",
+        "owner": {
+          "login": "openai",
+          "id": 14957082,
+          "node_id": "MDEyOk9yZ2FuaXphdGlvbjE0OTU3MDgy",
+          "avatar_url": "https://avatars.githubusercontent.com/u/14957082",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/openai",
+          "html_url": "https://github.com/openai",
+          "followers_url": "https://api.github.com/users/openai/followers",
+          "following_url": "https://api.github.com/users/openai/following{/other_user}",
+          "gists_url": "https://api.github.com/users/openai/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/openai/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/openai/subscriptions",
+          "organizations_url": "https://api.github.com/users/openai/orgs",
+          "repos_url": "https://api.github.com/users/openai/repos",
+          "events_url": "https://api.github.com/users/openai/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/openai/received_events",
+          "type": "Organization",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "name": "ChatGPT Codex Connector",
+        "description": "Bring ChatGPT and Codex to your GitHub repositories.",
+        "external_url": "https://www.chatgpt.com",
+        "html_url": "https://github.com/apps/chatgpt-codex-connector",
+        "created_at": "2025-02-14T01:37:05Z",
+        "updated_at": "2026-09-23T18:52:59Z",
+        "permissions": {
+          "actions": "write",
+          "checks": "read",
+          "contents": "write",
+          "emails": "read",
+          "issues": "write",
+          "metadata": "read",
+          "pull_requests": "write",
+          "statuses": "read",
+          "workflows": "write"
+        },
+        "events": [
+          "check_run",
+          "check_suite",
+          "commit_comment",
+          "issues",
+          "issue_comment",
+          "pull_request",
+          "pull_request_review",
+          "pull_request_review_comment",
+          "pull_request_review_thread",
+          "repository",
+          "status",
+          "sub_issues"
+        ]
+      },
+      "minimized": null,
+      "event": "commented",
+      "actor": {
+        "login": "chatgpt-codex-connector[bot]",
+        "id": 199175422,
+        "node_id": "BOT_kgDOC98s_g",
+        "avatar_url": "https://avatars.githubusercontent.com/in/1144995",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D",
+        "html_url": "https://github.com/apps/chatgpt-codex-connector",
+        "followers_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/followers",
+        "following_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/following{/other_user}",
+        "gists_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/subscriptions",
+        "organizations_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/orgs",
+        "repos_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/repos",
+        "events_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/received_events",
+        "type": "Bot",
+        "user_view_type": "public",
+        "site_admin": false
+      }
+    },
+    {
+      "id": 38509279801,
+      "node_id": "ME_lADOV6uQSs8AAAABmCLb0M8AAAAI91T6OQ",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/38509279801",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "merged",
+      "commit_id": "bc3148761234530551107929d28d3786964ae397",
+      "commit_url": "https://api.github.com/repos/ianmaciel7/exams-app/commits/bc3148761234530551107929d28d3786964ae397",
+      "created_at": "2026-12-07T16:19:29Z",
+      "performed_via_github_app": null
+    },
+    {
+      "id": 38509280040,
+      "node_id": "CE_lADOV6uQSs8AAAABmCLb0M8AAAAI91T7KA",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/38509280040",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "closed",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-07T16:19:29Z",
+      "state_reason": null,
+      "intent": null,
+      "performed_via_github_app": null
+    },
+    {
+      "id": 38509280341,
+      "node_id": "MEE_lADOV6uQSs8AAAABmCLb0M8AAAAI91T8VQ",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/38509280341",
+      "actor": {
+        "login": "codex",
+        "id": 267193182,
+        "node_id": "U_kgDOD-0LXg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/267193182",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/codex",
+        "html_url": "https://github.com/codex",
+        "followers_url": "https://api.github.com/users/codex/followers",
+        "following_url": "https://api.github.com/users/codex/following{/other_user}",
+        "gists_url": "https://api.github.com/users/codex/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/codex/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/codex/subscriptions",
+        "organizations_url": "https://api.github.com/users/codex/orgs",
+        "repos_url": "https://api.github.com/users/codex/repos",
+        "events_url": "https://api.github.com/users/codex/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/codex/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "mentioned",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-07T16:19:29Z",
+      "performed_via_github_app": null
+    },
+    {
+      "id": 38509283583,
+      "node_id": "HRDE_lADOV6uQSs8AAAABmCLb0M8AAAAI91UI_w",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/38509283583",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "head_ref_deleted",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-07T16:19:31Z",
+      "performed_via_github_app": null
+    }
+  ]
+}

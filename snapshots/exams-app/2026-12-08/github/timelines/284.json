@@ -1,0 +1,187 @@
+{
+  "number": 284,
+  "events": [
+    {
+      "sha": "987a8a47aa47a7891827c409108c0a7ff534e608",
+      "node_id": "C_kwDOV6uQStoAKDk4N2E4YTQ3YWE0N2E3ODkxODI3YzQwOTEwOGMwYTdmZjUzNGU2MDg",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/987a8a47aa47a7891827c409108c0a7ff534e608",
+      "html_url": "https://github.com/ianmaciel7/exams-app/commit/987a8a47aa47a7891827c409108c0a7ff534e608",
+      "author": {
+        "name": "Claude",
+        "date": "2026-12-07T23:10:54Z"
+      },
+      "committer": {
+        "name": "Claude",
+        "date": "2026-12-07T23:10:54Z"
+      },
+      "tree": {
+        "sha": "39e8a418149715d0615a1af3a4901611d722c17c",
+        "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/trees/39e8a418149715d0615a1af3a4901611d722c17c"
+      },
+      "message": "docs: add Grok Bot design reference images from project References\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01HW1QEU9hteTJsgC5xmfue7",
+      "parents": [
+        {
+          "sha": "aff8cc90b3a4ea85b74623176e14bd2df72492b1",
+          "url": "https://api.github.com/repos/ianmaciel7/exams-app/git/commits/aff8cc90b3a4ea85b74623176e14bd2df72492b1",
+          "html_url": "https://github.com/ianmaciel7/exams-app/commit/aff8cc90b3a4ea85b74623176e14bd2df72492b1"
+        }
+      ],
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQAJWGl3b\n7Ryx07ulNlkoU9SjV2uXznz+SbGSFNsbPCZiW1s8CwISgU2g0iIPwBo4kC/3stK1TO8xxwLZGQJV\n/QQ=\n-----END SSH SIGNATURE-----",
+        "payload": "tree 39e8a418149715d0615a1af3a4901611d722c17c\nparent aff8cc90b3a4ea85b74623176e14bd2df72492b1\nauthor Claude <noreply@anthropic.com> 1796685054 +0000\ncommitter Claude <noreply@anthropic.com> 1796685054 +0000\n\ndocs: add Grok Bot design reference images from project References\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01HW1QEU9hteTJsgC5xmfue7\n",
+        "verified_at": "2026-12-07T23:10:56Z"
+      },
+      "event": "committed"
+    },
+    {
+      "id": 38550721817,
+      "node_id": "AE_lADOV6uQSs8AAAABmMe_os8AAAAI-c1VGQ",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/38550721817",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "assigned",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-07T23:10:59Z",
+      "assignee": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "intent": null,
+      "performed_via_github_app": null
+    },
+    {
+      "id": 38550725536,
+      "node_id": "ME_lADOV6uQSs8AAAABmMe_os8AAAAI-c1joA",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/38550725536",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "merged",
+      "commit_id": "72923a8aae0b0fb8551288203bdb41cbdfce2630",
+      "commit_url": "https://api.github.com/repos/ianmaciel7/exams-app/commits/72923a8aae0b0fb8551288203bdb41cbdfce2630",
+      "created_at": "2026-12-07T23:11:01Z",
+      "performed_via_github_app": null
+    },
+    {
+      "id": 38550725774,
+      "node_id": "CE_lADOV6uQSs8AAAABmMe_os8AAAAI-c1kjg",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/38550725774",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "closed",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-07T23:11:01Z",
+      "state_reason": null,
+      "intent": null,
+      "performed_via_github_app": null
+    },
+    {
+      "id": 38550729683,
+      "node_id": "HRDE_lADOV6uQSs8AAAABmMe_os8AAAAI-c1z0w",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/38550729683",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "head_ref_deleted",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-07T23:11:04Z",
+      "performed_via_github_app": null
+    }
+  ]
+}

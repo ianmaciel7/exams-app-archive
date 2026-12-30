@@ -30,3 +30,25 @@ python scripts/research_index.py sidebar --product ClickUp --kind pattern
 python scripts/research_index.py "filter draft" --product ClickUp --kind pattern
 python scripts/research_index.py ClickUp --product ClickUp --kind source
 ```
+
+## MCP and skills reference — ClickUp / Linear (2026-12-26)
+
+Sanitized connector discovery and official documentation; [reference](references/ui-ux-research-sources/clickup-linear-mcp-skills-2026-12-26.md). Not a live UI or mutation test.
+
+```bash
+python scripts/research_index.py "skills lifecycle" --product ClickUp --kind pattern
+python scripts/research_index.py "entity-filtering guide" --product Linear --kind pattern
+```
+
+## Complete ClickUp / Linear catalogue and documentary visuals (2026-12-26)
+
+[Reference](references/ui-ux-research-sources/clickup-linear-catalog-visuals-2026-12-26.md) combines connector discovery and static publisher media. Retrieval of metadata is not proof of live behavior; images are link-only.
+
+```bash
+python scripts/research_index.py "Unified API operators" --product ClickUp --kind pattern
+python scripts/research_index.py "Advanced filter example" --product Linear --kind visual
+```
+
+## Open Artifact research index (2026-12-26)
+
+[One line per subject](references/open-artifact-research-index-2026-12-26.md) for the notes collected for the Open Artifact project: agent tools and parity (Figma MCP tool by tool, CLI/MCP/skills/API), tasks, projects and agents at work. Prose notes only; they add no records to the FTS5 projection.

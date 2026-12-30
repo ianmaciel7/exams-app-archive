@@ -1,0 +1,52 @@
+{
+  "number": 60,
+  "type": "pull_request",
+  "title": "Verify Block A evidence against the Archive at d16d1b6 (#45-#49)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-01T18:21:30Z",
+  "updated_at": "2026-12-01T18:22:07Z",
+  "closed_at": "2026-12-01T18:22:04Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/60",
+  "author": "ianmaciel7",
+  "assignees": [
+    "ianmaciel7"
+  ],
+  "labels": [],
+  "milestone": null,
+  "body": "<!-- claude-projects-attribution: {\"github_login\":\"ianmaciel7\"} -->\n_Requested by **Ian** · [project thread](https://claude.ai/code/project/chan_01EekK7R1gJ64fda5ppLrWNK?thread=cmsg_01EekK7R1gJ64fda5ppLrWNKArQDJ1dda36VH49PanrcTq)_\n\nRefs #45 #46 #47 #48 #49\n\n## Summary\n\nSecond pass over the Block A work, using the read-only Archive checkout at `exams-app-archive` commit `d16d1b6`. Nothing selects a logo, palette, typeface or mascot. `artifacts/intent`, `artifacts/spec`, `doc.json` and `References/exams` are untouched.\n\n- **#45** Research & Benchmark 3.3: the Archive column for all 32 concepts now links real records at the pinned commit, or says \"No Archive record\" (3 to 8, 12, 21, 31). Related-only links are labelled. The earlier Neural Expressive link pointed to a Gemini product-views record with no visual-language content, so it was removed; no Archive record or alias exists for the term. Archive column header, 3.2.1 ledger row and 3.4 open items updated. A Grok Bot date divergence is recorded: Archive says the case study is 2026-09-03, the page text read showed no date; not confirmed.\n- **#47** Static vs Animated: canonical record linked (animated character identity, in brand-identity-color-systems, 2026-11-29) plus the motion decision framework, transition choreography, Grok Bot motion contracts (a proposal, not measured timings) and the motion reference index (related only). Both manifests were read, and the git blob SHA of all 12 Grok Bot gallery files, the Reanimated wobble and the shadcn files was recomputed from the checkout, and the 8 embedded files were also re-fetched from the pinned raw URLs: all match the manifests; licence MIT with notices. Six independent MIT images are embedded from raw URLs pinned to `d16d1b6` (open-mascot-studio x2, blooby x3, Reanimated wobble), labelled as independent evidence and not official Grok or Gemini captures. Official xAI, Google and Porto Rocha media stay link-only.\n- **#46** shadcn baseline confirmed in the evidence manifest (MIT, source commit 055aa6b, SHA match) and embedded on the Capacities board as a neutral light/dark comparison, not as a Capacities capture. Reading and Exam boards got Archive cross-checks (link-only records, no media).\n- **#48** The shared-ux-knowledge contract (Protocol v1.0, 2026-11-25) was read. The evidence gate checklist gains four items: one evidence packet, dedupe by ID/alias, no motion inferred from stills, structural CI separated from visual approval. Stop condition now says twelve items. Remaining risks rewritten.\n- **#49** Award statuses checked against `award-backed-art-direction-2025-2026.md` and `.json`: Dropbox (Website of the Year 2025, announced 2026-02-12), Aithyra (TDC Merit), Rijksmuseum (Webby jury and audience winner) and iA Writer (2025 finalist, not winner) all match the boards. No status needed correcting. Each board has a cross-check note.\n- Board sizes: `canvas.json` `w`/`h` equal `$preview` on all 14 boards. Heights were raised on edited boards after measuring in headless Chrome, plus Gemini and Grok, which already overflowed their old heights. Reading, Exam and Capacities `y` moved so no boards overlap.\n\n## Still unverified\n\n- **#45** Archive issues #77, #102, #104 not opened (no API access to the Archive repository). Apple HIG and Material motion pages, Saffer, Rams and Nielsen Norman not read. Concepts without Archive records stay informal. Whole records were not read, only the cited sections.\n- **#46** Real Capacities, Readwise, Linear, Notion and exam-platform captures not inspected; rehosting rights not established. Linear media not fetched.\n- **#47** No official Grok or Gemini motion played; no timing, trigger or reduced-motion data; GIF playback not verified. Grok date and author unconfirmed. Porto Rocha and other award-backed studio work not investigated.\n- **#48** Open Artifact `check` could not be run (CLI absent here); JSON parse, ID uniqueness and HTML well-formedness were checked instead. Skill versions and Impeccable compatibility untested. Rendering was checked in headless Chrome with a stub for `support.js`, not in the native renderer. Owner approval pending.\n- **#49** iA Writer: the Apple 2025 page lists the app, but the text returned gave no category or tier, and post dates (2026) conflict with the 2025 listing. Dropbox \"Best UX Site\" is not in the Archive record. Q42 credit for Rijksmuseum is not in the Archive record. OURA and Google Learn About not added as boards.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/60#issuecomment-7320818764",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-01T18:21:37Z",
+      "updated_at": "2026-12-01T18:21:37Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"20bb75bc2bf12149b4164c5c2edc8565dd333ca8\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-01T18:21:34.061200Z\">2026-12-01T18:21:34.061200Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `20bb75b` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/60#issuecomment-7320819748",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-01T18:21:39Z",
+      "updated_at": "2026-12-01T18:21:39Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-01T18:22:04Z",
+    "head": "claude/archive-verification-pass",
+    "head_sha": "20bb75bc2bf12149b4164c5c2edc8565dd333ca8",
+    "base": "dev",
+    "base_sha": "86e8359cea4403984a6472a7a6763275313cc56d",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}
