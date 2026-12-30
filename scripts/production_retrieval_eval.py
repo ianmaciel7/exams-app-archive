@@ -54,8 +54,13 @@ def summarize_public_capture(rows):
     return [{"id":row["id"],"status":row["status"],"hits":[{"id":h["id"],"channel":h.get("source_channel"),"type":h.get("evidence_type"),"raw_score":h.get("raw_score"),"fused_score":h.get("fused_score")} for h in row["hits"]]} for row in rows]
 
 def score(rows, labels):
+    if len(rows) != len({row["id"] for row in rows}):
+        raise ValueError("Duplicate captured query IDs")
     if set(labels) != {row["id"] for row in rows}:
         raise ValueError("Labels and captured queries must match exactly")
+    if any(not isinstance(ids, list) or any(not isinstance(ident, str) or not ident for ident in ids)
+           or len(ids) != len(set(ids)) for ids in labels.values()):
+        raise ValueError("Labels must contain unique non-empty evidence IDs")
     results = []
     for row in rows:
         expected = set(labels[row["id"]])
@@ -70,16 +75,39 @@ def score(rows, labels):
                 matched.update(found)
                 relevant += 1
                 ranks.append(rank)
+        # Precision@10 uses raw returned slots: duplicate hits occupy their
+        # original ranks, and neither a duplicate ID nor an already credited
+        # evidence ID can earn another relevant rank.
+        top_10 = row["hits"][:10]
+        relevant_at_10 = 0
+        unique_hits_at_10 = set()
+        unique_evidence_at_10 = set()
+        for hit in top_10:
+            if hit["id"] in unique_hits_at_10:
+                continue
+            unique_hits_at_10.add(hit["id"])
+            candidates = {hit["id"]} | {o.get("hit_id") for o in hit.get("occurrences", [])}
+            found = expected & candidates
+            if found - unique_evidence_at_10:
+                relevant_at_10 += 1
+                unique_evidence_at_10.update(found)
         correct = len(matched)
         results.append({"id": row["id"], "expected_count": len(expected), "returned_count": len(actual),
                         "recall_at_20": correct/len(expected) if expected else None,
                         "precision_at_20": relevant/len(actual) if actual else (0.0 if expected else None),
+                        "precision_at_10": relevant_at_10/10 if expected else None,
+                        "returned_precision_at_10": relevant_at_10/len(top_10) if expected and top_10 else (0.0 if expected else None),
                         "reciprocal_rank": 1/ranks[0] if ranks else (0.0 if expected else None),
                         "abstained": not actual, "negative_case": not expected,
                         "sources_unavailable": row["unavailable"]})
     return {"status": "MEASURED_PUBLIC_RETRIEVAL_ONLY", "cases": results,
             "mean_recall": mean(r["recall_at_20"] for r in results),
             "mean_precision": mean(r["precision_at_20"] for r in results),
+            "mean_precision_at_10": mean(r["precision_at_10"] for r in results),
+            "mean_returned_precision_at_10": mean(r["returned_precision_at_10"] for r in results),
+            "precision_semantics": {"mean_precision": "legacy returned-hit precision up to 20",
+                                    "mean_precision_at_10": "fixed denominator 10 over original returned slots; missing ranks and repeated hits/evidence do not receive credit",
+                                    "mean_returned_precision_at_10": "returned-slot denominator up to 10; repeated hits/evidence do not receive credit"},
             "mrr": mean(r["reciprocal_rank"] for r in results),
             "p50_ms": statistics.median([r["latency_ms"] for r in rows]) if rows else None,
             "p95_ms": sorted(r["latency_ms"] for r in rows)[max(0, __import__("math").ceil(.95*len(rows))-1)] if rows else None,
