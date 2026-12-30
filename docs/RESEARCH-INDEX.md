@@ -64,3 +64,11 @@ python scripts/research_index.py "Advanced filter example" --product Linear --ki
 ## Complementary research coverage (2026-12-30)
 
 [Remaining reference gaps](references/ui-ux-research-sources/open-artifact-remaining-reference-gaps-2026-12-30.md): 27 distinct candidate records. Examples: `Plane`, `AFFiNE`, `Penpot`, `Univer`, `Langfuse`, `Ragas`, `MCP Inspector`. Documentary references, not verified product behavior.
+
+## AI design studios (2026-12-30)
+
+[Public design workflow references](references/ui-ux-research-sources/ai-design-studio-public-references-2026-12-30.md) add eight distinct source records. Examples: `Ghost Studio`, `Design Jarvis`, `Design Studio`, `Superdesign`. Documentary only; no runtime claims.
+
+## Figma-related public editor references (2026-12-30)
+
+[Figma-related editor reference note](references/ui-ux-research-sources/figma-public-editor-references-2026-12-30.md) includes 15 distinct link-only records: `OpenPencil`, `Grida`, `Made by Evan`, `FigPro`, `Canvo`. Documentary only, not runtime or internal protocol reproduction.

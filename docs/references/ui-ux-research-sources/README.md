@@ -239,3 +239,11 @@ The same award-backed catalog now includes a domain-specific knowledge, science,
 ## Remaining reference coverage (2026-12-30)
 
 - [Complementary research gaps: 27 primary project sources](open-artifact-remaining-reference-gaps-2026-12-30.md). Plans, content editors, collaboration, all artifact types, observability, RAG and common contracts; candidate research only.
+
+## AI design studios (2026-12-30)
+
+- [Eight AI design studio and workflow references](ai-design-studio-public-references-2026-12-30.md): design research, attribution, user approvals, critique, prototype workspace and handoff; eight pinned README documents.
+
+## Figma-related public editor references (2026-12-30)
+
+- [Fifteen public sources: editor clones, document viewers and historical design account](figma-public-editor-references-2026-12-30.md). Fourteen pinned README documents and one first-party historical article. No internal-protocol reproduction or runtime claims.

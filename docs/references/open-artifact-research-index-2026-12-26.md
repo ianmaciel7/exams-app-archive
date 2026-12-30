@@ -44,3 +44,7 @@ vendor image and nothing personal, then add a line here.
 - [Agent work public reference catalog](ui-ux-research-sources/agent-work-reference-catalog-2026-12-30.md): 32 sources, human governance, workspace UX, review evidence and read-only quota visibility.
 
 - [Complementary research coverage and gaps](ui-ux-research-sources/open-artifact-remaining-reference-gaps-2026-12-30.md): 27 references for artifact editors, collaboration, RAG, observability, accessible testing and common contracts.
+
+- [AI design studio references](ui-ux-research-sources/ai-design-studio-public-references-2026-12-30.md): eight complementary sources for design investigation, evidence, critique and handoff.
+
+- [Figma-related editor references](ui-ux-research-sources/figma-public-editor-references-2026-12-30.md): fifteen sources on editor UX, creative canvas, collaboration, visual previews and historical rationale.
