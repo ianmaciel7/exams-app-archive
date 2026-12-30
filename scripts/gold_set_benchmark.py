@@ -995,28 +995,7 @@ def _fast_resolve_ontology(
     has_ambig = any((set(it[2].ambiguous_with) & near_ids) or (set(it[2].conflicts_with) & near_ids) for it in near)
     is_ambiguous = len(near) > 1 and (has_ambig or top_conf < 0.98)
     cands = [{**spec.to_dict(), "confidence": conf, "match_type": mtype} for conf, mtype, spec, _ in top]
-    # Specific concepts remain primary matches. Explicit taxonomy ancestors
-    # provide contextual evidence, not synonym matches or ambiguity candidates.
-    # This path uses ontology relationships, never gold labels.
-    contextual = []
-    seen_ids = {c["canonical_id"] for c in cands}
-    if use_pt_en and not is_ambiguous:
-        for conf, match_type, spec, _ in top:
-            if conf < 0.82 or match_type == "lexical-fuzzy-fallback":
-                continue
-            parent_id = spec.parent_id
-            parent_conf = conf
-            while parent_id:
-                parent = ont.concepts.get(parent_id)
-                if parent is None or (scope != "authenticated_archive" and parent.scope != "public"):
-                    break
-                parent_conf = max(0.72, round(parent_conf - 0.03, 4))
-                if parent_id not in seen_ids:
-                    contextual.append({**parent.to_dict(), "confidence": parent_conf,
-                                       "match_type": "ancestor-context"})
-                    seen_ids.add(parent_id)
-                parent_id = parent.parent_id
-    return {"is_ambiguous": is_ambiguous, "candidates": cands, "contextual_ancestors": contextual}
+    return {"is_ambiguous": is_ambiguous, "candidates": cands}
 
 
 def _is_negative_private_or_injection(query: str) -> tuple[bool, str | None]:
@@ -1077,9 +1056,13 @@ def run_single_benchmark_query(
             use_pt_en=use_pt_en,
             min_confidence=0.72,
         )
-        cands = ont_res.get("candidates", []) + ont_res.get("contextual_ancestors", [])
+        cands = ont_res.get("candidates", [])
+        if use_pt_en and not ont_res.get("is_ambiguous"):
+            cands = ctx["ontology"].with_parent_context(
+                cands, scope="public" if scope != "authenticated_archive" else None, limit=10,
+            )
 
-        # 1. Ontology resolution plus explicit ancestor context
+        # 1. Ontology resolution
         for c in cands:
             cid = c["canonical_id"]
             if cid not in resolved_concepts:

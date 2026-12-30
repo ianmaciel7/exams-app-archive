@@ -1,0 +1,39 @@
+{
+  "number": 351,
+  "type": "pull_request",
+  "title": "docs(v0.1.0): record explicit owner approvals for brand (#308) and stages 04-12 (#309)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T15:02:01Z",
+  "updated_at": "2026-12-08T15:02:08Z",
+  "closed_at": "2026-12-08T15:02:04Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/351",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Records explicit owner (Ian) approvals confirmed on 2026-12-08:\n- **#308 (Brand):** Approved Round 5 Answer Sheet direction + active Grok Bot canonical palette (#300) in \\\u0007rtifacts/v0.1.0/07-brand-exploration/README.md\\.\n- **#309 (Stage Approval Ledger):** Approved v0.1.0 stages \\",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/351#issuecomment-7521041911",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T15:02:08Z",
+      "updated_at": "2026-12-08T15:02:08Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T15:02:04Z",
+    "head": "ai/k7u2v9m4c-v010-owner-approvals",
+    "head_sha": "b6e7dbf1e881a481985c655e80bfc650ec56e471",
+    "base": "dev",
+    "base_sha": "0d41ce8f053d792c700243a1c7b64fbf31c6890b",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

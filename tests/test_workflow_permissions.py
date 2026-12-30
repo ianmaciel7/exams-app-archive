@@ -17,6 +17,22 @@ EMOJI_REGEX = re.compile(r"[\U00010000-\U0010ffff]")
 # write scopes) will fail this test unless explicitly justified here and
 # documented in docs/WORKFLOW-PERMISSIONS.md.
 JUSTIFIED_WRITE_WORKFLOWS: dict[str, tuple[set[str], str]] = {
+    "audit-exams-app-final-gaps.yml": (
+        {"contents"},
+        "Writes gap inventory and public project-access evidence to the dedicated audit branch; wiki bundle is a review artifact, not a release.",
+    ),
+    "mirror-public-recovery-20261208.yml": (
+        {"contents"},
+        "Historical owner-authorized mirror of already-public source release; verifies source visibility and asset hashes, refuses existing release, publishes verified mirror and writes transfer evidence. Do not rerun without separate sensitive-content review.",
+    ),
+    "preserve-exams-app-projects-timeline.yml": (
+        {"contents"},
+        "Writes redacted public timeline and public project inventory to the dedicated branch; requires public source visibility.",
+    ),
+    "verify-restoration-20261208.yml": (
+        {"contents"},
+        "Writes independent sanitized bundle restoration counts, refs and verification evidence to the dedicated verification branch.",
+    ),
     "extract-visual-segments.yml": (
         {"contents"},
         "Commits only verified public media derivatives and their manifest to main; no release or private archive access.",

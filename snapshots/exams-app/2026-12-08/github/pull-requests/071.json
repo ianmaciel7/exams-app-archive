@@ -1,0 +1,39 @@
+{
+  "number": 71,
+  "type": "pull_request",
+  "title": "Verify Pages captures against the Playground checkout",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-01T20:59:56Z",
+  "updated_at": "2026-12-01T21:01:03Z",
+  "closed_at": "2026-12-01T21:00:00Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/71",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Keep provenance validation enabled. Resolve the pinned Playground checkout hash instead of the gallery workflow event hash.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/71#issuecomment-7325594425",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-01T21:00:09Z",
+      "updated_at": "2026-12-01T21:01:03Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"429811d7dfdc9607d04c6d2392d1bb06a8cff0fd\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ✅ Completed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-12-01T21:01:02.658899Z\">2026-12-01T21:01:02.658899Z</relative-time> | `429811d` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-01T20:59:59Z",
+    "head": "fix/pages-capture-provenance",
+    "head_sha": "429811d7dfdc9607d04c6d2392d1bb06a8cff0fd",
+    "base": "dev",
+    "base_sha": "f1d7bd5e770a3ddd066deecc4157d52ae420d530",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

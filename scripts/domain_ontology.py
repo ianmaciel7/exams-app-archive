@@ -346,7 +346,7 @@ DOMAIN_RULES: dict[str, DomainRule] = {
         scope="both",
         approval_status="accepted",
         origin="docs/Documentos/01-planejamento/revisao/app-shell/decisoes.md",
-        official_terminology=("workspace", "app shell", "application shell", "space", "sidebar", "side panel", "tabs", "pin tab", "pinned sidebar entity"),
+        official_terminology=("workspace", "space", "sidebar", "side panel", "tabs", "pin tab", "pinned sidebar entity"),
         disambiguation_rules=(
             "Desambiguar `pin`: `ui.tabs.pin_tab` (aba fixa no cabecalho) vs `ui.sidebar.pinned_entity` (entidade fixada na sidebar) vs `domain.object.pin_type` (fixacao de tipo de objeto).",
             "Desambiguar `space` (`domain.space`, container organizacional) de `workspace` (`domain.workspace`, area ativa de edicao/abas).",
@@ -1039,6 +1039,27 @@ class DomainOntology:
             cur = self.concepts.get(cur.parent_id) if cur.parent_id else None
         chain.reverse()
         return [f"domain:{spec.domain}", *chain]
+
+    def with_parent_context(self, candidates: list[dict[str, Any]], *, scope: str | None = None,
+                            domain: str | None = None, limit: int = 8) -> list[dict[str, Any]]:
+        """Add explicitly linked parent context without changing direct matches or ambiguity."""
+        result = list(candidates[:limit])
+        seen = {c["canonical_id"] for c in result}
+        for candidate in candidates:
+            confidence = float(candidate.get("confidence", 0))
+            if confidence < 0.85 or len(result) >= limit:
+                continue
+            spec = self.concepts.get(candidate["canonical_id"])
+            parent = self.concepts.get(spec.parent_id) if spec and spec.parent_id else None
+            if not parent or parent.canonical_id in seen or parent.domain != spec.domain:
+                continue
+            if (scope is not None and parent.scope != scope) or (domain is not None and parent.domain != domain):
+                continue
+            seen.add(parent.canonical_id)
+            result.append({**parent.to_dict(), "confidence": round(confidence * 0.95, 4),
+                           "match_type": "explicit-parent-context",
+                           "breadcrumbs": self._breadcrumbs_for(parent)})
+        return result
 
     def resolve_query(
         self,

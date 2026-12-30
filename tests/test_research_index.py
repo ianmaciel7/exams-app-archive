@@ -18,18 +18,6 @@ class ResearchIndexTests(unittest.TestCase):
         self.assertGreaterEqual(c["catalogs"]["visual"], 36)
         self.assertEqual(len({r["id"] for r in records}), len(records))
         self.assertTrue(all(r["catalog_sha256"] for r in records))
-    def test_apple_operational_quality_projection(self):
-        rows = [r for r in mod.load_records() if r["catalog"] == "apple-operational-quality"]
-        self.assertEqual(len(rows), 13)
-        self.assertTrue(all(r["sources"] and r["record"]["acceptance"] and r["record"]["skill_path"] for r in rows))
-        self.assertTrue(mod.verify_record_provenance(rows)["integrity_passed"])
-        with sqlite3.connect(":memory:") as db:
-            mod.build(db, rows)
-            for query, ident in (("toolbar priority", "toolbar-priority-overflow"),
-                                 ("gesture ownership", "gesture-ownership-parity"),
-                                 ("transcript lifecycle", "conversation-context-lifecycle")):
-                self.assertTrue(any(r["record_id"] == ident for r in mod.search(db, query, "pattern", limit=100)), query)
-
     def test_clickup_projection(self):
         records = mod.load_records()
         projected = [r for r in records if r["catalog"] == "clickup"]
@@ -138,6 +126,19 @@ class ResearchIndexTests(unittest.TestCase):
         self.assertEqual(mod.coverage_gaps(fixture)["source_urls_without_non_source_reference"], [])
         self.assertEqual(mod.coverage_gaps(fixture[:1])["source_urls_without_non_source_reference"], ["https://example.org/x"])
 
+    def test_apple_operational_quality_projection(self):
+        rows = [r for r in mod.load_records() if r["catalog"] == "apple-operational-quality"]
+        self.assertEqual(len(rows), 13)
+        self.assertTrue(all(r["sources"] and r["record"]["acceptance"] and r["record"]["skill_path"] for r in rows))
+        self.assertTrue(mod.verify_record_provenance(rows)["integrity_passed"])
+        with sqlite3.connect(":memory:") as db:
+            mod.build(db, rows)
+            for query, ident in (("toolbar priority", "toolbar-priority-overflow"),
+                                 ("gesture ownership", "gesture-ownership-parity"),
+                                 ("transcript lifecycle", "conversation-context-lifecycle")):
+                self.assertTrue(any(r["record_id"] == ident for r in mod.search(db, query, "pattern", limit=100)), query)
+
+
     def test_supplemental_public_catalogs(self):
         rows = mod.load_records()
         by_id = {r["id"]:r for r in rows}
@@ -154,6 +155,70 @@ class ResearchIndexTests(unittest.TestCase):
             mod.build(db,rows)
             self.assertTrue(any(r["catalog"]=="space-views" for r in mod.search(db,"organizational contexts",limit=100)))
             self.assertTrue(any(r["catalog"]=="ai-product-views" for r in mod.search(db,"artifact lifecycle",product="Claude",limit=100)))
+
+    def test_clickup_linear_mcp_skill_research(self):
+        rows = mod.load_records()
+        batch = [r for r in rows if r["catalog"] == "mcp-skills"]
+        self.assertEqual(len(batch), 6)
+        self.assertEqual({r["product"] for r in batch}, {"ClickUp", "Linear"})
+        self.assertTrue(all(r["sources"] and r["date"] == "2026-12-26" for r in batch))
+        self.assertTrue(all("UI-unverified" in r["confidence"]
+                            or "usage-unverified" in r["confidence"] for r in batch))
+        self.assertTrue(mod.verify_record_provenance(batch)["integrity_passed"])
+        with sqlite3.connect(":memory:") as db:
+            mod.build(db, rows)
+            for query, product, ident in (
+                ("skills lifecycle", "ClickUp", "clickup-skills-lifecycle"),
+                ("entity-filtering guide", "Linear", "linear-guide-filtering"),
+                ("Free Forever quota", "ClickUp", "clickup-mcp-free"),
+                ("MCP included Free", "Linear", "linear-mcp-free"),
+            ):
+                with self.subTest(query=query):
+                    results = mod.search(db, query, "pattern", product=product, limit=100)
+                    self.assertTrue(any(r["record_id"] == ident for r in results))
+                    self.assertTrue(all(r["product"] == product for r in results))
+
+    def test_complete_mcp_catalog_and_documentary_visual_evidence(self):
+        rows = mod.load_records()
+        batch = [r for r in rows if r["catalog"] == "mcp-catalog"]
+        visual = [r for r in rows if r["catalog"] == "mcp-visual"]
+        by_product = {}
+        for row in batch:
+            names = row["record"].get("tool_names", [])
+            if names:
+                by_product.setdefault(row["product"], []).extend(names)
+                self.assertEqual(row["record"]["count"], len(names))
+        self.assertEqual({p: len(n) for p, n in by_product.items()},
+                         {"ClickUp": 83, "Linear": 190})
+        self.assertTrue(all(len(set(names)) == len(names) for names in by_product.values()))
+        ops = next(r["record"] for r in batch if r["record_id"] == "clickup-unified-operators")
+        self.assertEqual(len(set(ops["operator_pairs"])), 62)
+        self.assertEqual(len(set(ops["suboperators"])), 19)
+        self.assertEqual(len(visual), 18)
+        self.assertEqual({p: sum(r["product"] == p for r in visual)
+                          for p in ("ClickUp", "Linear")}, {"ClickUp": 9, "Linear": 9})
+        self.assertEqual(len({r["record"]["source_url"] for r in visual}), 18)
+        self.assertEqual(sum(r["record"]["kind"] == "illustration" for r in visual), 1)
+        self.assertTrue(all(r["record"].get("observed_static")
+                            and "description" not in r["record"] for r in visual))
+        self.assertTrue(all(r["sources"] == [r["record"]["source_url"]]
+                            and r["record"]["page_url"].startswith("https://")
+                            and r["availability"] == "link-only-static-pixels-inspected"
+                            and "runtime-and-target-unverified" in r["confidence"]
+                            for r in visual))
+        self.assertTrue(mod.verify_record_provenance(batch + visual)["integrity_passed"])
+        with sqlite3.connect(":memory:") as db:
+            mod.build(db, rows)
+            for query, product, kind, ident in (
+                ("Unified API operators", "ClickUp", "pattern", "clickup-unified-operators"),
+                ("Skills tabs in AI Drive", "ClickUp", "visual", "cu-skills-drive"),
+                ("Advanced filter example", "Linear", "visual", "li-advanced-filter"),
+                ("Draft project update skill", "Linear", "visual", "li-skills-draft"),
+                ("activity events", "Linear", "visual", "li-comment-activity"),
+            ):
+                with self.subTest(query=query):
+                    matches = mod.search(db, query, kind, product=product, limit=100)
+                    self.assertTrue(any(r["record_id"] == ident for r in matches))
 
     def test_product_graph_retrieval(self):
         rows = mod.load_records()

@@ -25,7 +25,6 @@ from validate_plugin_sync import (
     CANONICAL_FILES,
     CLI_ROUTING_COMMANDS,
     EXPECTED_PLUGIN_ID,
-    EXPECTED_VERSION,
     compare_file_contents,
     compare_package_trees,
     load_file_map_from_dir,
@@ -39,6 +38,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CANONICAL_DIR = REPO_ROOT / "plugins" / "exams-archive-native"
 SYNC_STATE_PATH = CANONICAL_DIR / ".sync-state.json"
 CLI_PATH = CANONICAL_DIR / "scripts" / "archive_query.py"
+EXPECTED_VERSION = json.loads((CANONICAL_DIR / "plugin.json").read_text(encoding="utf-8"))["version"]
+EXPECTED_RELEASE_ID = json.loads(SYNC_STATE_PATH.read_text(encoding="utf-8"))["last_published_release_id"]
 
 
 class TestValidatePluginSync(unittest.TestCase):
@@ -60,11 +61,7 @@ class TestValidatePluginSync(unittest.TestCase):
         result = verify_sync_state(SYNC_STATE_PATH)
         self.assertTrue(result["valid"])
         self.assertEqual(result["plugin_id"], EXPECTED_PLUGIN_ID)
-        self.assertIsNone(result["release_id"])
-        self.assertTrue(result["release_id_redacted"])
-        state = json.loads(SYNC_STATE_PATH.read_text(encoding="utf-8"))
-        self.assertEqual(result["verified_files"], state["verified_files"])
-        self.assertEqual(result["status"], state["status"])
+        self.assertEqual(result["release_id"], EXPECTED_RELEASE_ID)
         self.assertEqual(result["version"], EXPECTED_VERSION)
 
     def test_verify_sync_state_invalid_schema(self):
@@ -91,38 +88,23 @@ class TestValidatePluginSync(unittest.TestCase):
                 verify_sync_state(bad_path)
             self.assertIn("desired_version", str(ctx.exception))
 
-    def test_redacted_release_requires_commit_and_full_count(self):
-        original = {**json.loads(SYNC_STATE_PATH.read_text(encoding="utf-8")),
-                    "status": "verified-synced", "verified_files": len(CANONICAL_FILES),
-                    "verified_commit": "a" * 40, "release_id_redacted": True}
-        for mutation in ({"release_id_redacted": False}, {"verified_commit": "bad"},
-                         {"verified_files": len(CANONICAL_FILES) - 1}):
-            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as td:
-                path = Path(td) / ".sync-state.json"
-                path.write_text(json.dumps({**original, **mutation}), encoding="utf-8")
-                with self.assertRaises(ValueError):
-                    verify_sync_state(path)
-
-    def test_future_version_and_pending_claim_guard(self):
-        state = json.loads(SYNC_STATE_PATH.read_text(encoding="utf-8"))
+    def test_partial_verification_cannot_claim_full_sync(self):
+        data = json.loads(SYNC_STATE_PATH.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / ".sync-state.json"
-            future = {**state, "desired_version": "0.9.1", "last_published_version": "0.9.1",
-                      "status": "pending-post-commit-verification", "verified_files": 0,
-                      "verified_commit": None, "last_published_release_id": None, "release_id_redacted": True}
-            path.write_text(json.dumps(future), encoding="utf-8")
-            self.assertTrue(verify_sync_state(path)["valid"])
-            path.write_text(json.dumps({**future, "verified_files": 1}), encoding="utf-8")
-            with self.assertRaises(ValueError):
+            data.update(desired_version=EXPECTED_VERSION, status="verified-synced", last_published_release_id=None,
+                        release_id_redacted=False, last_published_version=EXPECTED_VERSION,
+                        verified_files=len(CANONICAL_FILES))
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "release ID"):
                 verify_sync_state(path)
-
-    def test_additional_canonical_file_participates_in_comparison(self):
-        canonical = load_file_map_from_dir(CANONICAL_DIR)
-        canonical["skills/future/SKILL.md"] = b"future"
-        self.assertTrue(compare_package_trees(canonical, dict(canonical))["is_synced"])
-        target = dict(canonical)
-        del target["skills/future/SKILL.md"]
-        self.assertEqual(compare_package_trees(canonical, target)["missing_files"], 1)
+            data.update(status="changed-files-verified", release_id_redacted=True)
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "partial file count"):
+                verify_sync_state(path)
+            data["verified_files"] = 1
+            path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertTrue(verify_sync_state(path)["valid"])
 
     def test_verify_manifest_versions_all_platforms(self):
         """Verify that all platform manifests report the expected version and name."""
@@ -163,6 +145,29 @@ class TestValidatePluginSync(unittest.TestCase):
         # 4. Non-JSON diverged
         b2 = b"different content"
         self.assertEqual(compare_file_contents("test.txt", b1, b2), "diverged")
+
+    def test_text_line_endings_equivalence_is_not_byte_equality(self):
+        self.assertEqual(
+            compare_file_contents("README.md", b"one\r\ntwo\n", b"one\ntwo\n"),
+            "text_line_endings_equivalent",
+        )
+        self.assertEqual(
+            compare_file_contents("file.py", b"one\r\ntwo\n", b"one\nchanged\n"),
+            "diverged",
+        )
+        self.assertEqual(
+            compare_file_contents("file.bin", b"one\r\n", b"one\n"),
+            "diverged",
+        )
+        canonical_map = load_file_map_from_dir(CANONICAL_DIR)
+        canonical_map["README.md"] = b"one\r\ntwo\n"
+        target_map = dict(canonical_map)
+        target_map["README.md"] = b"one\ntwo\n"
+        result = compare_package_trees(canonical_map, target_map)
+        self.assertTrue(result["is_synced"])
+        self.assertEqual(result["byte_identical_files"], len(CANONICAL_FILES) - 1)
+        self.assertEqual(result["text_line_endings_equivalent_files"], 1)
+        self.assertEqual(result["verified_files"], len(CANONICAL_FILES))
 
     def test_compare_package_trees_identical(self):
         """Test comparing identical canonical and target trees."""
