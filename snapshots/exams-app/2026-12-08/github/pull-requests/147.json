@@ -1,0 +1,39 @@
+{
+  "number": 147,
+  "type": "pull_request",
+  "title": "fix(design-system): IconName type includes alert and panel-right",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-03T14:05:30Z",
+  "updated_at": "2026-12-03T14:05:37Z",
+  "closed_at": "2026-12-03T14:05:34Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/147",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Root cause of the stale \\`api/icons.md\\` in #145: the Design System page generates it from \\`components/index.d.ts\\`, and #142 updated only \\`Icon.d.ts\\`. This adds \\`alert\\` and \\`panel-right\\` to \\`IconName\\` in \\`index.d.ts\\`, so regeneration keeps them. Check: 0 problems.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/147#issuecomment-7380876417",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-03T14:05:37Z",
+      "updated_at": "2026-12-03T14:05:37Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-03T14:05:34Z",
+    "head": "fix/icon-name-type",
+    "head_sha": "16cb3913cb185ddf249026b2f6780ca84461ee7d",
+    "base": "dev",
+    "base_sha": "04051d21eaf0031fd4852d9285488871f059ba59",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

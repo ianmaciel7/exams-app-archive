@@ -505,7 +505,10 @@ def _search_ontology(
     ontology_scope = "public" if scope == "public" else None
     res = ontology.resolve_query(query, domain=domain, scope=ontology_scope, limit=8, min_confidence=0.60)
     hits: list[dict[str, Any]] = []
-    for cand in res.get("candidates", []):
+    candidates = res.get("candidates", [])
+    if not res.get("is_ambiguous"):
+        candidates = ontology.with_parent_context(candidates, scope=ontology_scope, domain=domain, limit=10)
+    for cand in candidates:
         cid = cand["canonical_id"]
         c_scope = cand.get("scope", "public")
         if scope == "public" and c_scope != "public":

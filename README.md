@@ -1,5 +1,12 @@
 # Exams App Archive
 
+## Consulta ao snapshot de dezembro — 09/12/2026
+
+- [Release de dezembro e inventário de assets](https://github.com/ianmaciel7/exams-app-archive/releases/tag/exams-app-local-project-2026-12-09).
+- O plugin unificado em `plugins/exams-archive-native/` fornece `archive_recent_status` e `archive_recent_record` via MCP stdio; a consulta é somente leitura.
+- Quando o GitHub CLI falha, o adaptador pode recuperar os registros **já públicos** por SHA fixado no manifesto local e verificar o tamanho e SHA-256 dos ZIPs antes de abrir seus membros. O fallback é um snapshot, não uma consulta ao estado atual. Não envia consultas privadas a workflows públicos nem substitui autenticação para dados privados.
+- O registro MCP direto no ChatGPT Web continua separado da instalação das skills. A pesquisa FTS5 histórica não é prova de recuperação integral; logs ausentes e arquivos externos continuam sujeitos a lacunas.
+
 ## Centralização verificada — 24/11/2026
 
 **[Relatório final e instruções de recuperação](reports/CENTRAL-ARCHIVE-2026-11-24.md)**: quatro pacotes criptografados publicados e validados por download, SHA-256 e descriptografia. Incluem Git atualizado, 52 releases/102 assets das origens, metadados e 84 evidências recentes. Os pacotes podem ser baixados diretamente deste repositório, sem depender dos repositórios de origem, mediante a frase secreta mantida pelo proprietário. O destino permanece público. Os relatórios anteriores são snapshots históricos; a consulta remota dos índices pelos plugins ainda pode exigir reconfiguração.

@@ -1057,6 +1057,10 @@ def run_single_benchmark_query(
             min_confidence=0.72,
         )
         cands = ont_res.get("candidates", [])
+        if use_pt_en and not ont_res.get("is_ambiguous"):
+            cands = ctx["ontology"].with_parent_context(
+                cands, scope="public" if scope != "authenticated_archive" else None, limit=10,
+            )
 
         # 1. Ontology resolution
         for c in cands:

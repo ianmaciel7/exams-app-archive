@@ -1,0 +1,39 @@
+{
+  "number": 40,
+  "type": "pull_request",
+  "title": "Clean up Open Artifact git tracking, traceability, and CLI docs",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-01T16:15:35Z",
+  "updated_at": "2026-12-01T16:21:33Z",
+  "closed_at": "2026-12-01T16:21:31Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/40",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Aligns artifacts/brand-exploration/research-strategy/.gitignore with official docs SKILL.md, untracks local runtime/history files (.artifact.json, _agent/, doc/history/) while preserving them locally, fixes obsolete intent/spec markdown references, updates Spec traceability, and documents Open Artifact CLI discovery in AGENTS.md.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/40#issuecomment-7317309958",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-01T16:15:48Z",
+      "updated_at": "2026-12-01T16:16:58Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"7c028fc03c8eaffc459364f0e2128fc60def4248\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ✅ Completed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-12-01T16:16:57.655887Z\">2026-12-01T16:16:57.655887Z</relative-time> | `7c028fc` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-01T16:21:31Z",
+    "head": "docs/cleanup-artifact-tracking-and-traceability",
+    "head_sha": "7c028fc03c8eaffc459364f0e2128fc60def4248",
+    "base": "dev",
+    "base_sha": "781bf12c4bccaa03e0a29b52a6bc3c113bbbeab9",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}
