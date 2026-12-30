@@ -1,0 +1,52 @@
+{
+  "number": 59,
+  "type": "pull_request",
+  "title": "Add docs/references with rename map; ignore exam PDFs",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-01T18:19:24Z",
+  "updated_at": "2026-12-01T18:20:02Z",
+  "closed_at": "2026-12-01T18:19:59Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/59",
+  "author": "ianmaciel7",
+  "assignees": [
+    "ianmaciel7"
+  ],
+  "labels": [],
+  "milestone": null,
+  "body": "<!-- claude-projects-attribution: {github_login:ianmaciel7} -->\n_Requested by **Ian** · [project thread](https://claude.ai/code/project/chan_01EekK7R1gJ64fda5ppLrWNK?thread=cmsg_01EekK7R1gJ64fda5ppLrWNK3bpUyMQZA32SdupwwWfrLY)_\n\nAdds `docs/references/` with `exams/mapa-renomeacao.csv` (old-to-new filename map, no personal data) and a `.gitignore` that blocks all PDFs there. The 177 exam PDFs (public notices, results, candidate lists) stay local only. The original folder was copied, not moved or deleted.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/59#issuecomment-7320762943",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-01T18:19:35Z",
+      "updated_at": "2026-12-01T18:19:35Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"4d8a09699defc02443f5e86ab329d322b21399c4\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-01T18:19:32.429027Z\">2026-12-01T18:19:32.429027Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `4d8a096` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/59#issuecomment-7320763807",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-01T18:19:37Z",
+      "updated_at": "2026-12-01T18:19:37Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-01T18:19:59Z",
+    "head": "claude/project-thread-ifzi97",
+    "head_sha": "4d8a09699defc02443f5e86ab329d322b21399c4",
+    "base": "dev",
+    "base_sha": "fa4273401ffac3a41228bcd29bd6540237b548e6",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

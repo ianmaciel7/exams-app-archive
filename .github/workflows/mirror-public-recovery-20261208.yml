@@ -1,0 +1,67 @@
+name: Mirror owner-authorized public Exams App recovery
+on:
+  push:
+    branches: ['archive/public-original-20261208']
+    paths: ['.github/workflows/mirror-public-recovery-20261208.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify already-public release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          source=ianmaciel7/exams-app
+          test "$(gh api "repos/$source" --jq .private)" = false
+          mkdir -p original
+          gh release download private-recovery-20261208 -R "$source" -D original
+          cd original
+          sha256sum -c SHA256SUMS.txt
+          sha256sum -c CI-SHA256SUMS.txt
+          echo 'b2c42fc531de3cdde8c8b1940e6cb236d2100b743eadadf7bd80190664ee233e  exams-app-all-refs.bundle' | sha256sum -c
+          echo '5994c31edc1ca915cf5dd0d9be64b49943b533b199fe1919640e2ffeeb41b9e0  exams-app-ci-recovery.zip' | sha256sum -c
+          git clone --mirror exams-app-all-refs.bundle restored.git
+          git -C restored.git fsck --full
+          test "$(git -C restored.git rev-parse refs/heads/recovery-dev-20261208)" = 649a6bc9e0ff656521f8a1adcb0981d940d2580c
+          git -C restored.git show-ref > restored-refs.txt
+          diff -u refs.txt restored-refs.txt
+          unzip -tq exams-app-ci-recovery.zip
+          rm -rf restored.git restored-refs.txt
+      - name: Publish verified public recovery mirror
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=ianmaciel7/exams-app-archive
+          tag=exams-app-original-2026-12-08-public
+          if gh release view "$tag" -R "$repo" >/dev/null 2>&1; then
+            echo 'Release exists; refusing overwrite'; exit 1
+          fi
+          gh release create "$tag" -R "$repo" --target main --draft --title "Exams App — original recovery, 2026-12-08" --notes "Owner-authorized mirror of the already-public source release. Original Git object IDs preserved; verified dev 649a6bc9. 677 CI logs recovered, 136 unavailable. Historical credential-like values may exist: revoke any exposed credentials. Projects and local untracked files are not included."
+          gh release upload "$tag" -R "$repo" original/*
+          mkdir returned
+          gh release download "$tag" -R "$repo" -D returned
+          for f in original/*; do cmp "$f" "returned/${f##*/}"; done
+          gh release edit "$tag" -R "$repo" --draft=false
+      - name: Record verified transfer without log contents
+        run: |
+          set -euo pipefail
+          mkdir -p snapshots/exams-app/2026-12-08/verification
+          python3 - <<'PY'
+          import json, os, pathlib, zipfile
+          with zipfile.ZipFile('original/exams-app-ci-recovery.zip') as z:
+              ci=json.loads(z.read('MANIFEST.json'))
+          report={'source':'ianmaciel7/exams-app','original_dev':'649a6bc9e0ff656521f8a1adcb0981d940d2580c','original_git_restore':'pass','ref_comparison':'pass','remote_asset_byte_comparison':'pass','ci_logs':ci.get('log_count'),'ci_remaining_errors':ci.get('remaining_errors'),'release':'https://github.com/ianmaciel7/exams-app-archive/releases/tag/exams-app-original-2026-12-08-public','run_id':os.environ['GITHUB_RUN_ID'],'gaps':['Projects V2','untracked local files','unavailable or expired logs and external attachments']}
+          pathlib.Path('snapshots/exams-app/2026-12-08/verification/original-public-mirror.json').write_text(json.dumps(report,indent=2)+'\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add snapshots/exams-app/2026-12-08/verification/original-public-mirror.json
+          git commit -m 'docs(archive): verify exact original public recovery mirror'
+          git push origin HEAD:archive/public-original-20261208
