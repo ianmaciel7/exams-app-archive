@@ -1,6 +1,6 @@
 # Lacunas — recriação (A) × Fase 1 (B)
 
-> Cópia pública revisada: dados individuais, identificadores privados e menções pessoais removidos ou generalizados. Mantidos os conceitos, regras e proveniência técnica.
+Registro técnico histórico. Trechos de origem pessoal ou de contexto não verificado foram omitidos; a leitura original e o comportamento atual não foram revalidados nesta revisão.
 
 21/12/2026 · Comparação estática em ambiente local. A = capacities-interactive-recreation; B = exams-app-amostra-visual-v1-20-12. Não executei os apps, não alterei código, dados ou configurações. Este é um levantamento de diferenças e não uma exigência de copiar a aparência do Capacities.
 
@@ -22,7 +22,7 @@
 14. Backlinks/links de saída mais claros e editáveis no conteúdo pessoal (5.5–5.6).
 15. Lixeira recuperável e exportação/importação de conteúdo pessoal (10.1–10.3).
 
-A prioridade é recomendação, não aprovação do responsável pelo produto. Questão, Gabarito/versão, Documento/Retificação e etapa/prazo são prioridades de modelagem à parte; não são tipos de A nem entram na contagem A→B. Contagem: uma linha funcional ou tipo por lacuna, mesmo quando a mesma base técnica aparece em áreas diferentes. Parcial e não são contados; equivalências e propostas de domínio ficam fora. Não se trata de número de tarefas de implementação.
+As prioridades acima são propostas técnicas derivadas da comparação, não aprovação de produto.
 
 | Área | Não | Parcial | Total |
 |---|---:|---:|---:|
@@ -45,7 +45,6 @@ A prioridade é recomendação, não aprovação do responsável pelo produto. Q
 - Li A/app.js (609 linhas), navigation-parity.js (30), workspace-refinement.js (37), index.html, style.css, content-parity.css, navigation-parity.css, shell-desktop.css, workspace-refinement.css, db/workspace/state.json (1 linha), CAPACITIES-FIDELITY-AUDIT.md (113), CAPACITIES-PARITY.md (24), navigation-evidence.md (9). O CSS style.css é compactado em uma linha.
 - Li B/app.js (713), index.html (549), data/official-attempts.json (164), início e inventário de campos dos JSON de prova, mais os trechos de carregamento e transformação de B. Não fiz leitura integral dos milhares de linhas de enunciados: não era necessário para avaliar entidades e funcionalidades; referências a dados são campos/estrutura, não validação da íntegra das provas.
 - Apoio: evidence/exams-slice1/capacities-logica-21-12.md (114). Atenção: nesse arquivo A significa Capacities instalado e B a recriação. Neste relatório A e B são os dois protótipos solicitados. Não atribuo recursos documentados do produto original à recriação sem evidência de código. Os três MD de A têm escopo histórico e algumas descrições ficaram atrás do código atual (por exemplo os painéis empilhados já aparecem em app.js:137–149).
-- Referências são linhas físicas, contagem começa em 1; state.json nas tabelas = db/workspace/state.json:1. “Não” acompanhado de “não achei” significa ausência de implementação localizada no escopo inspecionado; “parcial” é equivalente incompleto ou comportamento diferente. “Sim” nas equivalências significa implementação localizada, não teste executado. Relevância é julgamento para concursos, não fato extraído.
 
 ## 1. Entidades, tipos e propriedades (18 lacunas)
 

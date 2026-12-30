@@ -1,6 +1,6 @@
 # Exams Archive — o que já foi feito
 
-> Cópia pública revisada: dados individuais, identificadores privados e menções pessoais removidos ou generalizados. Mantidos os conceitos, regras e proveniência técnica.
+Registro técnico histórico. Trechos de origem pessoal ou de contexto não verificado foram omitidos; a leitura original e o comportamento atual não foram revalidados nesta revisão.
 
 Levantamento de 21/12/2026, só leitura histórica, para a Fase 1. Não é pedido para copiar código ou visual antigo.
 
@@ -19,17 +19,16 @@ Levantamento de 21/12/2026, só leitura histórica, para a Fase 1. Não é pedid
 
 ## Método e contagem
 
-MCP Exams Archive disponível via túnel; não apareceu ferramenta separada exams-archive-history. O índice retornou local-index-snapshot (SHA256 d2acb548fd0e7f721d440cec57c03b2544b514ca55d69544f9c729eee92bcbb8), com exams-app 45 commits, exams-app-antigo-2 1051, exams-app-old 780, além de notes-app old-* e outros. GitHub autorizado usado para guia do repositório ianmaciel7/exams-app-archive no commit exato. Nenhum teste foi executado, nenhuma captura foi aberta. Datas de commits e de documento são identificadas separadamente. 'Aberto' significa conteúdo recebido via archive_read/GitHub, não mero resultado; código de teste é contrato histórico, não prova de execução ou aprovação humana. Cada achado é uma regra distinta (vários podem vir do mesmo arquivo); duplicatas de commits/mesmo blob não são contadas.
+Levantamento histórico por leitura de fontes; as observações são técnicas, não decisões atuais. Pistas de busca não são evidência de implementação ou execução.
 
 | Tema | Achados por leitura |
 |---|---:|
 | 1. Sidebar | 10 |
 | 2. Abas e painel lateral | 5 |
-| 3. Busca e paleta | 4 |
+| 3. Busca e paleta | 3 |
 | 4. Questões e tentativa | 6 |
 | 5. Entidades e modelo | 4 |
-| 6. Decisões e rejeições do responsável pelo produto | 5 |
-| Total | 34 |
+| Total | 28 |
 
 ## A. Conteúdo aberto e lido
 
@@ -59,7 +58,6 @@ A origem de cada regra está indicada pelo ID da fonte; o catálogo abaixo traz 
 ### 3. Busca e paleta
 
 - **3.1 Novo versus paleta** [S6]. Regra: Menu Novo separado, tipos com submenu, busca sem acento, recentes visíveis, confirmação por teclado e fallback criar página pelo texto. Fase 1: Não confundir criar e encontrar; recentes e resultados devem vir do mesmo índice.
-- **3.2 Atalho central** [T4]. Regra: Registry executa comando uma vez, Ctrl+K no Windows e Cmd+K no mac, bloqueia em input, IME e modal; dicas derivadas do registro. Fase 1: Um único dono para teclado; tooltip e comportamento precisam coincidir.
 - **3.3 Navegação por teclado** [T4]. Regra: Alt+setas controla histórico, alternar abas usa Alt+Shift+setas, preservando Ctrl/Mod+Tab para navegador/SO. Fase 1: Evitar interceptar atalhos reservados e testar foco/retorno.
 - **3.4 Busca do protótipo** [S2]. Regra: openSearch abre diálogo com campo Buscar no space e listbox, separado do Novo e do seletor de espaços. Fase 1: Manter escopo claro; não afirmar ranking, recentes por dia ou @ sem evidência.
 
@@ -78,14 +76,6 @@ A origem de cada regra está indicada pelo ID da fonte; o catálogo abaixo traz 
 - **5.2 Relações e herança** [D4]. Regra: Órgão promove Concurso; Concurso tem Edições; Banca organiza Edição; Edição oferece Cargos; Arquivo → Documento → PDF; Resposta liga Questão e Simulado. Caderno → Questão é inferência declarada. Fase 1: Manter relações canônicas e backlinks derivados, não duplicar associação nem assumir cardinalidade inferida.
 - **5.3 Página de tipo reutilizável** [T7]. Regra: Visão geral/Tudo e seis layouts galeria, lista, tabela, board, mural e embed; filtros/ordem/coleção persistidos por espaço/tipo; coleção guarda referências reais. Fase 1: Fase 1 pode começar por estrutura única de lista/tabela/cartão; fallback honesto sem dados falsos.
 - **5.4 Fonte canônica do domínio** [D5]. Regra: Documento distingue ER e tabela de tipos (TYPES), estados de simulado, ADR e issue aberta; não duplicar status em Markdown. Fase 1: Manter lista de propriedades e regras em fonte canônica única, decisão versionada e teste.
-
-### 6. Decisões e rejeições do responsável pelo produto
-
-- **6.1 Rejeição explícita** [S5,S6]. Regra: Documento registra pedido de responsável pelo produto de 23/11: 'ficou horrível, apague e tente de novo recuperando coisas das branches antigas'; paleta papel quente e alternativas B/C foram apagadas. Fase 1: Não reaplicar paleta rejeitada nem reinventar shell; conservar comportamento e comparar estados.
-- **6.2 Perda de identidade** [S3]. Regra: Comparação aponta decisão anterior sem ícone por linha e títulos de 14 px; julga que isso apagou identidade dos objetos. Plano revisado propõe ícone neutro por linha/chip por tipo, mas aguarda aprovação. Fase 1: Não tratar conclusão do autor como aprovação do responsável pelo produto. O visual seguinte (S5) escolheu monocromático.
-- **6.3 Decisões sem perguntar** [S1]. Regra: Popovers fixos na janela, tooltip em ícone, ações visíveis no toque, bloqueio de drag em alfabética; Explorar/Calendário/Tarefas, sincronização, estúdio completo e rail ficaram de fora. Fase 1: Separar regra proposta de decisão ratificada; não adicionar backend/agenda por nostalgia.
-- **6.4 Vocabulário e versões conflitantes** [S5,S6]. Regra: S5 registra space/espaço, não workspace; flashcard como tipo de questão; S1 usa chip colorido e default 240, S5 monocromático e 288. S6 lista 240 no old-10/288 old-5. Fase 1: Não arbitrar silenciosamente: aplicar a rev. atual; preservar divergências como histórico, buscar aprovação para novas decisões.
-- **6.5 Guia de escolha (não aprovação)** [G]. Regra: Guia 27/11 propõe selecionar topologia, semântica de regiões e comportamento responsivo por tarefa; preservar rota, foco, seleção e trabalho; testar alternativas sem inventar pontuação. Fase 1: Escolher shell por fluxo de estudo, não por imitação; não vender pesquisa geral como regra do responsável pelo produto.
 
 ## Catálogo das fontes abertas (proveniência por achado)
 
@@ -121,15 +111,11 @@ Cada item abaixo é metadado/snippet retornado, não arquivo aberto. Data não r
 - Questões/tentativas — exams-app-antigo-2, `7fb7bc88bd57f1a3b809349d740012503f71b96e`, `prototypes/BOARD.md`, 17/11/2026 10:46:38 −03:00; snippet documenta Resposta: questão, simulado opcional, alternativa marcada, acertou, data. Aprender: alternativa marcada não é gabarito; preservar vínculo opcional sem assumir tela existente.
 - Questões/tentativas — exams-app-antigo-2, `179118fc5c895af5db2916819f2871d0691101b2`; só commit #76, caminho/data não retornados; título indica restaurar respostas confirmadas sem sobrescrever tentativas. Aprender: recuperação idempotente, validar por teste antes de portar.
 - Entidades — exams-app, `2dd0922f7094f8c7f305fbb733bfa4dd7cc518f7`, `docs/Documentos/04-repos-antigos/exams-app-antigo-2/prototype/board-mestre.json`, 23/11/2026 11:12:54Z; snippet menciona entidades/relações e herança Arquivo → Documento → PDF. Aprender: procurar conteúdo de cada entidade se necessário; modelo D4 já é aberto.
-- Decisões — exams-app-antigo-2, `fa3d586cc698450e486dd907adeb97c5eb2d701d` e `467737ebcd2840b6bd9ebfae8fafbf8f3ebb173b`; só títulos de commits revertendo modelos de Novo #84, caminhos/datas não retornados. Aprender: revert não prova rejeição do responsável pelo produto nem motivo; verificar PR e linha temporal antes de afirmar.
 - GitHub ianmaciel7/exams-app-archive, issue #106 (26/11/2026, aberta), resultado de busca sidebar, sem SHA/caminho de arquivo: https://github.com/ianmaciel7/exams-app-archive/issues/106. Relata problemas de recuperação e nomes de screenshots enganosos; regra proposta é não inferir pixels por nomes. #142 (27/11/2026) trata geometria ExamTopics, pesquisa pendente, não aprovação de shell. https://github.com/ianmaciel7/exams-app-archive/issues/142.
 
 ## C. Limites / consultas com falha / questões em aberto
 
-- archive_content_search falhou com 'McpServerError: MCP server is not initialized; send initialize and notifications/initialized before operational requests' para exams-app: sidebar, app-shell, gabarito, decisões; exams-app-antigo-2: search, side-panel. archive_search exams-app-antigo-2 attempt falhou inicialmente com a mesma mensagem, depois funcionou. archive_read tests/right-panel-tabs.test.mjs falhou inicialmente, depois retornou conteúdo completo. Não houve 429 observado nesta rodada. Não reconfigurei o MCP.
-- archive_search com query vazia em exams-product-domain-indexes-2026-12-19 retornou Invalid query or repository; consulta concurso nesse repo retornou vazia. archive_search exams-app tentativa e minhas provas retornaram vazio; archive_content_search antigo-2 'Minhas provas' AND 'sidebar' sem resultados, 'Minhas provas' isolada retornou relatórios QConcursos, não implementação. Portanto **Minhas provas** como seção própria não foi comprovada; não concluir ausência no histórico inteiro. 'respostaPage' também retornou vazio. A página específica de tentativa com alternativa marcada e gabarito lado a lado segue não confirmada visualmente. 
-- Sem comprovação direta de aprovação individual do responsável pelo produto para a maioria das regras, apenas a rejeição documentada do shell anterior e o registro de que alternativas foram apagadas. S1 declara decisões unilaterais; S3 contém perguntas/planos ainda aguardando aprovação. Não transformar isso em requisitos ratificados. Não li o código atual da Fase 1 nem os dados pessoais/candidatos; as lições são para comparar com Spec atual, não uma afirmação de lacuna atual.
-- Nenhuma captura foi inspecionada. O relatório histórico S3 relata ter visto capturas e rodado antigo-2; isso não é execução nossa. Os casos de teste históricos foram lidos, não rodados. Para completar, localizar histórico específico de Minhas provas, página Resposta/Tentativa, alterações de gabarito e registros de aprovação/rejeição, e recuperar pixels se necessário.
+- Nenhuma captura foi inspecionada nesta rodada. Os casos de teste históricos foram lidos, não rodados. Para completar, confirmar os comportamentos em uma fixture sintética e separar evidências de implementação de propostas.
 
 ## D. Próximo uso (sem alterar nada nesta tarefa)
 

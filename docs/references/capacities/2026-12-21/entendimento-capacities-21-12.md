@@ -1,19 +1,10 @@
 # Entendimento do Capacities para mudar a Fase 1 (21/12/2026)
 
-> Cópia pública revisada: dados individuais, identificadores privados e menções pessoais removidos ou generalizados. Mantidos os conceitos, regras e proveniência técnica.
+Registro técnico histórico. Trechos de origem pessoal ou de contexto não verificado foram omitidos; a leitura original e o comportamento atual não foram revalidados nesta revisão.
 
 Junta quatro fontes e o código da Fase 1. Só leitura; nada existente foi alterado.
 
-**Legenda de origem**
-- [app] visto pela Dot no Capacities 1.74.3 rodando (Memória, "checagem dos 12 pontos" e "Arquitetura do Capacities").
-- [código] leitura estática do pacote do Capacities (capacities-logica-21-12.md, seções 1–9).
-- [doc] documentação oficial do Capacities, citada pela Dot na Memória. Não foi testada rodando.
-- [archive] Exams Archive (archive-o-que-ja-foi-feito.md).
-- [recriação] nossa recriação "Capacities — Interactive Recreation" (não prova o original).
-- [Fase 1] app.js d436cc42 e index.html 69e3c2b6, lidos agora.
-- [responsável pelo produto] fala registrada do responsável pelo produto (via Memória ou via a mensagem que originou esta tarefa).
-
-Limites: a Dot diz que os valores do app são aproximações pela captura. "Não vi" significa que a Dot não observou o estado, não que ele não exista.
+Legenda: [app] observação histórica relatada; [código] leitura estática; [doc] referência documental; [archive] fonte histórica; [recriação] comparação de protótipo; [Fase 1] comparação técnica. Não constitui nova verificação, decisão aprovada ou paridade com o produto atual.
 
 ---
 
@@ -94,7 +85,6 @@ O **minicalendário** pertence à página de calendário, não ao inspetor. [app
 
 **Fase 1 hoje (painel `#panel`, aria "Painel do objeto"):** abas Propriedades, Relacionamentos e Mapa (Mapa só na Prova). Lê **sempre o mesmo objeto da aba central**; clicar num relacionado navega o centro ou abre aba nova; a aba escolhida do painel é global (`S.pt`); largura fixa 324 px ou folha; **não existe** Shift+clique nem abrir outro objeto ao lado; as propriedades aparecem duplicadas (genérico) ou só no painel (Prova); não há Sumário nem Informações. [Fase 1 app.js:596–623, index.html:131–132, 475–478][Dot na Memória, diferenças 1–5]
 
-**Regra do responsável pelo produto, 21/12:** propriedades ficam **só na página do objeto**; não duplicar no inspetor; não obrigar a abrir o painel para ver um campo. [responsável pelo produto via Dot na Memória] Mapa é função própria do Exams (navegação da Prova), separado do inspetor; Explorar é outra função. [Dot na Memória, proposta, não aceite]
 
 ---
 
@@ -117,71 +107,20 @@ Ordem de confiança: app rodando > código > documentação.
 - Atalhos: Ctrl+T, Ctrl+W, Ctrl+Tab, Ctrl+K/P, Ctrl+←/→ (voltar/avançar), Ctrl+Shift+M, Ctrl+U.
 - Seções ("Adicionar seção" cria grupo; "+" do grupo abre seletor; "Fixar em…" no menu do objeto). [doc]
 
-**Decisão do responsável pelo produto de 21/12 sobre aba fixada:** a aba fixada **mostra o X**, o clique **não fecha** e avisa para desfixar. Na dúvida, vale o mais próximo do Capacities. [responsável pelo produto] (O contrato histórico do Exams previa fixada sem X; a decisão atual substitui isso.) [archive: 2.1]
 
 **Não confirmado:** largura mínima da aba (60–200 px é código), limiar de 1024 px do painel, duração de toast (4 s) e dica (200 ms), fonte Inter 15,5 px.
 
 ---
 
-## E. O que o Exams Archive já mostra
+## E. Identidade e Fixados
 
-**Decidido ou rejeitado pelo responsável pelo produto** [archive]
-- 23/11: "ficou horrível, apague e tente de novo recuperando coisas das branches antigas"; a paleta papel quente e as alternativas B/C foram apagadas. Não reaplicar. (6.1)
-- Vocabulário: "espaço", não "workspace". (S5, registrado no documento; a aprovação individual não aparece, só o registro.)
-- Dos fatos de 21/12 (fora do Archive): responsável pelo produto reprovou o boneco animado no lugar do ícone, o botão de recolher fora da sidebar e o celular abaixo de Apple/Material; mandou propriedades só na página. [responsável pelo produto via Memória]
+A distinção técnica registrada é: soltar em Fixados preserva o ID do objeto; em seção personalizada o protótipo histórico cria um registro com novo ID. Não atribuir a criação de novo ID a Fixados. A proposta de identidade estável deve ser testada em dados sintéticos.
+## F. Propostas de produto
 
-**Decidido por agentes sem consultar o responsável pelo produto** [archive]
-- S1 (sidebar protótipo, 23/11): popovers fixos na janela, tooltip em ícone, ações visíveis no toque, bloqueio de arrasto em ordem A–Z; deixou Explorar/Calendário/Tarefas, sincronização, estúdio e rail de fora. (6.3)
-- Peek de 300/150 ms, largura 160–360 (padrão 240), passo 16; toast de 5000 ms; limite de oito abas. Valores históricos, não regra atual. (1.6, 1.8, 2.2)
-- Plano de ícone neutro por linha (S3) aguardava aprovação; S5 escolheu monocromático; padrão 240 (S1) vs 288 (S5) divergem. (6.2, 6.4)
-- Guia de escolha de shell (27/11) é pesquisa geral, não decisão do responsável pelo produto. (6.5)
-- Bug histórico: arrastar para Fixados criava **novo ID** em vez de referenciar o original; a Fase 1 deve referenciar. (1.7)
-- A **prévia ao encostar na borda** da Fase 1 é invenção da própria Claude (capacities-logica seção 9), não regra do Capacities nem decisão do responsável pelo produto. [código][recriação]
-
-**Regras úteis do Archive** (não são decisões do responsável pelo produto): Fixados = referências, não cópias (1.2); Novo ≠ Buscar (3.1); ações no hover e no foco, equivalentes por ⋯ e botão direito (1.4, 1.5); selecionar alternativa não envia, Responder confirma (4.2); alternativa marcada ≠ gabarito oficial (4.5); relação canônica com backlinks derivados (5.2); sem prova de que a página "Tentativa/Resposta" já existiu visualmente (C).
+As propostas técnicas comparativas e suas limitações estão no relatório [Lacunas — recriação × Fase 1](lacunas-recriacao-vs-fase1.md). Não são decisões ratificadas.
 
 ---
 
-## F. O que mudar na Fase 1 (priorizado, 20 itens)
+## G. Limites
 
-**Fatia 1** = protótipo de leitura de provas reais, sem analytics, sem criação livre de conteúdo.
-
-| # | O que mudar | Por quê (fonte) | Fatia 1? |
-|---|---|---|---|
-| 1 | Tirar as propriedades do painel; mostrá-las só na página do objeto, inclusive na Prova (hoje a Prova só tem quatro relações na página) | responsável pelo produto, 21/12; Dot diferença 2; app.js:514,607–612 | **Sim** |
-| 2 | Separar **inspetor** (Sumário que salta no corpo sem trocar a aba; Informações só com dado real) do **painel lateral**; Mapa continua como navegação própria da Prova | Dot diferença 3; [doc] inspetor | **Sim** |
-| 3 | Painel lateral que abre **outro objeto inteiro** ao lado (Shift+clique, Shift+Enter na busca, menu "Abrir ao lado"), com estado **por aba**, ~45%, só em janela larga; a Prova A continua aberta com a seleção | [app] Shift+Enter e 45%; [código]; Dot diferenças 1, 4, 8; lacunas 4.1, 4.2, 2.7 | **Sim** (ler prova ao lado do edital) |
-| 4 | Página de objeto no modelo do Capacities: chip do tipo, ícone e título, propriedades em linhas (ícone, nome, valor), corpo, relacionados/backlinks no fim; descrição e apelido só se existirem nos dados reais | [app] anatomia; [código] propriedades; responsável pelo produto (ícone, descrição, alias, propriedades) | **Sim**, só leitura |
-| 5 | Aba fixada: mostrar o X; clicar não fecha e avisa "Desfixe primeiro"; navegar a partir dela abre aba nova | responsável pelo produto 21/12; [app] ponto 5; lacuna 12.1 | **Sim** |
-| 6 | Abas: fechar a ativa volta à usada por último; duplo clique fecha; histórico voltar/avançar por aba; botão do meio fecha só se confirmado | [app] ponto 6; [código]; lacunas 3.1, 3.3 | **Sim** (pequeno) |
-| 7 | Página de tipo com **vistas** Lista, Tabela e Galeria sobre o mesmo conjunto, ordenar e filtrar; sem "+ Novo" | [doc]; [recriação]; Dot diferença 7; lacunas 6.1–6.4 | Lista/Tabela: **sim**; filtros avançados: depois |
-| 8 | "Minhas provas" como seção real e a página da Tentativa mostrando as alternativas registradas pelo candidato (alternativa marcada ≠ gabarito) | responsável pelo produto F270–F282 (S1-169, S1-170, via Memória); [archive] 4.5 | **Sim** |
-| 9 | Em Relacionamentos, rotular saída ("aponta para"), entrada (backlinks) e derivado ("calculado") | Dot diferença 5; [doc] backlinks | **Sim** |
-| 10 | Busca: ordem por tipo de acerto, recentes agrupados, `@` filtra tipo; confirmar rótulo "Anterior"/"Antes" | [código] §4; [app] ponto 9 | Parcial; ranking/recentes depois |
-| 11 | Sidebar: "Adicionar seção", "+" do grupo e "Fixar em…"; mover fixado entre seções com alternativa ao arrasto; remover seção sem apagar objetos | [doc] Sections; Dot (Adicionar seção); lacunas 2.2, 2.3 | **Sim** (atalhos, não criação de conteúdo) |
-| 12 | Corrigir entidades que faltam: Questão com identidade, Gabarito com versão, Documento/retificação, aplicação/prazo; validar a conversão letra do caderno × matriz | Lacunas (propostas de domínio); Memória "Fase 1 corrigida" | Modelagem de leitura **sim**; sem criação |
-| 13 | Decidir a **prévia ao encostar na borda**: manter como decisão própria aprovada pelo responsável pelo produto ou retirar | [código] não existe; Fase 1 tem; Dot (preserve só se aprovada) | **Sim** (decisão) |
-| 14 | Largura padrão da sidebar e reset: 288/224 pelo código, 256/256 hoje; medir no app antes de mudar | [código] vs [Fase 1]; [app] ponto 2 não medido | Depois da medição |
-| 15 | Shift+clique e Alt+Shift na sidebar e em links (hoje nada) | [código]; lacuna 2.7 | Shift: **sim** (liga ao item 3); Alt+Shift: depois |
-| 16 | Aviso (toast) com pilha e chave; dica a 200 ms; confirmar tempos | [código] §5; [app] ponto 11 não medido | Depois |
-| 17 | Fonte Inter 15,5 px (hoje Figtree 15) | [código] §7; [app] ponto 12 não medido | Decisão do responsável pelo produto; depois |
-| 18 | Celular pelo **aparelho**, não pela largura; barra inferior só se agenda/captura forem centrais | [código] §1; lacuna 11.1 | Depois (a Fase 1 já tem gaveta e folha) |
-| 19 | Backlinks/links editáveis, coleções, consultas salvas, modelos de objeto | Lacunas 6.5, 6.6, 1.15–1.17 | Depois (criação livre) |
-| 20 | Calendário, tarefas, nota diária, editor de blocos, lixeira, exportar | Lacunas áreas 8, 9, 10 | Depois |
-
----
-
-## G. Ainda não sei
-
-1. **Descrição e apelido por objeto.** O código mostra descrição no **tipo** e "apelidos" como propriedade; o responsável pelo produto diz que no objeto dá para pôr ícone, descrição, alias e propriedades. Nenhuma fonte mostra a tela de edição disso no app rodando. Também não sei quais objetos reais do Exams teriam apelido (por exemplo sigla de órgão ou banca).
-2. **Inspetor rodando.** A Dot não viu cada estado do inspetor (hover, fixado, vazio). Sumário e Informações vêm da documentação e do código.
-3. **Painel lateral:** não vi a aba Explorar completa, o limiar exato de 1024 px nem a pilha de três áreas; o destino "Explorar" da sidebar não prova a anatomia do Explorar do painel.
-4. **Páginas de coleção, tag e consulta, dashboard do tipo e busca estendida:** só documentadas ou vistas na recriação, não no app.
-5. **Prévia ao encostar na borda, largura padrão, reset 224, Ctrl/Shift/Alt+Shift, botão do meio, "Desfazer" após excluir, tempos de toast e dica, fonte:** não medidos no app (seção 12 do capacities-logica).
-6. **Divergência:** rótulo do grupo da busca, "Anterior" (app) × "Antes" (código).
-7. **Divergência:** aba fixada sem X (contrato histórico do Exams) × com X e aviso (Capacities rodando e decisão do responsável pelo produto) — resolvida pelo responsável pelo produto, mas o contrato escrito ainda diz o contrário.
-8. **Divergência de numeração:** 288 px (código, S5) × 240 px (S1, old-10) × 256 px (Fase 1) × 236 px (recriação).
-9. **Página da Tentativa/Resposta:** o Archive não achou a tela histórica com alternativa marcada e gabarito lado a lado; "Minhas provas" como seção própria não foi comprovada no histórico. [archive C]
-10. **Entradas da Memória:** a busca por "MODELO do Capacities" não retornou trechos; usei a entrada "Arquitetura do Capacities: objeto, página, vista e painel" e a "checagem dos 12 pontos". Se houver outra entrada mais nova, não a vi.
-11. **Mapeamento de gabarito e caderno:** a conversão entre letras do caderno e matriz exige validação independente; dados individuais omitidos.
-12. **Ordem das abas fixadas** (indo para a frente): o código do Capacities não mostra essa regra; a Fase 1 faz assim por decisão própria.
+Pontos ainda não verificados: estado do inspetor, hover de borda, comportamento detalhado de abas e painéis, páginas de coleção/tag/consulta e busca estendida. Medidas de código não substituem observação no app; não há nova validação nesta revisão.

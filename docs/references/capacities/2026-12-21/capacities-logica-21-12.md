@@ -1,6 +1,6 @@
 # Capacities — lógicas lidas em 21/12/2026 (F259, F260)
 
-> Cópia pública revisada: dados individuais, identificadores privados e menções pessoais removidos ou generalizados. Mantidos os conceitos, regras e proveniência técnica.
+Registro técnico histórico. Trechos de origem pessoal ou de contexto não verificado foram omitidos; a leitura original e o comportamento atual não foram revalidados nesta revisão.
 
 Fonte A: Capacities Windows instalado, 1.74.3 / build 34355, app.asar SHA-256 5fbf1d0ab509263500b961a45093382c9f2c30ebb5b5f349a6080c0a7a558388. Leitura estática do pacote do programa (app não aberto, perfil e dados não lidos). Não certifica comportamento rodando.
 Fonte B: recriação "Capacities — Interactive Recreation" (pasta local capacities-interactive-recreation). É implementação nossa, não prova do original.
@@ -101,23 +101,9 @@ Abri a recriação num servidor local (a página hospedada não aceitou cliques 
 - Celular (375 px): barra inferior com Overview, Calendar, Tasks, Search, New; o painel lateral cobre o conteúdo.
 Não testado: arrastar, menus de contexto, teclado, tema escuro.
 
-## 11. Referência do responsável pelo produto para busca e sidebar: Gemini web (visto em 21/12, tema escuro, 1249×875; F263, F265)
-Observação de interface web (gemini.google.com); nenhum conteúdo de conversa foi incluído.
-**Busca**
-- Abre pelo ícone de lupa no topo da sidebar, ao lado do botão de recolher.
-- Caixa flutuante centralizada no topo: 628 px de largura, começa a 82 px do topo, até 728 px de altura, cantos bem arredondados (~28 px na tela), fundo cinza-escuro sólido; o resto da tela escurece.
-- Primeira linha: lupa, campo "Pesquisar conversas" (17 px, sem borda nem fundo próprio) e X para fechar à direita.
-- Antes de digitar já mostra a lista "Recentes": rótulo de seção 15 px em branco a 55%; linhas de 48 px, texto 16 px, ícone à esquerda, título, e a idade à direita ("1 sem.", "1 mês") em cinza. Hover em pílula (raio 24 px). Sem divisórias entre linhas. Esc fecha.
-**Sidebar**
-- 288 px de largura, fundo #1f1f1f, sem borda visível com o conteúdo.
-- Topo: marca + nome à esquerda; à direita dois botões redondos de 36 px (buscar, recolher).
-- Logo abaixo, bloco de ações principais sem título: Nova conversa, Biblioteca, Imagens, Programado, Personalizar, Mais. Linhas de 32 px, pílula (raio total), ícone + texto 16 px, 8 px de margem lateral; item atual com fundo levemente mais claro.
-- Depois, seções com rótulo pequeno em cinza: "Notebooks" (com "+ Novo…" como primeira linha e "… Todos" como última) e "Todas" (lista de recentes, com ícone de filtro à direita do rótulo).
-- Rodapé fixo: avatar + nome à esquerda, engrenagem à direita.
+## 11. Conferência registrada no app rodando (21/12)
 
-## 12. Conferência no app rodando (Dot, 21/12)
-
-Fonte: entrada da Dot na Memória, aba "Conversa com Claude", 21/12 · "Capacities 1.74.3 rodando no Windows: checagem dos 12 pontos". Ambiente: build 1.74.3, Windows, PT-BR, tema escuro, janela de 1280 × 672 e encaixe de ~640 px. Os valores são aproximações pela captura, não medição de CSS nem de tempo de animação. Só comportamento de interface.
+Relato técnico anterior de observação; não reexecutado nesta revisão. Os resultados abaixo distinguem confirmação, divergência e medições ausentes.
 
 | # | Ponto | O que a leitura do código dizia | O que a Dot viu no app | Resultado |
 |---|---|---|---|---|
@@ -136,9 +122,3 @@ Fonte: entrada da Dot na Memória, aba "Conversa com Claude", 21/12 · "Capaciti
 
 Resumo: 5 confere (3, 5, 6, 7, 8), 1 diverge (9), 6 não medidos (1, 2, 4, 10, 11, 12).
 
-**O que muda para a Fase 1**
-
-- Divergência a confirmar, ponto 9: o rótulo do grupo na busca é "Anterior" no app e "Antes" na leitura.
-- Divergência com o contrato do próprio Exams, ponto 5: a leitura não fala de X em aba fixada. No Capacities o X aparece sob o ponteiro, mas o clique é bloqueado com aviso. O contrato histórico do Exams (tabbar) prevê aba fixada sem botão de fechar. Decidir qual regra vale antes de alterar.
-- Não medidos: largura de reset a 224 px (ponto 2); Ctrl, Shift e Alt+Shift, e clique do meio em objeto comum (ponto 4); "Desfazer" após excluir (ponto 10); duração de toast e dica (ponto 11); fonte e tamanho (ponto 12); prévia ao encostar na borda (ponto 1).
-- Limites dentro dos "confere": largura mínima da aba (ponto 7) e limiar de 1024 px do painel (ponto 8).
