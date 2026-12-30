@@ -1,0 +1,13 @@
+{
+  "source_dev_expected": "649a6bc9e0ff656521f8a1adcb0981d940d2580c",
+  "sanitized_dev": "49334fe9650c16236fa3d6efabcfaeb999ba4a75",
+  "sha256_checks": "pass",
+  "git_bundle_verify": "pass",
+  "git_fsck": "pass",
+  "supplement_zip_crc": "pass",
+  "ref_count": 266,
+  "dev_file_count": 11707,
+  "supplement_members": 39,
+  "run_id": "48196891883",
+  "limitation": "Counts verified; original object IDs intentionally differ due to sanitization. This is not a byte-identical source backup."
+}

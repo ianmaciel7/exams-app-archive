@@ -1,0 +1,39 @@
+{
+  "number": 345,
+  "type": "pull_request",
+  "title": "docs(design-system): add release-critical component anatomy and reference contracts (#328)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T14:28:06Z",
+  "updated_at": "2026-12-08T14:28:14Z",
+  "closed_at": "2026-12-08T14:28:10Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/345",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Completes component anatomy and reference mapping for #328 (draft pending owner review):\n- Adds \\\u0007rtifacts/v0.1.0/08-design-system/component-contracts.md\\ covering the 12 release-critical v0.1.0 components (Sidebar/Toggle, ExamNavigationItem, Breadcrumb, ExamHeader, Question header/metadata, AnswerOption/RadioGroup, Contextual Scissors, QuestionActions, FeedbackStatus/Source, Pagination referencing #296, Tooltip, ScrollToTop #317), anatomy/slots/variants/sizing/ARIA/keyboard/touch/contrast matrices, >=4 official reference URLs per sensitive component, Nielsen/Gestalt principles, and 6 concrete anti-patterns with evidence pointers.\n- Links \\component-contracts.md\\ from \\DESIGN.md\\.\n\nVerified: \\\token-parity.mjs\\ confirms \\[PASS] design-md\\ and \\[PASS] motion-md\\; \\git diff --check\\ exits 0.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/345#issuecomment-7520087068",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T14:28:14Z",
+      "updated_at": "2026-12-08T14:28:14Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T14:28:10Z",
+    "head": "ai/0i4xhj0lk-component-anatomy-contracts",
+    "head_sha": "ca3053f28db0a3ce42eec85ae33d350284df0f77",
+    "base": "dev",
+    "base_sha": "d5bffc8297556272f6ab79412d7dc8ff9d36c7db",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

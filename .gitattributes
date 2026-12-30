@@ -1,2 +1,4 @@
 reports/*.sqlite binary
 *.bundle binary
+# Preserve exact bytes for reviewed historical component source.
+previews/error/source.tsx -text
