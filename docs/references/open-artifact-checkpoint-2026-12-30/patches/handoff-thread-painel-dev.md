@@ -19,7 +19,7 @@ Para quem assume a barra (pedido 783), as perguntas no Chat (issue 776) e o cód
 - Chat dirigido só existe no site (boot.cloud + dono); prévia local não mostra. Ver `e2e/artifact-directed-chat.test.mjs`.
 - Não adotar os cartões do rascunho 377 do Dot (o Ian aceitou o chat atual em 25/12). Escolha minha, não dele.
 - Na documentação, não escrever chamadas do chat como `{action: "..."}`: `packages/protocol/test/tool-examples.test.ts` falha.
-- Pendência real: o artefato "Exams App · Fase 1" (`art_0mxun9wnjf66b77885c3af463`) tem 3 perguntas abertas (`duvidas/tema-escuro-tons`, `tema-cor-incomoda`, `ainda-ruim-parte`). Mandei ao Ian na thread; sem resposta. Se ele responder, gravar `answer` com ArtifactData.
+- Pendência real: o artefato "Exams App · Fase 1" tem 3 perguntas abertas (`duvidas/tema-escuro-tons`, `tema-cor-incomoda`, `ainda-ruim-parte`). Mandei ao Ian na thread; sem resposta. Se ele responder, gravar `answer` com ArtifactData.
 
 ## Código morto do painel Dev (último passo da 518)
 - O 779 só parou de anunciar `dev` na sessão. Ficou morto de propósito:
