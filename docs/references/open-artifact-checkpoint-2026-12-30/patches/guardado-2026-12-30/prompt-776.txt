@@ -1,0 +1,14 @@
+You are implementing one step in the public repository ianmaciel7/open-artifact. Current directory: a git worktree at the tip of main. Read AGENTS.md first and follow it (documentation sync in English and zh-CN, appearance preservation, tests).
+
+Task: issue 776 (Dev panel, step B: agent questions in the Chat). The issue text is in /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/issue-776.md and the full plan is in /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/plano-518.md (read step B and the rule above it, and the note about pull request 374). In short: open questions the agent left for the owner (the duvidas documents, and kind "recado") show at the top of the Chat pane (packages/shell/src/shell/components/AskPane.tsx) as cards the owner answers: ready answers, own words, the recommendation and confidence, as the Dev panel shows them today. The Chat button carries the count the Dev button carries now. Use the same write the panel does (answer, answeredAt, never over a question already answered). Do NOT touch the Dev panel's tabs or button: this step only adds the new place. The Chat's accepted look (bubbles, head) must not change apart from the new cards.
+
+Rules:
+- Smallest complete change. Reuse existing components, strings (i18n in every language the file already has) and styles. Keep keyboard access, focus order, prefers-reduced-motion, light and dark themes, and a 390px wide layout.
+- Add or extend unit tests for the new behavior and run the narrowest ones; say what you ran and the result.
+- Update the docs AGENTS.md requires for this kind of change (English and zh-CN).
+- node_modules is installed (npm ci --ignore-scripts). Build only what you need (npm run build -- --only ...).
+- Screenshots: capture the page BEFORE (git stash or the same tree before your edits is not available, so use the untouched copy of main at /home/user/wt-775-before (it is the untouched main) (node_modules installed) for "before") and AFTER, light and dark, at 1440 and 390 wide, with Playwright (require('playwright'), chromium.launch() with no options), localhost only. Save as /mnt/project-files/telas/776/antes-<theme>-<width>.png and depois-<theme>-<width>.png and write /mnt/project-files/telas/776/LEIAME.md in Portuguese (screens, viewport, theme, what could not be captured).
+- Do not commit, push, use GitHub or any remote service. No personal data, names or local paths in files. Stop any server you start.
+Finish with: the list of changed files, tests run with results, and anything left undone.
+
+Reference only, not to apply as is: the diff of pull request 374 (pictures in an answer, the 40,000 character limit with a visible count, the kept unsent answer) is in /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/pr-374.diff. Take those rules for the Chat cards; do not add them to the Dev panel.

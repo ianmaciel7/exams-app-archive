@@ -1,0 +1,2951 @@
+diff --git a/artifact-types/page/SKILL.md b/artifact-types/page/SKILL.md
+index 7e58716c..ac72d52b 100644
+--- a/artifact-types/page/SKILL.md
++++ b/artifact-types/page/SKILL.md
+@@ -174,10 +174,11 @@ What each capability does here, and what does not work on this computer, is in
+ - **Declared, but only answer with an error here:** `tts` and `paste` (`capability_disabled`). Write the page so it
+   still works without them.
+ - **`dev`** is no capability of the page (`use('dev')` gives `null`): `{"dev": true}` turns on the Dev panel of the
+-  page's frame for this artifact. The artifact's owner then gets a Dev button (in the top bar) that lists the open
++  page's frame and shows open agent questions at the top of the Chat pane (with the waiting count on the Chat button)
++  for this artifact. The artifact's owner then sees the open
+   questions kept in the `duvidas` collection (documents with a question `q` and no `answer`: a `false` or `0` answer
+   counts, a blank one does not), on this computer and on a site; with `db` declared too, the owner answers them there (`answer` and `answeredAt` are
+-  written). A document with `kind: "recado"` is a message that only needs an acknowledgement: the owner answers
++  written, plus `answerPhotos` when `assets` is declared and the owner attaches pictures in Chat; answers in Chat take up to 40,000 characters). A document with `kind: "recado"` is a message that only needs an acknowledgement: the owner answers
+   *Pode seguir*, *Não* or *Depois*. In its Comentários tab, or right on the page, the owner writes what is wrong with it, as documents of `dev_notes`: read them, and
+   mark each `status: "seen"` with a one-line `understood`, then `"fixing"`, then `"fixed"` with `done`
+   (`artifact-type/reference/capabilities.md`). Before you mark a note `fixed`, write a question there, or your work in its Andamento tab
+diff --git a/artifact-types/page/artifact-type/reference/capabilities.md b/artifact-types/page/artifact-type/reference/capabilities.md
+index 6301f820..61cbae2a 100644
+--- a/artifact-types/page/artifact-type/reference/capabilities.md
++++ b/artifact-types/page/artifact-type/reference/capabilities.md
+@@ -312,10 +312,12 @@ one it counts as 0). The other fields of a question:
+ 
+ An `answer` is text that is not blank, `true` or `false`, or a
+ number (`0` included); a missing, `null`, blank, object or list `answer` leaves the question open. With `db` declared too, and where its rules
+-let the owner write the document, the owner answers in the panel: a ready answer or their own words (up to 4000
+-characters) are written as `answer`, with `answeredAt` (the server's clock, milliseconds), and nothing else changes; a
++let the owner write the document, the owner answers in the Dev panel or at the top of the Chat pane (the Chat button carries the same waiting count): a ready answer or their own words (up to 40,000
++characters in the Chat pane, never silently cut) are written as `answer`, with `answeredAt` (the server's clock, milliseconds), and nothing else changes.
++With `assets` declared, an answer from the Chat pane may bring pictures: `answerPhotos` is then the list of their ids, among the
++artifact's assets (the file is `_blobs/<id>`). Look at them before you act on the answer. A
+ question that changed since it was read is not written over. For something the owner only has to acknowledge, write the
+-same document with `kind: "recado"` (`q` what you have to say, `why` its details, no `options`): the panel shows it as a
++same document with `kind: "recado"` (`q` what you have to say, `why` its details, no `options`): the Dev panel and Chat pane show it as a
+ message with three quick answers, and `answer` becomes `Pode seguir`, `Não` or `Depois`. Use it only when there is
+ nothing to choose: `q` is one whole sentence that stands on its own, `why` what they may want to know first; read
+ `answer` when you come back, and take `Não` and `Depois` as not to go on. Either closes the message, so keep what
+diff --git a/docs/references/architecture.md b/docs/references/architecture.md
+index 2936a453..f8e72fa9 100644
+--- a/docs/references/architecture.md
++++ b/docs/references/architecture.md
+@@ -1698,7 +1698,11 @@ the panel asks `devView()` and `devActive()` for the window and the focus, not `
+ brings that window to the front by its name (`report.dev.window`, `frontDevWindow` in `bridge.ts`): a browser raises a window
+ only for the document that was pressed. `keepOneOpen` in
+ `bridge.ts` closes the Chat pane or the panel when the other opens; on a page with the panel the Chat draft
+-outlives its pane (`ask-draft.ts`). The button only places the panel; who may read and answer is the frame server's rule
++outlives its pane (`ask-draft.ts`). The Chat button in `TopBar.tsx` carries the same `report.dev.waiting` count, and
++when `report.dev` is present `AskPane.tsx` renders open `duvidas` / `recado` cards at the top (`DevQuestions.tsx`,
++`dev-questions.ts`), bridged to the page's inner shell via `dev_questions_list` / `dev_questions_answer` /
++`dev_questions_upload` / `dev_questions_changed` so the frame server enforces the same owner-only private-artifact gate
++locally and on hosted sites (`DEV_TEXT_MAX` = 40,000 characters, `answerPhotos`, kept unsent drafts). The button only places the panel; who may read and answer is the frame server's rule
+ (`GET api/frame/dev/duvidas`, `POST api/frame/dev/duvidas/answer`; the Plano tab reads `GET api/frame/dev/plano`, which `planOf` in `frame/dev.ts` makes of the `andamento` and `duvidas` documents; the owner's notes, `frame/dev-notes.ts`:
+ `GET` and `POST api/frame/dev/notes`). The notes' pins, box and card on the page are the
+ comment views (`client/comments-ui/main.tsx`) mounted a second time, in `#notes-ui`: the shell tells the page which places
+diff --git a/docs/types/page.md b/docs/types/page.md
+index a824815d..01d848dc 100644
+--- a/docs/types/page.md
++++ b/docs/types/page.md
+@@ -15,6 +15,7 @@
+ - **Comments**: on by default, as in every other type: whoever may comment has the Comments button, and threads are kept beside the page and answered by the agent. Declaring `comments: false` takes the button away; declaring `comments: true` also gives the page's own script the threads (`use("comments")`). In comment mode (the Comments button or Alt+C; Esc leaves it) on a page that places no anchors itself, the element under the pointer is outlined with what it is called and its size (`button "Save" · 120×32`); a click comments on it, and the agent gets that name with the element's selector, size, the point clicked within it and the viewport. Outside comment mode the page's own clicks are untouched.
+ - **Inspect mode**: Alt+I, pressed while the page has focus, turns it on and off for any page (Esc leaves it). The element under the pointer is outlined in blue with its name, its size and its distances to its parent's edges (`button "Save" · 120×32 · ↑16 ←24 →24 ↓8 to parent`), drawn as red guides with the parent's outline dashed. While inspecting, G shows or hides a layout grid over the viewport: 12 columns with 24 px gutters and margins from 1024 px wide, 8 columns (16 px) from 600 px, 4 below, and an 8 px baseline; a note in the corner says which. Alt+I is reserved on every page, whether or not anyone inspects it: outside a text field the page never receives it, so give a shortcut of your own another key (Alt+C is reserved the same way for whoever may comment, unless the page declares `comments: false`, and for the owner on pages with the Dev panel). While inspecting, the page also gives up G and Esc, except in a text field; an Esc the page handles itself (`preventDefault()`) does not end inspecting. Its clicks stay its own, nothing is stored, and a page reloaded while inspecting comes back to it.
+ - **Dev panel (open questions, the owner's answers and notes)**: off unless the artifact turns it on by declaring `dev` (`capabilities: {"dev": true}` on `Artifact` publish; it is no capability of the page, which gets nothing from it). The artifact's owner then sees a **Dev** button in the top bar, beside **Share** and **Chat** (where no such bar is drawn, the button sits in the corner of the page's frame). It opens a panel docked beside the page, which gets narrower and is never covered (on the right, 420 px to begin with). Its edge is dragged, or moved with the arrow keys, Home and End, from 320 to 1200 px and never past 60% of the window (a double click goes back to 420). There are no buttons to set how it looks: its text and its lists follow its width by themselves (13 px up to the usual width, 15 px at the most). The width, tab and whether it is open are kept for each artifact in that browser, so the page loads again as it was left. On a window narrower than 760 px it takes the whole width, over the page, until **Ver o app** or Esc closes it, and there it does not come back by itself when the page loads again. **Abrir em outra janela**, in the panel's head, moves the whole panel into a browser window of its own, to keep on a second screen: every tab works there, with the same live data, and the page has its full width back. The **Dev** button then shows another icon and brings that window to the front, and **Comentar na página** still works: press it there, then click the place in the page's window. Closing the window, or **Voltar para o lado da página** in it, puts the panel back beside the page. The window belongs to the page that opened it: it closes when the page is left or loaded again, and the panel is then beside the page. Its address is `about:blank`. Where no window can be opened (a browser that blocks pop-ups, and Open Artifacts Desktop, which opens none), the panel says so and stays where it is. The Dev panel and the Chat pane are open one at a time: opening one closes the other, and a message being written in Chat is still there when it opens again (one already sent is not). The panel lists the open questions of the page's database (documents of its `duvidas` collection with a question `q` and no `answer`; an answer is text that is not blank, `true`/`false` or a number, `0` included), in the order of their `order`. Each is a card: the question, how sure the agent is (`conf`: `certo`, `provavel` or `chute`), its reason (`why`) folded behind **Ver explicação**, and its `options` side by side, the recommended one (`rec`) marked with the word *recomendo*. A document whose `kind` is `recado` is a message rather than a question: its card has three quick answers instead, **Pode seguir**, **Não** and **Depois**, and no field. Under the questions, **Esperando você** lists the agent's work that waits for the owner, read only. How many both are is beside **Para você** and on the **Dev** button, with the panel closed too; a number that could not be read is left out. Opening it writes nothing. Where the artifact also declares `db` and its rules let the owner write the question, each of its `options` is a button and a field takes another answer (**Enviar**, or Ctrl/⌘+Enter; at most 4000 characters): either writes `answer` and `answeredAt` (the server's clock, in milliseconds) into that document, and nothing else, and the list is read again. A ready answer waits four seconds before it is sent, since nothing reopens an answered question: **Desfazer** takes it back, choosing another replaces it, and writing one stops it. The four seconds do not run while the keyboard's focus is in the card, which then also has **Enviar agora**. It goes by itself only while its **Desfazer** is in view: when the panel is closed, another tab is shown, the list cannot be read again, the card is scrolled away or the window is hidden, it is not sent, and stays chosen in its card with **Enviar**. Leaving the page sends nothing that was still waiting. An answer that could not be written is said in its card, also when the panel was closed meanwhile, with **Tentar de novo** where another try may help. What is typed is sent only by its button or the shortcut. With the focus in a card, the keys 1 to 9 choose a ready answer. A question that changed or was answered meanwhile is not written over: the panel says so and reads the list again. Any other question is shown only, and is answered in the page's own panel. The panel has four tabs and opens on the first, **Para você** (those questions), or on the one it was closed on. **Comentários** is where the owner sees what they found wrong with the page, and can write more: each comment (text, at most 4000 characters; **Enviar comentário**, or Ctrl/⌘+Enter) becomes one new document of a `dev_notes` collection, `{text, photos, status: "new", createdAt}`. Where the artifact also declares `assets`, a comment takes up to 10 pictures (PNG, JPEG, GIF or WebP, 20 MB each) from **Adicionar foto**, pasted or dropped on the panel or on the box on the page: they go up when the comment is sent and `photos` holds their asset ids; without `assets` the panel says so and the text still goes. **Comentar na página**, at the top of the panel on every tab (Alt+C too, unless the page declares `comments: true`), writes one on the page as on a whiteboard: the next click (or Enter on the focused element; Esc cancels) opens a box right there, Enter sends it (Shift+Enter starts a line), and a pin stays at the place while the panel is open. Links and buttons of the page do nothing until it is sent or given up. A pin opens the comment's card, with its pictures and where it stands; a comment pressed in the list scrolls the page to its place and opens the same card, which says so when the place is no longer there. On a narrow window the panel steps aside meanwhile. It needs no `comments` in the declaration, and these are not the page's Comments: only the owner has them. `place` holds the element's selector `path`, the point in it (`x`, `y`, from 0 to 1), a short `label` and a `detail` for the agent. The owner sees where each one stands without reloading: *Nova*, *Vista*, *Em conserto* or *Consertada*, with the agent's short reading of it (**Entendi assim**) and what was done (**O que foi feito**). The agent says so by writing `status` (`seen`, `fixing` or `fixed`), `understood`, `done` and `statusAt` into the document with its usual data tool; a `fixed` note moves to a folded history. Without `db`, or where its rules do not let the owner write `dev_notes`, the tab shows the notes and says why there is no field. The notes are the owner's whatever the `db` rules say: through the page's own database calls nobody below the owner's level reads, makes, changes or removes one, and on a site an editor's agent does not write one either. What that does not stop: a site admin, who holds the owner's level, and a script of the page itself while the owner has it open, which acts as the owner. **Andamento** shows the agent's work, read only: the documents of an `andamento` collection that have a `title` and a `status` of `voce`, `fazendo`, `fila` or `feito`, each with its `who` and `updatedAt`, and its `detail` once the card is pressed. With the panel made wide (drag its edge; it needs a window of about 1340 px or more) it is a board of four columns: **Na fila**, **Fazendo**, **Esperando você**, **Feito**. Narrower, the ones that have something are stacked and **Feito** starts folded. Each shows five first (the last five done), then **Ver mais**. Nothing is dragged: the agent moves its own cards. The tab also says when an agent last read the owner's words (the `meta/leitura` document, `{at, by}`). The server gives it to the same viewer only and under the same `db` rules, and the tab writes nothing. **Plano** shows that same work and those questions as one path, from what is done to what is planned. Each card is a point with a mark and its state in words: *Feito* (`feito`, work status only; not a verified test or owner approval), *Dúvida* (`voce`), *Em execução* (`fazendo`) or *Planejado* (`fila`). The questions are all in one point, **Perguntas**, since no document says which card a question is about; it is *Dúvida* while one is open and *Sem perguntas pendentes* otherwise. On top, *Atenção · N pontos em aberto* counts the open questions and the cards in `voce`, and is not there for none. Pressing a point goes into it, in the same place: **Dúvida do agente** (its open questions, answered with the same card and limits as in **Para você**), **Respostas registradas** (the last 50 answers; not proof of approval) and **Rascunho do que o agente entendeu** (the card's `detail`). **Voltar** or Esc comes back to the path, in the panel's own window too. The line between two points is their order, not a dependency. A plan shows at most 200 cards: past that it keeps every finished one and every one that waits for the owner (with at least the newest finished one when those that wait fill it), cuts what is in progress or planned first, and says how many it left out. The button is there with or without questions. The focus moves to the panel when it opens; Esc there closes it and gives the focus back to the button. Only the owner gets it, and only while the artifact is private: editors, viewers, commenters, a site admin who does not own the artifact, share-link guests and anonymous visitors never get the button, and nobody does, the owner included, while the artifact is public or shared by a link (its own, or one of a folder it is in). The server refuses the list and the answer in each of those cases, and taking `dev` out of the declaration turns the panel off again without touching the page. This computer's own view is its owner's, so it shows the panel there; a snapshot of the page never does. If the questions change while the panel reads them page by page, it reads the list again from the top, so none shows twice or is passed over. When the panel is taken away while open, what it showed is cleared and the focus goes back to the page. The panel's labels are in Portuguese for now.
++- **Agent questions in Chat**: on a private page that declares `dev`, the same open `duvidas` questions and `kind: "recado"` messages also appear as cards at the top of the **Chat** pane (and the **Chat** button in the top bar carries the same waiting count as the **Dev** button), for the artifact's owner only, on this computer and on a site. Each card shows the question or message, confidence (`certo`, `provavel`, `chute`), foldable explanation/details (`why`), ready answers with the recommended one marked, and (for questions when `db` lets the owner write) a free-text box using the same write (`answer`, `answeredAt`, never over a question that changed) and four-second undo window for ready answers. In Chat, typed answers take up to 40,000 characters with a visible count and are never silently cut (over the limit, the card says how many characters to remove and refuses to send until it fits); with `assets` declared, an answer also accepts up to 10 pictures (PNG, JPEG, GIF or WebP, 20 MB each) via **Add photo**, paste, or drag-and-drop, uploaded on send and stored as `answerPhotos`; and what was typed or attached for a question that leaves the list stays in a **Not sent** card to copy until **Discard**.
+ - **On a site too**: a page published to a site (self-hosted Node, or Cloudflare) runs there for everyone it is shared with, each person on a page host of their own; the database, comments and uploads sync both ways with this computer.
+ 
+ ## How to use (for users)
+diff --git a/docs/types/page.zh-CN.md b/docs/types/page.zh-CN.md
+index 75dc3723..79f10a45 100644
+--- a/docs/types/page.zh-CN.md
++++ b/docs/types/page.zh-CN.md
+@@ -15,6 +15,7 @@
+ - **评论**：与其他类型一样默认开启：可以评论的人都会看到评论按钮，评论线程保存在页面旁边，由 Agent 回复。声明 `comments: false` 会去掉这个按钮；声明 `comments: true` 还会让页面自己的脚本使用这些线程（`use("comments")`）。在评论模式下（评论按钮或 Alt+C；按 Esc 退出），如果页面没有自己放置锚点，指针下的元素会被框出，旁边显示它的名称和尺寸（`button "Save" · 120×32`）；点击即对它评论，Agent 会收到这个名称，以及元素的选择器、尺寸、点击位置在元素内的比例和视口大小。不在评论模式时，页面自己的点击不受影响。
+ - **检查模式**：页面获得焦点时按 Alt+I 即可开关，任何页面都可用（按 Esc 退出）。指针下的元素会以蓝框标出，旁边显示它的名称、尺寸以及到父元素各边的距离（`button "Save" · 120×32 · ↑16 ←24 →24 ↓8 to parent`），距离以红色参考线画出，父元素以虚线框出。检查时按 G 可显示或隐藏覆盖视口的布局网格：宽度 1024 px 起为 12 列、24 px 间距和边距，600 px 起为 8 列（16 px），更窄时为 4 列，另有 8 px 基线；角落的说明会写出当前规格。Alt+I 在所有页面上都被保留，无论是否有人在检查：焦点不在文本框内时，页面收不到这个组合键，所以页面自己的快捷键请改用其他键（对可以评论的人，Alt+C 同样被保留，除非页面声明 `comments: false`；对所有者，带 Dev 面板的页面上也是如此）。检查时，页面还会让出 G 和 Esc（在文本框内除外）；页面自行处理的 Esc（调用了 `preventDefault()`）不会结束检查。页面的点击仍归页面自己，不保存任何内容；检查时重新加载的页面会回到检查模式。
+ - **Dev 面板（未回答的问题，以及所有者的回答和笔记）**：默认关闭，只有制品通过声明 `dev` 才会开启（在 `Artifact` publish 时传 `capabilities: {"dev": true}`；它不是页面的能力，页面本身得不到任何东西）。开启后，制品的所有者会在顶栏中 **Share** 和**聊天**旁边看到 **Dev** 按钮（没有这条顶栏时，按钮在页面外框的角落）。点击后打开停靠在页面旁边的面板：页面会变窄，但不会被遮住（位于右侧，初始宽 420 px）。面板边缘可以拖动，也可以用方向键、Home 和 End 调整，范围为 320 到 1200 px，且不超过窗口宽度的 60%（双击恢复为 420）；面板没有调整外观的按钮：文字和列表会随面板宽度自动调整（常用宽度及以下为 13 px，最大宽度时为 15 px）。宽度、标签页以及是否打开，都会在该浏览器中按制品保存，重新加载页面时保持原样。窗口窄于 760 px 时，面板占满整个宽度并覆盖页面，直到按下 **Ver o app** 或 Esc 关闭；此时重新加载页面，面板不会自动打开。面板顶部的 **Abrir em outra janela** 会把整个面板移到单独的浏览器窗口，方便放在第二块屏幕上：所有标签页都能在那里使用，数据同样实时更新，页面则恢复完整宽度。此时 **Dev** 按钮会换成另一个图标，点击后把该窗口切换到最前面；**Comentar na página** 仍然可用：在该窗口中按下它，再到页面窗口中点击要评论的位置。关闭该窗口，或点击其中的 **Voltar para o lado da página**，面板就会回到页面旁边。该窗口属于打开它的页面：离开或重新加载页面时它会关闭，面板随之回到页面旁边。它的地址是 `about:blank`。无法打开窗口时（浏览器拦截了弹出窗口，或在不打开新窗口的 Open Artifacts Desktop 中），面板会说明情况并留在原处。Dev 面板和聊天窗格一次只打开一个：打开其中一个会关闭另一个，聊天中正在输入的内容在再次打开时仍然保留（已发送的不会保留）。面板列出页面数据库里未回答的问题（`duvidas` 集合中有问题 `q` 且没有 `answer` 的文档；回答指非空白的文本、`true`/`false` 或数字，包括 `0`），按 `order` 排序。每条是一张卡片：问题、代理的把握程度（`conf`：`certo`、`provavel` 或 `chute`）、折叠在 **Ver explicação** 后面的提问原因（`why`），以及并排的选项（`options`），推荐的选项（`rec`）用 *recomendo* 一词标出。`kind` 为 `recado` 的文档是一条消息而不是问题：它的卡片改为三个快捷回答 **Pode seguir**、**Não** 和 **Depois**，没有输入框。问题下方的 **Esperando você** 只读地列出代理等待所有者处理的工作。两者的总数显示在 **Para você** 旁边和 **Dev** 按钮上（面板关闭时也显示）；无法读取的数字不计入。打开它不会写入任何内容。如果制品还声明了 `db`，并且它的规则允许所有者写这个问题，那么每个 `options` 选项都是一个按钮，另有一个输入框用于填写其他回答（**Enviar**，或 Ctrl/⌘+Enter；最多 4000 个字符）：两种方式都只把 `answer` 和 `answeredAt`（服务器时间，毫秒）写入该文档，随后重新读取列表。选中现成的回答后会等待四秒才发送，因为已回答的问题无法重新打开：**Desfazer** 可以撤回，选择另一个会取代它，开始填写其他回答会让它停止。键盘焦点在卡片内时，这四秒不计时，卡片上还会有 **Enviar agora**，可以立即发送。只有当它的 **Desfazer** 仍在视野内时才会自动发送：如果面板被关闭、切换到其他标签页、列表重新读取失败、卡片被滚动出视野，或窗口被隐藏，它就不会发送，而是在卡片中保持选中，并提供 **Enviar**。离开页面不会发送仍在等待的回答。未能写入的回答会在其卡片中说明（即使期间面板已关闭），在重试可能有用时提供 **Tentar de novo**。输入的内容只会通过按钮或快捷键发送。焦点在卡片内时，按 1 到 9 可选择现成的回答。期间已被修改或回答的问题不会被覆盖：面板会说明情况并重新读取列表。其他问题只能查看，需在页面自己的面板里回答。面板有四个标签页，首次打开时显示第一个 **Para você**（上述问题），之后显示上次关闭时所在的标签页。**Comentários** 供所有者查看自己指出的页面问题，也可以继续写：每条评论（文本，最多 4000 个字符；**Enviar comentário**，或 Ctrl/⌘+Enter）成为 `dev_notes` 集合中的一个新文档 `{text, photos, status: "new", createdAt}`。如果制品还声明了 `assets`，每条评论最多可附 10 张图片（PNG、JPEG、GIF 或 WebP，每张不超过 20 MB），可通过 **Adicionar foto**、粘贴或拖放到面板或页面上的输入框添加：发送评论时才上传，`photos` 保存它们的资源 id；没有 `assets` 时面板会说明，文字仍可发送。面板顶部的 **Comentar na página** 在每个标签页都可用（页面没有声明 `comments: true` 时也可按 Alt+C），像在白板上一样直接在页面上写评论：下一次点击（或在获得焦点的元素上按 Enter；Esc 取消）会在该处打开输入框，Enter 发送（Shift+Enter 换行），面板打开期间该处会留有图钉。在发送或放弃之前，页面的链接和按钮不起作用。点击图钉会打开该评论的卡片，显示图片和进展；点击列表中的评论会把页面滚动到对应位置并打开同一张卡片，如果该位置已不存在，卡片会说明。窗口较窄时面板会暂时让开。声明中无需 `comments`，这些也不是页面的评论：只有所有者能看到。`place` 保存元素的选择器 `path`、元素内的点（`x`、`y`，0 到 1）、简短的 `label` 和供代理阅读的 `detail`。所有者无需刷新即可看到每条的进展：*Nova*（新）、*Vista*（已看到）、*Em conserto*（修复中）或 *Consertada*（已修复），以及代理对它的简短理解（**Entendi assim**）和所做的处理（**O que foi feito**）。代理用平常的数据工具把 `status`（`seen`、`fixing` 或 `fixed`）、`understood`、`done` 和 `statusAt` 写入该文档；`fixed` 的笔记会移到折叠的历史记录中。没有声明 `db`，或其规则不允许所有者写 `dev_notes` 时，标签页只显示笔记，并说明为什么没有输入框。无论 `db` 规则怎么写，笔记都只属于所有者：低于所有者级别的人无法通过页面自己的数据库调用读取、新建、修改或删除笔记，在站点上编辑者的代理也不能写入。这不能阻止两种情况：拥有所有者级别的站点管理员，以及所有者打开页面时页面自身的脚本（它以所有者身份运行）。**Andamento** 只读地显示代理的工作：`andamento` 集合中带有 `title` 且 `status` 为 `voce`、`fazendo`、`fila` 或 `feito` 的文档，每条显示 `who` 和 `updatedAt`，点开卡片后显示 `detail`。把面板拉宽后（拖动其边缘；窗口约需 1340 px 或更宽），它是四列看板：**Na fila**、**Fazendo**、**Esperando você**、**Feito**。较窄时，有内容的各组上下排列，**Feito** 默认收起。每组先显示五条（**Feito** 为最近完成的五条），其余点 **Ver mais**。不能拖动卡片：由代理更新自己的工作。标签页还显示代理上次读取所有者留言的时间（`meta/leitura` 文档，`{at, by}`）。服务器只把它给同一位查看者，并遵守同样的 `db` 规则；这个标签页不写入任何内容。**Plano** 把同样的工作和问题显示为一条路径，从已完成到计划中。每张卡片是一个点，带有图标和文字状态：*Feito*（`feito`，仅代表工作状态，并不意味着测试已验证或所有者已批准）、*Dúvida*（`voce`）、*Em execução*（`fazendo`）或 *Planejado*（`fila`）。所有问题都在同一个点 **Perguntas** 中，因为没有文档说明某个问题属于哪张卡片；只要还有未回答的问题，它就是 *Dúvida*；否则显示 *Sem perguntas pendentes*。顶部的 *Atenção · N pontos em aberto* 统计未回答的问题和 `voce` 状态的卡片，为零时不显示。点按一个点会在原处进入它：**Dúvida do agente**（它的未回答问题，用与 **Para você** 相同的卡片和限制回答）、**Respostas registradas**（最近 50 条回答，不代表批准）和 **Rascunho do que o agente entendeu**（卡片的 `detail`）。按 **Voltar** 或 Esc 返回路径，在面板的单独窗口中也一样。两点之间的连线表示顺序，不是依赖关系。一条路径最多显示 200 张卡片：超过时会保留所有已完成的卡片和所有等待所有者的卡片（等待所有者的卡片占满时，至少保留最近完成的一张），优先省去进行中和计划中的卡片，并说明省去了多少张。无论有没有问题，按钮都会出现。打开时焦点移到面板；在面板内按 Esc 关闭，焦点回到按钮。只有所有者能看到它，而且只在制品是私有的时候：编辑者、查看者、评论者、不是该制品所有者的站点管理员、通过分享链接进入的访客和匿名访问者都不会看到这个按钮；只要制品是公开的或通过链接分享（制品自己的链接，或它所在文件夹的链接），任何人都看不到，包括所有者。在这些情况下服务器都会拒绝读取这份列表和写入回答；从声明中去掉 `dev` 会再次关闭面板，页面本身不受影响。本机自己的视图属于所有者，所以会显示面板；页面的快照永远不会显示。如果面板逐页读取时问题发生了变化，它会从头重新读取整个列表，因此不会有问题重复出现或被跳过。面板在打开时被收回，它显示过的内容会被清除，焦点回到页面。面板的文字目前是葡萄牙语。
++- **聊天中的 Agent 问题**：在声明了 `dev` 的私有页面上，相同的未回答 `duvidas` 问题与 `kind: "recado"` 通知也会以卡片形式显示在**聊天**窗格顶部（顶栏的**聊天**按钮同样显示与 **Dev** 按钮一致的等待数量），仅对制品所有者可见，在本机和托管站点均可使用。每张卡片显示问题或通知、把握程度（`certo`、`provavel`、`chute`）、可折叠的说明或详情（`why`）、带推荐标记的快捷回答，以及（当 `db` 允许所有者写入时，针对问题卡片的）自由回答输入框；写入方式与 Dev 面板相同（仅写入 `answer` 与 `answeredAt`，绝不覆盖已变更的问题），快捷回答同样有四秒撤销等待。在聊天中，输入的回答最多支持 40,000 个字符并显示可见计数，绝不静默截断（超过上限时会提示需删去的字符数，达标前不会发送）；声明 `assets` 后，回答还可通过**添加图片**、粘贴或拖放附上最多 10 张图片（PNG、JPEG、GIF 或 WebP，每张不超过 20 MB），在发送时上传并以 `answerPhotos` 保存；若问题在未发送前离开列表，已输入的内容与图片会留在**未发送**卡片中供复制，直到点击**丢弃**。
+ - **也能放到站点上**：发布到站点（自建 Node 站点或 Cloudflare）的页面，对分享到的每个人都能运行，每人各有一个自己的页面主机；数据库、评论和上传的文件与这台电脑双向同步。
+ 
+ ## 使用方法（用户）
+diff --git a/e2e/artifact-directed-chat.test.mjs b/e2e/artifact-directed-chat.test.mjs
+index f9200de5..80194ac3 100644
+--- a/e2e/artifact-directed-chat.test.mjs
++++ b/e2e/artifact-directed-chat.test.mjs
+@@ -1,11 +1,17 @@
+ // Run with OA_PLAYWRIGHT_MODULE and OA_CHROMIUM_PATH pointing to the installed test browser.
+ // No listening ports, external providers, or real sessions are needed.
+ import assert from 'node:assert/strict';
++import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
++import { createServer } from 'node:http';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
+ import { test } from 'node:test';
+ import { createRequire } from 'node:module';
+ import { fileURLToPath } from 'node:url';
+ import { build } from 'esbuild';
+ import { APP, CONFIG_CLIENT, CONFIG_REDIRECT, makeMcpHost } from '../packages/host/test/mcp-fixture.ts';
++import { FrameCore, pageDeclaration, replyBytes, storedFile } from '../packages/server-sdk/src/frame/core.ts';
++import { PLAIN_GUARD } from '../packages/server-sdk/src/frame/files.ts';
+ 
+ const playwright = process.env.OA_PLAYWRIGHT_MODULE;
+ const chromiumPath = process.env.OA_CHROMIUM_PATH;
+@@ -280,3 +286,209 @@ test('existing Ask pane sends, receives and marks as received through the real S
+     assert.deepEqual(browserErrors, []);
+   } finally { await browser.close(); await host.close(); }
+ });
++
++let loadedPlaywright = null;
++try {
++  const req = createRequire(import.meta.url);
++  loadedPlaywright = playwright ? req(playwright) : req('playwright');
++} catch {}
++
++const shellDistDir = fileURLToPath(new URL('../dist/daemon/shell', import.meta.url));
++const frameClientDir = fileURLToPath(new URL('../dist/daemon/frame-host/client', import.meta.url));
++const hasBuiltShellAndFrame = existsSync(join(shellDistDir, 'index.html')) && existsSync(join(frameClientDir, 'shell.js'));
++
++test('Chat button count and agent question cards in AskPane (ready answers, recado, 40k limit, answerPhotos, kept unsent)', { skip: !loadedPlaywright || !hasBuiltShellAndFrame, timeout: 60_000 }, async () => {
++  const tmp = mkdtempSync(join(tmpdir(), 'oa-chat-q-'));
++  const artifactId = 'art_chatq0000001';
++  const root = join(tmp, artifactId);
++  mkdirSync(join(root, 'db', 'duvidas'), { recursive: true });
++  writeFileSync(join(root, 'index.html'), '<!doctype html><html><body><h1>Demo Page</h1></body></html>');
++  writeFileSync(join(root, '.artifact.json'), JSON.stringify({ type: 'page', title: 'Demo Page', capabilities: { db: true, dev: true, assets: true } }));
++  writeFileSync(join(root, 'db', 'duvidas', 'q1.json'), JSON.stringify({
++    order: 1, q: 'Which layout should we ship?', why: 'Grid scales better on narrow screens.', options: ['Grid layout', 'List layout'], rec: 0, conf: 'certo',
++  }));
++  writeFileSync(join(root, 'db', 'duvidas', 'q2.json'), JSON.stringify({
++    order: 2, q: 'Any copy changes before release?', why: 'Marketing mentioned a new tagline.', options: ['Keep current copy'], conf: 'provavel',
++  }));
++  writeFileSync(join(root, 'db', 'duvidas', 'r1.json'), JSON.stringify({
++    order: 3, kind: 'recado', q: 'Ready to run final build', why: 'All unit checks passed locally.', conf: 'certo',
++  }));
++
++  const viewer = { id: 'u_owner', name: 'Owner', email: null, avatarUrl: null, color: '#785ee8', level: 'owner', guest: false, canComment: true, canDev: true };
++  let core = null;
++  const sseClients = new Set();
++
++  const frameServer = createServer(async (req, res) => {
++    const url = req.url || '/';
++    if (url.startsWith('/api/frame/events')) {
++      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
++      const client = {
++        send: (ev) => { try { res.write(`data: ${JSON.stringify(ev)}\n\n`); } catch {} },
++        end: () => { try { res.end(); } catch {} },
++      };
++      sseClients.add(client);
++      const disconnect = core.connect({ method: 'GET', url, headers: req.headers, body: async () => new Uint8Array(0) }, `c_${sseClients.size}`, client);
++      req.on('close', () => { sseClients.delete(client); disconnect(); });
++      return;
++    }
++    const chunks = [];
++    for await (const chunk of req) chunks.push(chunk);
++    const bodyBuf = Buffer.concat(chunks);
++    const reply = await core.request({
++      method: req.method || 'GET',
++      url,
++      headers: req.headers,
++      body: async (limit) => {
++        if (bodyBuf.length > limit) throw Object.assign(new Error('too large'), { code: 'too_large', status: 413 });
++        return bodyBuf;
++      },
++    });
++    const out = await replyBytes(reply);
++    res.writeHead(out.status, out.headers);
++    res.end(out.body);
++  });
++
++  const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
++  let framePort = 0;
++  let shellPort = 0;
++  const shellServer = createServer((req, res) => {
++    const u = new URL(req.url || '/', `http://127.0.0.1:${shellPort}`);
++    if (u.pathname === `/a/${artifactId}`) {
++      const boot = {
++        id: artifactId, url: `http://127.0.0.1:${shellPort}/a/${artifactId}`, title: 'Demo Page', type: 'page', typeTitle: 'Page',
++        root: '', page: `http://127.0.0.1:${framePort}/`, pageUrl: null, pageKind: 'server', problem: null, empty: false, prompt: null,
++        owner: null, agentName: 'Claude', userName: 'Owner', version: 'test',
++      };
++      const html = readFileSync(join(shellDistDir, 'index.html'), 'utf8').replace('/*__OPEN_ARTIFACTS_BOOT__*/null', JSON.stringify(boot));
++      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
++      return res.end(html);
++    }
++    if (u.pathname.startsWith('/assets/')) {
++      const file = join(shellDistDir, u.pathname.slice(1));
++      if (existsSync(file)) {
++        const ext = file.slice(file.lastIndexOf('.'));
++        res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream' });
++        return res.end(readFileSync(file));
++      }
++    }
++    if (u.pathname === '/api/open-artifacts.events') {
++      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
++      res.write(': ok\n\n');
++      return;
++    }
++    if (u.pathname.startsWith('/api/open-artifacts.')) {
++      res.writeHead(200, { 'content-type': 'application/json' });
++      return res.end(JSON.stringify({ ok: true, items: [], sessions: [], recent: [], apps: [], requests: [], total: 0 }));
++    }
++    res.writeHead(404);
++    res.end('Not found');
++  });
++
++  await new Promise((resolve) => frameServer.listen(0, '127.0.0.1', resolve));
++  framePort = frameServer.address().port;
++  await new Promise((resolve) => shellServer.listen(0, '127.0.0.1', resolve));
++  shellPort = shellServer.address().port;
++
++  const frameOrigin = `http://127.0.0.1:${framePort}`;
++  const shellOrigin = `http://127.0.0.1:${shellPort}`;
++  core = new FrameCore({
++    id: artifactId,
++    title: 'Demo Page',
++    root,
++    pageMode: true,
++    declaration: pageDeclaration(),
++    env: {
++      admit: () => true,
++      viewer: () => viewer,
++      origins: { shell: frameOrigin, content: frameOrigin, outer: [shellOrigin] },
++      clientFile: (name) => storedFile(join(frameClientDir, name), PLAIN_GUARD),
++      type: {
++        file: (rel) => storedFile(join(root, rel), PLAIN_GUARD),
++        entry: () => storedFile(join(root, 'index.html'), PLAIN_GUARD),
++      },
++    },
++  });
++
++  const browser = await loadedPlaywright.chromium.launch(chromiumPath ? { executablePath: chromiumPath, headless: true, chromiumSandbox: true } : {});
++  try {
++    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
++    page.setDefaultTimeout(10_000);
++    const browserErrors = [];
++    page.on('pageerror', (e) => browserErrors.push(e.message));
++
++    await page.goto(`${shellOrigin}/a/${artifactId}?chat=1`);
++    // Chat button carries the same waiting count (3) as Dev button.
++    const askCount = page.getByTestId('ask-waiting');
++    await askCount.waitFor();
++    assert.equal(await askCount.textContent(), '3');
++    assert.equal(await page.locator('[data-shell-dev]').textContent(), 'Dev3');
++
++    // Open question cards + recado appear at the top of the Chat pane.
++    const section = page.getByTestId('chat-dev-questions');
++    await section.waitFor();
++    assert.equal(await section.getByTestId('chat-question-card').count(), 3);
++
++    const q1Card = section.locator('[data-question-id="q1"]');
++    assert.match(await q1Card.textContent(), /Which layout should we ship\?/);
++    assert.match(await q1Card.textContent(), /Certain/);
++    assert.match(await q1Card.textContent(), /recommended/);
++    await q1Card.getByRole('button', { name: 'Show explanation' }).click();
++    await q1Card.getByText('Grid scales better on narrow screens.').waitFor();
++
++    // Kind "recado": Undo cancels, then keyboard Send now writes canonical "Pode seguir".
++    const r1Card = section.locator('[data-question-id="r1"]');
++    await r1Card.getByRole('button', { name: 'Go ahead' }).click();
++    await r1Card.getByRole('button', { name: 'Undo' }).click();
++    assert.equal(core.db.readDoc('duvidas/r1').answer, undefined);
++    await r1Card.getByRole('button', { name: 'Go ahead' }).focus();
++    await page.keyboard.press('Enter');
++    await r1Card.getByRole('button', { name: 'Send now' }).click();
++    await r1Card.waitFor({ state: 'hidden' });
++    const r1Doc = core.db.readDoc('duvidas/r1');
++    assert.equal(r1Doc.answer, 'Pode seguir');
++    assert.equal(typeof r1Doc.answeredAt, 'number');
++
++    // Over 40,000 characters: never silently cut, shows warning + count, refuses to send.
++    const q1Field = q1Card.locator('textarea');
++    await q1Field.fill('a'.repeat(40_500));
++    assert.equal((await q1Field.inputValue()).length, 40_500);
++    assert.match(await q1Card.getByTestId('question-char-limit').textContent(), /40,500|40\.500/);
++    await q1Card.getByRole('button', { name: 'Send' }).click();
++    assert.match(await q1Card.getByTestId('question-card-status').textContent(), /Nothing was sent/);
++    assert.equal(core.db.readDoc('duvidas/q1').answer, undefined);
++
++    // Attach PNG photo + valid text → writes answer, answeredAt, and answerPhotos.
++    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
++    await q1Card.locator('input[type="file"]').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: png });
++    await q1Card.getByTestId('question-answer-photos').waitFor();
++    await q1Field.fill('Ship the grid layout as shown');
++    await q1Card.getByRole('button', { name: 'Send' }).click();
++    await q1Card.waitFor({ state: 'hidden' });
++    const q1Doc = core.db.readDoc('duvidas/q1');
++    assert.equal(q1Doc.answer, 'Ship the grid layout as shown');
++    assert.equal(typeof q1Doc.answeredAt, 'number');
++    assert.equal(q1Doc.answerPhotos.length, 1);
++    assert.ok(statSync(join(root, '_blobs', q1Doc.answerPhotos[0])).size > 0);
++
++    // Kept unsent answer: draft typed in q2 survives when q2 is answered elsewhere, until Discard.
++    const q2Card = section.locator('[data-question-id="q2"]');
++    await q2Card.locator('textarea').fill('Wait, keep the old headline');
++    core.db.update('duvidas/q2', { answer: 'Answered elsewhere', answeredAt: Date.now() });
++    for (const c of sseClients) c.send({ t: 'db', paths: ['duvidas/q2'] });
++    const unsent = section.getByTestId('chat-question-unsent');
++    await unsent.waitFor();
++    assert.equal(await unsent.locator('textarea').inputValue(), 'Wait, keep the old headline');
++    await unsent.getByRole('button', { name: /Discard/ }).click();
++    await unsent.waitFor({ state: 'hidden' });
++    await askCount.waitFor({ state: 'hidden' });
++
++    assert.deepEqual(browserErrors, []);
++  } finally {
++    await browser.close();
++    core.close();
++    for (const c of sseClients) c.end();
++    await new Promise((resolve) => frameServer.close(resolve));
++    await new Promise((resolve) => shellServer.close(resolve));
++    rmSync(tmp, { recursive: true, force: true });
++  }
++});
+diff --git a/packages/protocol/src/dev-notes.ts b/packages/protocol/src/dev-notes.ts
+index eedd969e..f62c04d4 100644
+--- a/packages/protocol/src/dev-notes.ts
++++ b/packages/protocol/src/dev-notes.ts
+@@ -10,6 +10,37 @@ export const DEV_NOTES_COLLECTION = 'dev_notes';
+ /** The collection of the Dev panel's questions for the person. */
+ export const DEV_QUESTIONS_COLLECTION = 'duvidas';
+ 
++/**
++ * The longest answer text in characters (UTF-16 units): about fifteen pages. A document of the store is at most
++ * 256 KiB of JSON (server-sdk `frame/db.ts`), where one character takes six bytes at the worst, so a text of this
++ * length always fits, whatever it is made of, with room for the rest of its document.
++ */
++export const DEV_TEXT_MAX = 40_000;
++/** The most pictures an answer holds, their accepted media types, and the largest size of one picture in bytes. */
++export const DEV_ANSWER_PHOTOS_MAX = 10;
++export const DEV_ANSWER_PHOTO_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'] as const;
++export const DEV_ANSWER_PHOTO_MAX_BYTES = 20 * 1024 * 1024;
++
++/** One open agent question (`duvidas` document) sent between the page's frame and the Shell's Chat pane. */
++export interface DevQuestion {
++  id: string;
++  order: number;
++  /** A message the owner only has to acknowledge, not a question; absent: a question. */
++  kind?: 'recado';
++  /** The question. */
++  q: string;
++  /** Why the agent asks; '' when it did not say. */
++  why: string;
++  /** The ready answers, in the order written. */
++  options: string[];
++  /** The index in `options` of the one the agent recommends; null: none. */
++  rec: number | null;
++  /** The agent's confidence word (`certo`, `provavel`, `chute`), as written; null: none. */
++  conf: string | null;
++  /** The document's sha256 when this viewer may answer it; absent: read-only. */
++  sha256?: string;
++}
++
+ /**
+  * Whether the first step of a db path names the notes' collection, as a disk may read it: a folder on macOS or Windows
+  * ignores case, and Windows drops dots at the end of a name and may give it a short one (`DEV_NO~1`).
+diff --git a/packages/protocol/src/shell.ts b/packages/protocol/src/shell.ts
+index 9dc99021..87ea25f2 100644
+--- a/packages/protocol/src/shell.ts
++++ b/packages/protocol/src/shell.ts
+@@ -30,6 +30,7 @@
+  * read as if it had the new one (`withLegacyEnvelope` and `adoptLegacyEnvelope` in `legacy-wire.ts`).
+  */
+ 
++import type { DevQuestion } from './dev-notes.ts';
+ import type { SampleStreamEvent } from './sample.ts';
+ import { adoptLegacyEnvelope } from './legacy-wire.ts';
+ 
+@@ -413,6 +414,12 @@ export type ShellToPage =
+   | { openArtifacts: 'translate'; action: 'probe' | 'translate' | 'revert'; target: string; engineHost?: boolean }
+   /** The answer to a `translate_text`: the texts translated, in order, or why not (`cap`: no more for this page). */
+   | { openArtifacts: 'translate_text_r'; id: number; texts?: string[]; error?: string }
++  /** Read the artifact's open agent questions (`duvidas`), for the Chat pane; answered with `dev_questions_r`. */
++  | { openArtifacts: 'dev_questions_list'; id: string }
++  /** Write the owner's answer to one open question (`POST /api/frame/dev/duvidas/answer`); answered with `dev_questions_answer_r`. */
++  | { openArtifacts: 'dev_questions_answer'; id: string; questionId: string; answer: string; ifMatch: string; photos?: string[] }
++  /** Upload one picture for an answer (`POST /api/frame/upload`); answered with `dev_questions_upload_r`. */
++  | { openArtifacts: 'dev_questions_upload'; id: string; type: string; data: ArrayBuffer }
+   | CapToPage;
+ 
+ /** Where a page's translation is, as the page tells the Shell. */
+@@ -489,6 +496,14 @@ export type PageToShell =
+    * opened it, takes the focus back. Only sent to a Shell that draws `dev`.
+    */
+   | { openArtifacts: 'dev_refocus' }
++  /** Answer to `dev_questions_list`: the open questions, their total, whether more remain, and whether answer photos are allowed. */
++  | { openArtifacts: 'dev_questions_r'; id: string; items?: DevQuestion[]; total?: number; more?: boolean; photos?: boolean; error?: { status: number; code?: string } }
++  /** Answer to `dev_questions_answer`: whether it was saved, HTTP status, optional error code, and server `answeredAt`. */
++  | { openArtifacts: 'dev_questions_answer_r'; id: string; ok: boolean; status: number; code?: string; answeredAt?: number }
++  /** Answer to `dev_questions_upload`: the uploaded asset id on success, or an error code. */
++  | { openArtifacts: 'dev_questions_upload_r'; id: string; ok: boolean; assetId?: string; code?: string }
++  /** The artifact's open questions (`duvidas`) may have changed: an open Chat pane re-reads them. */
++  | { openArtifacts: 'dev_questions_changed' }
+   | CapToShell;
+ 
+ // ---- host: Shell ⇄ embedding host --------------------------------------------------------------------------------
+diff --git a/packages/server-sdk/src/frame/client/shell.ts b/packages/server-sdk/src/frame/client/shell.ts
+index 83f973c2..b956f1dc 100644
+--- a/packages/server-sdk/src/frame/client/shell.ts
++++ b/packages/server-sdk/src/frame/client/shell.ts
+@@ -1636,6 +1636,9 @@ type Any = any;
+     if (m.openArtifacts === 'sample_ev') return shellAnswers.get(String(m.id))?.(m.ev);
+     if (m.openArtifacts === 'translate') return toPage({ __ft_cmd: { action: m.action, target: m.target, engineHost: m.engineHost === true } });
+     if (m.openArtifacts === 'translate_text_r') return toPage({ __ft_xlr: { id: m.id, texts: m.texts, error: m.error } });
++    if (m.openArtifacts === 'dev_questions_list') return void outerDevQuestionsList(String(m.id));
++    if (m.openArtifacts === 'dev_questions_answer') return void outerDevQuestionsAnswer(m);
++    if (m.openArtifacts === 'dev_questions_upload') return void outerDevQuestionsUpload(m);
+     if (m.openArtifacts !== 'chrome_cmd') return;
+     const c = m as ChromeCommand;
+     if (c.cmd === 'comments_mode') setMode(c.on ?? !comments.on);
+@@ -2763,6 +2766,7 @@ type Any = any;
+   function devChanged(paths: readonly string[]): void {
+     const any = (test: (path: string) => boolean): boolean => !paths.length || paths.some(test);
+     for (const name of [DEV_DUVIDAS, DEV_ANDAMENTO]) if (any((p) => p.startsWith(`${name}/`))) dev.stale.add(name);
++    if (devShown() && any((p) => p.startsWith(`${DEV_DUVIDAS}/`))) toOuter({ openArtifacts: 'dev_questions_changed' });
+     if (dev.open && dev.tab !== 'notas' && any((p) => p.startsWith(`${DEV_NOTES}/`))) void refreshNotes();
+     const list = any(devReads);
+     if (list) dev.again = true;
+@@ -4729,6 +4733,118 @@ type Any = any;
+     }
+   }
+ 
++  /** Bridges `duvidas` reads for the outer Shell's Chat pane, using the same routes and owner-only gate. */
++  async function outerDevQuestionsList(id: string): Promise<void> {
++    if (!devShown()) return toOuter({ openArtifacts: 'dev_questions_r', id, error: { status: 403, code: 'forbidden' } });
++    let items: DevDuvida[] = [];
++    let total = 0;
++    let cursor: string | undefined;
++    let restarts = 0;
++    for (let page = 0; page < DEV_MAX_PAGES; page++) {
++      const out = await devPage(DEV_PAGE, cursor);
++      if (!devShown()) return toOuter({ openArtifacts: 'dev_questions_r', id, error: { status: 403, code: 'forbidden' } });
++      if (out === 409 && cursor && restarts < DEV_RESTARTS) {
++        restarts++;
++        items = [];
++        cursor = undefined;
++        page = -1;
++        continue;
++      }
++      if (out === 403) {
++        devRefused();
++        return toOuter({ openArtifacts: 'dev_questions_r', id, error: { status: 403, code: 'forbidden' } });
++      }
++      if (typeof out === 'number') {
++        countDev(DEV_DUVIDAS, null);
++        return toOuter({ openArtifacts: 'dev_questions_r', id, error: { status: out } });
++      }
++      items.push(...out.items);
++      total = typeof out.total === 'number' ? out.total : items.length;
++      cursor = typeof out.next_cursor === 'string' && out.next_cursor ? out.next_cursor : undefined;
++      if (!cursor) break;
++    }
++    countDev(DEV_DUVIDAS, { total });
++    toOuter({
++      openArtifacts: 'dev_questions_r',
++      id,
++      items,
++      total,
++      more: cursor !== undefined,
++      photos: !session?.stubs?.assets && !!session?.grants?.includes('assets'),
++    });
++  }
++
++  /** Bridges answering one open question from the outer Shell's Chat pane (`POST /api/frame/dev/duvidas/answer`). */
++  async function outerDevQuestionsAnswer(m: Extract<ShellToPage, { openArtifacts: 'dev_questions_answer' }>): Promise<void> {
++    if (!devShown()) return toOuter({ openArtifacts: 'dev_questions_answer_r', id: m.id, ok: false, status: 403, code: 'forbidden' });
++    const photos = Array.isArray(m.photos) ? m.photos.filter((p): p is string => typeof p === 'string') : [];
++    const body = JSON.stringify({ id: m.questionId, answer: m.answer, if_match: m.ifMatch, ...(photos.length ? { photos } : {}) });
++    let status = 0;
++    let code = '';
++    let answeredAt: number | undefined;
++    try {
++      const r = await fetch(api('dev/duvidas/answer'), {
++        method: 'POST',
++        headers: { 'Content-Type': 'application/json' },
++        credentials: 'same-origin',
++        keepalive: body.length * 3 < 60_000,
++        body,
++      });
++      status = r.status;
++      const out = (await r.json().catch(() => null)) as { answeredAt?: unknown; error?: { code?: unknown } } | null;
++      if (r.ok && typeof out?.answeredAt === 'number') answeredAt = out.answeredAt;
++      else if (!r.ok && out?.error?.code) code = String(out.error.code);
++    } catch {
++      status = 0;
++    }
++    if (status === 403 && code !== 'not_granted') devRefused();
++    else if (status === 200) {
++      dev.stale.add(DEV_DUVIDAS);
++      loadDevCounts();
++    }
++    toOuter({
++      openArtifacts: 'dev_questions_answer_r',
++      id: m.id,
++      ok: status === 200,
++      status,
++      ...(code ? { code } : {}),
++      ...(answeredAt !== undefined ? { answeredAt } : {}),
++    });
++  }
++
++  /** Bridges uploading an answer photo from the outer Shell's Chat pane (`POST /api/frame/upload`). */
++  async function outerDevQuestionsUpload(m: Extract<ShellToPage, { openArtifacts: 'dev_questions_upload' }>): Promise<void> {
++    if (!devShown() || session?.stubs?.assets || !session?.grants?.includes('assets')) {
++      return toOuter({ openArtifacts: 'dev_questions_upload_r', id: m.id, ok: false, code: 'not_granted' });
++    }
++    const bytes = m.data && Object.prototype.toString.call(m.data) === '[object ArrayBuffer]' ? (m.data as ArrayBuffer) : null;
++    if (typeof m.type !== 'string' || !DEV_PHOTO_TYPES.includes(m.type) || !bytes || bytes.byteLength > DEV_PHOTO_BYTES) {
++      return toOuter({ openArtifacts: 'dev_questions_upload_r', id: m.id, ok: false, code: 'invalid_argument' });
++    }
++    let assetId = '';
++    let code = '';
++    try {
++      const r = await fetch(api(`upload?type=${encodeURIComponent(m.type)}`), {
++        method: 'POST',
++        credentials: 'same-origin',
++        headers: { 'Content-Type': 'application/octet-stream' },
++        body: m.data,
++      });
++      const out = (await r.json().catch(() => null)) as { result?: { id?: unknown }; error?: { code?: unknown } } | null;
++      if (r.ok && typeof out?.result?.id === 'string') assetId = out.result.id;
++      else if (out?.error?.code) code = String(out.error.code);
++    } catch {
++      code = 'network';
++    }
++    toOuter({
++      openArtifacts: 'dev_questions_upload_r',
++      id: m.id,
++      ok: !!assetId,
++      ...(assetId ? { assetId } : {}),
++      ...(code ? { code } : {}),
++    });
++  }
++
+   /** The server took the panel away (the artifact is no longer this viewer's alone, or turned it off): the button goes with it. */
+   function devRefused(): void {
+     if (session) delete session.dev;
+diff --git a/packages/server-sdk/src/frame/core.ts b/packages/server-sdk/src/frame/core.ts
+index 579646b3..5a8fa5c0 100644
+--- a/packages/server-sdk/src/frame/core.ts
++++ b/packages/server-sdk/src/frame/core.ts
+@@ -703,7 +703,7 @@ export class FrameCore {
+         try {
+           body = JSON.parse(raw.toString('utf8') || '{}');
+         } catch {
+-          throw new FrameError('invalid_argument', 'An answer is a JSON object: {id, answer, if_match}.');
++          throw new FrameError('invalid_argument', 'An answer is a JSON object: {id, answer, if_match, photos?}.');
+         }
+         return json(200, this.devAnswer(viewer, body));
+       }
+@@ -997,17 +997,28 @@ export class FrameCore {
+     if (!have) throw new FrameError('not_found', 'No such question.', 404);
+     // Nothing awaits between this read and the write: no other request of this core comes between them.
+     if (docSha256(have) !== ask.ifMatch || !isOpen(have)) throw new FrameError('conflict', 'The question changed since it was read: nothing was written.', 409);
++    this.mustDevPhotos(viewer, ask.photos);
+     const answeredAt = Date.now();
+-    this.db.update(path, { answer: ask.answer, answeredAt });
++    // Those of an earlier answer (the agent asked again) do not stay with this one.
++    const photos = ask.photos.length || 'answerPhotos' in have ? { answerPhotos: ask.photos } : {};
++    this.db.update(path, { answer: ask.answer, answeredAt, ...photos });
+     this.touched([`db/${path}`], viewer);
+     return { id: ask.id, answeredAt };
+   }
+ 
+-  /** Whether a note of the panel may carry pictures: the `assets` capability is this viewer's here. */
++  /** Whether a note or an answer may carry pictures: the `assets` capability is this viewer's here. */
+   private mayDevPhotos(viewer: FrameViewer): boolean {
+     return !this.stubs.assets && this.grantsFor(viewer).includes('assets');
+   }
+ 
++  /** Refuses photos where none may be sent (`not_granted`, 403), or that are not pictures this artifact holds (`photo_refused`, 400). */
++  private mustDevPhotos(viewer: FrameViewer, photos: readonly string[]): void {
++    if (photos.length && !this.mayDevPhotos(viewer)) throw new FrameError('not_granted', `assets: ${UNDECLARED_MESSAGE}`, 403);
++    if (photos.some((photo) => !DEV_NOTE_PHOTO_TYPES.has(this.blobs.meta(photo)?.contentType ?? ''))) {
++      throw new FrameError('photo_refused', 'Each photo is a picture uploaded to this artifact (PNG, JPEG, GIF or WebP).');
++    }
++  }
++
+   /**
+    * `GET /api/frame/dev/notes`: the owner's notes (`dev_notes`), open and handled, and whether this viewer may write
+    * one here, with pictures or not. `forbidden` (403) for anyone but the viewer whose panel it is ({@link mustDev});
+@@ -1041,10 +1052,7 @@ export class FrameCore {
+       if (have.text !== ask.text || typeof have.createdAt !== 'number') throw new FrameError('conflict', 'Another note has this key: nothing was written.', 409);
+       return { id, createdAt: have.createdAt };
+     }
+-    if (ask.photos.length && !this.mayDevPhotos(viewer)) throw new FrameError('not_granted', `assets: ${UNDECLARED_MESSAGE}`, 403);
+-    if (ask.photos.some((photo) => !DEV_NOTE_PHOTO_TYPES.has(this.blobs.meta(photo)?.contentType ?? ''))) {
+-      throw new FrameError('photo_refused', 'Each photo is a picture uploaded to this artifact (PNG, JPEG, GIF or WebP).');
+-    }
++    this.mustDevPhotos(viewer, ask.photos);
+     const createdAt = Date.now();
+     const { path } = this.db.add(DEV_NOTES, newNote(ask, createdAt), id);
+     this.touched([`db/${path}`], viewer);
+diff --git a/packages/server-sdk/src/frame/dev-notes.ts b/packages/server-sdk/src/frame/dev-notes.ts
+index 8300026b..3a77b29b 100644
+--- a/packages/server-sdk/src/frame/dev-notes.ts
++++ b/packages/server-sdk/src/frame/dev-notes.ts
+@@ -47,6 +47,13 @@ const isShare = (v: unknown): v is number => typeof v === 'number' && v >= 0 &&
+ const textOf = (v: unknown, max: number): string => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+ const timeOf = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
+ 
++/** The pictures of a note or of an answer, as sent: asset ids, each once. `bad` makes the refusal. */
++export function photosAsk(photos: unknown, bad: (what: string) => FrameError): string[] {
++  if (!Array.isArray(photos) || photos.length > DEV_NOTE_PHOTOS_MAX) throw bad(`photos is a list of at most ${DEV_NOTE_PHOTOS_MAX}`);
++  if (photos.some((id) => typeof id !== 'string' || !PHOTO_ID.test(id))) throw bad('each photo is an asset’s id');
++  return [...new Set(photos as string[])];
++}
++
+ /** A note as the panel sends it, checked. */
+ export interface DevNoteAsk {
+   /** The panel's name for this note, the same when it is sent again: the document's id, so it is written once. */
+@@ -80,9 +87,7 @@ export function noteAsk(body: unknown): DevNoteAsk {
+   const said = text.trim();
+   if (!said) throw bad('text is not blank');
+   if (said.length > DEV_NOTE_MAX) throw bad(`text is at most ${DEV_NOTE_MAX} characters`);
+-  if (!Array.isArray(photos) || photos.length > DEV_NOTE_PHOTOS_MAX) throw bad(`photos is a list of at most ${DEV_NOTE_PHOTOS_MAX}`);
+-  if (photos.some((id) => typeof id !== 'string' || !PHOTO_ID.test(id))) throw bad('each photo is an asset’s id');
+-  return { key, text: said, photos: [...new Set(photos as string[])], place: place === undefined || place === null ? null : placeAsk(place, bad) };
++  return { key, text: said, photos: photosAsk(photos, bad), place: place === undefined || place === null ? null : placeAsk(place, bad) };
+ }
+ 
+ /** The document of a new note: only what the owner wrote, and the server's time. */
+diff --git a/packages/server-sdk/src/frame/dev.ts b/packages/server-sdk/src/frame/dev.ts
+index 07dd3eac..cd15b405 100644
+--- a/packages/server-sdk/src/frame/dev.ts
++++ b/packages/server-sdk/src/frame/dev.ts
+@@ -44,7 +44,8 @@
+  */
+ 
+ import { createHash } from 'node:crypto';
+-import { FRAME_DEV_CAPABILITY, isDevAnswer as isAnswer, isOpenDevQuestion as isOpen } from '@openartifactsai/protocol';
++import { DEV_TEXT_MAX, FRAME_DEV_CAPABILITY, isDevAnswer as isAnswer, isOpenDevQuestion as isOpen } from '@openartifactsai/protocol';
++import { photosAsk } from './dev-notes.ts';
+ import type { FrameViewer } from './env.ts';
+ import { FrameError } from './files.ts';
+ import type { DevAndamento, DevCard, DevCardStatus, DevDecided, DevDuvida, DevDuvidasPage, DevPlanNode, DevPlano, DevPlanState } from './wire.ts';
+@@ -88,13 +89,13 @@ const orderOf = (data: Record<string, unknown>): number => (typeof data.order ==
+ export { isAnswer, isOpen };
+ 
+ /** The longest answer the panel records, in characters. */
+-export const DEV_ANSWER_MAX = 4000;
++export const DEV_ANSWER_MAX = DEV_TEXT_MAX;
+ /** The largest body of an answer's request, in bytes: an answer of {@link DEV_ANSWER_MAX} characters fits, whatever they are. */
+-export const DEV_ANSWER_BODY_MAX = 32 * 1024;
++export const DEV_ANSWER_BODY_MAX = 6 * DEV_TEXT_MAX + 24 * 1024;
+ /** A document id, as the db capability's grammar has one segment. */
+ const DOC_ID = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
+ const SHA256 = /^[0-9a-f]{64}$/;
+-const ANSWER_FIELDS: readonly string[] = ['id', 'answer', 'if_match'];
++const ANSWER_FIELDS: readonly string[] = ['id', 'answer', 'if_match', 'photos'];
+ 
+ /** An answer as the panel sends it, checked. */
+ export interface DevAnswerAsk {
+@@ -104,24 +105,26 @@ export interface DevAnswerAsk {
+   answer: string;
+   /** The sha256 the question was read with. */
+   ifMatch: string;
++  /** The pictures that go with it: asset ids. */
++  photos: string[];
+ }
+ 
+ /**
+- * The body of `POST /api/frame/dev/duvidas/answer`, checked (see the file's note): `{id, answer, if_match}` and no
++ * The body of `POST /api/frame/dev/duvidas/answer`, checked (see the file's note): `{id, answer, if_match, photos?}` and no
+  * other field, each of its kind. Throws `invalid_argument` (400) for anything else; it never repeats what the body held.
+  */
+ export function answerAsk(body: unknown): DevAnswerAsk {
+-  const bad = (what: string): FrameError => new FrameError('invalid_argument', `An answer is {id, answer, if_match}: ${what}.`);
++  const bad = (what: string): FrameError => new FrameError('invalid_argument', `An answer is {id, answer, if_match, photos?}: ${what}.`);
+   if (!isObject(body)) throw bad('the body is a JSON object');
+   if (Object.keys(body).some((key) => !ANSWER_FIELDS.includes(key))) throw bad('no other field is taken');
+-  const { id, answer, if_match: ifMatch } = body;
++  const { id, answer, if_match: ifMatch, photos = [] } = body;
+   if (typeof id !== 'string' || !DOC_ID.test(id) || id === '.' || id === '..') throw bad('id is the question’s id');
+   if (typeof answer !== 'string') throw bad('answer is text');
+   const text = answer.trim();
+   if (!text) throw bad('answer is not blank');
+   if (text.length > DEV_ANSWER_MAX) throw bad(`answer is at most ${DEV_ANSWER_MAX} characters`);
+   if (typeof ifMatch !== 'string' || !SHA256.test(ifMatch)) throw bad('if_match is the sha256 the question was read with');
+-  return { id, answer: text, ifMatch };
++  return { id, answer: text, ifMatch, photos: photosAsk(photos, bad) };
+ }
+ 
+ /** `(order, id)` of a before `(order, id)` of b. */
+diff --git a/packages/server-sdk/src/frame/wire.ts b/packages/server-sdk/src/frame/wire.ts
+index c8ed9f87..4f78621c 100644
+--- a/packages/server-sdk/src/frame/wire.ts
++++ b/packages/server-sdk/src/frame/wire.ts
+@@ -122,6 +122,8 @@ export interface DevAnswer {
+   answer: string;
+   /** The question's `sha256` as it was read: the answer is written only while the document still has it (else 409). */
+   if_match: string;
++  /** Pictures that go with it: asset ids, written as the document's `answerPhotos`. */
++  photos?: string[];
+ }
+ 
+ /** What `POST /api/frame/dev/duvidas/answer` answers once the answer is written. */
+diff --git a/packages/server-sdk/test/frame-dev.test.ts b/packages/server-sdk/test/frame-dev.test.ts
+index c5982222..936db7d3 100644
+--- a/packages/server-sdk/test/frame-dev.test.ts
++++ b/packages/server-sdk/test/frame-dev.test.ts
+@@ -761,8 +761,8 @@ function watch(m: Mounted, who: string[] = ['owner', 'viewer']): { heard: Record
+ describe('dev.ts: the body of an answer', () => {
+   const ok = { id: 'q09', answer: 'Yes', if_match: SHA_OF_NOTHING };
+ 
+-  it('takes {id, answer, if_match}, trims the answer, and takes no other field', () => {
+-    assert.deepEqual(answerAsk(ok), { id: 'q09', answer: 'Yes', ifMatch: SHA_OF_NOTHING });
++  it('takes {id, answer, if_match, photos?}, trims the answer, and takes no other field', () => {
++    assert.deepEqual(answerAsk(ok), { id: 'q09', answer: 'Yes', ifMatch: SHA_OF_NOTHING, photos: [] });
+     assert.deepEqual(answerAsk({ ...ok, answer: '  Free text,\nin two lines  ' }).answer, 'Free text,\nin two lines');
+     assert.equal(answerAsk({ ...ok, answer: 'x'.repeat(DEV_ANSWER_MAX) }).answer.length, DEV_ANSWER_MAX);
+     for (const extra of ['answeredAt', 'seenAt', 'result', 'mentions', 'history', 'q', 'options', 'order', 'data', 'path', 'collection', 'ifMatch']) {
+@@ -786,7 +786,10 @@ describe('dev.ts: the body of an answer', () => {
+   });
+ 
+   it('an answer of the longest length fits the body the route reads', () => {
+-    assert.ok(Buffer.byteLength(JSON.stringify({ id: 'x'.repeat(200), answer: '\u{1F600}'.repeat(DEV_ANSWER_MAX / 2), if_match: SHA_OF_NOTHING })) < DEV_ANSWER_BODY_MAX);
++    const photos = Array.from({ length: DEV_NOTE_PHOTOS_MAX }, () => 'a'.repeat(32));
++    for (const answer of ['\u{1F600}'.repeat(DEV_ANSWER_MAX / 2), '\u0001'.repeat(DEV_ANSWER_MAX)]) {
++      assert.ok(Buffer.byteLength(JSON.stringify({ id: 'x'.repeat(200), answer, if_match: SHA_OF_NOTHING, photos })) < DEV_ANSWER_BODY_MAX);
++    }
+   });
+ });
+ 
+@@ -873,6 +876,65 @@ describe('POST /api/frame/dev/duvidas/answer: the owner answers an open question
+     }
+   });
+ 
++  it('a text at the 40,000 limit fits whatever its characters are; one the document has no room for is refused as too_large', async () => {
++    assert.equal(DEV_ANSWER_MAX, 40_000);
++    const { core, root } = mount();
++    try {
++      seed(root, 'duvidas', { ...FIXTURE, full: { order: 1, q: 'Full?', why: 'w'.repeat(250_000) } });
++      const worst = '\u0001'.repeat(DEV_ANSWER_MAX);
++      const r = await send(core, 'owner', { id: 'q05', answer: worst, if_match: await shaOf(core, 'q05') });
++      assert.equal(r.status, 200, r.text);
++      assert.equal(core.db.readDoc('duvidas/q05')!.answer, worst);
++      const no = await send(core, 'owner', { id: 'full', answer: 'x'.repeat(DEV_ANSWER_MAX), if_match: await shaOf(core, 'full') });
++      assert.deepEqual([no.status, no.body.error?.code], [409, 'too_large']);
++      assert.equal('answer' in core.db.readDoc('duvidas/full')!, false);
++    } finally {
++      core.close();
++    }
++  });
++
++  it('with `assets`: an answer stores `answerPhotos` (deduplicated) and does not inherit them if re-asked; without `assets` they are refused', async () => {
++    const m = mount({ db: {}, assets: {} });
++    try {
++      seed(m.root, 'duvidas', FIXTURE);
++      const upload = async (type: string): Promise<string> => {
++        const r = await answer(m.core, post('owner', `${type} bytes`, { url: `/api/frame/upload?type=${encodeURIComponent(type)}`, headers: { 'content-type': 'application/octet-stream' } }));
++        assert.equal(r.status, 200, r.text);
++        return r.body.result.id as string;
++      };
++      const photo = await upload('image/png');
++      const words = await upload('text/plain');
++      const before = m.core.db.readDoc('duvidas/q05');
++      for (const photos of [[words], ['f'.repeat(32)]]) {
++        const no = await send(m.core, 'owner', { id: 'q05', answer: 'See', if_match: await shaOf(m.core, 'q05'), photos });
++        assert.deepEqual([no.status, no.body.error?.code], [400, 'photo_refused']);
++      }
++      for (const photos of ['x', ['../x'], Array.from({ length: DEV_NOTE_PHOTOS_MAX + 1 }, (_, i) => String(i).padStart(32, '0'))]) {
++        assert.equal((await send(m.core, 'owner', { id: 'q05', answer: 'See', if_match: await shaOf(m.core, 'q05'), photos })).body.error?.code, 'invalid_argument');
++      }
++      assert.deepEqual(m.core.db.readDoc('duvidas/q05'), before, 'nothing written');
++      const r = await send(m.core, 'owner', { id: 'q05', answer: 'See the picture', if_match: await shaOf(m.core, 'q05'), photos: [photo, photo] });
++      assert.equal(r.status, 200, r.text);
++      assert.deepEqual(m.core.db.readDoc('duvidas/q05'), { ...before, answer: 'See the picture', answeredAt: r.body.answeredAt, answerPhotos: [photo] });
++      assert.equal((await answer(m.core, get('owner', `/_blob/${photo}`))).status, 200);
++      // The agent asks again.
++      m.core.db.update('duvidas/q05', { answer: null });
++      const again = await send(m.core, 'owner', { id: 'q05', answer: 'Only words', if_match: await shaOf(m.core, 'q05') });
++      assert.equal(again.status, 200, again.text);
++      assert.deepEqual(m.core.db.readDoc('duvidas/q05')!.answerPhotos, []);
++      // Without `assets`, photos are refused.
++      const plain = mount({ root: m.root });
++      try {
++        const no = await send(plain.core, 'owner', { id: 'q09', answer: 'See', if_match: await shaOf(plain.core, 'q09'), photos: [photo] });
++        assert.deepEqual([no.status, no.body.error?.code], [403, 'not_granted']);
++      } finally {
++        plain.core.close();
++      }
++    } finally {
++      m.core.close();
++    }
++  });
++
+   it('db rules that keep `duvidas` to the owner change nothing for the owner', async () => {
+     const { core, root } = mount({ db: { rules: [{ path: 'duvidas', read: 'owner', write: 'owner' }] } });
+     try {
+diff --git a/packages/server-sdk/test/frame-inner-shell-dev.test.ts b/packages/server-sdk/test/frame-inner-shell-dev.test.ts
+index a38ed9e4..54e6d371 100644
+--- a/packages/server-sdk/test/frame-inner-shell-dev.test.ts
++++ b/packages/server-sdk/test/frame-inner-shell-dev.test.ts
+@@ -3768,3 +3768,61 @@ describe('the Dev panel in a browser window of its own', () => {
+     assert.equal(dock(shell), '0px');
+   });
+ });
++
++describe('outer Shell Chat bridge for agent questions (dev_questions_*)', () => {
++  const BAR = ['dev'];
++  it('lists open questions across pages, forwards answers with photos, uploads photos, and notifies on db changes', async () => {
++    const list = [
++      ask(1, { sha256: 'a'.repeat(64) }),
++      { id: 'r1', order: 2, kind: 'recado', q: 'Ready to deploy', why: 'All checks passed', options: [], rec: null, conf: 'certo', sha256: 'b'.repeat(64) },
++    ];
++    let uploaded = 0;
++    const shell = await innerShell({
++      dev: { duvidas: true },
++      grants: ['db', 'assets'],
++      outer: { draws: BAR },
++      duvidas: pagesOf(() => list, 1),
++      answer: (body) => {
++        const idx = list.findIndex((item) => item.id === body.id);
++        if (idx >= 0) list.splice(idx, 1);
++        return json({ id: body.id, answeredAt: 12345 });
++      },
++      upload: async () => json({ result: { id: String(++uploaded).repeat(32) } }),
++    });
++    await shell.until(() => shell.reportedDev()?.waiting === 2, 'initial count');
++
++    shell.fromOuter({ openArtifacts: 'dev_questions_list', id: 'req1' });
++    await shell.until(() => shell.toOuter.some((m) => m.openArtifacts === 'dev_questions_r' && m.id === 'req1'), 'list reply');
++    const listed = shell.toOuter.find((m) => m.openArtifacts === 'dev_questions_r' && m.id === 'req1')!;
++    assert.deepEqual(listed.items.map((item: Any) => item.id), ['q1', 'r1']);
++    assert.equal(listed.total, 2);
++    assert.equal(listed.more, false);
++    assert.equal(listed.photos, true);
++
++    const bytes = new Uint8Array([1, 2, 3]).buffer;
++    shell.fromOuter({ openArtifacts: 'dev_questions_upload', id: 'up1', type: 'image/png', data: bytes });
++    await shell.until(() => shell.toOuter.some((m) => m.openArtifacts === 'dev_questions_upload_r' && m.id === 'up1'), 'upload reply');
++    const up = shell.toOuter.find((m) => m.openArtifacts === 'dev_questions_upload_r' && m.id === 'up1')!;
++    assert.deepEqual({ ok: up.ok, assetId: up.assetId }, { ok: true, assetId: '1'.repeat(32) });
++
++    shell.fromOuter({ openArtifacts: 'dev_questions_answer', id: 'ans1', questionId: 'q1', answer: 'My own words', ifMatch: 'a'.repeat(64), photos: [up.assetId] });
++    await shell.until(() => shell.toOuter.some((m) => m.openArtifacts === 'dev_questions_answer_r' && m.id === 'ans1'), 'answer reply');
++    const answered = shell.toOuter.find((m) => m.openArtifacts === 'dev_questions_answer_r' && m.id === 'ans1')!;
++    assert.deepEqual({ ok: answered.ok, status: answered.status, answeredAt: answered.answeredAt }, { ok: true, status: 200, answeredAt: 12345 });
++    assert.deepEqual(shell.answers, [{ id: 'q1', answer: 'My own words', if_match: 'a'.repeat(64), photos: ['1'.repeat(32)] }]);
++
++    shell.event({ t: 'db', paths: ['duvidas/r1'] });
++    assert.equal(shell.toOuter.some((m) => m.openArtifacts === 'dev_questions_changed'), true);
++  });
++
++  it('refuses list, answer, and upload when dev is not granted to the viewer', async () => {
++    const shell = await innerShell({ outer: { draws: BAR } });
++    shell.fromOuter({ openArtifacts: 'dev_questions_list', id: 'l1' });
++    shell.fromOuter({ openArtifacts: 'dev_questions_answer', id: 'a1', questionId: 'q1', answer: 'Yes', ifMatch: 'a'.repeat(64) });
++    shell.fromOuter({ openArtifacts: 'dev_questions_upload', id: 'u1', type: 'image/png', data: new Uint8Array([1]).buffer });
++    await shell.until(() => shell.toOuter.some((m) => m.openArtifacts === 'dev_questions_upload_r' && m.id === 'u1'), 'refusals');
++    assert.equal(shell.toOuter.find((m) => m.id === 'l1')?.error?.status, 403);
++    assert.equal(shell.toOuter.find((m) => m.id === 'a1')?.status, 403);
++    assert.equal(shell.toOuter.find((m) => m.id === 'u1')?.ok, false);
++  });
++});
+diff --git a/packages/shell/src/lib/i18n.ts b/packages/shell/src/lib/i18n.ts
+index 150a87b6..09df4834 100644
+--- a/packages/shell/src/lib/i18n.ts
++++ b/packages/shell/src/lib/i18n.ts
+@@ -65,6 +65,86 @@ const EN = {
+   showDevWindow: 'Dev is in another window: bring it to the front',
+   openHarnessSession: 'Open the {harness} session',
+   messageAgent: 'Chat with {agent}',
++  messageAgentWaiting: 'Chat with {agent} ({count} waiting)',
++
++  // ---- agent questions in Chat
++  questionsSectionLabel: 'Agent questions',
++  questionsOpenHeading: 'Waiting for your answer',
++  questionsLoading: 'Loading questions…',
++  questionsLoadFailed: 'Could not load the agent’s questions.',
++  questionsRetryLoad: 'Try again',
++  questionsReadOnly: 'Read-only. Answer in the page’s own panel.',
++  questionsMoreCount: '{total} open items. Showing the first {shown}.',
++  questionKind: 'Question',
++  recadoKind: 'Message',
++  confCertain: 'Certain',
++  confLikely: 'Likely',
++  confGuess: 'Guess',
++  confSrLabel: 'Agent confidence: ',
++  confTitle: 'How sure the agent is of its recommendation',
++  showExplanation: 'Show explanation',
++  showDetails: 'Show details',
++  whyAsked: 'Why asked: ',
++  detailsLabel: 'Details: ',
++  readyAnswers: 'Ready answers: click to answer',
++  readyAnswersReadOnly: 'Ready answers',
++  recommendedOption: 'recommended',
++  recadoGoAhead: 'Go ahead',
++  recadoNo: 'No',
++  recadoLater: 'Later',
++  otherAnswerPlaceholder: 'Other answer (optional)',
++  yourAnswerPlaceholder: 'Your answer',
++  answerAriaLabel: 'Your answer for: {q}',
++  sendAnswer: 'Send',
++  sendAnswerShortcut: 'Send (Ctrl+Enter)',
++  sendAnswerNow: 'Send now',
++  tryAgainAnswer: 'Try again',
++  undoAnswer: 'Undo',
++  undoAnswerTitle: 'Do not send this answer',
++  answerCharCount: '{length} / {max}',
++  answerTooLongHeading: 'This text is too long to send. It is all still here: nothing was cut.',
++  answerTooLongCount: ' {length} characters, limit is {max}: remove {over}.',
++  answerNothingSentTooLong: 'Nothing was sent. Remove {over} characters (limit is {max}).',
++  answerNothingSentTooLongOne: 'Nothing was sent. Remove 1 character (limit is {max}).',
++  addPhoto: 'Add photo',
++  addPhotoFor: 'Add photo to answer for: {q}',
++  answerPhotosList: 'Answer photos',
++  removePhoto: 'Remove photo {n}',
++  photoUploading: 'Uploading…',
++  photoUploaded: 'Uploaded',
++  photoNoAssets: 'Photos cannot be attached here. The answer will be sent with text only.',
++  photoBadType: 'Only PNG, JPEG, GIF, or WebP images are supported.',
++  photoTooBig: 'Each photo can be at most 20 MB.',
++  photoTooMany: 'An answer can include at most {max} photos.',
++  photoUploadFailed: 'Could not upload photo {n}. The answer was not saved yet: try again or remove the photo.',
++  photoRefused: 'A photo was not accepted, and the answer was not saved yet. Try again or remove the photo.',
++  photoNeedsText: 'Write an answer too: the photo is sent with it.',
++  photoStoppedReady: 'The ready answer was not sent yet. After adding the photo, choose the answer again.',
++  photoRemovedStoppedReady: 'The ready answer was not sent because you removed a photo. Choose the answer again.',
++  sendingReady: 'Sending “{answer}”{extra}…',
++  sendingReadyByKey: '“{answer}” will be sent{extra} when you leave this card.',
++  withOnePhoto: ' with 1 photo',
++  withManyPhotos: ' with {count} photos',
++  insteadOfDraft: ' instead of what you typed',
++  readyStoppedByTyping: 'The ready answer was not sent because you started typing another.',
++  readyHeldNotSent: '“{answer}” was not sent: {reason}.',
++  reasonCardLeftView: 'the card scrolled out of view',
++  reasonWindowHidden: 'the window became hidden',
++  reasonPaneClosed: 'the Chat pane closed before it was sent',
++  reasonListFailed: 'the list could not be refreshed',
++  writeAnswerFirst: 'Write an answer before sending.',
++  anotherAnswerSending: 'Another answer is still being saved. Wait a moment and try again.',
++  savingAnswer: 'Saving…',
++  answerSaved: 'Answer saved.',
++  questionChanged: 'A question changed before your answer arrived, so nothing was saved. Check the list.',
++  answerForbiddenWrite: 'You cannot answer from here. Answer in the page’s own panel.',
++  answerRefusedInvalid: 'This answer could not be saved: it is empty or too long.',
++  answerSaveFailed: 'Could not save the answer. Try again.',
++  unsentBadge: 'Not sent',
++  unsentBody: 'This question left the list: it was already answered or withdrawn. What you wrote is still here to copy.',
++  unsentDraftLabel: 'What you wrote for: {q}',
++  discardUnsent: 'Discard',
++  discardUnsentFor: 'Discard what you wrote for: {q}',
+ 
+   // ---- the artifact menu
+   switchArtifact: 'Switch artifact',
+@@ -1056,6 +1136,84 @@ const ZH: Partial<Record<MessageKey, string>> = {
+   showDevWindow: 'Dev 面板在另一个窗口中：切换到该窗口',
+   openHarnessSession: '打开 {harness} 会话',
+   messageAgent: '和 {agent} 聊天',
++  messageAgentWaiting: '和 {agent} 聊天（{count} 条等待处理）',
++  questionsSectionLabel: 'Agent 问题',
++  questionsOpenHeading: '等你回答',
++  questionsLoading: '正在加载问题…',
++  questionsLoadFailed: '无法加载 Agent 的问题。',
++  questionsRetryLoad: '重试',
++  questionsReadOnly: '只读，请在页面自带的面板中回答。',
++  questionsMoreCount: '共 {total} 条待处理，显示前 {shown} 条。',
++  questionKind: '问题',
++  recadoKind: '通知',
++  confCertain: '确定',
++  confLikely: '较有把握',
++  confGuess: '猜测',
++  confSrLabel: 'Agent 把握程度：',
++  confTitle: 'Agent 对此建议的把握程度',
++  showExplanation: '查看说明',
++  showDetails: '查看详情',
++  whyAsked: '提问原因：',
++  detailsLabel: '详情：',
++  readyAnswers: '快捷回答：点击即可回答',
++  readyAnswersReadOnly: '快捷回答',
++  recommendedOption: '推荐',
++  recadoGoAhead: '可以继续',
++  recadoNo: '不',
++  recadoLater: '稍后',
++  otherAnswerPlaceholder: '其他回答（可选）',
++  yourAnswerPlaceholder: '你的回答',
++  answerAriaLabel: '你对“{q}”的回答',
++  sendAnswer: '发送',
++  sendAnswerShortcut: '发送（Ctrl+Enter）',
++  sendAnswerNow: '立即发送',
++  tryAgainAnswer: '重试',
++  undoAnswer: '撤销',
++  undoAnswerTitle: '不发送此回答',
++  answerCharCount: '{length} / {max}',
++  answerTooLongHeading: '文字过长，无法发送。内容已完整保留，未被截断。',
++  answerTooLongCount: ' 共 {length} 个字符，上限 {max}：请删去 {over} 个字符。',
++  answerNothingSentTooLong: '未发送。请删去 {over} 个字符（上限 {max}）。',
++  answerNothingSentTooLongOne: '未发送。请删去 1 个字符（上限 {max}）。',
++  addPhoto: '添加图片',
++  addPhotoFor: '为“{q}”的回答添加图片',
++  answerPhotosList: '回答图片',
++  removePhoto: '移除第 {n} 张图片',
++  photoUploading: '上传中…',
++  photoUploaded: '已上传',
++  photoNoAssets: '这里暂不支持添加图片，回答将仅发送文字。',
++  photoBadType: '仅支持 PNG、JPEG、GIF 或 WebP 图片。',
++  photoTooBig: '每张图片最大 20 MB。',
++  photoTooMany: '一条回答最多可附 {max} 张图片。',
++  photoUploadFailed: '无法上传第 {n} 张图片。回答尚未保存：请重试或移除该图片。',
++  photoRefused: '图片未被接受，回答尚未保存。请重试或移除该图片。',
++  photoNeedsText: '请同时写下回答：图片会随回答一起发送。',
++  photoStoppedReady: '快捷回答尚未发送。添加图片后，请重新选择回答。',
++  photoRemovedStoppedReady: '你移除了图片，快捷回答未发送。请重新选择回答。',
++  sendingReady: '正在发送“{answer}”{extra}…',
++  sendingReadyByKey: '离开此卡片时将发送“{answer}”{extra}。',
++  withOnePhoto: '（附 1 张图片）',
++  withManyPhotos: '（附 {count} 张图片）',
++  insteadOfDraft: '，替代你输入的内容',
++  readyStoppedByTyping: '你开始输入其他回答，快捷回答未发送。',
++  readyHeldNotSent: '“{answer}”未发送：{reason}。',
++  reasonCardLeftView: '卡片已滚出视野',
++  reasonWindowHidden: '窗口被隐藏',
++  reasonPaneClosed: '发送前聊天窗格已关闭',
++  reasonListFailed: '列表未能刷新',
++  writeAnswerFirst: '发送前请先填写回答。',
++  anotherAnswerSending: '另一条回答正在保存中，请稍后再试。',
++  savingAnswer: '正在保存…',
++  answerSaved: '回答已保存。',
++  questionChanged: '回答到达前问题已变化，未保存任何内容。请查看列表。',
++  answerForbiddenWrite: '无法在此处回答，请在页面自带的面板中回答。',
++  answerRefusedInvalid: '无法保存此回答：内容为空或过长。',
++  answerSaveFailed: '无法保存回答，请重试。',
++  unsentBadge: '未发送',
++  unsentBody: '该问题已离开列表（已被回答或撤回）。你写下的内容仍保留在此处，方便复制。',
++  unsentDraftLabel: '你为“{q}”写下的内容',
++  discardUnsent: '丢弃',
++  discardUnsentFor: '丢弃你为“{q}”写下的内容',
+   switchArtifact: '切换作品',
+   inThisSession: '这个会话里的',
+   recent: '最近',
+diff --git a/packages/shell/src/shell/bridge.ts b/packages/shell/src/shell/bridge.ts
+index b500f816..a6aad009 100644
+--- a/packages/shell/src/shell/bridge.ts
++++ b/packages/shell/src/shell/bridge.ts
+@@ -38,7 +38,7 @@
+ 
+ import { copyGivenLink, copySelectionLink, frameDenied } from './actions.ts';
+ import { DOC_FRAGMENT, ELEMENT_FRAGMENT, HOST_PROTOCOL, SLIDE_FRAGMENT, pinHostTheme } from '@openartifactsai/protocol';
+-import type { ChromeCommand, ChromeExportItem, ChromeExportState, ChromeRenameState, PageToShell, ShellToHost, ShellToPage } from '@openartifactsai/protocol';
++import type { ChromeCommand, ChromeExportItem, ChromeExportState, ChromeRenameState, DevQuestion, PageToShell, ShellToHost, ShellToPage } from '@openartifactsai/protocol';
+ import { CHROME_DRAWS, CHROME_READY_TIMEOUT_MS, adoptLegacyEnvelope, isShellMessage, withLegacyEnvelope } from '@openartifactsai/protocol';
+ import { toast } from '@openartifactsai/ui';
+ import { mayComment, roleOf } from '../lib/cloud.ts';
+@@ -52,6 +52,7 @@ import {
+   savedMessage, toHostMessage, unansweredRename, type ExportEntry, type HostInfo,
+ } from './model.ts';
+ import { gotoCommand, placeOf } from './place.ts';
++import { clearQuestionsDraft } from './dev-questions.ts';
+ import { onSamplePermission } from './sample-permission.ts';
+ import { onSampleCall } from './site-sample.ts';
+ import { useShell } from './store.ts';
+@@ -91,6 +92,46 @@ let exportSeq = 0;
+ const formatsWaiting = new Map<string, { label: string; prints: boolean }>();
+ /** `rename` requests waiting for `chrome_rename`, by request id. */
+ const renamesWaiting = new Map<string, (state: ChromeRenameState) => void>();
++
++/** Result of listing open agent questions (`duvidas`) from the page's frame. */
++export interface DevQuestionsListResult {
++  items?: DevQuestion[];
++  total?: number;
++  more?: boolean;
++  photos?: boolean;
++  error?: { status: number; code?: string };
++}
++
++/** Result of writing an answer to one open agent question (`POST /api/frame/dev/duvidas/answer`). */
++export interface DevQuestionAnswerResult {
++  ok: boolean;
++  status: number;
++  code?: string;
++  answeredAt?: number;
++}
++
++/** Result of uploading one picture for an answer (`POST /api/frame/upload`). */
++export interface DevQuestionUploadResult {
++  ok: boolean;
++  assetId?: string;
++  code?: string;
++}
++
++/** Pending requests for agent questions bridged through the page's inner shell. */
++const devQuestionsListWaiting = new Map<string, (result: DevQuestionsListResult) => void>();
++const devQuestionsAnswerWaiting = new Map<string, (result: DevQuestionAnswerResult) => void>();
++const devQuestionsUploadWaiting = new Map<string, (result: DevQuestionUploadResult) => void>();
++const devQuestionsListeners = new Set<() => void>();
++let devQuestionSeq = 0;
++
++function clearDevQuestionRequests(): void {
++  for (const resolve of devQuestionsListWaiting.values()) resolve({ error: { status: 0 } });
++  devQuestionsListWaiting.clear();
++  for (const resolve of devQuestionsAnswerWaiting.values()) resolve({ ok: false, status: 0 });
++  devQuestionsAnswerWaiting.clear();
++  for (const resolve of devQuestionsUploadWaiting.values()) resolve({ ok: false, code: 'network' });
++  devQuestionsUploadWaiting.clear();
++}
+ /** The declared-host list for each `host_hello`, in order (`lib/host-origins.ts`). */
+ const helloHosts = hostsForHellos();
+ /** The page's last reported place, for a host that says hello later or asks for an unknown one. */
+@@ -161,6 +202,7 @@ function watchLoad(): void {
+ function beginNavigation(cover = true): void {
+   clearReadyTimers();
+   resetTranslation();
++  clearDevQuestionRequests();
+   hasReport = loaded = shown = leaving = false;
+   if (cover) useShell.getState().setFrameLoading();
+   else useShell.getState().setReport({});
+@@ -194,7 +236,10 @@ export function attachFrame(element: HTMLIFrameElement | null, origin: string):
+   if (element) {
+     beginNavigation();
+     watchLoad();
+-  } else resetTranslation();
++  } else {
++    clearDevQuestionRequests();
++    resetTranslation();
++  }
+ }
+ 
+ /**
+@@ -312,6 +357,78 @@ export function requestExports(): Promise<ChromeExportItem[]> {
+   });
+ }
+ 
++/** Reads the open agent questions (`duvidas`) through the page's inner shell. */
++export function listDevQuestions(): Promise<DevQuestionsListResult> {
++  if (!frame?.contentWindow) return Promise.resolve({ error: { status: 0 } });
++  return new Promise((resolve) => {
++    const id = `dq${++devQuestionSeq}`;
++    const timer = setTimeout(() => {
++      if (devQuestionsListWaiting.delete(id)) resolve({ error: { status: 0 } });
++    }, 15_000);
++    devQuestionsListWaiting.set(id, (result) => {
++      clearTimeout(timer);
++      resolve(result);
++    });
++    toPage({ openArtifacts: 'dev_questions_list', id });
++  });
++}
++
++/** Answers one open agent question (`POST /api/frame/dev/duvidas/answer`) through the page's inner shell. */
++export function answerDevQuestion(input: { questionId: string; answer: string; ifMatch: string; photos?: string[] }): Promise<DevQuestionAnswerResult> {
++  if (!frame?.contentWindow) return Promise.resolve({ ok: false, status: 0 });
++  return new Promise((resolve) => {
++    const id = `da${++devQuestionSeq}`;
++    const timer = setTimeout(() => {
++      if (devQuestionsAnswerWaiting.delete(id)) resolve({ ok: false, status: 0 });
++    }, 30_000);
++    devQuestionsAnswerWaiting.set(id, (result) => {
++      clearTimeout(timer);
++      resolve(result);
++    });
++    toPage({
++      openArtifacts: 'dev_questions_answer',
++      id,
++      questionId: input.questionId,
++      answer: input.answer,
++      ifMatch: input.ifMatch,
++      ...(input.photos?.length ? { photos: input.photos } : {}),
++    });
++  });
++}
++
++/** Uploads one answer picture (`POST /api/frame/upload`) through the page's inner shell. */
++export async function uploadDevQuestionPhoto(file: { type: string; arrayBuffer(): Promise<ArrayBuffer> }): Promise<DevQuestionUploadResult> {
++  if (!frame?.contentWindow) return { ok: false, code: 'network' };
++  let data: ArrayBuffer;
++  try {
++    data = await file.arrayBuffer();
++  } catch {
++    return { ok: false, code: 'read_failed' };
++  }
++  return new Promise((resolve) => {
++    const id = `du${++devQuestionSeq}`;
++    const timer = setTimeout(() => {
++      if (devQuestionsUploadWaiting.delete(id)) resolve({ ok: false, code: 'timeout' });
++    }, 60_000);
++    devQuestionsUploadWaiting.set(id, (result) => {
++      clearTimeout(timer);
++      resolve(result);
++    });
++    frame?.contentWindow?.postMessage(
++      withLegacyEnvelope({ openArtifacts: 'dev_questions_upload', id, type: file.type, data } as ShellToPage),
++      { targetOrigin: pageOrigin, transfer: [data] },
++    );
++  });
++}
++
++/** Subscribes to live change notifications for `duvidas` from the page's inner shell. */
++export function onDevQuestionsChanged(listener: () => void): () => void {
++  devQuestionsListeners.add(listener);
++  return () => {
++    devQuestionsListeners.delete(listener);
++  };
++}
++
+ /** Runs a page action, when the page declares it and it is enabled. */
+ export function runAction(id: string): void {
+   const action = actionOf(useShell.getState().report, id);
+@@ -555,7 +672,10 @@ function onPageMessage(message: PageToShell, event: MessageEvent): void {
+         readyTimer = undefined;
+         stopLoadWatch();
+         hasReport = true;
+-        store.setReport(normalizeReport(message.report));
++        const hadDev = !!store.report.dev;
++        const normalized = normalizeReport(message.report);
++        store.setReport(normalized);
++        if (hadDev && !normalized.dev && store.boot) clearQuestionsDraft(store.boot.id);
+         // The page draws itself: the cover goes, unless it asks for a moment more before it is first shown
+         // (`ready: false`, capped at CHROME_READY_TIMEOUT_MS).
+         if (message.report.ready !== false || shown) showPage();
+@@ -586,6 +706,42 @@ function onPageMessage(message: PageToShell, event: MessageEvent): void {
+       // Not when the Chat pane opened, which closed it: the focus is the pane's.
+       if (store.report.dev && !store.askOpen) document.querySelector<HTMLElement>(`[${DEV_BUTTON}]`)?.focus();
+       break;
++    case 'dev_questions_r': {
++      const done = devQuestionsListWaiting.get(message.id);
++      devQuestionsListWaiting.delete(message.id);
++      done?.({
++        ...(Array.isArray(message.items) ? { items: message.items } : {}),
++        ...(typeof message.total === 'number' ? { total: message.total } : {}),
++        ...(typeof message.more === 'boolean' ? { more: message.more } : {}),
++        ...(typeof message.photos === 'boolean' ? { photos: message.photos } : {}),
++        ...(message.error ? { error: message.error } : {}),
++      });
++      break;
++    }
++    case 'dev_questions_answer_r': {
++      const done = devQuestionsAnswerWaiting.get(message.id);
++      devQuestionsAnswerWaiting.delete(message.id);
++      done?.({
++        ok: message.ok === true,
++        status: typeof message.status === 'number' ? message.status : 0,
++        ...(typeof message.code === 'string' ? { code: message.code } : {}),
++        ...(typeof message.answeredAt === 'number' ? { answeredAt: message.answeredAt } : {}),
++      });
++      break;
++    }
++    case 'dev_questions_upload_r': {
++      const done = devQuestionsUploadWaiting.get(message.id);
++      devQuestionsUploadWaiting.delete(message.id);
++      done?.({
++        ok: message.ok === true,
++        ...(typeof message.assetId === 'string' ? { assetId: message.assetId } : {}),
++        ...(typeof message.code === 'string' ? { code: message.code } : {}),
++      });
++      break;
++    }
++    case 'dev_questions_changed':
++      for (const listener of devQuestionsListeners) listener();
++      break;
+     case 'sample_permission': {
+       const id = message.id;
+       void onSamplePermission(message.op, id, (state) => toPage({ openArtifacts: 'sample_permission_r', id, state }));
+diff --git a/packages/shell/src/shell/components/AskPane.tsx b/packages/shell/src/shell/components/AskPane.tsx
+index 8342a0ba..3cf34fb6 100644
+--- a/packages/shell/src/shell/components/AskPane.tsx
++++ b/packages/shell/src/shell/components/AskPane.tsx
+@@ -37,6 +37,7 @@ import { openExternal } from '../bridge.ts';
+ import { useAgentName, useCloudAgent, useOwner, useOwnerState, useRole } from '../hooks.ts';
+ import { PEER_COLORS, inkOnColor, peerColorOf, peerInitials, takeOverText, withBrief, type Delivery, type HandOverChoices, type SentMessage } from '../model.ts';
+ import { useBoot, useShell } from '../store.ts';
++import { DevQuestions } from './DevQuestions.tsx';
+ import { HandOverPicker, IdleApps, offersHandOver, useHandOverChoices } from './HandOver.tsx';
+ 
+ type RosterOptions = {
+@@ -389,6 +390,7 @@ export function AskPane() {
+   const setReplyTo = (next: ChatMessage | null): void => draft.setState({ replyTo: next });
+   const setChatStatus = (next: string): void => draft.setState({ note: next });
+   const keeps = useShell((state) => !!state.report.dev);
++  const hasDevQuestions = useShell((state) => state.pageReady && !!state.report.dev);
+   useEffect(() => () => leaveDraft(draft, !!useShell.getState().report.dev), [draft]);
+   // The chat is for signed-in people who may comment; only the owner chooses who takes part.
+   const ownsChat = !!boot.cloud && role === 'owner';
+@@ -567,6 +569,7 @@ export function AskPane() {
+   /** The picker's Hand over, for the Enter key in the box. */
+   const handOverNow = useRef<(() => void) | null>(null);
+   const log = useRef<HTMLOListElement>(null);
++  const scrollArea = useRef<HTMLDivElement>(null);
+   // Counted as claude.ai's Ask box counts it: the trimmed text in UTF-8 bytes. A longer draft stays here to edit.
+   const trimmed = text.trim();
+   const tooLong = utf8Bytes(trimmed) > MAX_ASK_BYTES;
+@@ -601,13 +604,17 @@ export function AskPane() {
+   const lastReply = sent.at(-1)?.reply ?? '';
+   // A link that names a message takes the pane to it once, when the conversation first holds it.
+   const linked = useRef(linkedChatMessage(location.href));
++  const initialScroll = useRef(true);
+   useEffect(() => {
++    const first = initialScroll.current;
++    initialScroll.current = false;
+     if (linked.current && chat.some((m) => m.id === linked.current)) {
+       const id = linked.current;
+       linked.current = null;
+       requestAnimationFrame(() => goTo(id));
+       return;
+     }
++    if (first && useShell.getState().report.dev?.waiting) return;
+     log.current?.lastElementChild?.scrollIntoView({ block: 'end' });
+   }, [sent.length, lastReply, chat.length]);
+ 
+@@ -663,7 +670,8 @@ export function AskPane() {
+         <IconButton label={t('hideAsk')} icon={<X className="size-4" />} size="lg" onClick={() => showAsk(false)} />
+       </div>
+       {ownsChat && people ? <ChatParticipants key={boot.id} artifactId={boot.id} ownName={boot.cloud?.user?.name ?? ''} onChanged={() => setReload((n) => n + 1)} /> : null}
+-      <div className="min-h-0 flex-1 overflow-auto p-3.5">
++      <div ref={scrollArea} className="min-h-0 flex-1 overflow-auto p-3.5">
++        {hasDevQuestions ? <DevQuestions artifactId={boot.id} scrollRef={scrollArea} /> : null}
+         {chatEnabled ? null : <p className="mb-1 mt-0 font-medium">{state}</p>}
+         {chatEnabled ? null : note ? <p className="mb-3.5 mt-0 text-xs text-fg-muted">{note}</p> : <div className="mb-3.5" />}
+         {assignable && choices && !handsOver && !boot.empty ? <TakeOverPrompt choices={choices} /> : null}
+diff --git a/packages/shell/src/shell/components/DevQuestions.tsx b/packages/shell/src/shell/components/DevQuestions.tsx
+new file mode 100644
+index 00000000..4999a067
+--- /dev/null
++++ b/packages/shell/src/shell/components/DevQuestions.tsx
+@@ -0,0 +1,1130 @@
++/**
++ * Open agent questions (`duvidas`, including `kind: "recado"`) shown at the top of the Chat pane.
++ *
++ * Uses the same read/write contract and owner-only, private-artifact gate as the Dev panel (bridged through the page's
++ * inner shell so it works on this computer and on hosted sites), plus the 40,000-character limit with a visible count,
++ * `answerPhotos`, and kept unsent answers when a question leaves the list.
++ */
++
++import {
++  DEV_ANSWER_PHOTOS_MAX,
++  DEV_ANSWER_PHOTO_TYPES,
++  DEV_TEXT_MAX,
++  type DevQuestion,
++} from '@openartifactsai/protocol';
++import { Button, IconButton, cn, isComposingKey } from '@openartifactsai/ui';
++import { Check, CheckCircle2, ChevronDown, ChevronRight, Clock, HelpCircle, ImagePlus, Mail, RotateCw, Send, X } from 'lucide-react';
++import { useCallback, useEffect, useId, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type RefObject } from 'react';
++import { useStore } from 'zustand';
++import { locale, t } from '../../lib/i18n.ts';
++import {
++  answerDevQuestion,
++  listDevQuestions,
++  onDevQuestionsChanged,
++  uploadDevQuestionPhoto,
++  type DevQuestionAnswerResult,
++  type DevQuestionUploadResult,
++  type DevQuestionsListResult,
++} from '../bridge.ts';
++import {
++  DEV_QUESTION_NOTICE_MS,
++  DEV_QUESTION_WAIT_MS,
++  RECADO_REPLIES,
++  answerOverLimit,
++  classifyAnswerResult,
++  clearQuestionsDraft,
++  confidenceOf,
++  forgetQuestionDraft,
++  formatCount,
++  leftoverQuestionIds,
++  nextQuestionFocusOrder,
++  shouldPasteAnswerImages,
++  takeQuestionsDraft,
++  validateAnswerPhoto,
++  type AnswerPhoto,
++  type ConfidenceLevel,
++} from '../dev-questions.ts';
++import { useShell } from '../store.ts';
++
++/** Transport for reading/answering questions and uploading answer photos (defaults to the iframe bridge). */
++export interface DevQuestionsTransport {
++  list(): Promise<DevQuestionsListResult>;
++  answer(input: { questionId: string; answer: string; ifMatch: string; photos?: string[] }): Promise<DevQuestionAnswerResult>;
++  upload(file: File): Promise<DevQuestionUploadResult>;
++  subscribe(listener: () => void): () => void;
++}
++
++const DEFAULT_TRANSPORT: DevQuestionsTransport = {
++  list: listDevQuestions,
++  answer: answerDevQuestion,
++  upload: uploadDevQuestionPhoto,
++  subscribe: onDevQuestionsChanged,
++};
++
++interface WaitingAnswer {
++  item: DevQuestion;
++  at: number;
++  /** Canonical text written to `answer`. */
++  value: string;
++  /** Display text shown in the status message. */
++  label: string;
++  /** Extra phrase (" with 1 photo instead of what you typed"). */
++  extra: string;
++  /** Keyboard focus is inside the card, so the 4s countdown is paused. */
++  byKey: boolean;
++}
++
++const CONF_META: Record<ConfidenceLevel, { key: 'confCertain' | 'confLikely' | 'confGuess'; tone: string }> = {
++  certo: { key: 'confCertain', tone: 'text-success' },
++  provavel: { key: 'confLikely', tone: 'text-warning' },
++  chute: { key: 'confGuess', tone: 'text-fg-muted' },
++};
++
++const PHOTO_ACCEPT = DEV_ANSWER_PHOTO_TYPES.join(',');
++let photoKeySeq = 0;
++
++function ConfidenceIcon({ level }: { level: ConfidenceLevel }) {
++  if (level === 'certo') return <CheckCircle2 aria-hidden className="size-3 shrink-0" />;
++  if (level === 'provavel') return <Clock aria-hidden className="size-3 shrink-0" />;
++  return <HelpCircle aria-hidden className="size-3 shrink-0" />;
++}
++
++function RecadoIcon({ kind }: { kind: 'ok' | 'no' | 'later' }) {
++  if (kind === 'ok') return <Check aria-hidden className="size-3 shrink-0" />;
++  if (kind === 'no') return <X aria-hidden className="size-3 shrink-0" />;
++  return <Clock aria-hidden className="size-3 shrink-0" />;
++}
++
++/** Open agent questions at the top of the Chat pane. */
++export function DevQuestions({
++  artifactId,
++  scrollRef,
++  transport = DEFAULT_TRANSPORT,
++}: {
++  artifactId: string;
++  scrollRef: RefObject<HTMLDivElement | null>;
++  transport?: DevQuestionsTransport;
++}) {
++  const waitingHint = useShell((state) => state.report.dev?.waiting ?? 0);
++  const [draftStore, setDraftStore] = useState(() => takeQuestionsDraft(artifactId));
++  useEffect(() => {
++    setDraftStore(takeQuestionsDraft(artifactId));
++  }, [artifactId]);
++  const { drafts, asked, photos, whys, kept } = useStore(draftStore);
++
++  const [items, setItems] = useState<DevQuestion[]>([]);
++  const [total, setTotal] = useState(0);
++  const [more, setMore] = useState(false);
++  const [photosOn, setPhotosOn] = useState(false);
++  const [loaded, setLoaded] = useState(false);
++  const [loadFailed, setLoadFailed] = useState(false);
++  const [notice, setNotice] = useState('');
++  const [sendingId, setSendingId] = useState<string | null>(null);
++  const [said, setSaid] = useState<Record<string, string>>({});
++  const [waiting, setWaiting] = useState<Record<string, WaitingAnswer>>({});
++
++  const baseId = useId();
++  const readSeq = useRef(0);
++  const sendingRef = useRef<string | null>(null);
++  const keyboardRef = useRef(false);
++  const waitingRef = useRef<Record<string, WaitingAnswer>>({});
++  const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
++  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
++  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
++  const cardEls = useRef<Map<string, HTMLLIElement>>(new Map());
++  const cancelEls = useRef<Map<string, HTMLButtonElement>>(new Map());
++  const fieldEls = useRef<Map<string, HTMLTextAreaElement>>(new Map());
++  const pickEls = useRef<Map<string, HTMLButtonElement>>(new Map());
++  const fileEls = useRef<Map<string, HTMLInputElement>>(new Map());
++  const pendingFocusRef = useRef<string[]>([]);
++  const itemsRef = useRef<DevQuestion[]>([]);
++  itemsRef.current = items;
++  waitingRef.current = waiting;
++
++  const setCardSaid = useCallback((id: string, message: string) => {
++    setSaid((prev) => (prev[id] === message ? prev : { ...prev, [id]: message }));
++  }, []);
++
++  const showNotice = useCallback((text: string) => {
++    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
++    setNotice(text);
++    if (!text) return;
++    noticeTimerRef.current = setTimeout(() => {
++      noticeTimerRef.current = null;
++      setNotice('');
++    }, DEV_QUESTION_NOTICE_MS);
++  }, []);
++
++  const clearTimer = useCallback((id: string) => {
++    const timer = timersRef.current.get(id);
++    if (timer !== undefined) {
++      clearTimeout(timer);
++      timersRef.current.delete(id);
++    }
++  }, []);
++
++  const dropWait = useCallback(
++    (id: string): boolean => {
++      clearTimer(id);
++      if (!waitingRef.current[id]) return false;
++      const next = { ...waitingRef.current };
++      delete next[id];
++      waitingRef.current = next;
++      setWaiting(next);
++      return true;
++    },
++    [clearTimer],
++  );
++
++  const holdWait = useCallback(
++    (id: string, reason: string) => {
++      const chosen = waitingRef.current[id];
++      if (!chosen) return;
++      clearTimer(id);
++      const next = { ...waitingRef.current };
++      delete next[id];
++      waitingRef.current = next;
++      setWaiting(next);
++      const why = t('readyHeldNotSent', { answer: chosen.label, reason });
++      draftStore.setState((state) => ({
++        kept: { ...state.kept, [id]: { item: chosen.item, at: chosen.at, value: chosen.value, why, failed: false } },
++      }));
++      setCardSaid(id, why);
++    },
++    [clearTimer, draftStore, setCardSaid],
++  );
++
++  const holdAllWaits = useCallback(
++    (reason: string) => {
++      for (const id of Object.keys(waitingRef.current)) holdWait(id, reason);
++    },
++    [holdWait],
++  );
++
++  const isUndoVisible = useCallback(
++    (id: string): boolean => {
++      if (typeof document === 'undefined' || document.visibilityState === 'hidden') return false;
++      const btn = cancelEls.current.get(id);
++      const view = scrollRef.current;
++      if (!btn || !view) return false;
++      const at = btn.getBoundingClientRect();
++      const box = view.getBoundingClientRect();
++      const mid = (at.top + at.bottom) / 2;
++      return at.height > 0 && mid >= box.top && mid <= box.bottom;
++    },
++    [scrollRef],
++  );
++
++  const load = useCallback(async () => {
++    const seq = ++readSeq.current;
++    const out = await transport.list();
++    if (seq !== readSeq.current) return;
++    if (out.error) {
++      if (out.error.status === 403) {
++        for (const id of Object.keys(waitingRef.current)) dropWait(id);
++        clearQuestionsDraft(artifactId);
++        setItems([]);
++        setTotal(0);
++        setMore(false);
++        setLoaded(true);
++        setLoadFailed(false);
++        return;
++      }
++      holdAllWaits(t('reasonListFailed'));
++      setLoadFailed(true);
++      setLoaded(true);
++      return;
++    }
++    const nextItems = out.items ?? [];
++    setItems(nextItems);
++    setTotal(typeof out.total === 'number' ? out.total : nextItems.length);
++    setMore(out.more === true);
++    setPhotosOn(out.photos === true);
++    setLoadFailed(false);
++    setLoaded(true);
++
++    // Remember question titles for kept unsent answer cards if a question leaves later.
++    if (nextItems.length) {
++      draftStore.setState((state) => {
++        let changed = false;
++        const nextAsked = { ...state.asked };
++        for (const item of nextItems) {
++          if (nextAsked[item.id] !== item.q) {
++            nextAsked[item.id] = item.q;
++            changed = true;
++          }
++        }
++        return changed ? { asked: nextAsked } : state;
++      });
++    }
++
++    // Cancel any waiting ready answer whose question left or changed revision.
++    const byId = new Map(nextItems.map((item) => [item.id, item]));
++    for (const [id, w] of Object.entries(waitingRef.current)) {
++      const current = byId.get(id);
++      if (!current || !current.sha256 || current.sha256 !== w.item.sha256) dropWait(id);
++    }
++
++    // Move focus to the nearest remaining card after an answer was saved via keyboard.
++    const candidates = pendingFocusRef.current;
++    if (candidates.length) {
++      pendingFocusRef.current = [];
++      const targetId = candidates.find((id) => byId.has(id));
++      if (targetId) {
++        requestAnimationFrame(() => {
++          cardEls.current.get(targetId)?.focus({ preventScroll: true });
++        });
++      }
++    }
++  }, [artifactId, draftStore, dropWait, holdAllWaits, transport]);
++
++  // Initial load + live refresh when `duvidas` changes.
++  useEffect(() => {
++    setItems([]);
++    setTotal(0);
++    setMore(false);
++    setLoaded(false);
++    setLoadFailed(false);
++    setSaid({});
++    void load();
++    const unsub = transport.subscribe(() => {
++      if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
++      refreshTimerRef.current = setTimeout(() => {
++        refreshTimerRef.current = null;
++        void load();
++      }, 150);
++    });
++    return () => {
++      unsub();
++      if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
++      refreshTimerRef.current = null;
++    };
++  }, [artifactId, load, transport]);
++
++  // Track keyboard vs pointer modality, hold waits on tab hide, and never auto-send after unmount.
++  useEffect(() => {
++    const onKey = (): void => {
++      keyboardRef.current = true;
++    };
++    const onPointer = (): void => {
++      keyboardRef.current = false;
++    };
++    const onVis = (): void => {
++      if (document.visibilityState === 'hidden') holdAllWaits(t('reasonWindowHidden'));
++    };
++    document.addEventListener('keydown', onKey, true);
++    document.addEventListener('pointerdown', onPointer, true);
++    document.addEventListener('visibilitychange', onVis);
++    return () => {
++      document.removeEventListener('keydown', onKey, true);
++      document.removeEventListener('pointerdown', onPointer, true);
++      document.removeEventListener('visibilitychange', onVis);
++      holdAllWaits(t('reasonPaneClosed'));
++      for (const timer of timersRef.current.values()) clearTimeout(timer);
++      timersRef.current.clear();
++      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
++    };
++  }, [holdAllWaits]);
++
++  const submitAnswer = useCallback(
++    async (item: DevQuestion, rawText: string, at = -1): Promise<void> => {
++      if (!item.sha256 || sendingRef.current === item.id) return;
++      const answer = rawText.trim();
++      const cardPhotos = draftStore.getState().photos[item.id] ?? [];
++      if (!answer) {
++        setCardSaid(item.id, cardPhotos.length ? t('photoNeedsText') : t('writeAnswerFirst'));
++        return;
++      }
++      const { over } = answerOverLimit(rawText);
++      if (over > 0) {
++        setCardSaid(
++          item.id,
++          over === 1
++            ? t('answerNothingSentTooLongOne', { max: formatCount(DEV_TEXT_MAX, locale) })
++            : t('answerNothingSentTooLong', { over: formatCount(over, locale), max: formatCount(DEV_TEXT_MAX, locale) }),
++        );
++        fieldEls.current.get(item.id)?.focus();
++        return;
++      }
++      if (at < 0) {
++        dropWait(item.id);
++        draftStore.setState((state) => {
++          if (!state.kept[item.id]) return state;
++          const next = { ...state.kept };
++          delete next[item.id];
++          return { kept: next };
++        });
++      }
++      if (sendingRef.current !== null) {
++        setCardSaid(item.id, t('anotherAnswerSending'));
++        return;
++      }
++      const cardEl = cardEls.current.get(item.id);
++      const hadFocus = !!cardEl && !!document.activeElement && cardEl.contains(document.activeElement);
++      const around = hadFocus ? nextQuestionFocusOrder(itemsRef.current, item.id) : [];
++
++      sendingRef.current = item.id;
++      setSendingId(item.id);
++      dropWait(item.id);
++      draftStore.setState((state) => {
++        if (!state.kept[item.id]) return state;
++        const next = { ...state.kept };
++        delete next[item.id];
++        return { kept: next };
++      });
++      setCardSaid(item.id, t('savingAnswer'));
++
++      // Upload staged photos (if any) one by one before writing the answer document.
++      const currentPhotos = [...(draftStore.getState().photos[item.id] ?? [])];
++      const setPhotosForCard = (nextList: AnswerPhoto[]) => {
++        draftStore.setState((state) => ({
++          photos: { ...state.photos, [item.id]: nextList },
++        }));
++      };
++      let uploadFailed = '';
++      for (let i = 0; i < currentPhotos.length; i++) {
++        const photo = currentPhotos[i]!;
++        if (photo.id) continue;
++        currentPhotos[i] = { ...photo, state: 'uploading' };
++        setPhotosForCard([...currentPhotos]);
++        const up = await transport.upload(photo.file);
++        if (up.ok && up.assetId) {
++          currentPhotos[i] = { ...photo, id: up.assetId, state: 'uploaded' };
++          setPhotosForCard([...currentPhotos]);
++        } else {
++          currentPhotos[i] = { ...photo, state: '' };
++          setPhotosForCard([...currentPhotos]);
++          uploadFailed = t('photoUploadFailed', { n: i + 1 });
++          break;
++        }
++      }
++
++      let outcome: ReturnType<typeof classifyAnswerResult> = 'retry';
++      let result: DevQuestionAnswerResult = { ok: false, status: 0 };
++      if (!uploadFailed) {
++        const photoIds = currentPhotos.map((p) => p.id).filter(Boolean);
++        result = await transport.answer({
++          questionId: item.id,
++          answer,
++          ifMatch: item.sha256,
++          ...(photoIds.length ? { photos: photoIds } : {}),
++        });
++        outcome = classifyAnswerResult(result);
++      }
++
++      // Settle staged photos' transient upload badge; clear uploaded ids if server refused a photo so retry re-uploads.
++      if (currentPhotos.length && outcome !== 'saved') {
++        const refusedPhoto = outcome === 'photo_refused';
++        setPhotosForCard(currentPhotos.map((p) => ({ ...p, state: '', id: refusedPhoto ? '' : p.id })));
++      }
++
++      sendingRef.current = null;
++      setSendingId(null);
++
++      if (uploadFailed) {
++        draftStore.setState((state) => ({
++          kept: { ...state.kept, [item.id]: { item, at, value: answer, why: uploadFailed, failed: true } },
++        }));
++        setCardSaid(item.id, uploadFailed);
++        return;
++      }
++
++      if (outcome === 'revoked') {
++        clearQuestionsDraft(artifactId);
++        setItems([]);
++        setTotal(0);
++        return;
++      }
++
++      if (outcome === 'saved') {
++        forgetQuestionDraft(draftStore, item.id);
++        setCardSaid(item.id, '');
++        pendingFocusRef.current = around;
++        showNotice(t('answerSaved'));
++        void load();
++        return;
++      }
++
++      if (outcome === 'conflict') {
++        draftStore.setState((state) => {
++          if (!state.kept[item.id]) return state;
++          const next = { ...state.kept };
++          delete next[item.id];
++          return { kept: next };
++        });
++        setCardSaid(item.id, '');
++        showNotice(t('questionChanged'));
++        void load();
++        return;
++      }
++
++      const why =
++        outcome === 'photo_refused'
++          ? t('photoRefused')
++          : outcome === 'refused'
++            ? result.status === 403
++              ? t('answerForbiddenWrite')
++              : t('answerRefusedInvalid')
++            : t('answerSaveFailed');
++      const retryAt = outcome === 'refused' ? -1 : at;
++      draftStore.setState((state) => ({
++        kept: { ...state.kept, [item.id]: { item, at: retryAt, value: answer, why, failed: true } },
++      }));
++      setCardSaid(item.id, why);
++    },
++    [artifactId, draftStore, dropWait, load, setCardSaid, showNotice, transport],
++  );
++
++  const runWaitTimer = useCallback(
++    (id: string) => {
++      if (!waitingRef.current[id] || timersRef.current.has(id)) return;
++      const tick = (): void => {
++        timersRef.current.delete(id);
++        const chosen = waitingRef.current[id];
++        if (!chosen) return;
++        if (!isUndoVisible(id)) {
++          holdWait(id, t('reasonCardLeftView'));
++          return;
++        }
++        if (sendingRef.current !== null) {
++          timersRef.current.set(id, setTimeout(tick, 200));
++          return;
++        }
++        void submitAnswer(chosen.item, chosen.value, chosen.at);
++      };
++      timersRef.current.set(id, setTimeout(tick, DEV_QUESTION_WAIT_MS));
++    },
++    [holdWait, isUndoVisible, submitAnswer],
++  );
++
++  const chooseReady = useCallback(
++    (item: DevQuestion, at: number, value: string, label: string, fromKeyboard: boolean) => {
++      if (sendingRef.current === item.id || waitingRef.current[item.id]?.at === at) return;
++      if (fromKeyboard) keyboardRef.current = true;
++      dropWait(item.id);
++      draftStore.setState((state) => {
++        if (!state.kept[item.id]) return state;
++        const next = { ...state.kept };
++        delete next[item.id];
++        return { kept: next };
++      });
++      setCardSaid(item.id, '');
++      const cardEl = cardEls.current.get(item.id);
++      const stays = keyboardRef.current && !!cardEl && !!document.activeElement && cardEl.contains(document.activeElement);
++      const photoCount = draftStore.getState().photos[item.id]?.length ?? 0;
++      const photoNote = photoCount === 1 ? t('withOnePhoto') : photoCount > 1 ? t('withManyPhotos', { count: photoCount }) : '';
++      const draftNote = draftStore.getState().drafts[item.id]?.trim() ? t('insteadOfDraft') : '';
++      const extra = `${photoNote}${draftNote}`;
++      const entry: WaitingAnswer = { item, at, value, label, extra, byKey: stays };
++      const next = { ...waitingRef.current, [item.id]: entry };
++      waitingRef.current = next;
++      setWaiting(next);
++      requestAnimationFrame(() => {
++        if (!isUndoVisible(item.id)) cancelEls.current.get(item.id)?.scrollIntoView({ block: 'nearest' });
++      });
++      if (!stays) runWaitTimer(item.id);
++    },
++    [draftStore, dropWait, isUndoVisible, runWaitTimer, setCardSaid],
++  );
++
++  const addPhotosToCard = useCallback(
++    (id: string, files: readonly File[]) => {
++      if (sendingRef.current === id || !files.length) return;
++      if (!photosOn) {
++        setCardSaid(id, t('photoNoAssets'));
++        return;
++      }
++      const stoppedWait = dropWait(id);
++      if (stoppedWait) setCardSaid(id, t('photoStoppedReady'));
++      else {
++        draftStore.setState((state) => {
++          if (!state.kept[id]) return state;
++          const next = { ...state.kept };
++          delete next[id];
++          return { kept: next };
++        });
++      }
++      const existing = draftStore.getState().photos[id] ?? [];
++      const added: AnswerPhoto[] = [];
++      let problem: ReturnType<typeof validateAnswerPhoto> = null;
++      for (const file of files) {
++        const err = validateAnswerPhoto(file, existing.length + added.length);
++        if (err) {
++          problem = err;
++          continue;
++        }
++        added.push({
++          key: `p${++photoKeySeq}`,
++          file,
++          url: URL.createObjectURL(file),
++          id: '',
++          state: '',
++        });
++      }
++      if (added.length) {
++        draftStore.setState((state) => ({
++          photos: { ...state.photos, [id]: [...(state.photos[id] ?? []), ...added] },
++        }));
++      }
++      if (problem) {
++        setCardSaid(
++          id,
++          problem === 'bad_type' ? t('photoBadType') : problem === 'too_big' ? t('photoTooBig') : t('photoTooMany', { max: DEV_ANSWER_PHOTOS_MAX }),
++        );
++      } else if (!stoppedWait) {
++        setCardSaid(id, '');
++      }
++    },
++    [draftStore, dropWait, photosOn, setCardSaid],
++  );
++
++  const removePhotoFromCard = useCallback(
++    (id: string, key: string) => {
++      if (sendingRef.current === id) return;
++      const list = draftStore.getState().photos[id] ?? [];
++      const target = list.find((p) => p.key === key);
++      if (!target) return;
++      if (target.url) URL.revokeObjectURL(target.url);
++      const nextList = list.filter((p) => p.key !== key);
++      draftStore.setState((state) => ({
++        photos: { ...state.photos, [id]: nextList },
++      }));
++      if (dropWait(id)) setCardSaid(id, t('photoRemovedStoppedReady'));
++    },
++    [draftStore, dropWait, setCardSaid],
++  );
++
++  const toggleWhy = useCallback(
++    (id: string) => {
++      draftStore.setState((state) => ({
++        whys: { ...state.whys, [id]: !state.whys[id] },
++      }));
++    },
++    [draftStore],
++  );
++
++  const updateDraft = useCallback(
++    (id: string, value: string) => {
++      draftStore.setState((state) => {
++        const nextDrafts = { ...state.drafts };
++        if (value) nextDrafts[id] = value;
++        else delete nextDrafts[id];
++        const nextKept = state.kept[id] ? { ...state.kept } : state.kept;
++        if (nextKept !== state.kept) delete nextKept[id];
++        return { drafts: nextDrafts, kept: nextKept };
++      });
++      if (dropWait(id)) setCardSaid(id, t('readyStoppedByTyping'));
++      else setCardSaid(id, '');
++    },
++    [draftStore, dropWait, setCardSaid],
++  );
++
++  const leftovers = loaded ? leftoverQuestionIds(items, more, drafts, photos) : [];
++  const allReadOnly = items.length > 0 && !items.some((item) => !!item.sha256);
++  const showLoading = !loaded && waitingHint > 0;
++  const hasContent = showLoading || loadFailed || !!notice || leftovers.length > 0 || items.length > 0;
++
++  if (!hasContent) return null;
++
++  return (
++    <section
++      aria-label={t('questionsSectionLabel')}
++      data-testid="chat-dev-questions"
++      className="mb-3.5 border-b border-line pb-3.5"
++    >
++      {items.length > 0 || leftovers.length > 0 ? (
++        <div className="mb-2 flex items-center justify-between gap-2">
++          <span className="text-[11px] font-semibold uppercase tracking-wide text-fg-muted">
++            {t('questionsOpenHeading')}
++          </span>
++          {items.length > 0 ? (
++            <span className="rounded-full bg-hover px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-fg-muted">
++              {total || items.length}
++            </span>
++          ) : null}
++        </div>
++      ) : null}
++
++      {showLoading ? (
++        <p role="status" className="m-0 text-xs text-fg-muted">
++          {t('questionsLoading')}
++        </p>
++      ) : null}
++
++      {loadFailed ? (
++        <div role="alert" className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-line bg-surface-2 px-2.5 py-2 text-xs text-danger">
++          <span className="min-w-0 flex-1">{t('questionsLoadFailed')}</span>
++          <Button type="button" size="sm" variant="soft" icon={<RotateCw className="size-3" />} onClick={() => void load()}>
++            {t('questionsRetryLoad')}
++          </Button>
++        </div>
++      ) : null}
++
++      {notice ? (
++        <p role="status" className="mb-2 mt-0 rounded-lg bg-surface-2 px-2.5 py-1.5 text-xs text-fg-muted motion-safe:animate-[oa-rise_160ms_ease-out]">
++          {notice}
++        </p>
++      ) : null}
++
++      {more ? (
++        <p role="status" className="mb-2 mt-0 text-xs text-fg-muted">
++          {t('questionsMoreCount', { total: formatCount(total, locale), shown: formatCount(items.length, locale) })}
++        </p>
++      ) : null}
++
++      {allReadOnly ? (
++        <p className="mb-2 mt-0 text-xs text-fg-muted">{t('questionsReadOnly')}</p>
++      ) : null}
++
++      {/* Unsent answers kept for questions that left the open list. */}
++      {leftovers.map((id) => {
++        const questionText = asked[id] ?? '';
++        const draftText = drafts[id] ?? '';
++        const cardPhotos = photos[id] ?? [];
++        const busy = sendingId === id;
++        return (
++          <div
++            key={`left-${id}`}
++            data-testid="chat-question-unsent"
++            data-question-id={id}
++            className="mb-2.5 rounded-xl border border-dashed border-line bg-surface-2/60 p-3 text-[13px] motion-safe:animate-[oa-rise_160ms_ease-out]"
++          >
++            <p className="mb-1 mt-0 text-[11px] font-medium uppercase tracking-wide text-warning">
++              {t('unsentBadge')}
++            </p>
++            {questionText ? <h3 className="mb-1 mt-0 break-words text-[13px] font-medium text-fg">{questionText}</h3> : null}
++            <p className="mb-2 mt-0 text-xs text-fg-muted">{t('unsentBody')}</p>
++            <div className="flex items-start gap-1.5">
++              <textarea
++                readOnly
++                rows={2}
++                value={draftText}
++                aria-label={t('unsentDraftLabel', { q: questionText })}
++                className="min-h-12 max-h-[32vh] min-w-0 flex-1 resize-y rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-fg outline-none [overflow-wrap:anywhere] focus:border-accent"
++              />
++              <Button
++                type="button"
++                size="sm"
++                variant="secondary"
++                disabled={busy}
++                aria-label={t('discardUnsentFor', { q: questionText })}
++                onClick={() => forgetQuestionDraft(draftStore, id)}
++              >
++                {t('discardUnsent')}
++              </Button>
++            </div>
++            {cardPhotos.length ? (
++              <ul aria-label={t('answerPhotosList')} className="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0">
++                {cardPhotos.map((photo, i) => (
++                  <li key={photo.key} className="relative size-12 overflow-hidden rounded-lg border border-line bg-surface">
++                    <img src={photo.url} alt="" className="size-full object-cover" />
++                    <span className="sr-only">{t('removePhoto', { n: i + 1 })}</span>
++                  </li>
++                ))}
++              </ul>
++            ) : null}
++            {busy ? (
++              <p role="alert" className="mb-0 mt-1.5 text-xs text-fg-muted">
++                {t('savingAnswer')}
++              </p>
++            ) : null}
++          </div>
++        );
++      })}
++
++      {/* Open questions and messages (`kind: "recado"`). */}
++      {items.length > 0 ? (
++        <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
++          {items.map((item, idx) => {
++            const isMessage = item.kind === 'recado';
++            const canAnswer = typeof item.sha256 === 'string' && !!item.sha256;
++            const busy = sendingId === item.id;
++            const conf = confidenceOf(item.conf);
++            const whyOpen = !!whys[item.id];
++            const draftText = drafts[item.id] ?? '';
++            const cardPhotos = photos[item.id] ?? [];
++            const wait = waiting[item.id];
++            const keptItem = wait ? undefined : kept[item.id];
++            const activePick = wait?.at ?? keptItem?.at ?? -1;
++            const { length, over } = answerOverLimit(draftText);
++            const titleId = `${baseId}-q-${idx}`;
++            const whyId = `${baseId}-why-${idx}`;
++            const limitId = `${baseId}-limit-${idx}`;
++            const cardMessage = said[item.id] || keptItem?.why || '';
++
++            const readyChoices: Array<{ value: string; label: string; rec?: boolean; icon?: 'ok' | 'no' | 'later' }> = !isMessage
++              ? item.options.map((text, i) => ({ value: text, label: text, rec: i === item.rec }))
++              : canAnswer
++                ? RECADO_REPLIES.map((r) => ({ value: r.value, label: t(r.labelKey), icon: r.kind }))
++                : [];
++
++            const handleCardKeyDown = (event: KeyboardEvent<HTMLLIElement>) => {
++              if ((event.target as HTMLElement | null)?.tagName === 'TEXTAREA') return;
++              if (event.ctrlKey || event.metaKey || event.altKey) return;
++              if (event.repeat && (event.key === 'Enter' || event.key === ' ')) {
++                event.preventDefault();
++                return;
++              }
++              if (/^[1-9]$/.test(event.key) && !event.repeat && canAnswer) {
++                const pickIndex = Number(event.key) - 1;
++                const btn = pickEls.current.get(`${item.id}:${pickIndex}`);
++                if (btn && !btn.disabled) {
++                  event.preventDefault();
++                  btn.click();
++                }
++              }
++            };
++
++            const handleCardFocusIn = () => {
++              const current = waitingRef.current[item.id];
++              if (!current || !keyboardRef.current) return;
++              clearTimer(item.id);
++              if (current.byKey) return;
++              const next = { ...waitingRef.current, [item.id]: { ...current, byKey: true } };
++              waitingRef.current = next;
++              setWaiting(next);
++            };
++
++            const handleCardFocusOut = (event: React.FocusEvent<HTMLLIElement>) => {
++              const cardEl = cardEls.current.get(item.id);
++              const nextTarget = (event.relatedTarget as Node | null) ?? document.activeElement;
++              if (!cardEl || !cardEl.contains(nextTarget)) runWaitTimer(item.id);
++            };
++
++            const handlePaste = (event: ClipboardEvent<HTMLDivElement>) => {
++              const files = [...(event.clipboardData?.files ?? [])];
++              const types = [...(event.clipboardData?.types ?? [])];
++              if (!shouldPasteAnswerImages(types, files)) return;
++              event.preventDefault();
++              addPhotosToCard(item.id, files);
++            };
++
++            const handleDragOver = (event: DragEvent<HTMLLIElement>) => {
++              if (!canAnswer || isMessage) return;
++              if ([...event.dataTransfer.types].includes('Files')) event.preventDefault();
++            };
++
++            const handleDrop = (event: DragEvent<HTMLLIElement>) => {
++              if (!canAnswer || isMessage) return;
++              const files = [...(event.dataTransfer?.files ?? [])];
++              if (!files.length) return;
++              event.preventDefault();
++              addPhotosToCard(item.id, files);
++            };
++
++            return (
++              <li
++                key={item.id}
++                ref={(el) => {
++                  if (el) cardEls.current.set(item.id, el);
++                  else cardEls.current.delete(item.id);
++                }}
++                tabIndex={-1}
++                aria-labelledby={titleId}
++                data-testid="chat-question-card"
++                data-question-id={item.id}
++                onKeyDown={handleCardKeyDown}
++                onFocus={handleCardFocusIn}
++                onBlur={handleCardFocusOut}
++                onDragOver={handleDragOver}
++                onDrop={handleDrop}
++                className="min-w-0 rounded-xl border border-line bg-surface-2/50 p-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-accent motion-safe:animate-[oa-rise_160ms_ease-out]"
++              >
++                <p className="mb-1 mt-0 flex items-center gap-1 text-[11px] font-medium text-fg-muted">
++                  {isMessage ? <Mail aria-hidden className="size-3 shrink-0" /> : <HelpCircle aria-hidden className="size-3 shrink-0" />}
++                  <span>{isMessage ? t('recadoKind') : t('questionKind')}</span>
++                </p>
++
++                <h3 id={titleId} className="m-0 break-words text-[13px] font-medium leading-snug text-fg">
++                  {item.q}
++                </h3>
++
++                {conf || item.why ? (
++                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
++                    {conf ? (
++                      <span
++                        title={t('confTitle')}
++                        data-testid="question-confidence"
++                        className={cn('inline-flex items-center gap-1 font-medium', CONF_META[conf].tone)}
++                      >
++                        <ConfidenceIcon level={conf} />
++                        <span className="sr-only">{t('confSrLabel')}</span>
++                        {t(CONF_META[conf].key)}
++                      </span>
++                    ) : null}
++                    {item.why ? (
++                      <button
++                        type="button"
++                        aria-expanded={whyOpen}
++                        aria-controls={whyId}
++                        onClick={() => toggleWhy(item.id)}
++                        className="inline-flex items-center gap-0.5 rounded-sm text-xs text-fg-muted underline-offset-2 hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
++                      >
++                        {whyOpen ? <ChevronDown aria-hidden className="size-3" /> : <ChevronRight aria-hidden className="size-3" />}
++                        {isMessage ? t('showDetails') : t('showExplanation')}
++                      </button>
++                    ) : null}
++                  </div>
++                ) : null}
++
++                {item.why && whyOpen ? (
++                  <p id={whyId} className="mb-0 mt-1.5 whitespace-pre-wrap break-words rounded-lg bg-surface px-2.5 py-2 text-xs leading-relaxed text-fg-muted">
++                    <strong className="font-medium text-fg">{isMessage ? t('detailsLabel') : t('whyAsked')}</strong>
++                    {item.why}
++                  </p>
++                ) : null}
++
++                {readyChoices.length > 0 ? (
++                  <ul
++                    aria-label={canAnswer ? t('readyAnswers') : t('readyAnswersReadOnly')}
++                    className="m-0 mt-2.5 flex list-none flex-wrap gap-1.5 p-0"
++                  >
++                    {readyChoices.map((choice, i) => {
++                      const pressed = i === activePick;
++                      if (!canAnswer) {
++                        return (
++                          <li
++                            key={i}
++                            className="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-xs text-fg-muted"
++                          >
++                            <span className="break-words">{choice.label}</span>
++                            {choice.rec ? (
++                              <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent">
++                                {t('recommendedOption')}
++                              </span>
++                            ) : null}
++                          </li>
++                        );
++                      }
++                      return (
++                        <li key={i} className="max-w-full">
++                          <button
++                            ref={(el) => {
++                              const k = `${item.id}:${i}`;
++                              if (el) pickEls.current.set(k, el);
++                              else pickEls.current.delete(k);
++                            }}
++                            type="button"
++                            disabled={busy}
++                            aria-pressed={pressed}
++                            onClick={(ev) => chooseReady(item, i, choice.value, choice.label, ev.detail === 0)}
++                            className={cn(
++                              'inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors duration-100 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:opacity-50',
++                              pressed
++                                ? 'border-accent bg-accent-soft text-fg'
++                                : 'border-line bg-surface text-fg hover:bg-hover',
++                            )}
++                          >
++                            {choice.icon ? <RecadoIcon kind={choice.icon} /> : null}
++                            <span className="break-words">{choice.label}</span>
++                            {choice.rec ? (
++                              <span className="rounded-full bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent">
++                                {t('recommendedOption')}
++                              </span>
++                            ) : null}
++                          </button>
++                        </li>
++                      );
++                    })}
++                  </ul>
++                ) : null}
++
++                {/* 4s undo countdown / send-now / retry row for ready answers. */}
++                {canAnswer && (wait || (keptItem && keptItem.at >= 0)) ? (
++                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
++                    <span role="status" className="min-w-0 flex-1 text-fg-muted">
++                      {wait
++                        ? wait.byKey
++                          ? t('sendingReadyByKey', { answer: wait.label, extra: wait.extra })
++                          : t('sendingReady', { answer: wait.label, extra: wait.extra })
++                        : ''}
++                    </span>
++                    {wait ? (
++                      <Button
++                        ref={(el) => {
++                          if (el) cancelEls.current.set(item.id, el);
++                          else cancelEls.current.delete(item.id);
++                        }}
++                        type="button"
++                        size="sm"
++                        variant="secondary"
++                        title={t('undoAnswerTitle')}
++                        onClick={() => {
++                          const chosen = waitingRef.current[item.id] ?? draftStore.getState().kept[item.id];
++                          draftStore.setState((state) => {
++                            if (!state.kept[item.id]) return state;
++                            const next = { ...state.kept };
++                            delete next[item.id];
++                            return { kept: next };
++                          });
++                          setCardSaid(item.id, '');
++                          dropWait(item.id);
++                          if (chosen && chosen.at >= 0) pickEls.current.get(`${item.id}:${chosen.at}`)?.focus();
++                        }}
++                      >
++                        {t('undoAnswer')}
++                      </Button>
++                    ) : null}
++                    {(wait?.byKey || (!wait && keptItem && keptItem.at >= 0)) ? (
++                      <Button
++                        type="button"
++                        size="sm"
++                        variant="primary"
++                        disabled={busy}
++                        onClick={() => {
++                          const chosen = waitingRef.current[item.id] ?? draftStore.getState().kept[item.id];
++                          if (chosen) void submitAnswer(item, chosen.value, chosen.at);
++                        }}
++                      >
++                        {wait ? t('sendAnswerNow') : keptItem?.failed ? t('tryAgainAnswer') : t('sendAnswer')}
++                      </Button>
++                    ) : null}
++                  </div>
++                ) : null}
++
++                {/* Free-text answer + 40,000 char count + answer photos (questions only, never `recado`). */}
++                {canAnswer && !isMessage ? (
++                  <div className="mt-2.5" onPaste={handlePaste}>
++                    <div className="flex items-end gap-1.5">
++                      <textarea
++                        ref={(el) => {
++                          if (el) fieldEls.current.set(item.id, el);
++                          else fieldEls.current.delete(item.id);
++                        }}
++                        rows={1}
++                        value={draftText}
++                        disabled={busy}
++                        placeholder={item.options.length ? t('otherAnswerPlaceholder') : t('yourAnswerPlaceholder')}
++                        aria-label={t('answerAriaLabel', { q: item.q })}
++                        aria-invalid={over > 0 || undefined}
++                        aria-describedby={limitId}
++                        onChange={(ev) => updateDraft(item.id, ev.target.value)}
++                        onKeyDown={(ev) => {
++                          if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && !isComposingKey(ev.nativeEvent)) {
++                            ev.preventDefault();
++                            void submitAnswer(item, draftText);
++                          }
++                        }}
++                        className={cn(
++                          'min-h-8 max-h-[40vh] min-w-0 flex-1 resize-y rounded-lg border bg-surface px-2.5 py-1.5 text-xs text-fg outline-none [overflow-wrap:anywhere] placeholder:text-fg-muted disabled:opacity-55',
++                          over > 0 ? 'border-danger focus:border-danger' : 'border-line focus:border-accent',
++                        )}
++                      />
++                      <Button
++                        type="button"
++                        size="sm"
++                        variant="primary"
++                        disabled={busy}
++                        aria-disabled={over > 0 || !draftText.trim() || undefined}
++                        title={t('sendAnswerShortcut')}
++                        icon={<Send className="size-3" />}
++                        onClick={() => void submitAnswer(item, draftText)}
++                      >
++                        {t('sendAnswer')}
++                      </Button>
++                    </div>
++
++                    {/* Always mounted so screen readers hear limit warnings as they appear. */}
++                    <p
++                      data-testid="question-char-limit"
++                      className={cn(
++                        'm-0 text-[11px] tabular-nums',
++                        over > 0 ? 'mt-1 text-danger' : length > 0 ? 'mt-1 text-fg-muted' : '',
++                      )}
++                    >
++                      <span role="status">{over > 0 ? t('answerTooLongHeading') : ''}</span>
++                      <span id={limitId}>
++                        {over > 0
++                          ? t('answerTooLongCount', {
++                              length: formatCount(length, locale),
++                              max: formatCount(DEV_TEXT_MAX, locale),
++                              over: formatCount(over, locale),
++                            })
++                          : length > 0
++                            ? t('answerCharCount', {
++                                length: formatCount(length, locale),
++                                max: formatCount(DEV_TEXT_MAX, locale),
++                              })
++                            : ''}
++                      </span>
++                    </p>
++
++                    {cardPhotos.length > 0 ? (
++                      <ul
++                        aria-label={t('answerPhotosList')}
++                        data-testid="question-answer-photos"
++                        className="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0"
++                      >
++                        {cardPhotos.map((photo, i) => (
++                          <li key={photo.key} className="relative size-12 rounded-lg border border-line bg-surface">
++                            <img src={photo.url} alt="" className="size-full rounded-lg object-cover" />
++                            {photo.state ? (
++                              <span className="absolute inset-x-0 bottom-0 truncate rounded-b-lg bg-surface/85 px-1 text-center text-[9px] text-fg">
++                                {photo.state === 'uploading' ? t('photoUploading') : t('photoUploaded')}
++                              </span>
++                            ) : (
++                              <IconButton
++                                size="sm"
++                                noTooltip
++                                disabled={busy}
++                                label={t('removePhoto', { n: i + 1 })}
++                                icon={<X className="size-3" />}
++                                onClick={() => removePhotoFromCard(item.id, photo.key)}
++                                className="absolute -right-1.5 -top-1.5 size-5 rounded-full border border-line bg-surface shadow-sm"
++                              />
++                            )}
++                          </li>
++                        ))}
++                      </ul>
++                    ) : null}
++
++                    {photosOn ? (
++                      <div className="mt-1.5">
++                        <Button
++                          type="button"
++                          size="sm"
++                          variant="ghost"
++                          disabled={busy || cardPhotos.length >= DEV_ANSWER_PHOTOS_MAX}
++                          aria-label={t('addPhotoFor', { q: item.q })}
++                          icon={<ImagePlus className="size-3.5" />}
++                          onClick={() => {
++                            if (dropWait(item.id)) setCardSaid(item.id, t('photoStoppedReady'));
++                            fileEls.current.get(item.id)?.click();
++                          }}
++                        >
++                          {t('addPhoto')}
++                        </Button>
++                        <input
++                          ref={(el) => {
++                            if (el) fileEls.current.set(item.id, el);
++                            else fileEls.current.delete(item.id);
++                          }}
++                          type="file"
++                          accept={PHOTO_ACCEPT}
++                          multiple
++                          hidden
++                          tabIndex={-1}
++                          onChange={(ev) => {
++                            const files = [...(ev.target.files ?? [])];
++                            if (files.length) addPhotosToCard(item.id, files);
++                            ev.target.value = '';
++                          }}
++                        />
++                      </div>
++                    ) : null}
++                  </div>
++                ) : null}
++
++                {canAnswer ? (
++                  <p role="alert" data-testid="question-card-status" className={cn('m-0 text-xs', cardMessage ? 'mt-1.5' : '', busy ? 'text-fg-muted' : 'text-danger')}>
++                    {cardMessage}
++                  </p>
++                ) : null}
++              </li>
++            );
++          })}
++        </ul>
++      ) : null}
++    </section>
++  );
++}
+diff --git a/packages/shell/src/shell/components/TopBar.tsx b/packages/shell/src/shell/components/TopBar.tsx
+index 2c69b1dc..5b889bf9 100644
+--- a/packages/shell/src/shell/components/TopBar.tsx
++++ b/packages/shell/src/shell/components/TopBar.tsx
+@@ -112,13 +112,15 @@ function AskButton() {
+   const canOpen = useCanOpenSession();
+   const owner = useOwner();
+   const status = useOwnerState();
+-  const title = canOpen && owner ? t('openHarnessSession', { harness: owner.harnessTitle ?? owner.harness }) : open ? t('hideAsk') : t('messageAgent', { agent });
++  const waiting = useShell((state) => (state.pageReady ? state.report.dev?.waiting : undefined));
++  const label = waiting ? t('messageAgentWaiting', { agent, count: waiting }) : t('messageAgent', { agent });
++  const title = canOpen && owner ? t('openHarnessSession', { harness: owner.harnessTitle ?? owner.harness }) : open ? t('hideAsk') : label;
+   return (
+     <Button
+       size="lg"
+       variant="ghost"
+       title={title}
+-      aria-label={t('messageAgent', { agent })}
++      aria-label={label}
+       aria-expanded={open}
+       className={cn(open && 'bg-hover')}
+       icon={
+@@ -130,6 +132,7 @@ function AskButton() {
+       onClick={() => (canOpen && !open ? openSession() : showAsk(!open))}
+     >
+       <span className="max-sm:hidden">{t('ask')}</span>
++      {waiting ? <span data-testid="ask-waiting" className="min-w-5 rounded-full bg-hover px-1.5 text-center text-xs tabular-nums text-fg-muted">{waiting}</span> : null}
+     </Button>
+   );
+ }
+diff --git a/packages/shell/src/shell/dev-questions.ts b/packages/shell/src/shell/dev-questions.ts
+new file mode 100644
+index 00000000..5c041e16
+--- /dev/null
++++ b/packages/shell/src/shell/dev-questions.ts
+@@ -0,0 +1,194 @@
++/**
++ * Pure rules and kept-draft state for open agent questions (`duvidas`, including `kind: "recado"`) shown at the top of
++ * the Chat pane. Mirrors the Dev panel's read/write contract (`answer`, `answeredAt`, `if_match`, owner-only private
++ * artifact) and adds the 40,000-character limit (`DEV_TEXT_MAX`), `answerPhotos`, and kept unsent answers.
++ */
++
++import {
++  DEV_ANSWER_PHOTOS_MAX,
++  DEV_ANSWER_PHOTO_MAX_BYTES,
++  DEV_ANSWER_PHOTO_TYPES,
++  DEV_TEXT_MAX,
++  type DevQuestion,
++} from '@openartifactsai/protocol';
++import { createStore, type StoreApi } from 'zustand/vanilla';
++
++/** How long a ready answer waits before sending so the owner can undo it. */
++export const DEV_QUESTION_WAIT_MS = 4_000;
++/** How long a status notice ("Answer saved.", "A question changed…") stays visible. */
++export const DEV_QUESTION_NOTICE_MS = 8_000;
++
++/** Confidence levels recognized from a question's `conf` field. */
++export type ConfidenceLevel = 'certo' | 'provavel' | 'chute';
++
++/** The three quick acknowledgements for a `kind: "recado"` document; `value` is the exact canonical answer written. */
++export const RECADO_REPLIES = [
++  { value: 'Pode seguir', labelKey: 'recadoGoAhead', kind: 'ok' },
++  { value: 'Não', labelKey: 'recadoNo', kind: 'no' },
++  { value: 'Depois', labelKey: 'recadoLater', kind: 'later' },
++] as const;
++
++export type RecadoReply = (typeof RECADO_REPLIES)[number];
++
++/** One picture staged for a question's answer (uploaded only when the answer is sent). */
++export interface AnswerPhoto {
++  /** Local key unique within this card. */
++  key: string;
++  file: File;
++  /** Object URL for preview; revoked when removed or forgotten. */
++  url: string;
++  /** Uploaded asset id once uploaded, or '' before upload. */
++  id: string;
++  /** Transient upload state shown on the thumbnail. */
++  state: '' | 'uploading' | 'uploaded';
++}
++
++/** A ready answer or failed attempt held on a card until the owner acts again. */
++export interface KeptQuestionAnswer {
++  item: DevQuestion;
++  /** Chosen ready-answer index, or -1 for free-text / non-retryable refusal. */
++  at: number;
++  /** The answer text to write if retried/sent. */
++  value: string;
++  /** What to display as the reason/error. */
++  why: string;
++  /** True when a network/server error occurred (button reads "Try again" rather than "Send"). */
++  failed: boolean;
++}
++
++/** Outcome of `POST /api/frame/dev/duvidas/answer`. */
++export type AnswerOutcome = 'saved' | 'conflict' | 'revoked' | 'photo_refused' | 'refused' | 'retry';
++
++/** Photo validation error kind. */
++export type PhotoProblem = 'bad_type' | 'too_big' | 'too_many';
++
++/** Maps `conf` to a known level; any other string returns `null` (nothing shown). */
++export function confidenceOf(conf: string | null | undefined): ConfidenceLevel | null {
++  return conf === 'certo' || conf === 'provavel' || conf === 'chute' ? conf : null;
++}
++
++/** Trimmed character count and how many characters exceed {@link DEV_TEXT_MAX} (0 when within limit). */
++export function answerOverLimit(text: string): { length: number; over: number } {
++  const length = text.trim().length;
++  return { length, over: Math.max(0, length - DEV_TEXT_MAX) };
++}
++
++/** Validates one candidate answer picture against media type, size (20 MB), and max count (10). */
++export function validateAnswerPhoto(file: { type: string; size: number }, currentCount: number): PhotoProblem | null {
++  if (!(DEV_ANSWER_PHOTO_TYPES as readonly string[]).includes(file.type)) return 'bad_type';
++  if (file.size > DEV_ANSWER_PHOTO_MAX_BYTES) return 'too_big';
++  if (currentCount >= DEV_ANSWER_PHOTOS_MAX) return 'too_many';
++  return null;
++}
++
++/** Whether a paste event carries standalone images (text that also carries a rendered image pastes as text). */
++export function shouldPasteAnswerImages(types: readonly string[], files: readonly { type?: string }[]): boolean {
++  return files.length > 0 && !types.includes('text/plain');
++}
++
++/** Classifies a server response to `dev/duvidas/answer` using the same rules as the Dev panel + PR #374. */
++export function classifyAnswerResult(result: { ok: boolean; status: number; code?: string }): AnswerOutcome {
++  if (result.ok && result.status === 200) return 'saved';
++  const code = result.code ?? '';
++  if (result.status === 403 && code !== 'not_granted') return 'revoked';
++  if (code === 'photo_refused') return 'photo_refused';
++  const refused = result.status === 403 || result.status === 413 || code === 'too_large' || result.status === 400;
++  if (refused) return 'refused';
++  if (result.status === 409 || result.status === 404) return 'conflict';
++  return 'retry';
++}
++
++/**
++ * Question ids that still have unsent draft text or staged photos after leaving the open list (answered elsewhere or
++ * withdrawn). Never returns leftovers while the list is truncated (`more === true`), because a missing id may merely be
++ * on a later page.
++ */
++export function leftoverQuestionIds(
++  items: readonly Pick<DevQuestion, 'id'>[],
++  more: boolean,
++  drafts: Readonly<Record<string, string>>,
++  photos: Readonly<Record<string, readonly unknown[]>>,
++): string[] {
++  if (more) return [];
++  const present = new Set(items.map((item) => item.id));
++  const ids = new Set<string>();
++  for (const [id, text] of Object.entries(drafts)) if (text.trim()) ids.add(id);
++  for (const [id, list] of Object.entries(photos)) if (list.length) ids.add(id);
++  return [...ids].filter((id) => !present.has(id));
++}
++
++/** Ids of cards around `answeredId`, nearest first (following cards, then preceding reversed), for focus handoff. */
++export function nextQuestionFocusOrder(items: readonly Pick<DevQuestion, 'id'>[], answeredId: string): string[] {
++  const ids = items.map((item) => item.id);
++  const at = ids.indexOf(answeredId);
++  if (at < 0) return [];
++  return [...ids.slice(at + 1), ...ids.slice(0, at).reverse()];
++}
++
++/** Formats a non-negative integer using the current locale's grouping separators. */
++export function formatCount(n: number, lang?: string): string {
++  return n.toLocaleString(lang);
++}
++
++// ---- kept draft store (survives closing/reopening the Chat pane on the same artifact) ------------------------------
++
++export interface QuestionsDraftState {
++  artifactId: string;
++  drafts: Record<string, string>;
++  asked: Record<string, string>;
++  photos: Record<string, AnswerPhoto[]>;
++  whys: Record<string, boolean>;
++  kept: Record<string, KeptQuestionAnswer>;
++}
++
++export type QuestionsDraftStore = StoreApi<QuestionsDraftState>;
++
++let keptStore: QuestionsDraftStore | null = null;
++
++function revokePhotoUrls(photos: Readonly<Record<string, readonly AnswerPhoto[]>>): void {
++  if (typeof URL === 'undefined' || typeof URL.revokeObjectURL !== 'function') return;
++  for (const list of Object.values(photos)) {
++    for (const photo of list) {
++      if (photo.url) URL.revokeObjectURL(photo.url);
++    }
++  }
++}
++
++/** Returns the kept draft store for `artifactId`, creating a fresh one if switching artifacts. */
++export function takeQuestionsDraft(artifactId: string): QuestionsDraftStore {
++  if (keptStore?.getState().artifactId === artifactId) return keptStore;
++  if (keptStore) revokePhotoUrls(keptStore.getState().photos);
++  keptStore = createStore<QuestionsDraftState>(() => ({
++    artifactId,
++    drafts: {},
++    asked: {},
++    photos: {},
++    whys: {},
++    kept: {},
++  }));
++  return keptStore;
++}
++
++/** Clears all kept question drafts/photos (e.g. when `dev` is revoked or in tests). */
++export function clearQuestionsDraft(artifactId?: string): void {
++  if (!keptStore) return;
++  if (artifactId !== undefined && keptStore.getState().artifactId !== artifactId) return;
++  revokePhotoUrls(keptStore.getState().photos);
++  keptStore = null;
++}
++
++/** Removes one question's draft, staged photos (revoking object URLs), and kept failure state. */
++export function forgetQuestionDraft(store: QuestionsDraftStore, id: string): void {
++  const state = store.getState();
++  const list = state.photos[id];
++  if (list?.length && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
++    for (const photo of list) if (photo.url) URL.revokeObjectURL(photo.url);
++  }
++  const drafts = { ...state.drafts };
++  const photos = { ...state.photos };
++  const kept = { ...state.kept };
++  delete drafts[id];
++  delete photos[id];
++  delete kept[id];
++  store.setState({ drafts, photos, kept });
++}
+diff --git a/packages/shell/test/dev-questions.test.ts b/packages/shell/test/dev-questions.test.ts
+new file mode 100644
+index 00000000..e7d3d3fd
+--- /dev/null
++++ b/packages/shell/test/dev-questions.test.ts
+@@ -0,0 +1,272 @@
++/**
++ * Unit tests for agent questions (`duvidas`, including `kind: "recado"`) in the Chat pane:
++ * pure validation/classification/leftover rules, kept draft persistence, iframe postMessage bridge,
++ * and EN/ZH i18n coverage.
++ */
++
++import assert from 'node:assert/strict';
++import { registerHooks } from 'node:module';
++import { afterEach, beforeEach, describe, it } from 'node:test';
++import { DEV_ANSWER_PHOTOS_MAX, DEV_ANSWER_PHOTO_MAX_BYTES, DEV_TEXT_MAX } from '@openartifactsai/protocol';
++import { translate, type MessageKey } from '../src/lib/i18n.ts';
++import {
++  RECADO_REPLIES,
++  answerOverLimit,
++  classifyAnswerResult,
++  clearQuestionsDraft,
++  confidenceOf,
++  forgetQuestionDraft,
++  leftoverQuestionIds,
++  nextQuestionFocusOrder,
++  shouldPasteAnswerImages,
++  takeQuestionsDraft,
++  validateAnswerPhoto,
++} from '../src/shell/dev-questions.ts';
++
++const UI_STUB = 'data:text/javascript,export const toast = { add() {} }; export const errorToast = () => {};';
++registerHooks({
++  resolve: (specifier, context, nextResolve) =>
++    specifier === '@openartifactsai/ui' ? { url: UI_STUB, shortCircuit: true } : nextResolve(specifier, context),
++});
++
++const ORIGIN = 'http://127.0.0.1:4100';
++const onMessage = new Set<(ev: unknown) => void>();
++const win: Record<string, unknown> = {
++  addEventListener: (type: string, fn: (ev: unknown) => void) => void (type === 'message' && onMessage.add(fn)),
++  removeEventListener: (type: string, fn: (ev: unknown) => void) => void (type === 'message' && onMessage.delete(fn)),
++};
++win.parent = win;
++Object.assign(globalThis, {
++  window: win,
++  document: { visibilityState: 'visible', addEventListener: () => {}, removeEventListener: () => {}, querySelector: () => null },
++  location: new URL('http://127.0.0.1:3000/a/art_chatq0000001'),
++});
++
++const bridge = await import('../src/shell/bridge.ts');
++const { useShell } = await import('../src/shell/store.ts');
++
++describe('dev-questions pure rules', () => {
++  it('maps only known confidence levels and ignores unknown words', () => {
++    assert.equal(confidenceOf('certo'), 'certo');
++    assert.equal(confidenceOf('provavel'), 'provavel');
++    assert.equal(confidenceOf('chute'), 'chute');
++    for (const other of [null, undefined, '', 'talvez', 'Certo', 'provável']) {
++      assert.equal(confidenceOf(other), null);
++    }
++  });
++
++  it('keeps canonical Portuguese answer values for kind: "recado"', () => {
++    assert.deepEqual(
++      RECADO_REPLIES.map((r) => r.value),
++      ['Pode seguir', 'Não', 'Depois'],
++    );
++  });
++
++  it('measures trimmed answer length against DEV_TEXT_MAX (40,000) without cutting', () => {
++    assert.equal(DEV_TEXT_MAX, 40_000);
++    assert.deepEqual(answerOverLimit('   '), { length: 0, over: 0 });
++    assert.deepEqual(answerOverLimit('  hello  '), { length: 5, over: 0 });
++    assert.deepEqual(answerOverLimit('a'.repeat(40_000)), { length: 40_000, over: 0 });
++    assert.deepEqual(answerOverLimit('  ' + 'a'.repeat(40_000) + '  '), { length: 40_000, over: 0 });
++    assert.deepEqual(answerOverLimit('a'.repeat(41_234)), { length: 41_234, over: 1_234 });
++  });
++
++  it('validates answer photos by media type, 20 MB size limit, and max 10 count', () => {
++    for (const type of ['image/png', 'image/jpeg', 'image/gif', 'image/webp']) {
++      assert.equal(validateAnswerPhoto({ type, size: 1024 }, 0), null, type);
++    }
++    assert.equal(validateAnswerPhoto({ type: 'image/svg+xml', size: 100 }, 0), 'bad_type');
++    assert.equal(validateAnswerPhoto({ type: 'text/plain', size: 100 }, 0), 'bad_type');
++    assert.equal(validateAnswerPhoto({ type: 'image/png', size: DEV_ANSWER_PHOTO_MAX_BYTES }, 0), null);
++    assert.equal(validateAnswerPhoto({ type: 'image/png', size: DEV_ANSWER_PHOTO_MAX_BYTES + 1 }, 0), 'too_big');
++    assert.equal(validateAnswerPhoto({ type: 'image/png', size: 100 }, DEV_ANSWER_PHOTOS_MAX - 1), null);
++    assert.equal(validateAnswerPhoto({ type: 'image/png', size: 100 }, DEV_ANSWER_PHOTOS_MAX), 'too_many');
++  });
++
++  it('only intercepts image pastes when clipboard has no text/plain representation', () => {
++    assert.equal(shouldPasteAnswerImages(['Files'], [{ type: 'image/png' }]), true);
++    assert.equal(shouldPasteAnswerImages(['text/plain', 'Files'], [{ type: 'image/png' }]), false);
++    assert.equal(shouldPasteAnswerImages(['Files'], []), false);
++  });
++
++  it('classifies every answer HTTP status and error code', () => {
++    assert.equal(classifyAnswerResult({ ok: true, status: 200 }), 'saved');
++    assert.equal(classifyAnswerResult({ ok: false, status: 403, code: 'forbidden' }), 'revoked');
++    assert.equal(classifyAnswerResult({ ok: false, status: 403, code: 'not_granted' }), 'refused');
++    assert.equal(classifyAnswerResult({ ok: false, status: 400, code: 'photo_refused' }), 'photo_refused');
++    assert.equal(classifyAnswerResult({ ok: false, status: 400, code: 'invalid_argument' }), 'refused');
++    assert.equal(classifyAnswerResult({ ok: false, status: 413, code: 'too_large' }), 'refused');
++    assert.equal(classifyAnswerResult({ ok: false, status: 409, code: 'too_large' }), 'refused');
++    assert.equal(classifyAnswerResult({ ok: false, status: 409, code: 'conflict' }), 'conflict');
++    assert.equal(classifyAnswerResult({ ok: false, status: 404, code: 'not_found' }), 'conflict');
++    assert.equal(classifyAnswerResult({ ok: false, status: 500 }), 'retry');
++    assert.equal(classifyAnswerResult({ ok: false, status: 0 }), 'retry');
++  });
++
++  it('detects leftover unsent answers unless the list is truncated (more: true)', () => {
++    const items = [{ id: 'q2' }];
++    const drafts = { q1: 'Half written', q2: 'Still open', q3: '   ' };
++    const photos = { q4: [{ key: 'p1' }], q2: [] };
++    assert.deepEqual(leftoverQuestionIds(items, false, drafts, photos).sort(), ['q1', 'q4']);
++    assert.deepEqual(leftoverQuestionIds(items, true, drafts, photos), []);
++  });
++
++  it('orders next focus candidates around an answered question', () => {
++    const items = [{ id: 'q1' }, { id: 'q2' }, { id: 'q3' }, { id: 'q4' }];
++    assert.deepEqual(nextQuestionFocusOrder(items, 'q2'), ['q3', 'q4', 'q1']);
++    assert.deepEqual(nextQuestionFocusOrder(items, 'q4'), ['q3', 'q2', 'q1']);
++    assert.deepEqual(nextQuestionFocusOrder(items, 'missing'), []);
++  });
++
++  it('keeps unsent drafts for the same artifact and clears on artifact change or forget', () => {
++    clearQuestionsDraft();
++    const s1 = takeQuestionsDraft('art_1');
++    s1.setState({ drafts: { q1: 'Kept draft' }, asked: { q1: 'Question 1?' } });
++    // Reopening Chat on the same artifact returns the exact same store.
++    const s1Again = takeQuestionsDraft('art_1');
++    assert.equal(s1Again.getState().drafts.q1, 'Kept draft');
++    forgetQuestionDraft(s1Again, 'q1');
++    assert.equal(s1Again.getState().drafts.q1, undefined);
++    // Switching artifacts creates a fresh store.
++    s1Again.setState({ drafts: { q2: 'Other' } });
++    const s2 = takeQuestionsDraft('art_2');
++    assert.deepEqual(s2.getState().drafts, {});
++    clearQuestionsDraft();
++  });
++});
++
++describe('Shell bridge for agent questions (dev_questions_*)', () => {
++  const boot = {
++    id: 'art_chatq0000001',
++    type: 'page',
++    title: 'Dev',
++    page: `${ORIGIN}/page`,
++    pageUrl: null,
++    pageKind: 'editor',
++    problem: null,
++    url: 'http://127.0.0.1:3000/a/art_chatq0000001',
++    version: '1',
++  };
++  let sent: Array<Record<string, unknown>> = [];
++  let stop: () => void = () => {};
++  const page = {
++    postMessage: (message: Record<string, unknown>) => {
++      sent.push(message);
++    },
++  };
++  const deliver = (data: Record<string, unknown>, origin = ORIGIN, source: unknown = page): void => {
++    for (const fn of onMessage) fn({ data, source, origin });
++  };
++
++  beforeEach(() => {
++    clearQuestionsDraft();
++    sent = [];
++    useShell.setState(useShell.getInitialState(), true);
++    useShell.getState().setBoot(boot as never);
++    bridge.attachFrame({ contentWindow: page, focus: () => {} } as unknown as HTMLIFrameElement, ORIGIN);
++    stop = bridge.startBridge();
++  });
++
++  afterEach(() => {
++    stop();
++    bridge.attachFrame(null, ORIGIN);
++    clearQuestionsDraft();
++  });
++
++  it('bridges list, answer (with photos), upload, and change notifications from the page frame only', async () => {
++    let changed = 0;
++    const unsub = bridge.onDevQuestionsChanged(() => changed++);
++
++    const listPromise = bridge.listDevQuestions();
++    const listMsg = sent.at(-1)!;
++    assert.equal(listMsg.openArtifacts, 'dev_questions_list');
++    // Wrong origin is ignored.
++    deliver({ openArtifacts: 'dev_questions_r', id: listMsg.id, items: [], total: 99 }, 'http://evil.example');
++    deliver({
++      openArtifacts: 'dev_questions_r',
++      id: listMsg.id,
++      items: [{ id: 'q1', order: 1, q: 'Ship it?', why: 'Ready', options: ['Yes', 'No'], rec: 0, conf: 'certo', sha256: 'a'.repeat(64) }],
++      total: 1,
++      more: false,
++      photos: true,
++    });
++    const listed = await listPromise;
++    assert.equal(listed.total, 1);
++    assert.equal(listed.photos, true);
++    assert.equal(listed.items?.[0]?.id, 'q1');
++
++    const uploadPromise = bridge.uploadDevQuestionPhoto({
++      type: 'image/png',
++      arrayBuffer: async () => new Uint8Array([137, 80, 78, 71]).buffer,
++    });
++    await new Promise((r) => setTimeout(r, 0));
++    const upMsg = sent.at(-1)!;
++    assert.equal(upMsg.openArtifacts, 'dev_questions_upload');
++    assert.equal(upMsg.type, 'image/png');
++    deliver({ openArtifacts: 'dev_questions_upload_r', id: upMsg.id, ok: true, assetId: 'f'.repeat(32) });
++    assert.deepEqual(await uploadPromise, { ok: true, assetId: 'f'.repeat(32) });
++
++    const answerPromise = bridge.answerDevQuestion({
++      questionId: 'q1',
++      answer: 'Yes',
++      ifMatch: 'a'.repeat(64),
++      photos: ['f'.repeat(32)],
++    });
++    const ansMsg = sent.at(-1)!;
++    assert.equal(ansMsg.openArtifacts, 'dev_questions_answer');
++    assert.deepEqual(ansMsg.photos, ['f'.repeat(32)]);
++    deliver({ openArtifacts: 'dev_questions_answer_r', id: ansMsg.id, ok: true, status: 200, answeredAt: 9999 });
++    assert.deepEqual(await answerPromise, { ok: true, status: 200, answeredAt: 9999 });
++
++    deliver({ openArtifacts: 'dev_questions_changed' }, 'http://evil.example');
++    assert.equal(changed, 0);
++    deliver({ openArtifacts: 'dev_questions_changed' });
++    assert.equal(changed, 1);
++    unsub();
++  });
++
++  it('clears kept question drafts if dev is revoked by a later chrome_report', () => {
++    deliver({ openArtifacts: 'chrome_report', protocol: 1, report: { dev: { open: false, waiting: 1 } } });
++    const draft = takeQuestionsDraft(boot.id);
++    draft.setState({ drafts: { q1: 'Secret owner draft' } });
++    deliver({ openArtifacts: 'chrome_report', protocol: 1, report: {} });
++    assert.deepEqual(takeQuestionsDraft(boot.id).getState().drafts, {});
++  });
++});
++
++describe('i18n parity for agent questions in Chat', () => {
++  const KEYS: MessageKey[] = [
++    'messageAgentWaiting',
++    'questionsSectionLabel',
++    'questionsOpenHeading',
++    'questionKind',
++    'recadoKind',
++    'confCertain',
++    'confLikely',
++    'confGuess',
++    'showExplanation',
++    'showDetails',
++    'recommendedOption',
++    'recadoGoAhead',
++    'recadoNo',
++    'recadoLater',
++    'answerTooLongHeading',
++    'answerTooLongCount',
++    'addPhoto',
++    'undoAnswer',
++    'sendAnswerNow',
++    'unsentBadge',
++    'unsentBody',
++    'discardUnsent',
++  ];
++
++  it('provides distinct English and Simplified Chinese strings for every new key', () => {
++    for (const key of KEYS) {
++      const en = translate('en', key, { agent: 'Claude', count: 2, length: 10, max: 40000, over: 5, q: 'Q', n: 1, answer: 'A', extra: '', reason: 'R', total: 10, shown: 5 });
++      const zh = translate('zh-CN', key, { agent: 'Claude', count: 2, length: 10, max: 40000, over: 5, q: 'Q', n: 1, answer: 'A', extra: '', reason: 'R', total: 10, shown: 5 });
++      assert.ok(en.length > 0, `${key} en`);
++      assert.ok(zh.length > 0, `${key} zh-CN`);
++      assert.notEqual(en, zh, `${key} should be translated in zh-CN`);
++    }
++  });
++});

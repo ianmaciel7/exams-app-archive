@@ -1,0 +1,21 @@
+Research task, reading only. Use your web search and page reading tools; do not clone, install or run anything from these repositories. If you cannot read a source, say so plainly instead of guessing.
+
+Sources:
+1. https://github.com/wzhudev/reverse-linear-sync-engine (GitHub shows no license)
+2. https://martinalderson.com/posts/attack-of-the-clones/ (article)
+3. https://github.com/AshishS-1123/ClickUp-Clone (GitHub shows no license)
+4. https://github.com/go2usman/flowspace (GitHub shows MIT)
+5. https://github.com/croffasia/itsaplan (GitHub shows AGPL-3.0)
+6. https://github.com/tuan3w/linearapp_clone (GitHub shows MIT)
+
+Context: our project (Open Artifacts, Apache 2.0) is building a Tasks tab in its library page, an agent tool called ArtifactTasks, real-time tasks, and tasks shared by a person and an agent. Only MIT code may be copied, with credit. AGPL code and unlicensed code are ideas only: never copy code from them.
+
+For each source write, in English and short:
+- License as read in the repository's LICENSE file (say if there is none or you could not read it).
+- What is worth copying with credit (MIT only): name the files with their paths and links.
+- What is useful as an idea only.
+- Where it fits for us: Tasks tab, ArtifactTasks tool, real-time tasks, person and agent on the same task.
+Focus: in the Linear sync study, the transaction model, the local queue and event ordering, thinking of real-time tasks. In Itsaplan, how a person and an agent share a task (who takes it, states, comments). In FlowSpace and linearapp_clone, which files for list, board, filter and task screen are worth porting.
+
+End with a section "What was read and what was not", listing each file or page actually read with its link.
+No third-party images, no personal data. Write the result as Markdown to the file clones.md in the current directory, and print "DONE" when written.

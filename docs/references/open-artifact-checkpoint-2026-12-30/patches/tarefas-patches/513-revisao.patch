@@ -1,0 +1,241 @@
+diff --git a/packages/host/src/core/catalog/schema.ts b/packages/host/src/core/catalog/schema.ts
+index 0b6bdfe9..d51df7ef 100644
+--- a/packages/host/src/core/catalog/schema.ts
++++ b/packages/host/src/core/catalog/schema.ts
+@@ -684,7 +684,8 @@ export const MIGRATIONS: readonly Migration[] = [
+         updated_at TEXT NOT NULL,
+         closed_at TEXT
+       )`,
+-      'CREATE INDEX tasks_owner ON tasks (owner_user, status, updated_at)',
++      "CREATE INDEX tasks_open ON tasks (owner_user, updated_at) WHERE status <> 'feito'",
++      "CREATE INDEX tasks_closed ON tasks (owner_user, closed_at) WHERE status = 'feito'",
+       'CREATE UNIQUE INDEX tasks_request_key ON tasks (owner_user, request_key) WHERE request_key IS NOT NULL',
+       `CREATE TABLE task_events (
+         task_id TEXT NOT NULL,
+diff --git a/packages/host/src/core/tasks/tasks.ts b/packages/host/src/core/tasks/tasks.ts
+index e1b409f5..2a8f6de3 100644
+--- a/packages/host/src/core/tasks/tasks.ts
++++ b/packages/host/src/core/tasks/tasks.ts
+@@ -210,7 +210,7 @@ export class SiteTasks {
+   }
+ 
+   async #events(id: string): Promise<EventDbRow[]> {
+-    return this.#db.all<EventDbRow>('SELECT * FROM task_events WHERE task_id = ? ORDER BY seq', [id]);
++    return this.#db.all<EventDbRow>('SELECT * FROM task_events WHERE task_id = ? ORDER BY seq LIMIT ?', [id, SITE_TASK_EVENTS_MAX]);
+   }
+ 
+   async #one(row: TaskDbRow, asker: Actor): Promise<SiteTask> {
+@@ -246,8 +246,8 @@ export class SiteTasks {
+         `SELECT e.* FROM task_events e
+          INNER JOIN tasks t ON t.id = e.task_id
+          WHERE t.owner_user = ? AND t.status <> 'feito'
+-         ORDER BY e.task_id, e.seq`,
+-        [owner],
++         ORDER BY e.task_id, e.seq LIMIT ?`,
++        [owner, SITE_TASK_OPEN_MAX * SITE_TASK_EVENTS_MAX],
+       );
+       for (const event of events) {
+         const bucket = historyByTask.get(event.task_id);
+@@ -342,15 +342,26 @@ export class SiteTasks {
+     const at = this.#ctx.now().toISOString();
+     const columns = { ...set, status: to, updated_at: at, write_id: writeId, ...(inPlace ? {} : { closed_at: to === 'feito' ? at : null }) };
+     const guards = { id: row.id, owner_user: row.owner_user, status: row.status, etag: Number(row.etag), ...where };
++    const reopening = row.status === 'feito' && to !== 'feito';
++    const openGuard = reopening ? " AND (SELECT COUNT(*) FROM tasks WHERE owner_user = ? AND status <> 'feito') < ?" : '';
+     await this.#db.batch([
+       {
+-        sql: `UPDATE tasks SET ${Object.keys(columns).map((name) => `${name} = ?`).join(', ')}, etag = etag + 1 WHERE ${Object.keys(guards).map((name) => `${name} = ?`).join(' AND ')}`,
+-        params: [...Object.values(columns), ...Object.values(guards)],
++        sql: `UPDATE tasks SET ${Object.keys(columns).map((name) => `${name} = ?`).join(', ')}, etag = etag + 1 WHERE ${Object.keys(guards).map((name) => `${name} = ?`).join(' AND ')}
++              AND (SELECT COUNT(*) FROM task_events WHERE task_id = ?) < ?${openGuard}`,
++        params: [...Object.values(columns), ...Object.values(guards), row.id, SITE_TASK_EVENTS_MAX, ...(reopening ? [row.owner_user, SITE_TASK_OPEN_MAX] : [])],
+       },
+       this.#event(row.id, writeId, actor, at, type, text, inPlace ? null : (row.status as SiteTaskStatus), inPlace ? null : to),
+     ]);
+     const after = await this.#row(row.owner_user, row.id);
+     if (after.write_id !== writeId) {
++      // With the same etag the move lost no race on this task. Only the capacity guards can have stopped it.
++      if (after.etag === row.etag) {
++        const count = await this.#db.get<{ n: number }>('SELECT COUNT(*) AS n FROM task_events WHERE task_id = ?', [row.id]);
++        if (Number(count?.n) >= SITE_TASK_EVENTS_MAX) {
++          throw httpError('too_large', `The task has reached its limit of ${SITE_TASK_EVENTS_MAX} history entries.`, { status: 409 });
++        }
++        if (reopening) throw httpError('too_large', `Close another task before reopening this one. The limit is ${SITE_TASK_OPEN_MAX} open tasks.`, { status: 409 });
++      }
+       throw httpError('conflict', 'The task changed meanwhile: nothing was written.', { status: 409, current: await this.#one(after, actor), fix: 'Read the task in current, and act on it as it is now.' });
+     }
+     return this.#one(after, actor);
+@@ -392,7 +403,7 @@ export class SiteTasks {
+   /**
+    * Changes what a task says about itself (title, detail, priority, day) atomically in one transaction: the state stays,
+    * and each mark that changes gets its own `changed` entry, so the history shows who rewrote what. A field left out
+-   * stays. The owner and their agents have the same hand here; a closed task or one past {@link SITE_TASK_EVENTS_MAX}
++   * stays. Only the owner can rewrite an owner request. a closed task or one past {@link SITE_TASK_EVENTS_MAX}
+    * takes none.
+    */
+   async edit(actor: Actor, id: unknown, input: { title?: unknown; detail?: unknown; priority?: unknown; dueOn?: unknown }): Promise<SiteTask> {
+@@ -402,6 +413,9 @@ export class SiteTasks {
+ 
+   async #editRow(actor: Actor, row: TaskDbRow, input: { title?: unknown; detail?: unknown; priority?: unknown; dueOn?: unknown }): Promise<SiteTask> {
+     if (row.status === 'feito') throw httpError('conflict', 'The task is closed: it takes no change.', { status: 409, current: await this.#one(row, actor) });
++    if (actor.kind === 'agent' && row.opened_kind === 'owner' && (input.title !== undefined || input.detail !== undefined)) {
++      throw invalid('Only the owner can edit title or detail on a task they opened. Agents may edit only priority and due_on.');
++    }
+     const changes: [column: string, value: string | null][] = [];
+     if (input.title !== undefined) changes.push(['title', textOf(input.title, 'title', SITE_TASK_TITLE_MAX).replace(/\s*\n\s*/g, ' ')]);
+     if (input.detail !== undefined) changes.push(['detail', optionalText(input.detail, 'detail')]);
+diff --git a/packages/host/test/mcp-oauth.test.ts b/packages/host/test/mcp-oauth.test.ts
+index 81572100..c9f3996e 100644
+--- a/packages/host/test/mcp-oauth.test.ts
++++ b/packages/host/test/mcp-oauth.test.ts
+@@ -93,6 +93,16 @@ describe('MCP OAuth', () => {
+     assert.equal((quick.recommended as { id: string }).id, 'whiteboard');
+   });
+ 
++  it('refuses a revoked token on ArtifactTasks through /mcp', async () => {
++    const { access_token } = await host.connect(cookie);
++    const args = { action: 'list' };
++    assert.ok(Array.isArray((await host.tool(access_token, 'ArtifactTasks', args)).tasks));
++    const revoked = await host.fetch('/oauth/revoke', { form: { token: access_token, client_id: CIMD_ID } });
++    assert.equal(revoked.status, 200);
++    const response = await host.rpc(access_token, 'tools/call', { name: 'ArtifactTasks', arguments: args });
++    assert.equal(response.status, 401);
++  });
++
+   it('negotiates the version and refuses an unknown MCP-Protocol-Version header', async () => {
+     const { access_token } = await host.connect(cookie);
+     const old = await host.rpc(access_token, 'initialize', { protocolVersion: '2024-11-05', capabilities: {} });
+diff --git a/packages/host/test/site-tasks.test.ts b/packages/host/test/site-tasks.test.ts
+index b3872c2c..bba4deae 100644
+--- a/packages/host/test/site-tasks.test.ts
++++ b/packages/host/test/site-tasks.test.ts
+@@ -5,7 +5,7 @@
+ 
+ import assert from 'node:assert/strict';
+ import { after, before, describe, it } from 'node:test';
+-import { SITE_TASK_ROUTES, type SiteTask, type SiteTaskList } from '@openartifactsai/protocol';
++import { SITE_TASK_EVENTS_MAX, SITE_TASK_OPEN_MAX, SITE_TASK_ROUTES, type SiteTask, type SiteTaskList } from '@openartifactsai/protocol';
+ import { artifactTasks } from '../src/core/mcp/tasks-tool.ts';
+ import { HostTools } from '../src/core/mcp/tools.ts';
+ import type { AgentPrincipal, UserRecord } from '../src/core/types.ts';
+@@ -162,6 +162,60 @@ describe('the site’s tasks', () => {
+     assert.deepEqual(inFolder.tasks.map((task) => task.id), [filed.id]);
+   });
+ 
++  it('refuses agent edits to owner text without applying accompanying changes', async () => {
++    const made = await create('Keep this request');
++    const agent = agentOf(ada.user, 'agt_edit', 'Editor');
++    for (const fields of [{ title: 'Replacement' }, { detail: 'Replacement' }, { detail: null }]) {
++      await assert.rejects(call(agent, { action: 'edit', task: made.id, priority: 'high', ...fields }), /priority and due_on/);
++    }
++    assert.equal((await call(agent, { action: 'read', task: made.id })).task.etag, made.etag);
++  });
++
++  it('refuses cross-origin POSTs on both task writes with a valid session', async () => {
++    const made = await create('Keep queued');
++    const options = { cookie: ada.cookie, method: 'POST', origin: 'https://other.invalid' };
++    const responses = await Promise.all([
++      app.fetch(SITE_TASK_ROUTES.create, { ...options, body: { title: 'Unexpected' } }),
++      app.fetch(SITE_TASK_ROUTES.act, { ...options, body: { id: made.id, action: 'stop' } }),
++    ]);
++    assert.deepEqual(responses.map((r) => r.status), [403, 403]);
++  });
++
++  it('indexes open and closed tasks separately for each owner', async () => {
++    const indexes = await app.catalog.driver.all<{ sql: string }>("SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = 'tasks'");
++    for (const clause of ["(owner_user, updated_at) WHERE status <> 'feito'", "(owner_user, closed_at) WHERE status = 'feito'"]) {
++      assert.ok(indexes.some(({ sql }) => sql?.includes(clause)), clause);
++    }
++  });
++
++  it('bounds the history queries for both read and list', async (t) => {
++    const made = await create('Read history');
++    const spy = t.mock.method(app.catalog.driver, 'all');
++    await app.fetch(`${SITE_TASK_ROUTES.read}?id=${made.id}`, { cookie: ada.cookie });
++    await list();
++    const reads = spy.mock.calls.map(({ arguments: args }) => args).filter(([sql]) => /FROM task_events/i.test(sql));
++    assert.deepEqual(reads.map(([sql, params]) => /LIMIT \?/i.test(sql) && params?.at(-1)), [SITE_TASK_EVENTS_MAX, SITE_TASK_EVENTS_MAX * SITE_TASK_OPEN_MAX]);
++  });
++
++  for (const action of ['take', 'release', 'stop']) {
++    it(`refuses ${action} at the event ceiling without changing the task`, async () => {
++      const agent = agentOf(ada.user, 'agt_cap', 'Worker');
++      const made = await create('Full history');
++      const before = action === 'release' ? (await call(agent, { action: 'take', task: made.id })).task : made;
++      const start = before.history!.length + 1;
++      await app.catalog.driver.batch(Array.from({ length: SITE_TASK_EVENTS_MAX - start + 1 }, (_, i) => ({
++        sql: `INSERT INTO task_events (task_id, seq, at, actor_kind, actor_id, actor_label, type)
++              SELECT task_id, ?, at, actor_kind, actor_id, actor_label, 'comment' FROM task_events WHERE task_id = ? AND seq = 1`,
++        params: [start + i, made.id],
++      })));
++      if (action === 'stop') assert.equal((await act(made.id, action)).status, 409);
++      else await refused(() => call(agent, { action, task: made.id, ...(action === 'release' ? { reason: 'Done' } : {}) }), 'too_large');
++      const after = (await call(agent, { action: 'read', task: made.id })).task;
++      assert.equal(after.etag, before.etag);
++      assert.equal(after.history!.length, SITE_TASK_EVENTS_MAX);
++    });
++  }
++
+   it('the owner and an agent both rewrite an open task; each mark that changes leaves one entry; a closed task takes none', async () => {
+     const claude = agentOf(ada.user, 'agt_claude', 'Claude');
+     const made = (await (await post(ada.cookie, SITE_TASK_ROUTES.create, { title: 'Chart per subject', priority: 'low', due_on: '2026-12-30' })).json()) as SiteTask;
+@@ -178,7 +232,12 @@ describe('the site’s tasks', () => {
+     const same = (await (await act(made.id, 'set', { priority: 'urgent' })).json()) as SiteTask;
+     assert.equal(same.etag, set.etag);
+ 
+-    const edited = (await call(claude, { action: 'edit', task: made.id, detail: 'One bar per subject.', priority: null, as: 'Claude Code' })).task;
++    const scheduled = (await call(claude, { action: 'edit', task: made.id, priority: null, due_on: '2027-01-01' })).task;
++    assert.equal(scheduled.priority, undefined);
++    assert.equal(scheduled.due_on, '2027-01-01');
++    const proposal = (await call(claude, { action: 'start', title: 'Draft', priority: 'urgent' })).task;
++    const edited = (await call(claude, { action: 'edit', task: proposal.id, title: 'Chart', detail: 'One bar per subject.', priority: null, as: 'Claude Code' })).task;
++    assert.equal(edited.title, 'Chart');
+     assert.equal(edited.detail, 'One bar per subject.');
+     assert.equal(edited.priority, undefined);
+     assert.deepEqual(edited.history!.at(-1)!.by, { kind: 'agent', name: 'Claude', says: 'Claude Code' });
+@@ -338,8 +397,10 @@ describe('the site’s tasks', () => {
+     assert.equal((await act(made.id, 'set', { priority: 'low' })).status, 409);
+   });
+ 
+-  it('enforces SITE_TASK_OPEN_MAX on create', async () => {
++  it('enforces SITE_TASK_OPEN_MAX on create and reopen', async () => {
+     const person = await app.person('CapOwner');
++    const closed = await create('Reopen later', person.cookie);
++    assert.equal((await act(closed.id, 'stop', {}, person.cookie)).status, 200);
+     const now = new Date().toISOString();
+     const statements = [];
+     for (let i = 0; i < 200; i++) {
+@@ -352,5 +413,8 @@ describe('the site’s tasks', () => {
+     await app.ctx.catalog.driver.batch(statements);
+     const res = await post(person.cookie, SITE_TASK_ROUTES.create, { title: 'Task 201' });
+     assert.equal(res.status, 409);
++    assert.equal((await act(closed.id, 'reopen', {}, person.cookie)).status, 409);
++    assert.equal((await act('tsk_cap_0', 'stop', {}, person.cookie)).status, 200);
++    assert.equal((await act(closed.id, 'reopen', {}, person.cookie)).status, 200);
+   });
+ });
+diff --git a/packages/protocol/src/site-tasks.ts b/packages/protocol/src/site-tasks.ts
+index a74a3d4b..59f9c4ef 100644
+--- a/packages/protocol/src/site-tasks.ts
++++ b/packages/protocol/src/site-tasks.ts
+@@ -45,7 +45,7 @@ export function siteTaskDay(raw: unknown): string | null {
+   return Number.isNaN(at.getTime()) || at.toISOString().slice(0, 10) !== raw ? null : raw;
+ }
+ 
+-/** The kinds of history entry. `changed` is the owner's `set`; its text is `priority=high` or `due_on=2026-12-30` (an empty value for none), or `title` or `detail`. */
++/** The kinds of history entry. `changed` records the owner's `set` or an agent's `edit`; its text is `priority=high` or `due_on=2026-12-30` (an empty value for none), or `title` or `detail`. */
+ export type SiteTaskEventType = 'changed' | 'created' | 'approved' | 'refused' | 'taken' | 'comment' | 'finished' | 'released' | 'checked' | 'sent_back' | 'taken_back' | 'stopped' | 'reopened';
+ 
+ /** The most code points of a title. */
+@@ -54,9 +54,9 @@ export const SITE_TASK_TITLE_MAX = 200;
+ export const SITE_TASK_TEXT_MAX = 4000;
+ /** The most code points of the name an agent gives itself. */
+ export const SITE_TASK_SAYS_MAX = 80;
+-/** The most tasks a person has that are not closed; a new one past it is refused. */
++/** The most tasks a person has that are not closed; creation and reopening both respect this limit. */
+ export const SITE_TASK_OPEN_MAX = 200;
+-/** The most history entries of one task; a comment past it is refused (state changes still go through). */
++/** The most history entries of one task; this includes state changes. */
+ export const SITE_TASK_EVENTS_MAX = 300;
+ /** How many closed tasks a list gives, the newest first. */
+ export const SITE_TASK_CLOSED_LISTED = 50;

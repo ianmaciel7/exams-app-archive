@@ -1,0 +1,7 @@
+root agent idle; waiting for 1 background task(s) to finish
+I am running the workspace TypeScript typecheck to verify the protocol, frame bridge, and Chat question card changes.
+Building the `frame` and `shell` targets before running the unit tests.
+Running the unit tests for `packages/shell` and `packages/server-sdk`.
+Rebuilt `frame` and re-running the unit test suite.
+terminating 1 background task(s) on exit
+error: interrupted
