@@ -96,7 +96,14 @@ def main(out):
             expect(page.locator("#data-rows tr")).to_have_count(6)
             expect(page.locator("#filter-status")).to_have_text("6 subjects; 11 correct of 20 recorded attempts; 55% accuracy; 2 incomplete subjects excluded")
             page.screenshot(path=str(out/f"{width}-dashboard.png"),full_page=True)
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            geometry=page.evaluate("""()=>({
+                viewport:innerWidth,document:document.documentElement.scrollWidth,
+                overflowingCells:[...document.querySelectorAll('#dashboard-panel th,#dashboard-panel td')]
+                    .filter(cell=>cell.scrollWidth>cell.clientWidth)
+                    .map(cell=>({text:cell.textContent,width:cell.clientWidth,scroll:cell.scrollWidth}))
+            })""")
+            assert geometry["document"]<=geometry["viewport"],geometry
+            assert not geometry["overflowingCells"],geometry
             assert not errors,errors
             page.close()
         browser.close()
