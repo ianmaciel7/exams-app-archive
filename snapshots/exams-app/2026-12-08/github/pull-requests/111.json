@@ -1,0 +1,39 @@
+{
+  "number": 111,
+  "type": "pull_request",
+  "title": "Organize brand exploration gallery",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-02T21:51:47Z",
+  "updated_at": "2026-12-02T21:53:08Z",
+  "closed_at": "2026-12-02T21:52:06Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/111",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Move the gallery into docs/portal and update the publication workflow. Label the existing captures as historical and link to the current Creative Directions Playground. Captures have not been regenerated.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/111#issuecomment-7359892931",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-02T21:51:58Z",
+      "updated_at": "2026-12-02T21:53:08Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"053e6bfb12eb20955633ed95b8d4ce447284bb68\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ✅ Completed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-12-02T21:53:07.927854Z\">2026-12-02T21:53:07.927854Z</relative-time> | `053e6bf` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-02T21:52:06Z",
+    "head": "codex/organize-brand-gallery",
+    "head_sha": "053e6bfb12eb20955633ed95b8d4ce447284bb68",
+    "base": "dev",
+    "base_sha": "51b36a4e40cc88d34d28c3b5cd40a9725772143e",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

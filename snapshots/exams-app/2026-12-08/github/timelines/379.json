@@ -1,0 +1,39 @@
+{
+  "number": 379,
+  "events": [
+    {
+      "id": 38681468607,
+      "node_id": "MIE_lADOV6uQSs8AAAABmjd0kM8AAAAJAZhevw",
+      "url": "https://api.github.com/repos/ianmaciel7/exams-app/issues/events/38681468607",
+      "actor": {
+        "login": "ianmaciel7",
+        "id": 52354240,
+        "node_id": "MDQ6VXNlcjUyMzU0MjQw",
+        "avatar_url": "https://avatars.githubusercontent.com/u/52354240",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/ianmaciel7",
+        "html_url": "https://github.com/ianmaciel7",
+        "followers_url": "https://api.github.com/users/ianmaciel7/followers",
+        "following_url": "https://api.github.com/users/ianmaciel7/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ianmaciel7/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/ianmaciel7/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ianmaciel7/subscriptions",
+        "organizations_url": "https://api.github.com/users/ianmaciel7/orgs",
+        "repos_url": "https://api.github.com/users/ianmaciel7/repos",
+        "events_url": "https://api.github.com/users/ianmaciel7/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/ianmaciel7/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "event": "milestoned",
+      "commit_id": null,
+      "commit_url": null,
+      "created_at": "2026-12-08T22:15:21Z",
+      "milestone": {
+        "title": "v0.9.0 - Prototype Consolidation"
+      },
+      "performed_via_github_app": null
+    }
+  ]
+}
