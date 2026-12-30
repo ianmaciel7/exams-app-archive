@@ -1,0 +1,39 @@
+{
+  "number": 343,
+  "type": "pull_request",
+  "title": "docs(design-system): define adaptive app-shell and reading-page patterns (#323)",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-08T14:25:48Z",
+  "updated_at": "2026-12-08T14:25:55Z",
+  "closed_at": "2026-12-08T14:25:51Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/343",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Defines adaptive AppShell and reading-page layout patterns for #323 (draft pending owner review):\n- Adds \\\u0007rtifacts/v0.1.0/08-design-system/layout-patterns.md\\ specifying AppShell, Sidebar, TopBar, ScrollArea, ReadingContainer, PageHeader, QuestionList, and Pagination placement, evidence-based evaluation of 280px/60px/1056px vs proposed 256px/56px/780px (without mutating \\\tokens.json\\), single reading alignment axis, scroll ownership, zero-track closed sidebar / overlay drawer contract, responsive verification matrix from \\\browser-results.json\\, and handoff to #324.\n- Links \\layout-patterns.md\\ from \\\u0007rtifacts/v0.1.0/08-design-system/project/components/PageLayout/README.md\\.\n\nVerified: all 16 relative Markdown links resolve on disk; \\git diff --check\\ exits 0. Issue #323 remains open pending owner approval of proposed token updates and matched visual review.",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/343#issuecomment-7520019474",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-08T14:25:55Z",
+      "updated_at": "2026-12-08T14:25:55Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-08T14:25:51Z",
+    "head": "ai/42uuwl10i-adaptive-app-shell-patterns",
+    "head_sha": "287e6140b0a5aec6c216ca92ee80a9d4c6e6e217",
+    "base": "dev",
+    "base_sha": "8f5ae2b264ed25b1d6240df324ceb8bb2efc754b",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

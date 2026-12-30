@@ -3,7 +3,6 @@
 Research date: 2026-11-25. Scope: **Grok Bot, persistent AI teammates**, not Grok Chat, voice orbs or companions. External research, not recovered Exam App source.
 
 ## Start here
-- [Professional animated identity benchmark — 2026-12-01](professional-motion-benchmark.md): prioritized author/studio references, source access limits and transferable motion grammar; independent technical studies kept distinct.
 - [Official design case study](https://x.ai/news/designing-grok-bot): strongest evidence for avatar identity, lifecycle, hover inspection, workspace access and inline UI.
 - [Official design workflow](https://x.ai/bot/guides/designing-grok-bot-with-grok-bot): motion experiments and tuning playground.
 - [Source registry](sources.json): media, demos, code, provenance and reuse restrictions.
@@ -28,3 +27,5 @@ Exact production animation curves, durations, source-code license and complete s
 
 - [Visual evidence gallery](media/README.md): preserved upstream PNGs and animated GIFs with pinned source revision and MIT notices.
 - [Media provenance manifest](media/manifest.json): paths, source blob SHAs, byte sizes, license and official link-only resources.
+
+- [Professional animated identity benchmark — 2026-12-01](professional-motion-benchmark.md): contextualized author/studio references, documented access limits and transferable motion research.

@@ -1,0 +1,82 @@
+name: Preserve remaining public project and issue timeline data
+on:
+  push:
+    branches: ['archive/2026-12-08-projects-timeline']
+    paths: ['.github/workflows/preserve-exams-app-projects-timeline.yml']
+permissions:
+  contents: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export public timeline events and related public account Projects
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures as cf, json, pathlib, re, subprocess, urllib.parse
+          root=pathlib.Path('snapshots/exams-app/2026-12-08/github')
+          source='ianmaciel7/exams-app'
+          def gh(*args):
+              p=subprocess.run(['gh',*args],capture_output=True,text=True,timeout=120)
+              if p.returncode: raise RuntimeError('GitHub request failed')
+              return json.loads(p.stdout)
+          patterns=[r'(?i)\b(?:gh[pousr]_|github_pat_)[A-Za-z0-9_]{20,}',r'(?i)\bBearer\s+[A-Za-z0-9._~+/-]{16,}',r'(?i)\b(?:access_token|api_key|password|client_secret|authorization)\s*[:=]\s*["\']?[^\s"\']{8,}',r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----']
+          def safe(x):
+              if isinstance(x,str):
+                  for p in patterns:x=re.sub(p,'[REDACTED]',x)
+                  x=re.sub(r'(https://[^\s"<>?]+)\?[^\s"<>]+',r'\1',x)
+                  return x
+              if isinstance(x,list):return [safe(y) for y in x]
+              if isinstance(x,dict):return {k:safe(v) for k,v in x.items() if k.lower() not in ('email','token','password','authorization','secret')}
+              return x
+          def save(path,obj):
+              path.parent.mkdir(parents=True,exist_ok=True); path.write_text(json.dumps(safe(obj),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          assert gh('api','repos/'+source)['private'] is False
+          ids=sorted({int(p.stem) for kind in ('issues','pull-requests') for p in (root/kind).glob('*.json') if p.stem.isdecimal()})
+          assert len(ids)==354
+          def timeline(n):
+              try:
+                  pages=gh('api','--paginate','--slurp',f'repos/{source}/issues/{n}/timeline?per_page=100')
+                  events=[e for page in pages for e in page]
+                  save(root/'timelines'/f'{n}.json',{'number':n,'events':events})
+                  return {'number':n,'events':len(events),'status':'saved'}
+              except (RuntimeError,ValueError,TypeError,subprocess.TimeoutExpired):
+                  return {'number':n,'status':'unavailable'}
+          with cf.ThreadPoolExecutor(max_workers=4) as pool: timelines=list(pool.map(timeline,ids))
+          save(root/'timelines'/'MANIFEST.json',{'records':timelines,'saved':sum(x['status']=='saved' for x in timelines),'events':sum(x.get('events',0) for x in timelines)})
+          # Search account-level public projects, including those not linked through the repository field.
+          query='query($endCursor:String){user(login:"ianmaciel7"){projectsV2(first:100,after:$endCursor){nodes{id number title public closed url}pageInfo{hasNextPage endCursor}}}}'
+          projects={'status':'unavailable','matched':[],'unverified':[]}
+          try:
+              pages=gh('api','graphql','--paginate','--slurp','-f','query='+query)
+              nodes=[p for page in pages for p in page['data']['user']['projectsV2']['nodes'] if p['public']]
+              projects={'status':'public_account_projects_listed','public_count':len(nodes),'matched':[],'unverified':[]}
+              for p in nodes:
+                  n=str(p['number']); label=p['title'].casefold()
+                  try:
+                      items=gh('project','item-list',n,'--owner','ianmaciel7','--format','json','--limit','10000')
+                      all_items=items.get('items',[])
+                      related=[i for i in all_items if re.search(r'https://github\.com/ianmaciel7/exams-app/(?:issues|pull)/',json.dumps(i))]
+                      named=bool(re.search(r'exams?\s*[-_ ]?app',label))
+                      if not related and not named: continue
+                      fields=gh('project','field-list',n,'--owner','ianmaciel7','--format','json','--limit','10000')
+                      details=gh('project','view',n,'--owner','ianmaciel7','--format','json')
+                      # Keep full items only for explicitly named Exams App boards; mixed boards retain related items.
+                      save(root/'projects'/f'public-{n}.json',{'project':p,'details':details,'fields':fields,'items':all_items if named else related,'mixed_board_filtered':not named,'reported_total_items':items.get('totalCount'),'exported_items':len(all_items if named else related)})
+                      projects['matched'].append({'number':p['number'],'items':len(all_items if named else related),'reported_total_items':items.get('totalCount')})
+                  except (RuntimeError,ValueError,TypeError,subprocess.TimeoutExpired):
+                      projects['unverified'].append({'number':p['number'],'reason':'item_or_field_access_failed'})
+          except (RuntimeError,ValueError,TypeError,KeyError,subprocess.TimeoutExpired):pass
+          save(root/'projects'/'account-project-recovery.json',projects)
+          print(json.dumps({'timeline_saved':sum(x['status']=='saved' for x in timelines),'timeline_events':sum(x.get('events',0) for x in timelines),'project_status':projects['status'],'projects_matched':len(projects['matched']),'project_access_failures':len(projects['unverified'])}))
+          PY
+      - name: Commit recovered data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add snapshots/exams-app/2026-12-08/github/timelines snapshots/exams-app/2026-12-08/github/projects
+          git commit -m 'docs(archive): preserve public timeline and project recovery data'
+          git push origin HEAD:archive/2026-12-08-projects-timeline
