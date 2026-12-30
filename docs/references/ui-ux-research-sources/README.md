@@ -235,3 +235,7 @@ The same award-backed catalog now includes a domain-specific knowledge, science,
 ## Agent work and quota observability (2026-12-30)
 
 - [Public reference catalog: 32 sources, governance, workspace UX, quota visibility](agent-work-reference-catalog-2026-12-30.md). 31 pinned README documents, one metadata-only source; no runtime or installation claim.
+
+## Remaining reference coverage (2026-12-30)
+
+- [Complementary research gaps: 27 primary project sources](open-artifact-remaining-reference-gaps-2026-12-30.md). Plans, content editors, collaboration, all artifact types, observability, RAG and common contracts; candidate research only.

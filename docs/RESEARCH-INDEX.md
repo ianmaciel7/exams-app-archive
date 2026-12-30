@@ -60,3 +60,7 @@ python scripts/research_index.py "Advanced filter example" --product Linear --ki
 ## Agent work and quota observability (2026-12-30)
 
 [Source catalog](references/ui-ux-research-sources/agent-work-reference-catalog-2026-12-30.md) adds 32 link-only FTS5 records; examples: `QualityLayer`, `Software Factory`, `QuotaGem`, `ClaudeBar`. Documentary evidence only, not operational setup or runtime validation.
+
+## Complementary research coverage (2026-12-30)
+
+[Remaining reference gaps](references/ui-ux-research-sources/open-artifact-remaining-reference-gaps-2026-12-30.md): 27 distinct candidate records. Examples: `Plane`, `AFFiNE`, `Penpot`, `Univer`, `Langfuse`, `Ragas`, `MCP Inspector`. Documentary references, not verified product behavior.
