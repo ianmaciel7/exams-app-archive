@@ -56,3 +56,7 @@ python scripts/research_index.py "Advanced filter example" --product Linear --ki
 ## Claude, ClickUp and Linear public references (2026-12-30)
 
 [Comparative note](references/ui-ux-research-sources/claude-clickup-linear-public-references-2026-12-30.md) and 14 registered link-only source records use the existing FTS5 source projection. Examples: `Open Claude UI`, `Open ClickUp`, `Itsaplan`, `FlowSpace`, `Linear Sync Engine`. These retrieve sources, not runtime validation or proprietary code.
+
+## Agent work and quota observability (2026-12-30)
+
+[Source catalog](references/ui-ux-research-sources/agent-work-reference-catalog-2026-12-30.md) adds 32 link-only FTS5 records; examples: `QualityLayer`, `Software Factory`, `QuotaGem`, `ClaudeBar`. Documentary evidence only, not operational setup or runtime validation.

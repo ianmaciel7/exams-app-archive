@@ -38,3 +38,7 @@ vendor image and nothing personal, then add a line here.
 | Chat sidebar references | [chat-sidebar-references-2026-12-18.md](ui-ux-research-sources/chat-sidebar-references-2026-12-18.md) |
 | AI-native component libraries | [ai-native-component-libraries-2026-12-18.md](ui-ux-research-sources/ai-native-component-libraries-2026-12-18.md) |
 | Agent model routing | [agent-model-routing-2026-11-30.md](agent-model-routing-2026-11-30.md) |
+
+## Additional research: agent work and quota observability (2026-12-30)
+
+- [Agent work public reference catalog](ui-ux-research-sources/agent-work-reference-catalog-2026-12-30.md): 32 sources, human governance, workspace UX, review evidence and read-only quota visibility.

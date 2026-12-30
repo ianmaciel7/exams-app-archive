@@ -231,3 +231,7 @@ The same award-backed catalog now includes a domain-specific knowledge, science,
 ## Claude, ClickUp and Linear: independent public reference implementations (2026-12-30)
 
 - [Comparative evidence, licenses and proposed acceptance hypotheses](claude-clickup-linear-public-references-2026-12-30.md). 12 pinned repositories, one author-reported study and one official Linear reference; 14 link-only source records. Documentary and bounded UI source evidence, no runtime or proprietary code reuse.
+
+## Agent work and quota observability (2026-12-30)
+
+- [Public reference catalog: 32 sources, governance, workspace UX, quota visibility](agent-work-reference-catalog-2026-12-30.md). 31 pinned README documents, one metadata-only source; no runtime or installation claim.
