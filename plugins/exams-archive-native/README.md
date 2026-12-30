@@ -64,16 +64,12 @@ From the canonical checkout run `python plugins/exams-archive-native/scripts/arc
 ## Pacote unificado (0.8.44)
 Une a release ChatGPT 0.8.43 (skill `visual-comparison-gate`, passo visual obrigatório em `mcp-first` e gate em `visual-evidence-discovery`) com o `main` canônico: worker semântico persistente e prioridade dos módulos empacotados (#175) e rotas CLI `recent`, `research` e `concept` (#172). A publicação e a instalação em cada cliente continuam etapas verificadas à parte.
 
-## Descrições das fotos históricas
+## Paginação de metadados de imagens históricas
 
-As descrições ficam num arquivo **privado**, fora do Git: `~/.cache/exams-app-archive/image-captions.json`
-(ou `EXAMS_ARCHIVE_CAPTIONS`). Este repositório é público e as imagens vêm de repositórios históricos,
-por isso as descrições não são versionadas.
+A listagem permanece somente de metadados: não carrega descrições privadas nem conteúdo da imagem. O total conta ocorrências indexadas (o mesmo blob em repositórios, caminhos ou estados distintos pode aparecer mais de uma vez), não imagens únicas. A ordem é determinística para um índice estável; contagem e linhas de cada página vêm do mesmo snapshot de leitura. Se o índice mudar entre páginas, reinicie a paginação.
 
 ```bash
-python scripts/archive_query.py captions-import descricoes.json      # id (blob), repo, commit, path, description, keywords
-python scripts/archive_query.py images --caption "grafo escuro"       # procurar pela descrição
-python scripts/archive_query.py images --limit 50 --offset 50 --with-total   # próxima página e total
+python scripts/archive_query.py images --limit 50 --offset 50 --with-total
 ```
 
-No MCP, `archive_images` aceita `offset` e `caption` e devolve `page.total` e `page.next_offset`.
+O MCP histórico `archive_images` aceita `offset` e devolve `page.total` e `page.next_offset`. O adaptador local MCP `images` aceita `offset` e `include_total`. Os MCPs mantêm até 50 linhas por chamada e a CLI até 100. Sem a opção de total, a CLI e o adaptador local mantêm a lista de metadados anterior. Descrições e importação ficam fora deste recorte, para revisão de privacidade separada e opção explícita.

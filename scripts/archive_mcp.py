@@ -65,15 +65,15 @@ def context(query: str, repo: str | None = None, limit: int = 20):
 
 @mcp.tool()
 def images(repo: str | None = None, deleted_only: bool = False, limit: int = 20,
-           offset: int = 0, caption: str | None = None, include_total: bool = False):
-    """Find indexed historical image references; page with offset, include_total adds next_offset."""
+           offset: int = 0, include_total: bool = False):
+    """Find indexed historical image metadata; include_total adds next_offset."""
+    if not isinstance(offset, int) or isinstance(offset, bool) or not 0 <= offset <= 2**63 - 1:
+        raise ValueError("Image offset must be a nonnegative SQLite integer")
     args = ["images", "--limit", str(max(1, min(limit, 50))), *repository_arg(repo)]
     if deleted_only:
         args.append("--deleted-only")
-    if offset > 0:
-        args += ["--offset", str(offset)]
-    if caption:
-        args.append("--caption=" + checked(caption))
+    if offset:
+        args.extend(["--offset", str(offset)])
     if include_total:
         args.append("--with-total")
     return invoke(*args)

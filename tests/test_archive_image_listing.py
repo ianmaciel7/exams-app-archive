@@ -1,86 +1,122 @@
 #!/usr/bin/env python3
-"""Black-box tests of image pagination and private captions (synthetic data, stdlib only)."""
+"""Image metadata pagination tests using synthetic SQLite fixtures only."""
+import contextlib
+import importlib.util
 import json
-import os
 from pathlib import Path
 import sqlite3
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "plugins/exams-archive-native/scripts/archive_query.py"
+spec = importlib.util.spec_from_file_location("image_listing_fixture_cli", CLI)
+cli = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cli)
+KEYS = {"repository", "kind", "sha", "path", "summary", "blob", "bytes", "deleted"}
 
 
-class ImageListingTests(unittest.TestCase):
+def create_fixture(conn):
+    conn.row_factory = sqlite3.Row
+    conn.executescript("""
+        CREATE TABLE repositories(id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL);
+        CREATE TABLE images(repo_id INTEGER NOT NULL, path TEXT NOT NULL, blob TEXT NOT NULL,
+            commit_sha TEXT NOT NULL, kind TEXT NOT NULL, bytes INTEGER NOT NULL,
+            PRIMARY KEY(repo_id,path,blob,kind));
+        INSERT INTO repositories VALUES(1,'fixture-a'),(2,'fixture-b');
+    """)
+    conn.executemany("INSERT INTO images VALUES(?,?,?,?,?,?)", [
+        (1, "img/x.png", "a"*40, "c"*40, "branch-head", 10),
+        (1, "img/x.png", "a"*40, "c"*40, "deleted", 10),
+        (2, "img/x.png", "a"*40, "c"*40, "branch-head", 10),
+        (1, "img/y.png", "b"*40, "c"*40, "branch-head", 10),
+    ])
+    conn.commit()
+
+
+class SyntheticMetadataTests(unittest.TestCase):
+    def test_page_occurrences_order_default_keys_and_filter(self):
+        with contextlib.closing(sqlite3.connect(":memory:")) as db:
+            create_fixture(db)
+            expected = cli.list_images(db, None, False, 100)
+            first = cli.image_listing(db, None, False, 2, 0)
+            second = cli.image_listing(db, None, False, 2, first["next_offset"])
+            self.assertEqual((first["total"], second["total"], second["next_offset"]), (4, 4, None))
+            self.assertEqual(first["rows"] + second["rows"], expected)
+            self.assertEqual([(r["repository"], r["path"], r["summary"]) for r in expected],
+                             [("fixture-a", "img/x.png", "branch-head"),
+                              ("fixture-a", "img/x.png", "deleted"),
+                              ("fixture-a", "img/y.png", "branch-head"),
+                              ("fixture-b", "img/x.png", "branch-head")])
+            self.assertTrue(all(set(row) == KEYS for row in expected))
+            self.assertEqual(len({r["blob"] for r in expected}), 2)
+            self.assertEqual(cli.image_listing(db, "fixture-a", True, 2)["total"], 1)
+            self.assertEqual(cli.image_listing(db, "fixture-a", True, 2)["rows"][0]["deleted"], 1)
+            self.assertEqual(cli.image_listing(db, "missing", False, 2)["total"], 0)
+            self.assertEqual(cli.image_listing(db, None, False, 2, 99)["rows"], [])
+            self.assertIsNone(cli.image_listing(db, None, False, 2, 99)["next_offset"])
+            self.assertFalse(db.in_transaction)
+
+    def test_offset_and_limit_bounds(self):
+        with contextlib.closing(sqlite3.connect(":memory:")) as db:
+            create_fixture(db)
+            for offset in (-1, 2**63, True):
+                with self.subTest(offset=offset), self.assertRaises(ValueError):
+                    cli.image_listing(db, None, False, 2, offset)
+                with self.assertRaises(ValueError):
+                    cli.list_images(db, None, False, 2, offset)
+            for limit in (0, 101, True):
+                with self.subTest(limit=limit), self.assertRaises(ValueError):
+                    cli.image_listing(db, None, False, limit)
+            self.assertFalse(db.in_transaction)
+
+
+class FileFixtureTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.dir = Path(self.temp.name)
-        self.db = self.dir / "tiny.sqlite"
-        conn = sqlite3.connect(self.db)
-        conn.executescript("""
-          CREATE TABLE repositories(id INTEGER PRIMARY KEY,name TEXT);
-          CREATE TABLE images(repo_id INTEGER,path TEXT,blob TEXT,commit_sha TEXT,kind TEXT,bytes INTEGER);
-          INSERT INTO repositories VALUES(1,'sample');
-        """)
-        # Equal sizes on purpose: ordering must still be total across pages.
-        conn.executemany("INSERT INTO images VALUES(1,?,?,?,'branch-head',10)",
-                         [(f"img/{n}.png", f"{n:040x}", "a" * 40) for n in range(7)])
-        conn.commit()
-        conn.close()
-        self.captions = self.dir / "captions.json"
+        self.path = Path(self.temp.name) / "fixture.sqlite"
+        with contextlib.closing(sqlite3.connect(self.path)) as db:
+            create_fixture(db)
 
     def cmd(self, *args):
-        env = {**os.environ, "EXAMS_ARCHIVE_CAPTIONS": str(self.captions), "PYTHONUTF8": "1"}
-        p = subprocess.run([sys.executable, str(CLI), "--db", str(self.db), *args],
-                           text=True, encoding="utf-8", capture_output=True, env=env)
-        return p, json.loads(p.stdout) if p.returncode == 0 else None
+        proc = subprocess.run([sys.executable, str(CLI), "--db", str(self.path), *args],
+                              text=True, encoding="utf-8", capture_output=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return json.loads(proc.stdout)
 
-    def add_caption(self):
-        source = self.dir / "source.json"
-        source.write_text(json.dumps([{"id": "blob:" + f"{3:040x}", "repo": "sample",
-                                       "description": "Gráfico em tema escuro",
-                                       "keywords": ["grafo"]}]), encoding="utf-8")
-        return self.cmd("captions-import", str(source))
+    def test_cli_legacy_metadata_list_and_page(self):
+        rows = self.cmd("images")
+        self.assertEqual(len(rows), 4)
+        self.assertTrue(all(set(row) == KEYS for row in rows))
+        page = self.cmd("images", "--limit", "2", "--offset", "2", "--with-total")
+        self.assertEqual((page["total"], page["offset"], page["next_offset"]), (4, 2, None))
+        self.assertEqual(page["rows"], rows[2:])
 
-    def test_default_call_still_returns_a_list(self):
-        p, rows = self.cmd("images")
-        self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertEqual(len(rows), 7)
-        self.assertNotIn("caption", rows[0])
-
-    def test_pages_cover_every_row_once(self):
-        paths, offset = [], 0
-        while offset is not None:
-            p, page = self.cmd("images", "--limit", "3", "--offset", str(offset), "--with-total")
-            self.assertEqual(p.returncode, 0, p.stderr)
-            self.assertEqual(page["total"], 7)
-            paths += [r["path"] for r in page["rows"]]
-            offset = page["next_offset"]
-        self.assertEqual(paths, [f"img/{n}.png" for n in range(7)])
-
-    def test_offset_past_the_end(self):
-        _, page = self.cmd("images", "--offset", "99", "--with-total")
-        self.assertEqual((page["rows"], page["next_offset"]), ([], None))
-
-    def test_imported_caption_is_attached_and_searchable(self):
-        p, result = self.add_caption()
-        self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertEqual(result["records"], 1)
-        _, page = self.cmd("images", "--caption", "GRAFO escuro", "--with-total")
-        self.assertEqual(page["total"], 1)
-        self.assertEqual(page["rows"][0]["path"], "img/3.png")
-        self.assertEqual(page["rows"][0]["caption"]["keywords"], ["grafo"])
-        _, rows = self.cmd("images", "--caption", "inexistente")
-        self.assertEqual(rows, [])
-
-    def test_import_refuses_git_checkout(self):
-        (self.dir / ".git").mkdir()
-        p, _ = self.add_caption()
-        self.assertNotEqual(p.returncode, 0)
-        self.assertFalse(self.captions.exists())
+    def test_count_and_rows_share_read_snapshot(self):
+        # A second connection commits a new synthetic occurrence after COUNT
+        # but before LIST. WAL allows this without changing the reader snapshot.
+        with contextlib.closing(sqlite3.connect(self.path)) as writer:
+            self.assertEqual(writer.execute("PRAGMA journal_mode=WAL").fetchone()[0], "wal")
+            with contextlib.closing(cli.read_db(self.path)) as reader:
+                list_images = cli.list_images
+                def change_then_list(*args):
+                    writer.execute("INSERT INTO images VALUES(1,'img/new.png',?,?,'branch-head',20)",
+                                   ("d"*40, "e"*40))
+                    writer.commit()
+                    return list_images(*args)
+                with mock.patch.object(cli, "list_images", side_effect=change_then_list):
+                    page = cli.image_listing(reader, None, False, 100)
+                self.assertEqual(page["total"], 4)
+                self.assertEqual(len(page["rows"]), 4)
+                self.assertFalse(any(row["path"] == "img/new.png" for row in page["rows"]))
+                self.assertFalse(reader.in_transaction)
+                next_page = cli.image_listing(reader, None, False, 100)
+                self.assertEqual(next_page["total"], 5)
+                self.assertEqual(len(next_page["rows"]), 5)
 
 
 if __name__ == "__main__":
