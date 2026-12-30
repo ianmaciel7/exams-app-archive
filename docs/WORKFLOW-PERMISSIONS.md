@@ -41,6 +41,11 @@ This document catalogs every GitHub Actions workflow in `.github/workflows/`, it
 
 | `triage-archive-secrets.yml` | Security audit | `workflow_dispatch`, `push` (`main`: self) | `contents: read` | None; offline aggregate-only secret classification |
 
+| `audit-exams-app-final-gaps.yml` | December historical recovery | Push to dedicated final-gap-audit branch (workflow path only) | `contents: write` | Writes gap inventory and public project-access evidence to the dedicated audit branch; wiki bundle is a review artifact, not a release. |
+| `mirror-public-recovery-20261208.yml` | December historical recovery | Push to dedicated public-original branch (workflow path only), workflow_dispatch | `contents: write` | Historical owner-authorized mirror of already-public source release; verifies source visibility and asset hashes, refuses existing release, publishes verified mirror and writes transfer evidence. Do not rerun without separate sensitive-content review. |
+| `preserve-exams-app-projects-timeline.yml` | December historical recovery | Push to dedicated projects-timeline branch (workflow path only) | `contents: write` | Writes redacted public timeline and public project inventory to the dedicated branch; requires public source visibility. |
+| `verify-restoration-20261208.yml` | December historical recovery | Push to dedicated restore-verification branch (workflow path only), workflow_dispatch | `contents: write` | Writes independent sanitized bundle restoration counts, refs and verification evidence to the dedicated verification branch. |
+
 ## Governance Guardrail
 
 `tests/test_workflow_permissions.py` enforces least-privilege governance on `.github/workflows/*.yml`:

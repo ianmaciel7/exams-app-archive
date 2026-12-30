@@ -1,0 +1,16 @@
+{
+  "source": "ianmaciel7/exams-app",
+  "original_dev": "649a6bc9e0ff656521f8a1adcb0981d940d2580c",
+  "original_git_restore": "pass",
+  "ref_comparison": "pass",
+  "remote_asset_byte_comparison": "pass",
+  "ci_logs": 677,
+  "ci_remaining_errors": 136,
+  "release": "https://github.com/ianmaciel7/exams-app-archive/releases/tag/exams-app-original-2026-12-08-public",
+  "run_id": "48198035342",
+  "gaps": [
+    "Projects V2",
+    "untracked local files",
+    "unavailable or expired logs and external attachments"
+  ]
+}

@@ -9,7 +9,7 @@ from typing import Literal
 from mcp.server.fastmcp import FastMCP, Image
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "plugins" / "exams-archive" / "scripts" / "archive_query.py"
+CLI = ROOT / "plugins" / "exams-archive-native" / "scripts" / "archive_query.py"
 mcp = FastMCP("exams-archive")
 
 
@@ -22,7 +22,8 @@ def checked(value: str) -> str:
 
 def invoke(*args: str):
     proc = subprocess.run(
-        [sys.executable, str(CLI), *args], cwd=ROOT,
+        [sys.executable, "-X", "utf8", str(CLI), *args], cwd=ROOT,
+        stdin=subprocess.DEVNULL,
         capture_output=True, text=True, encoding="utf-8", timeout=120,
     )
     if proc.returncode:
