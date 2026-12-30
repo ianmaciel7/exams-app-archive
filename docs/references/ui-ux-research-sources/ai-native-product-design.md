@@ -127,3 +127,28 @@ NotebookLM (knowledge workspace), Gamma (document/presentation), Motion (plannin
 - [Mobbin](https://mobbin.com/) — visual-gallery; Product screens and flows; access and rights vary.
 - [SAP Design System](https://www.sap.com/design-system/) — primary-design-system; Enterprise patterns; specific AI guidance not exhaustively inspected.
 - [Atlassian Design System](https://atlassian.design/) — primary-design-system; Productivity components; specific AI guidance not exhaustively inspected.
+
+## Intelligent UI do ChatGPT — evidência oficial OpenAI (2026-12-02)
+
+ID local: `openai-intelligent-ui-2026`. Complementa Results and generative UI; não é uma taxonomia oficial nem uma reprodução do runtime proprietário.
+
+**Documentado:** em 7 de outubro de 2026 a OpenAI apresentou Intelligent UI: GPT-6 foi treinado para escolher e compor texto, elementos visuais e controles conforme a tarefa. A empresa descreve uma biblioteca de componentes nativos aptos a streaming e um compilador que processa a interface à medida que o modelo a gera. Respostas podem incluir diagramas, gráficos, formulários, comparações, calculadoras e experiências interativas; texto simples continua apropriado quando suficiente. O Help Center informa que a persistência depende da experiência (alguns checklists mantêm estado após recarregar o mesmo chat; não entre threads) e distingue Chat de Work e Voice. Disponibilidade e configurações devem ser revalidadas na documentação atual.
+
+**Interfaces públicas para desenvolvedores (distintas do runtime proprietário):** ChatKit fornece widgets compostos, raízes e nós, modelos predefinidos, Widget Builder com exportação JSON, eventos e ações tratadas no cliente ou servidor. Ações podem atualizar widgets e iniciar streaming sem exigir uma nova mensagem textual. A integração com servidor próprio permite controlar lógica, eventos e respostas. Diretrizes de UI para plugins orientam a escolha de superfícies compactas e contextuais. Essas APIs não comprovam a implementação interna de Intelligent UI.
+
+**Proposta independente de arquitetura (não confirmada como arquitetura interna da OpenAI):** intenção → dados confiáveis e seleção de componentes → representação declarativa validada por schema e registro de componentes permitidos → renderer incremental → estado local e ações explicitamente autorizadas → persistência de domínio quando aplicável. Distinguir estado transitório do widget, estado da conversa e dados persistentes. Manter cálculos determinísticos fora do modelo; validar dados e permissões no backend; evitar execução arbitrária de código. Preservar fallback textual acessível, identidade estável, foco, teclado, reflow, loading, erro, cancelamento e recuperação. Medir latência até primeira resposta útil, tempo de conclusão, taxa de erro e acessibilidade comparando com o fluxo textual.
+
+**Possível aplicação educacional (proposta, não requisito aprovado):** explicações interativas, diagramas, gráficos de desempenho, exercícios e simuladores contextuais. Questões, gabaritos, resultados e progresso oficiais devem permanecer sob controle da lógica e dos dados do produto; não substituir controles determinísticos por chat. Não implica alteração do produto ativo.
+
+**Limites:** não há especificação pública completa do compilador, representação interna, renderer ou dataset de treinamento nas fontes revisadas. Não confundir Intelligent UI, ChatKit, MCP Apps, Structured Outputs e Server-Driven UI: são conceitos ou superfícies relacionadas, não evidência de que compartilham o mesmo runtime. Sem engenharia reversa, testes de implementação ou avaliação com usuários nesta revisão.
+
+**Fontes primárias verificadas em 2026-12-02:**
+- [GPT-6 and Intelligent UI for everyone (2026-10-07)](https://openai.com/index/gpt-6-for-everyone/) — anúncio e seção How Intelligent UI works.
+- [Intelligent UI in ChatGPT](https://help.openai.com/en/articles/20001598-intelligent-ui-in-chatgpt) — comportamento e limites.
+- [GPT-6 and other models in ChatGPT](https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt) — disponibilidade e níveis.
+- [ChatKit](https://developers.openai.com/api/docs/guides/chatkit) — integração pública.
+- [ChatKit widgets](https://developers.openai.com/api/docs/guides/chatkit-widgets) — componentes, builder, eventos.
+- [ChatKit actions](https://developers.openai.com/api/docs/guides/chatkit-actions) — ações e respostas.
+- [Run ChatKit on your own server](https://developers.openai.com/api/docs/guides/custom-chatkit) — integração avançada.
+- [UI guidelines for plugins](https://developers.openai.com/plugins/concepts/ui-guidelines) — orientação de experiência.
+- [ChatKit Widget Builder](https://widgets.chatkit.studio/) — ferramenta indicada na documentação de widgets.

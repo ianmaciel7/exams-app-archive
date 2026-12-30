@@ -119,6 +119,14 @@ class GoldSetBenchmarkTests(unittest.TestCase):
         self.assertGreater(abl["full_federated"]["recall_at_20"], abl["ablation_no_pt_en"]["recall_at_20"])
         self.assertGreater(abl["ablation_no_pt_en"]["recall_at_20"], abl["ablation_lexical_only"]["recall_at_20"])
 
+    def test_diagnostic_includes_precision_only_failure(self) -> None:
+        threshold = 0.85
+        healthy = {"resolved_ok": True, "recall_at_20": 1.0, "precision_at_10": threshold}
+        self.assertFalse(gsb._query_failed_for_diagnostics(healthy, threshold))
+        self.assertTrue(gsb._query_failed_for_diagnostics({**healthy, "precision_at_10": 0.84}, threshold))
+        self.assertTrue(gsb._query_failed_for_diagnostics({**healthy, "recall_at_20": 0.99}, threshold))
+        self.assertTrue(gsb._query_failed_for_diagnostics({**healthy, "resolved_ok": False}, threshold))
+
     def test_cli_and_zero_emoji_compliance(self) -> None:
         proc = subprocess.run(
             [sys.executable, str(SCRIPTS_DIR / "gold_set_benchmark.py"), "--no-write"],

@@ -67,8 +67,6 @@ def score(rows, labels):
         actual = list({h["id"]: h for h in row["hits"]}.values())[:20]
         matched = set()
         relevant = 0
-        relevant_at_10 = 0
-        unique_evidence_at_10 = set()
         ranks = []
         for rank, hit in enumerate(actual, 1):
             candidates = {hit["id"]} | {o.get("hit_id") for o in hit.get("occurrences", [])}
@@ -77,15 +75,28 @@ def score(rows, labels):
                 matched.update(found)
                 relevant += 1
                 ranks.append(rank)
-                if rank <= 10 and found - unique_evidence_at_10:
-                    relevant_at_10 += 1
-                    unique_evidence_at_10.update(found)
+        # Precision@10 uses raw returned slots: duplicate hits occupy their
+        # original ranks, and neither a duplicate ID nor an already credited
+        # evidence ID can earn another relevant rank.
+        top_10 = row["hits"][:10]
+        relevant_at_10 = 0
+        unique_hits_at_10 = set()
+        unique_evidence_at_10 = set()
+        for hit in top_10:
+            if hit["id"] in unique_hits_at_10:
+                continue
+            unique_hits_at_10.add(hit["id"])
+            candidates = {hit["id"]} | {o.get("hit_id") for o in hit.get("occurrences", [])}
+            found = expected & candidates
+            if found - unique_evidence_at_10:
+                relevant_at_10 += 1
+                unique_evidence_at_10.update(found)
         correct = len(matched)
         results.append({"id": row["id"], "expected_count": len(expected), "returned_count": len(actual),
                         "recall_at_20": correct/len(expected) if expected else None,
                         "precision_at_20": relevant/len(actual) if actual else (0.0 if expected else None),
                         "precision_at_10": relevant_at_10/10 if expected else None,
-                        "returned_precision_at_10": relevant_at_10/min(len(actual),10) if expected and actual else (0.0 if expected else None),
+                        "returned_precision_at_10": relevant_at_10/len(top_10) if expected and top_10 else (0.0 if expected else None),
                         "reciprocal_rank": 1/ranks[0] if ranks else (0.0 if expected else None),
                         "abstained": not actual, "negative_case": not expected,
                         "sources_unavailable": row["unavailable"]})
@@ -95,8 +106,8 @@ def score(rows, labels):
             "mean_precision_at_10": mean(r["precision_at_10"] for r in results),
             "mean_returned_precision_at_10": mean(r["returned_precision_at_10"] for r in results),
             "precision_semantics": {"mean_precision": "legacy returned-hit precision up to 20",
-                                    "mean_precision_at_10": "fixed denominator 10; missing ranks and repeated evidence do not receive credit",
-                                    "mean_returned_precision_at_10": "returned-hit denominator up to 10; repeated evidence does not receive credit"},
+                                    "mean_precision_at_10": "fixed denominator 10 over original returned slots; missing ranks and repeated hits/evidence do not receive credit",
+                                    "mean_returned_precision_at_10": "returned-slot denominator up to 10; repeated hits/evidence do not receive credit"},
             "mrr": mean(r["reciprocal_rank"] for r in results),
             "p50_ms": statistics.median([r["latency_ms"] for r in rows]) if rows else None,
             "p95_ms": sorted(r["latency_ms"] for r in rows)[max(0, __import__("math").ceil(.95*len(rows))-1)] if rows else None,

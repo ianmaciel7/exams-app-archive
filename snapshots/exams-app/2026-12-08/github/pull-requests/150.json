@@ -1,0 +1,39 @@
+{
+  "number": 150,
+  "type": "pull_request",
+  "title": "fix(design-system): panel icon motion with App Shell toggles",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-03T14:16:17Z",
+  "updated_at": "2026-12-03T14:16:25Z",
+  "closed_at": "2026-12-03T14:16:22Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/150",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "## Summary\nIntegration fix after #144 (App Shell) and #142 (icon motion):\n- \\`panel-left\\` went through the shared \\`.divider\\` rule and slid left. It now mirrors \\`panel-right\\`, sliding 3px right, toward the panel it opens.\n- \\`SidebarToggle\\`/\\`SidePanelToggle\\` mark the open state with \\`aria-expanded\\`, but the approved \"divider stays while open\" rule only listened for \\`aria-pressed\\`. It now accepts both.\n- \\`motion.md\\` Icon motion table updated.\n\n## Test plan\n- [x] Open Artifact check: 0 problems.\n- [x] Chromium, 85/85: every icon animates on hover in light and dark, stays still under reduced motion, disabled controls stay still, the chevron flips, and the open shell toggles keep the divider at +3 (left) and -3 (right) at desktop width.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/150#issuecomment-7381171765",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-03T14:16:25Z",
+      "updated_at": "2026-12-03T14:16:25Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-03T14:16:22Z",
+    "head": "fix/panel-icon-motion",
+    "head_sha": "5e28d116ea3a3a900010f8d7eec64a5661504500",
+    "base": "dev",
+    "base_sha": "186a27118425e17e25591b70d8dfe1c43e777e8d",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}
