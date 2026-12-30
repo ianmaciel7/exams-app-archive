@@ -15,6 +15,7 @@ pedido ou issue foi fechado, e o site continuou no ar.
 | --- | --- |
 | Voltar o código ao estado deste dia | [Como recuperar](#como-recuperar) |
 | Ver o que estava aberto e não entrou | [Pedidos abertos](#pedidos-de-mudança-abertos) e [listas/](listas/) |
+| Ler o texto, os comentários, as revisões e o diff de cada pedido e issue aberto | [pedidos-e-issues/](pedidos-e-issues/README.md) |
 | Trabalho que não chegou ao GitHub | [patches/](patches/) (comece por [patches/guardado-2026-12-30/LEIA.txt](patches/guardado-2026-12-30/LEIA.txt)) |
 | Ver as telas (antes e depois) | [telas/](telas/) |
 | Saber o que ficou ruim e por quê | [O que ficou ruim](#o-que-ficou-ruim-e-por-quê) |
