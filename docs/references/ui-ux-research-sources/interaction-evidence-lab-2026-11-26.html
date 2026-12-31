@@ -7,7 +7,7 @@ h1{font-size:1.6rem}h2{font-size:1.2rem}button,input,select{font:inherit;color:i
 [role=tablist],.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}[role=tab][aria-selected=true]{font-weight:bold;border-bottom:3px solid #275fae}[role=tabpanel]{padding:16px;background:white;border-radius:8px;border:1px solid #d0d8e2}
 [hidden]{display:none!important}label{display:block;margin-top:8px}input[type=search]{width:min(100%,320px)}.status{min-height:1.6em;color:#334155}dialog{max-width:min(90vw,440px);border:1px solid #62748a;border-radius:8px;padding:20px}dialog::backdrop{background:#11182780}mark{background:#fbe69e;color:#172033}
 table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;border-bottom:1px solid #cbd5e1;padding:7px}meter{width:100%;height:18px}ul{padding-left:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
-@media(max-width:440px){body{padding:10px}[role=tabpanel]{padding:10px}th,td{padding:4px}}
+@media(max-width:440px){body{padding:10px}[role=tabpanel]{padding:10px}th,td{padding:4px}#dashboard-panel table{table-layout:fixed}#dashboard-panel th,#dashboard-panel td{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(forced-colors:active){button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid Highlight}}
 </style>
@@ -31,10 +31,10 @@ table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;bo
 <p id="anchor-status" class="status" role="status"></p><p id="document-text"></p><button id="export-anchor">Show annotation JSON</button><pre id="anchor-json" hidden></pre>
 </section>
 <section role="tabpanel" id="dashboard-panel" aria-labelledby="dashboard-tab" hidden>
-<h2>Fictional practice results</h2><p>Accuracy is correct / attempted, not learning or mastery. Missing denominator is not zero accuracy.</p>
-<label for="subject">Filter by subject</label><select id="subject"><option value="all">All subjects</option><option>Math</option><option>History</option><option>Science</option><option>Language</option></select>
+<h2>Fictional practice results</h2><p>Accuracy is correct / attempted, not learning or mastery. Zero correct with positive attempts is 0%; zero attempts or missing counts have no accuracy. The summary excludes incomplete count pairs and states how many subjects are excluded.</p>
+<label for="subject">Filter by subject</label><select id="subject"><option value="all">All subjects</option><option>Math</option><option>History</option><option>Science</option><option>Arts</option><option>Geography</option><option>Music</option><option>Language</option></select>
 <button id="clear-filter">Clear filter</button><p id="filter-status" role="status"></p>
-<table><caption>Exact counts and accuracy</caption><thead><tr><th scope="col">Subject</th><th scope="col">Correct</th><th scope="col">Attempted</th><th scope="col">Accuracy</th></tr></thead><tbody id="data-rows"></tbody></table>
+<table aria-describedby="filter-status"><caption>Exact counts and accuracy</caption><thead><tr><th scope="col">Subject</th><th scope="col">Correct</th><th scope="col">Attempted</th><th scope="col">Accuracy</th></tr></thead><tbody id="data-rows"></tbody></table>
 <div id="bars" aria-label="Accuracy bars"></div>
 </section>
 </main>
@@ -74,11 +74,24 @@ function renderAnchor(){const revision=$('revision').value,text=variants[revisio
 $('revision').addEventListener('change',renderAnchor);
 $('export-anchor').addEventListener('click',()=>{const annotation={type:'Annotation',body:{type:'TextualBody',value:'Original fictional study note'},target:{source:'https://example.invalid/original-study-document',selector:quote}};$('anchor-json').textContent=JSON.stringify(annotation,null,2);$('anchor-json').hidden=false});
 renderAnchor();
-const data=[{subject:'Math',correct:8,attempted:10},{subject:'History',correct:3,attempted:5},{subject:'Science',correct:0,attempted:0}];
+const data=[{subject:'Math',correct:8,attempted:10},{subject:'History',correct:3,attempted:5},{subject:'Science',correct:0,attempted:0},{subject:'Arts',correct:0,attempted:5},{subject:'Geography',correct:2,attempted:null},{subject:'Music',correct:null,attempted:4}];
+function accuracy(row){
+ const c=row.correct,n=row.attempted;
+ if(!Number.isSafeInteger(c)||!Number.isSafeInteger(n)||c<0||n<0||c>n)return {kind:'incomplete',rate:null};
+ return n===0?{kind:'no-attempts',rate:null}:{kind:'measured',rate:c/n};
+}
+function summarize(rows){
+ const complete=rows.filter(r=>accuracy(r).kind!=='incomplete'),excluded=rows.length-complete.length;
+ const n=complete.reduce((sum,r)=>sum+r.attempted,0),c=complete.reduce((sum,r)=>sum+r.correct,0);
+ return {c,n,excluded,rate:n>0?c/n:null};
+}
+function rateText(result){return result.kind==='measured'?Math.round(result.rate*100)+'%':result.kind==='no-attempts'?'N/A (No attempts)':'N/A (Incomplete counts)'}
 function renderData(){const rows=data.filter(r=>$('subject').value==='all'||r.subject===$('subject').value);
  const table=$('data-rows'),bars=$('bars');table.replaceChildren();bars.replaceChildren();
- for(const r of rows){const rate=r.attempted?r.correct/r.attempted:null;const tr=document.createElement('tr');for(const [i,v] of [r.subject,r.correct,r.attempted,rate===null?'N/A':Math.round(rate*100)+'%'].entries()){const cell=document.createElement(i===0?'th':'td');if(i===0)cell.scope='row';cell.textContent=v;tr.append(cell)}table.append(tr);
- const group=document.createElement('p');group.textContent=r.subject+': '+(rate===null?'No attempts':Math.round(rate*100)+'%');if(rate!==null){const meter=document.createElement('meter');meter.min=0;meter.max=1;meter.value=rate;meter.setAttribute('aria-label',r.subject+' accuracy');group.append(meter)}bars.append(group)}
- const n=rows.reduce((sum,r)=>sum+r.attempted,0),c=rows.reduce((sum,r)=>sum+r.correct,0);$('filter-status').textContent=rows.length?rows.length+' subjects; '+c+' correct of '+n+' attempts; '+(n?Math.round(c/n*100)+'% accuracy':'accuracy not available'):'No matching subjects';}
+ for(const r of rows){const result=accuracy(r),label=rateText(result);const tr=document.createElement('tr');
+ for(const [i,v] of [r.subject,r.correct??'Not recorded',r.attempted??'Not recorded',label].entries()){const cell=document.createElement(i===0?'th':'td');if(i===0)cell.scope='row';cell.textContent=v;tr.append(cell)}table.append(tr);
+ const group=document.createElement('p');group.textContent=r.subject+': '+label;if(result.kind==='measured'){const meter=document.createElement('meter');meter.min=0;meter.max=1;meter.value=result.rate;meter.setAttribute('aria-label',r.subject+' accuracy');group.append(meter)}bars.append(group)}
+ const {c,n,excluded,rate}=summarize(rows);
+ $('filter-status').textContent=rows.length?rows.length+(rows.length===1?' subject; ':' subjects; ')+(rows.length===excluded?'no complete count pairs':c+' correct of '+n+' recorded attempts')+'; '+(rate===null?'accuracy not available':Math.round(rate*100)+'% accuracy')+'; '+excluded+(excluded===1?' incomplete subject excluded':' incomplete subjects excluded'):'No matching subjects';}
 $('subject').addEventListener('change',renderData);$('clear-filter').addEventListener('click',()=>{$('subject').value='all';renderData();$('subject').focus()});renderData();
 </script></html>
