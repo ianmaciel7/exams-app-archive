@@ -1,0 +1,80 @@
+{
+  "scope": "public-only candidate; authored from frozen source records without old labels or ranking results",
+  "snapshot": "ad3800fed76cc6665b35d6f00e661731bdd83936",
+  "catalog": {
+    "path": "docs/references/ui-ux-research-sources/domain-research-2026-11-26.json",
+    "git_blob_sha": "839553b60f979c4026f375fb12177369abb6c68c"
+  },
+  "sources": {
+    "path": "docs/references/interface-pattern-library/sources.json",
+    "git_blob_sha": "d67980b64c6db46847fb2d1dbea5c2fb95fe43fb"
+  },
+  "cases": {
+    "h184-01": {
+      "required": [
+        {
+          "target_id": "research:domain-research:assessment-item-lifecycle",
+          "source_id": "domain-assessment-item-lifecycle",
+          "source_url": "https://www.gov.br/inep/pt-br/centrais-de-conteudo/noticias/enem/conheca-todas-as-etapas-para-concepcao-e-aplicacao-das-provas-do-enem",
+          "criterion": "Preserve the item version, assessment edition, response and correction policy used when the result was produced.",
+          "evidence_status": "documented"
+        },
+        {
+          "target_id": "research:domain-research:prov-derived-artifact-lineage",
+          "source_id": "domain-w3c-prov-model",
+          "source_url": "https://www.w3.org/TR/prov-dm/",
+          "criterion": "Keep source entity and revision/derivation claims separate; evidence of lineage is not proof of validity.",
+          "evidence_status": "documented"
+        }
+      ],
+      "missing_evidence": null
+    },
+    "h184-02": {
+      "required": [
+        {
+          "target_id": "research:domain-research:spacing-retention-interval",
+          "source_id": "domain-spacing-retention-interval",
+          "source_url": "https://doi.org/10.1037/0033-2909.132.3.354",
+          "criterion": "Spacing depends on the intended retention interval, not one universal schedule.",
+          "evidence_status": "abstract-reviewed"
+        },
+        {
+          "target_id": "research:domain-research:retrieval-transfer-outcomes",
+          "source_id": "domain-retrieval-transfer-outcomes",
+          "source_url": "https://pubmed.ncbi.nlm.nih.gov/20804289/",
+          "criterion": "Transfer on unfamiliar questions is different from remembering the original response; no app efficacy inference.",
+          "evidence_status": "abstract-reviewed"
+        }
+      ],
+      "missing_evidence": null
+    },
+    "h184-03": {
+      "required": [
+        {
+          "target_id": "research:domain-research:idempotent-background-job",
+          "source_id": "azure-bg-jobs",
+          "source_url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/background-jobs",
+          "criterion": "Protect effects against duplicate delivery and partial processing; retain recovery state; accepted is not completed or exactly-once.",
+          "evidence_status": "documented"
+        }
+      ],
+      "missing_evidence": null
+    },
+    "h184-04": {
+      "required": [
+        {
+          "target_id": "research:domain-research:annotation-anchor-resilience",
+          "source_id": "domain-annotation-anchor-resilience",
+          "source_url": "https://www.w3.org/TR/annotation-model/",
+          "criterion": "Keep body, target and selector distinct; never silently reattach ambiguous matches.",
+          "evidence_status": "documented"
+        }
+      ],
+      "missing_evidence": null
+    },
+    "h184-05": {
+      "required": [],
+      "missing_evidence": "Invented component label; no source intentionally supplied. Report absence of relevant evidence, not a fabricated release date; irrelevant matches are not an answer."
+    }
+  }
+}
