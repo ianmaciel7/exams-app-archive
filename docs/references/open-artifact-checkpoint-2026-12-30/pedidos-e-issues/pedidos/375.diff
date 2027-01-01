@@ -1,0 +1,941 @@
+diff --git a/.github/workflows/ci-windows.yml b/.github/workflows/ci-windows.yml
+index c131f47e3..eecb24c5b 100644
+--- a/.github/workflows/ci-windows.yml
++++ b/.github/workflows/ci-windows.yml
+@@ -67,3 +67,29 @@ jobs:
+         env:
+           SHARD_RESULT: ${{ needs.check-windows-shard.result }}
+         run: test "$SHARD_RESULT" = success
++
++  # Tells the production build that this commit passed: a ref the release gate reads with git, because the GitHub API
++  # often refuses a build machine (deploy/cloudflare/release-checks.mjs). A job of its own, so that the token that can
++  # write never reaches the install, the build or the tests. Only after they all passed, and only for a push to main.
++  release-marker:
++    needs: check-windows
++    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'ianmaciel7/open-artifact'
++    runs-on: ubuntu-latest
++    timeout-minutes: 5
++    permissions:
++      contents: write
++    # The run's result is about the tests. Without a marker the gate still has the GitHub API, which reads that result.
++    continue-on-error: true
++    name: Release marker (Windows)
++    steps:
++      - env:
++          GH_TOKEN: ${{ github.token }}
++          REF: refs/release-checks/windows/${{ github.sha }}
++        run: |
++          for attempt in 1 2 3; do
++            gh api --silent "repos/$GITHUB_REPOSITORY/git/refs" -f ref="$REF" -f sha="$GITHUB_SHA" && exit 0
++            # A run started again finds its marker in place.
++            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${REF#refs/}" --jq .object.sha)" = "$GITHUB_SHA" && exit 0
++            sleep 5
++          done
++          exit 1
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 24be93657..d8d7a1292 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -102,7 +102,6 @@ jobs:
+           "$chrome" --version
+           E2E_CHROME="$chrome" E2E_BROWSER=1 npm run e2e -- --only visual-audit
+ 
+-
+   # Preserve the protected release check identity and require all four shards.
+   check:
+     name: Node 24
+@@ -115,3 +114,29 @@ jobs:
+         env:
+           SHARD_RESULT: ${{ needs.check-shard.result }}
+         run: test "$SHARD_RESULT" = success
++
++  # Tells the production build that this commit passed: a ref the release gate reads with git, because the GitHub API
++  # often refuses a build machine (deploy/cloudflare/release-checks.mjs). A job of its own, so that the token that can
++  # write never reaches the install, the build or the tests. Only after they all passed, and only for a push to main.
++  release-marker:
++    needs: check
++    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'ianmaciel7/open-artifact'
++    runs-on: ubuntu-latest
++    timeout-minutes: 5
++    permissions:
++      contents: write
++    # The run's result is about the tests. Without a marker the gate still has the GitHub API, which reads that result.
++    continue-on-error: true
++    name: Release marker
++    steps:
++      - env:
++          GH_TOKEN: ${{ github.token }}
++          REF: refs/release-checks/linux/${{ github.sha }}
++        run: |
++          for attempt in 1 2 3; do
++            gh api --silent "repos/$GITHUB_REPOSITORY/git/refs" -f ref="$REF" -f sha="$GITHUB_SHA" && exit 0
++            # A run started again finds its marker in place.
++            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/${REF#refs/}" --jq .object.sha)" = "$GITHUB_SHA" && exit 0
++            sleep 5
++          done
++          exit 1
+diff --git a/AGENTS.md b/AGENTS.md
+index a34910343..3555540b4 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -49,6 +49,10 @@ Windows CLI model execution also requires the installed .NET Framework 4 compile
+ 
+ Check and Check (Windows) build on Node 24 for every pull request and push to main. Each OS uses four exhaustive test shards, reports test-file durations in CI logs, optionally balances by reviewed per-OS history, typechecks once, and keeps its original required check name as an aggregate gate requiring all four shards. Linux shard 1 validates the hosted bundle using the same built workspace (audit, dry-run and exact-SHA manifest, no upload/deployment), and can run the manual visual audit. Windows remains in a separate workflow so a slow Windows run does not block Linux. Neither workflow runs full E2E by default. Local `npm run check` is unchanged. See "Tests that also run on Windows" in `docs/references/build-test-release.md`.
+ 
++On pushes to `main`, the Release marker jobs record successful Linux and Windows checks under
++`refs/release-checks/{linux,windows}/<sha>`. Keep both workflows and `deploy/cloudflare/release-checks.mjs` in sync.
++See `docs/references/build-test-release.md` for the API fallback and the rules for pending or failed checks.
++
+ ## Issues, branches and pull requests (mandatory)
+ 
+ When you take an issue:
+diff --git a/deploy/cloudflare/RELEASE-VALIDATION.md b/deploy/cloudflare/RELEASE-VALIDATION.md
+index 163664a4f..ce71740bd 100644
+--- a/deploy/cloudflare/RELEASE-VALIDATION.md
++++ b/deploy/cloudflare/RELEASE-VALIDATION.md
+@@ -14,7 +14,7 @@ Workers Builds runs `deploy-existing.mjs` on each push to the production branch.
+ 
+ 1. Reads the version that is live when it starts. It refuses while a gradual or split deployment is running.
+ 2. Checks the existing bindings (D1, Durable Objects, secrets, origins) and refuses if they differ.
+-3. Waits for successful Linux and Windows push workflows on the exact main commit. Pull request jobs, other commits and skipped jobs do not satisfy this gate. The check is read-only. It waits until 17.5 minutes after the build's checkout, because Cloudflare ends a build at 20 minutes and publishing needs the rest; if both results are not available by then, activation stops. A lookup GitHub refuses for a moment (403, 429, 5xx, a network error) is tried again within that time, and a check that cannot be read stops the activation too.
++3. Waits for successful Linux and Windows push workflows on the exact main commit. Pull request jobs, other commits and skipped jobs do not satisfy this gate. The gate only reads. Each workflow leaves a marker once it passed, `refs/release-checks/linux/<sha>` or `refs/release-checks/windows/<sha>`, and the gate reads both with `git ls-remote`. The public GitHub API is a second source: its complete answer for both workflows also passes, and a failed or cancelled run it reports stops the release at once. When the API observes an absent or pending run, markers alone are not accepted even if a later API request fails (for example with 403); the gate waits until the API confirms both workflows succeeded. Markers serve as a fallback only when the API never read absence or pending (in which case a marker only proves the commit passed once, not the latest rerun). A marker on another commit stops activation immediately. A missing marker, or a source that cannot be read (403, 429, 5xx, a network error, a timeout), is never a pass: the gate asks again until 17.5 minutes after the build's checkout, because Cloudflare ends a build at 20 minutes and publishing needs the rest (making one final API check at the deadline unless GitHub requested a longer wait). Then activation stops, and the error names what is missing or unconfirmed. On success the log says `Required Linux and Windows push checks passed for <sha> (read from: release markers).` (or `GitHub API`).
+ 4. Ensures Worker subdomain routing keeps `workers.dev` enabled with version/preview URLs disabled (`enabled: true, previews_enabled: false`). `wrangler versions upload`/`deploy` does not update subdomain routing, so when upgrading from an older deployment with `previews_enabled: true` the script calls `POST /accounts/{account_id}/workers/scripts/{script_name}/subdomain` with `{"enabled":true,"previews_enabled":false}` after push checks pass and before uploading a version. If the deploy token cannot update that setting (or if `workers.dev` is disabled), activation stops before upload; disable Preview/version URLs in Cloudflare (**Worker > Settings > Domains & Routes**) or via that API call and re-run.
+ 5. Runs a dry run, uploads the version, checks that the upload kept every binding, verifies subdomain routing again, and refuses if another version went live meanwhile.
+ 6. Activates the version at 100%, verifies subdomain routing after activation, and logs the commit and the version it replaced.
+diff --git a/deploy/cloudflare/deploy-existing.mjs b/deploy/cloudflare/deploy-existing.mjs
+index cd4cc3a44..2be975814 100644
+--- a/deploy/cloudflare/deploy-existing.mjs
++++ b/deploy/cloudflare/deploy-existing.mjs
+@@ -52,7 +52,7 @@ async function assertActiveVersion() {
+   if (await activeVersion() !== baseline) throw new Error('Production changed during this release; refusing to overwrite.');
+ }
+ 
+-// GitHub Actions gate. The repository is public, so the check runs are read without a token.
++// GitHub Actions gate. The repository is public, so the release markers and the check runs are read without a token.
+ function repository() {
+   if (/^[\w.-]+\/[\w.-]+$/.test(process.env.OA_GITHUB_REPOSITORY ?? '')) return process.env.OA_GITHUB_REPOSITORY;
+   const remote = execFileSync('git', ['config', '--get', 'remote.origin.url'], { cwd: here, encoding: 'utf8' }).trim();
+@@ -63,12 +63,13 @@ function repository() {
+ async function assertTestsPassed(sha) {
+   if (manualGithub) {
+     if (!(await releaseCheckState(manualGithub, repository(), sha))) throw new Error('Exact push gates are no longer complete; nothing will be activated.');
++    console.log('Required Linux and Windows push checks passed for ' + sha + ' (read from: GitHub API).');
+   } else {
+     // Git gives a file the time it was checked out, which is when this build began.
+     const checkedOutAt = statSync(fileURLToPath(import.meta.url)).mtimeMs;
+-    await waitForReleaseChecks({ repo: repository(), sha, deadline: releaseDeadline(checkedOutAt, Date.now()) });
++    const source = await waitForReleaseChecks({ repo: repository(), sha, deadline: releaseDeadline(checkedOutAt, Date.now()) });
++    console.log('Required Linux and Windows push checks passed for ' + sha + ' (read from: ' + source + ').');
+   }
+-  console.log('Required Linux and Windows push checks passed for ' + sha + '.');
+ }
+ const current = await api(script + '/settings');
+ const bindings = current.bindings ?? [];
+diff --git a/deploy/cloudflare/promotion-preflight.test.mjs b/deploy/cloudflare/promotion-preflight.test.mjs
+index eec60d900..c0459e5ef 100644
+--- a/deploy/cloudflare/promotion-preflight.test.mjs
++++ b/deploy/cloudflare/promotion-preflight.test.mjs
+@@ -1,19 +1,21 @@
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+ // Execute from candidate root with existing base's release-checks and wrangler config adjacent.
++import { execFile } from 'node:child_process';
+ import { readFileSync } from 'node:fs';
++import { promisify } from 'node:util';
+ const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+ const gateFull=readFileSync(new URL('./release-checks.mjs',import.meta.url),'utf8');
+-const gate=gateFull.slice(0,gateFull.indexOf('const MINUTE')).replaceAll('export ','');
++const gate=gateFull.slice(0,gateFull.indexOf('const MINUTE')).replace(/^import .*;\n/gm,'').replaceAll('export ','');
+ const pre=readFileSync(new URL('./promotion-preflight.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace("new URL('./wrangler.jsonc', import.meta.url)","'config'");
+ const config=readFileSync(new URL('./wrangler.jsonc',import.meta.url),'utf8');
+-const run=new AsyncFunction("process","execFileSync","readFileSync","fetch","console",gate+"\n"+pre);
++const run=new AsyncFunction("process","execFileSync","readFileSync","fetch","console","execFile","promisify",gate+"\n"+pre);
+ const sha='a'.repeat(40);
+ const base={GITHUB_SHA:sha,GITHUB_REPOSITORY:'ianmaciel7/open-artifact',GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:'refs/heads/main',GITHUB_RUN_ATTEMPT:'1',REQUESTED_SHA:sha,GH_TOKEN:'fixture-only'};
+ const current={object:{type:'commit',sha}};
+ const success={workflow_runs:[{head_sha:sha,head_branch:'main',event:'push',status:'completed',conclusion:'success'}]};
+ async function result({env={}, checkout=sha, head=current, linux=success, windows=success, cf=config, fail=false}={}) {
+- try { await run({env:{...base,...env}},()=>checkout,()=>cf, async url=> ({ok:!fail,status:fail?403:200,json:async()=>url.includes('/git/ref/')?head:url.includes('ci-windows')?windows:linux}),{log(){}});return true } catch {return false}
++ try { await run({env:{...base,...env}},()=>checkout,()=>cf, async url=> ({ok:!fail,status:fail?403:200,json:async()=>url.includes('/git/ref/')?head:url.includes('ci-windows')?windows:linux}),{log(){}},execFile,promisify);return true } catch {return false}
+ }
+ const cases=[
+  ["success exact both gates",await result()],
+diff --git a/deploy/cloudflare/release-checks.mjs b/deploy/cloudflare/release-checks.mjs
+index 500821585..7ca5bad3f 100644
+--- a/deploy/cloudflare/release-checks.mjs
++++ b/deploy/cloudflare/release-checks.mjs
+@@ -1,22 +1,97 @@
++// The release gate: did both required workflows pass for the exact commit being deployed?
++//
++// Two sources answer. A workflow that passed on a push to main leaves a marker, a ref named after the commit
++// (the "Release marker" job of ci.yml and ci-windows.yml), and the gate reads the markers with `git ls-remote`. The public
++// GitHub API is the second source. It cannot be the only one: without a token GitHub allows 60 requests an hour from an
++// address, and build machines share addresses, so it often answers nothing but 403.
++// Git reads are not API requests. GitHub limits anonymous ones too, without saying at what number.
++//
++// The rules: a "no" from either source ends the release at once; a complete "yes" from the GitHub API passes; if the API
++// observes an absent or pending run, markers alone are not accepted (even after a later API error) until the API confirms
++// success; if the API never observes absence or pending, both markers pass as a fallback. A missing marker or unreadable
++// source is not an answer, and the gate asks again until its deadline.
++import { execFile } from 'node:child_process';
++import { promisify } from 'node:util';
++
+ const workflows = ['ci.yml', 'ci-windows.yml'];
++const systems = ['linux', 'windows'];
+ 
+-/** Check the latest push run of each required workflow for the exact commit being deployed. */
+-export async function releaseCheckState(github, repo, sha) {
++/** The ref a workflow creates once it passed for `sha`. The workflow files spell the same name. */
++export const markerRef = (system, sha) => 'refs/release-checks/' + system + '/' + sha;
++
++/** A source gave no answer. Every other error is a refusal. */
++class Unreadable extends Error {
++  constructor(message, wait = null) {
++    super(message);
++    this.wait = wait;
++  }
++}
++
++function requireSha(sha) {
+   if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error('Cannot identify the exact deployment commit.');
++}
++
++/** The markers of `sha` that are missing from what `git ls-remote` printed. Throws when one names another commit. */
++export function missingMarkers(listing, sha) {
++  requireSha(sha);
++  // Compare whole names: ls-remote also lists a ref whose name only ends with the one asked for.
++  const refs = new Map(listing.split('\n').map(line => line.trimEnd().split('\t').reverse()));
++  return systems.map(system => markerRef(system, sha)).filter(ref => {
++    if (!refs.has(ref)) return true;
++    if (refs.get(ref) !== sha) throw new Error('The marker ' + ref + ' points at another commit; nothing will be activated.');
++    return false;
++  });
++}
++
++const run = promisify(execFile);
++
++/** Asks the repository at `url` for the markers of `sha`, without credentials. Throws when git gives no answer. */
++export async function listMarkers({ url, sha, timeout }) {
++  try {
++    const { stdout } = await run('git', ['ls-remote', url, ...systems.map(system => markerRef(system, sha))], {
++      timeout,
++      windowsHide: true,
++      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
++    });
++    return stdout;
++  } catch (error) {
++    // Not git's own message: it can repeat a URL from the machine's git settings.
++    const http = /returned error: (\d{3})/.exec(error.stderr ?? '')?.[1];
++    throw new Unreadable(error.killed ? 'git timed out' : 'git failed with ' + (http ? 'HTTP ' + http : error.code));
++  }
++}
++
++/** Check the latest push run of each required workflow for the exact commit being deployed. */
++export async function releaseCheckState(github, repo, sha, { onIncomplete } = {}) {
++  requireSha(sha);
+   const query = new URLSearchParams({ head_sha: sha, event: 'push', branch: 'main', per_page: '1' });
+-  const states = await Promise.all(workflows.map(async file => {
++  const answers = await Promise.allSettled(workflows.map(async file => {
+     const body = await github('/repos/' + repo + '/actions/workflows/' + file + '/runs?' + query);
+-    if (!Array.isArray(body.workflow_runs)) throw new Error('No workflow result from ' + file + '.');
++    if (!Array.isArray(body?.workflow_runs)) throw new Unreadable('no workflow result from ' + file);
+     const [run] = body.workflow_runs;
+-    if (!run) return { file, state: 'pending' };
++    if (!run) {
++      onIncomplete?.('absent');
++      return false;
++    }
+     if (run.head_sha !== sha || run.head_branch !== 'main' || run.event !== 'push') {
+       throw new Error('Workflow ' + file + ' did not identify the exact main commit.');
+     }
+-    if (run.status !== 'completed') return { file, state: 'pending' };
++    if (run.status !== 'completed') {
++      onIncomplete?.('pending');
++      return false;
++    }
+     if (run.conclusion !== 'success') throw new Error('Required workflow ' + file + ' ended with ' + run.conclusion + '.');
+-    return { file, state: 'success' };
++    return true;
+   }));
+-  return states.every(({ state }) => state === 'success');
++  // A refusal counts even when the other lookup could not be read.
++  const errors = answers.filter(({ status }) => status === 'rejected').map(({ reason }) => reason);
++  const refusal = errors.find(reason => !(reason instanceof Unreadable));
++  if (refusal) throw refusal;
++  if (errors.length) {
++    const waits = errors.map(reason => reason.wait).filter(wait => typeof wait === 'number' && Number.isFinite(wait));
++    throw new Unreadable(errors.map(reason => reason.message).join('; '), waits.length ? Math.max(...waits) : null);
++  }
++  return answers.every(({ value }) => value);
+ }
+ 
+ const MINUTE = 60_000;
+@@ -28,11 +103,12 @@ const BUILD_LIMIT = 20 * MINUTE;
+ const WAIT_UNTIL = 17.5 * MINUTE;
+ // When the build's start is not known: 20 minutes, less the median 10 before the gate, less the publishing and a margin.
+ const WAIT_UNKNOWN_START = 8 * MINUTE;
+-// GitHub allows 60 requests an hour from an address without a token, and build machines share addresses. A poll makes
+-// two, so even a wait of 17.5 minutes stays under 50.
+-const POLL_INTERVAL = 45_000;
++const POLL_INTERVAL = 20_000;
++// A look at the API makes two requests, so even a wait of 17.5 minutes stays under the 60 an hour.
++const API_INTERVAL = 45_000;
+ const REQUEST_TIMEOUT = 30_000;
+-// The look taken at the deadline itself still gets this long to be answered.
++// The look taken at the deadline itself still gets this long to be answered. So does every look at the API, which must
++// not hold up markers that already say yes.
+ const LAST_REQUEST_TIMEOUT = 10_000;
+ 
+ /** When to stop waiting, from the time the repository was checked out (the build's start, near enough). */
+@@ -41,59 +117,121 @@ export function releaseDeadline(checkedOutAt, now) {
+   return age >= 0 && age < BUILD_LIMIT ? checkedOutAt + WAIT_UNTIL : now + WAIT_UNKNOWN_START;
+ }
+ 
++/** Parses a non-negative integer header safely, or returns null when absent or malformed. */
++function headerNumber(headers, name) {
++  const raw = headers.get(name);
++  if (raw === null) return null;
++  const trimmed = raw.trim();
++  if (!/^\d{1,16}$/.test(trimmed)) return null;
++  const n = Number(trimmed);
++  return Number.isSafeInteger(n) && n >= 0 ? n : null;
++}
++
+ /** How long GitHub asks to wait before the next request, or null when it does not say. */
+ function requestedWait(headers, now) {
+-  const after = headers.get('retry-after');
+-  if (after !== null && /^\d+$/.test(after.trim())) return Number(after) * 1000;
+-  const reset = headers.get('x-ratelimit-reset');
+-  if (headers.get('x-ratelimit-remaining') === '0' && /^\d+$/.test(reset ?? '')) return Math.max(0, Number(reset) * 1000 - now) + 1000;
+-  return null;
++  const after = headerNumber(headers, 'retry-after');
++  const reset = headerNumber(headers, 'x-ratelimit-reset');
++  const remaining = headerNumber(headers, 'x-ratelimit-remaining');
++  const hints = [];
++  if (after !== null && after <= Number.MAX_SAFE_INTEGER / 1000) hints.push(after * 1000);
++  if (remaining === 0 && reset !== null && reset <= (Number.MAX_SAFE_INTEGER - 1000) / 1000) hints.push(Math.max(0, reset * 1000 - now) + 1000);
++  return hints.length ? Math.max(...hints) : null;
+ }
+ 
+-/**
+- * Reads the public GitHub API without a token. A network error, 403, 429 or 5xx is tried again until `deadline`; any
+- * other refusal throws at once. It returns what GitHub answered or throws: a check that cannot be read is never a pass.
+- */
+-export function githubReader({ deadline, fetch = globalThis.fetch, sleep = pause, now = Date.now, log = console.log }) {
++/** Safe allowlisted numeric rate-limit metadata for diagnostics. */
++function rateLimitHints(headers) {
++  const hints = ['x-ratelimit-limit', 'x-ratelimit-remaining', 'x-ratelimit-used', 'x-ratelimit-reset', 'retry-after']
++    .flatMap(name => {
++      const n = headerNumber(headers, name);
++      return n === null ? [] : [name + '=' + n];
++    });
++  return hints.length ? ' [' + hints.join(', ') + ']' : '';
++}
++
++/** Asks the public GitHub API once, without a token. Returns its answer, or throws `Unreadable`. */
++function githubReader({ fetch, now }) {
+   return async path => {
+-    for (let attempt = 0; ; attempt++) {
+-      let problem;
+-      let asked = null;
+-      try {
+-        const response = await fetch('https://api.github.com' + path, {
+-          headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'open-artifacts-release' },
+-          signal: AbortSignal.timeout(Math.max(LAST_REQUEST_TIMEOUT, Math.min(REQUEST_TIMEOUT, deadline - now()))),
+-        });
+-        if (response.ok) return await response.json();
+-        problem = String(response.status);
+-        if (response.status !== 403 && response.status !== 429 && response.status < 500) {
+-          throw Object.assign(new Error('GitHub check lookup failed: ' + problem + ' ' + path + '; nothing will be activated.'), { permanent: true });
+-        }
+-        asked = requestedWait(response.headers, now());
+-      } catch (error) {
+-        if (error.permanent) throw error;
+-        problem = error.message;
+-      }
+-      const wait = asked ?? Math.min(5000 * 2 ** attempt, MINUTE);
+-      if (now() + wait >= deadline) throw new Error('GitHub checks could not be read before the deadline (last answer: ' + problem + '); nothing will be activated.');
+-      log('GitHub check lookup failed (' + problem + '); trying again in ' + Math.ceil(wait / 1000) + ' s.');
+-      await sleep(wait);
++    let response;
++    try {
++      response = await fetch('https://api.github.com' + path, {
++        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'open-artifacts-release' },
++        signal: AbortSignal.timeout(LAST_REQUEST_TIMEOUT),
++      });
++      if (response.ok) return await response.json();
++    } catch {
++      throw new Unreadable('transport or JSON failure');
+     }
++    const spent = headerNumber(response.headers, 'x-ratelimit-remaining') === 0 ? ', this address used up its hourly requests' : '';
++    throw new Unreadable('HTTP ' + response.status + spent + rateLimitHints(response.headers), requestedWait(response.headers, now()));
+   };
+ }
+ 
+ const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+ 
+-/** Returns once both required push checks of `sha` succeeded, and throws in every other case. */
+-export async function waitForReleaseChecks({ repo, sha, deadline, fetch, sleep = pause, now = Date.now, log = console.log }) {
++/**
++ * Returns which source said that both required push checks of `sha` succeeded, and throws in every other case.
++ * `list` reads the markers and is `listMarkers` outside the tests.
++ */
++export async function waitForReleaseChecks({ repo, sha, deadline, list = listMarkers, fetch = globalThis.fetch, sleep = pause, now = Date.now, log = console.log }) {
++  requireSha(sha);
+   // A build that reaches the gate late still looks once.
+   const until = Math.max(deadline, now() + REQUEST_TIMEOUT);
+-  const github = githubReader({ deadline: until, fetch, sleep, now, log });
++  const github = githubReader({ fetch, now });
++  let askApiAt = now();
++  let retryApiAfter = 0;
++  let api = 'not asked';
++  let apiSawIncomplete = false;
++  let said;
++
++  // Both return true for a yes, and throw only to refuse. Otherwise the text says what is known so far.
++  let markers;
++  const markersPass = async () => {
++    try {
++      const timeout = Math.max(LAST_REQUEST_TIMEOUT, Math.min(REQUEST_TIMEOUT, until - now()));
++      const missing = missingMarkers(await list({ url: 'https://github.com/' + repo, sha, timeout }), sha);
++      markers = missing.length ? 'missing ' + missing.join(' and ') : 'present (waiting for GitHub API confirmation)';
++      return missing.length === 0;
++    } catch (error) {
++      if (!(error instanceof Unreadable)) throw error;
++      markers = 'could not be read (' + error.message + ')';
++      return false;
++    }
++  };
++  const apiPasses = async finalLook => {
++    const current = now();
++    if (current < (finalLook ? retryApiAfter : askApiAt)) return false;
++    askApiAt = current + API_INTERVAL;
++    try {
++      const passed = await releaseCheckState(github, repo, sha, {
++        onIncomplete: () => {
++          apiSawIncomplete = true;
++        },
++      });
++      if (passed) return true;
++      apiSawIncomplete = true;
++      api = 'not finished';
++    } catch (error) {
++      if (!(error instanceof Unreadable)) throw error;
++      api = apiSawIncomplete
++        ? 'not finished; latest lookup could not be read (' + error.message + ')'
++        : 'could not be read (' + error.message + ')';
++      const wait = error.wait ?? 0;
++      askApiAt = current + Math.max(API_INTERVAL, wait);
++      if (wait > 0) retryApiAfter = Math.max(retryApiAfter, current + wait);
++    }
++    return false;
++  };
++
+   log('Waiting at most ' + Math.round((until - now()) / 1000) + ' s for the push checks of ' + sha + '.');
+   for (;;) {
+-    if (await releaseCheckState(github, repo, sha)) return;
++    const finalLook = deadline - now() <= 0;
++    const [byMarkers, byApi] = await Promise.all([markersPass(), apiPasses(finalLook)]);
++    if (byApi) return 'GitHub API';
++    if (byMarkers && !apiSawIncomplete) return 'release markers';
++    const known = 'release markers: ' + markers + '; GitHub API: ' + api;
++    if (known !== said) log('Not yet. ' + (said = known) + '.');
+     const left = deadline - now();
+-    if (left <= 0) throw new Error('Required checks for ' + sha + ' did not finish in time; nothing will be activated.');
++    if (left <= 0) throw new Error('No proof in time that the required checks for ' + sha + ' passed (' + known + '); nothing will be activated.');
+     await sleep(Math.min(POLL_INTERVAL, left));
+   }
+ }
+diff --git a/deploy/cloudflare/release-checks.test.mjs b/deploy/cloudflare/release-checks.test.mjs
+index f6e3a22dd..c14742f5a 100644
+--- a/deploy/cloudflare/release-checks.test.mjs
++++ b/deploy/cloudflare/release-checks.test.mjs
+@@ -1,7 +1,11 @@
+ import assert from 'node:assert/strict';
+-import { readFileSync } from 'node:fs';
++import { execFileSync } from 'node:child_process';
++import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
+ import test from 'node:test';
+-import { releaseCheckState, releaseDeadline, waitForReleaseChecks } from './release-checks.mjs';
++import { pathToFileURL } from 'node:url';
++import { listMarkers, markerRef, missingMarkers, releaseCheckState, releaseDeadline, waitForReleaseChecks } from './release-checks.mjs';
+ 
+ const sha = 'a'.repeat(40);
+ const valid = { head_sha: sha, head_branch: 'main', event: 'push', status: 'completed', conclusion: 'success' };
+@@ -39,113 +43,196 @@ test('refuses check results for a different commit or event', async () => {
+ 
+ const MINUTE = 60_000;
+ const pending = { ...valid, status: 'in_progress', conclusion: null };
++const other = 'b'.repeat(40);
++const line = (system, object = sha) => object + '\t' + markerRef(system, sha) + '\n';
++const both = line('linux') + line('windows');
++const spent = { http: 403, headers: { 'x-ratelimit-remaining': '0' } };
++/** What `listMarkers` throws when git gives no answer, from a git that finds no repository. */
++const unreadable = await listMarkers({ url: pathToFileURL(join(tmpdir(), 'no-such-repository-' + process.pid)).href, sha, timeout: 30_000 }).then(assert.fail, error => error);
+ 
+ /**
+- * The gate against a GitHub that answers `answer(call, minutes)`: a run, a status with headers, or an Error to throw.
+- * Time passes only while the gate sleeps, so a wait of minutes takes no time here.
++ * The gate against markers that read `markers(minutes)` (a listing, or an Error to throw) and an API that answers
++ * `api(call, minutes)`: a run, a status with headers, or an Error to throw. By default there are no markers, and the API
++ * refuses for ever. Time passes only while the gate sleeps, so a wait of minutes takes no time here.
+  */
+-async function gate(answer, minutes = 10) {
++async function gate({ markers = () => '', api = () => spent, minutes = 10 }) {
+   let time = 1_800_000_000_000;
+   const start = time;
+-  let calls = 0;
+-  const seen = { calls: 0, waits: [], minutes: 0, passed: false, error: null };
++  const elapsed = () => (time - start) / MINUTE;
++  const seen = { apiCalls: [], timeouts: [], log: [], source: null, error: null };
+   try {
+-    await waitForReleaseChecks({
++    seen.source = await waitForReleaseChecks({
+       repo: 'example/repo',
+       sha,
+       deadline: start + minutes * MINUTE,
+       now: () => time,
+       sleep: async ms => {
+-        seen.waits.push(ms);
+         time += ms;
+       },
++      list: async ({ url, timeout }) => {
++        assert.equal(url, 'https://github.com/example/repo');
++        seen.timeouts.push(timeout);
++        const reply = markers(elapsed());
++        if (reply instanceof Error) throw reply;
++        return reply;
++      },
+       fetch: async () => {
+-        const reply = answer(++calls, (time - start) / MINUTE, time);
++        seen.apiCalls.push(elapsed());
++        const reply = api(seen.apiCalls.length, elapsed(), time);
+         if (reply instanceof Error) throw reply;
++        if (reply === null) return Response.json({ workflow_runs: [] });
++        if (Array.isArray(reply.workflow_runs)) return Response.json(reply);
+         if (typeof reply.http === 'number') return new Response('{}', { status: reply.http, headers: reply.headers });
+         return Response.json({ workflow_runs: [reply] });
+       },
+-      log: () => undefined,
++      log: text => seen.log.push(text),
+     });
+-    seen.passed = true;
+   } catch (error) {
+     seen.error = error;
+   }
+-  return Object.assign(seen, { calls, minutes: (time - start) / MINUTE });
++  return Object.assign(seen, { minutes: elapsed() });
+ }
+ 
+-test('a lookup GitHub refuses for a moment is tried again, then passes', async () => {
+-  for (const trouble of [{ http: 403 }, { http: 429 }, { http: 500 }, { http: 503 }, new TypeError('fetch failed')]) {
+-    const seen = await gate(call => (call <= 2 ? trouble : valid));
+-    assert.equal(seen.error, null, String(trouble.http ?? trouble));
+-    assert.equal(seen.passed, true);
+-    assert.equal(seen.calls, 4);
++// Issue 364: nine of eleven production builds stopped because the API answered 403 until the deadline.
++test('both markers are enough while the GitHub API refuses every request', async () => {
++  for (const trouble of [spent, { http: 403 }, { http: 429, headers: { 'retry-after': '3600' } }, { http: 404 }, { http: 503 }, new TypeError('fetch failed')]) {
++    const seen = await gate({ markers: () => both, api: () => trouble });
++    assert.equal(seen.error, null);
++    assert.deepEqual([seen.source, seen.minutes], ['release markers', 0]);
++    // The checks end after the build has reached the gate, with the API refusing all along.
++    const later = await gate({ markers: minutes => (minutes < 6 ? '' : both), api: () => trouble });
++    assert.equal(later.error, null);
++    assert.equal(later.source, 'release markers');
+   }
+ });
+ 
+-test('waits as long as GitHub asks', async () => {
+-  const after = await gate(call => (call === 1 ? { http: 429, headers: { 'retry-after': '90' } } : valid));
+-  assert.deepEqual([after.passed, after.waits], [true, [90_000]]);
+-  const reset = await gate((call, _, time) => (call === 1 ? { http: 403, headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(time / 1000 + 120) } } : valid));
+-  assert.deepEqual([reset.passed, reset.waits], [true, [121_000]]);
++test('waits for a missing marker, and names it when it never comes', async () => {
++  for (const [present, missing] of [['linux', 'windows'], ['windows', 'linux']]) {
++    const seen = await gate({ markers: minutes => (minutes < 3 ? line(present) : both) });
++    assert.deepEqual([seen.error, seen.source, seen.minutes], [null, 'release markers', 3]);
++    const never = await gate({ markers: () => line(present) });
++    assert.equal(never.source, null);
++    assert.equal(never.minutes, 10);
++    assert.ok(never.error.message.includes('missing ' + markerRef(missing, sha) + ';'), never.error.message);
++    assert.match(never.error.message, /HTTP 403, this address used up its hourly requests.*nothing will be activated/);
++  }
+ });
+ 
+-test('refuses when GitHub stays unreadable, and never waits past the deadline', async () => {
+-  for (const trouble of [{ http: 429 }, { http: 502 }, new TypeError('fetch failed')]) {
+-    const seen = await gate(() => trouble);
+-    assert.equal(seen.passed, false);
+-    assert.match(seen.error.message, /could not be read before the deadline .*nothing will be activated/);
+-    assert.ok(seen.minutes > 5 && seen.minutes <= 10, seen.minutes + ' minutes');
+-  }
+-  const long = await gate(() => ({ http: 403, headers: { 'retry-after': '3600' } }));
+-  assert.equal(long.passed, false);
+-  assert.deepEqual(long.waits, []);
++test('refuses a marker that points at another commit, whatever the API says', async () => {
++  const seen = await gate({ markers: () => line('linux') + line('windows', other), api: () => valid });
++  assert.match(seen.error.message, /points at another commit; nothing will be activated/);
++  assert.equal(seen.minutes, 0);
+ });
+ 
+-test('any other refusal by GitHub ends the release at once', async () => {
+-  for (const http of [400, 401, 404, 422]) {
+-    const seen = await gate(() => ({ http }));
+-    assert.match(seen.error.message, new RegExp('lookup failed: ' + http));
+-    assert.deepEqual(seen.waits, []);
+-  }
++test('counts a marker only under its exact name', () => {
++  assert.deepEqual(missingMarkers(both.replaceAll('\n', '\r\n'), sha), []);
++  assert.deepEqual(missingMarkers('', sha), [markerRef('linux', sha), markerRef('windows', sha)]);
++  const decoys = [sha + '\trefs/heads/' + markerRef('linux', sha), sha + '\t' + markerRef('linux', other), sha + '\t' + markerRef('linux', sha) + '-x'];
++  assert.deepEqual(missingMarkers(decoys.join('\n') + '\n' + line('windows'), sha), [markerRef('linux', sha)]);
++  assert.throws(() => missingMarkers(both, 'main'), /exact deployment commit/);
+ });
+ 
+-test('waits for checks that are running, and looks once more at the deadline', async () => {
+-  assert.equal((await gate((_, minutes) => (minutes < 9.9 ? pending : valid))).passed, true);
+-  const never = await gate(() => pending);
+-  assert.equal(never.passed, false);
+-  assert.match(never.error.message, /did not finish in time/);
++test('markers that cannot be read are asked for again, and are never a pass', async () => {
++  const seen = await gate({ markers: minutes => (minutes < 2 ? unreadable : both) });
++  assert.deepEqual([seen.error, seen.source, seen.minutes], [null, 'release markers', 2]);
++  const never = await gate({ markers: () => unreadable });
++  assert.equal(never.source, null);
+   assert.equal(never.minutes, 10);
++  assert.match(never.error.message, /release markers: could not be read \(git failed.*nothing will be activated/);
+ });
+ 
+-test('the look at the deadline has time to be answered', async t => {
+-  const timeouts = [];
+-  t.mock.method(AbortSignal, 'timeout', ms => {
+-    timeouts.push(ms);
+-    return new AbortController().signal;
+-  });
+-  await gate(() => pending);
+-  assert.equal(timeouts[0], 30_000);
+-  assert.equal(timeouts.at(-1), 10_000);
++test('the GitHub API passes only on its own complete answer', async () => {
++  assert.equal((await gate({ api: () => valid })).source, 'GitHub API');
++  assert.equal((await gate({ markers: () => unreadable, api: (_, minutes) => (minutes < 5 ? pending : valid) })).source, 'GitHub API');
++  // One workflow known from each source, or one of the two lookups refused, is not a pass.
++  assert.equal((await gate({ markers: () => line('linux'), api: call => (call % 2 ? valid : spent) })).source, null);
++  const never = await gate({ api: () => pending });
++  assert.match(never.error.message, /GitHub API: not finished\); nothing will be activated/);
+ });
+ 
+-test('a check that ends badly while the gate waits is refused', async () => {
++test('a workflow that ended badly stops the release at once, even with both markers', async () => {
+   for (const conclusion of ['cancelled', 'failure', 'skipped', 'timed_out', 'action_required']) {
+-    const seen = await gate((_, minutes) => (minutes < 3 ? pending : { ...valid, conclusion }));
+-    assert.equal(seen.passed, false);
+-    assert.match(seen.error.message, new RegExp('ended with ' + conclusion));
++    const failed = { ...valid, conclusion };
++    for (const markers of [() => '', () => both, () => unreadable]) {
++      const seen = await gate({ markers, api: () => failed });
++      assert.match(seen.error?.message ?? '', new RegExp('ended with ' + conclusion));
++      assert.equal(seen.minutes, 0);
++    }
++    // The other lookup of the same look was refused.
++    assert.match((await gate({ api: call => (call === 1 ? spent : failed) })).error.message, new RegExp('ended with ' + conclusion));
++    const waiting = await gate({ api: (_, minutes) => (minutes < 3 ? pending : failed) });
++    assert.match(waiting.error.message, new RegExp('ended with ' + conclusion));
++    assert.ok(waiting.minutes < 5);
+   }
+ });
+ 
+-test('a build that reaches the gate after its deadline still looks once', async () => {
+-  assert.equal((await gate(() => valid, -1)).passed, true);
+-  const late = await gate(() => pending, -1);
+-  assert.deepEqual([late.passed, late.calls, late.waits], [false, 2, []]);
++test('leaves the API alone for as long as it asks', async () => {
++  const after = await gate({ api: call => (call <= 2 ? { http: 429, headers: { 'retry-after': '90' } } : valid) });
++  assert.equal(after.source, 'GitHub API');
++  assert.ok(after.apiCalls[2] >= 1.5, after.apiCalls.join());
++  const reset = await gate({ api: (call, _, time) => (call <= 2 ? { http: 403, headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(time / 1000 + 120) } } : valid) });
++  assert.ok(reset.apiCalls[2] >= 2, reset.apiCalls.join());
++  // Even a wait of zero is not a reason to ask without pause.
++  assert.ok((await gate({ api: () => ({ http: 429, headers: { 'retry-after': '0' } }), minutes: 17.5 })).apiCalls.length < 60);
+ });
+ 
+ test('the longest wait stays under the 60 requests an hour GitHub allows without a token', async () => {
+-  const seen = await gate(() => pending, 17.5);
+-  assert.ok(seen.calls < 60, seen.calls + ' requests');
++  const seen = await gate({ api: () => pending, minutes: 17.5 });
++  assert.ok(seen.apiCalls.length > 2 && seen.apiCalls.length < 60, seen.apiCalls.length + ' requests');
++});
++
++test('looks once more at the deadline, with time to be answered', async () => {
++  assert.equal((await gate({ markers: minutes => (minutes < 9.99 ? '' : both) })).source, 'release markers');
++  const never = await gate({});
++  assert.equal(never.timeouts[0], 30_000);
++  assert.equal(never.timeouts.at(-1), 10_000);
++});
++
++test('a build that reaches the gate after its deadline still looks once', async () => {
++  assert.equal((await gate({ markers: () => both, minutes: -1 })).source, 'release markers');
++  const late = await gate({ minutes: -1 });
++  assert.deepEqual([late.source, late.timeouts.length, late.minutes], [null, 1, 0]);
++});
++
++test('says what it waits for once, not at every look', async () => {
++  const seen = await gate({ markers: minutes => (minutes < 5 ? line('linux') : both) });
++  assert.equal(seen.log.length, 2);
++});
++
++test('reads real markers from a real repository with git', async t => {
++  const folder = mkdtempSync(join(tmpdir(), 'oa-markers-'));
++  t.after(() => rmSync(folder, { recursive: true, force: true }));
++  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: folder, encoding: 'utf8' }).trim();
++  git('init', '--quiet');
++  const tree = git('write-tree');
++  const [first, second] = ['one', 'two'].map(message => git('commit-tree', tree, '-m', message));
++  const missing = async () => missingMarkers(await listMarkers({ url: pathToFileURL(folder).href, sha: first, timeout: 30_000 }), first);
++  // A branch whose full name ends with the marker's: git lists it too.
++  git('update-ref', 'refs/heads/' + markerRef('linux', first), first);
++  git('update-ref', markerRef('windows', second), second);
++  assert.deepEqual(await missing(), [markerRef('linux', first), markerRef('windows', first)]);
++  git('update-ref', markerRef('linux', first), first);
++  assert.deepEqual(await missing(), [markerRef('windows', first)]);
++  git('update-ref', markerRef('windows', first), second);
++  await assert.rejects(missing(), /points at another commit/);
++  git('update-ref', markerRef('windows', first), first);
++  assert.deepEqual(await missing(), []);
++});
++
++test('each workflow writes the marker the gate reads, and only after its tests passed on a push to main', () => {
++  for (const [file, system, needs] of [['ci.yml', 'linux', 'check'], ['ci-windows.yml', 'windows', 'check-windows']]) {
++    const workflow = readFileSync(new URL('../../.github/workflows/' + file, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
++    const [tests, marker] = workflow.split('\n  release-marker:\n');
++    assert.ok(tests.includes('\n  ' + needs + ':\n'), file);
++    // The write token belongs to this job alone.
++    assert.ok(!/:\s*write/.test(tests), file);
++    assert.ok(marker.includes('\n    permissions:\n      contents: write\n'), file);
++    assert.ok(!marker.includes('uses:') && !marker.includes('npm'), file);
++    assert.ok(marker.startsWith('    needs: ' + needs + '\n'), file);
++    // No always(), failure() or cancelled(): the job runs only when the tests succeeded.
++    assert.ok(marker.includes("\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'ianmaciel7/open-artifact'\n"), file);
++    assert.ok(marker.includes('\n          REF: ' + markerRef(system, '${{ github.sha }}') + '\n'), file);
++  }
+ });
+ 
+ test('the wait is counted from the start of the build, which Cloudflare ends at 20 minutes', () => {
+@@ -155,6 +242,141 @@ test('the wait is counted from the start of the build, which Cloudflare ends at
+   for (const wrong of [-5, 25, 60 * 24]) assert.equal(releaseDeadline(start, start + wrong * MINUTE), start + (wrong + 8) * MINUTE);
+ });
+ 
++test('does not accept markers when the API observes absence or pending, even after a later 403', async () => {
++  const queued = { ...valid, status: 'queued', conclusion: null };
++  // 1. Both markers + API returns empty workflow_runs: [] (absence).
++  const absent = await gate({ markers: () => both, api: () => null });
++  assert.equal(absent.source, null);
++  assert.equal(absent.minutes, 10);
++  assert.match(absent.error.message, /waiting for GitHub API confirmation.*GitHub API: not finished/);
++
++  // 2. Both markers + API returns in_progress or queued (pending).
++  for (const run of [pending, queued]) {
++    const seen = await gate({ markers: () => both, api: () => run });
++    assert.equal(seen.source, null);
++    assert.equal(seen.minutes, 10);
++    assert.match(seen.error.message, /GitHub API: not finished/);
++  }
++
++  // 3. Both markers + one workflow valid and the other absent.
++  const partialAbsent = await gate({ markers: () => both, api: call => (call % 2 ? valid : null) });
++  assert.equal(partialAbsent.source, null);
++  assert.equal(partialAbsent.minutes, 10);
++
++  // 4. Both markers + one workflow unreadable (403) and the other absent or pending.
++  for (const incomplete of [null, pending]) {
++    const mixed = await gate({ markers: () => both, api: call => (call % 2 ? spent : incomplete) });
++    assert.equal(mixed.source, null);
++    assert.equal(mixed.minutes, 10);
++    assert.match(mixed.error.message, /not finished; latest lookup could not be read/);
++  }
++
++  // 5. Both markers + API observes absence, then returns 403 forever: observation is preserved.
++  const absentThen403 = await gate({ markers: () => both, api: call => (call <= 2 ? null : spent) });
++  assert.equal(absentThen403.source, null);
++  assert.equal(absentThen403.minutes, 10);
++  assert.match(absentThen403.error.message, /not finished; latest lookup could not be read \(.*HTTP 403/);
++
++  // 6. Both markers + API observes pending, then returns 403 forever: observation is preserved.
++  const pendingThen403 = await gate({ markers: () => both, api: call => (call <= 2 ? pending : spent) });
++  assert.equal(pendingThen403.source, null);
++  assert.equal(pendingThen403.minutes, 10);
++  assert.match(pendingThen403.error.message, /not finished; latest lookup could not be read \(.*HTTP 403/);
++
++  // 7. Both markers + API observes pending, then 403, then green: releases via GitHub API.
++  const pending403Green = await gate({
++    markers: () => both,
++    api: call => (call <= 2 ? pending : call <= 4 ? spent : valid),
++  });
++  assert.equal(pending403Green.error, null);
++  assert.equal(pending403Green.source, 'GitHub API');
++
++  // 8. Both markers + API observes absence, then failure: refuses immediately on failure.
++  const absentThenFail = await gate({
++    markers: () => both,
++    api: call => (call <= 2 ? null : { ...valid, conclusion: 'failure' }),
++  });
++  assert.equal(absentThenFail.source, null);
++  assert.match(absentThenFail.error.message, /ended with failure/);
++  assert.ok(absentThenFail.minutes < 2);
++
++  // 9. Markers appear after API observed pending (before next API poll): waits for API green.
++  const markersAppear = await gate({
++    markers: minutes => (minutes < 0.3 ? '' : both),
++    api: (_, minutes) => (minutes < 1 ? pending : valid),
++  });
++  assert.equal(markersAppear.error, null);
++  assert.equal(markersAppear.source, 'GitHub API');
++  assert.ok(markersAppear.minutes >= 1);
++
++  // 10. Both sources green prefers GitHub API; one valid + one 403 (never absent/pending) falls back to markers.
++  const bothGreen = await gate({ markers: () => both, api: () => valid });
++  assert.deepEqual([bothGreen.error, bothGreen.source, bothGreen.minutes], [null, 'GitHub API', 0]);
++  const oneValidOne403 = await gate({ markers: () => both, api: call => (call === 1 ? valid : spent) });
++  assert.deepEqual([oneValidOne403.error, oneValidOne403.source, oneValidOne403.minutes], [null, 'release markers', 0]);
++});
++
++test('preserves the longest wait when both API lookups fail in either order', async () => {
++  for (const first503 of [true, false]) {
++    const seen = await gate({
++      minutes: 61 / 60,
++      api: (call, _, time) => {
++        const isFirst = call === 1;
++        const use503 = first503 ? isFirst : !isFirst;
++        if (use503) return { http: 503 };
++        return { http: 403, headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(time / 1000 + 300) } };
++      },
++    });
++    assert.equal(seen.source, null);
++    assert.equal(seen.apiCalls.length, 2, seen.apiCalls.join());
++    assert.match(seen.error.message, /HTTP 503/);
++    assert.match(seen.error.message, /HTTP 403/);
++    assert.match(seen.error.message, /x-ratelimit-remaining=0/);
++  }
++});
++
++test('takes the longer of retry-after and reset, ignores malformed headers, and sanitizes transport errors', async () => {
++  const bothHeaders = await gate({
++    minutes: 2,
++    api: (call, _, time) => (call <= 2
++      ? { http: 403, headers: { 'retry-after': '10', 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(time / 1000 + 180) } }
++      : valid),
++  });
++  assert.equal(bothHeaders.source, null);
++  assert.equal(bothHeaders.apiCalls.length, 2);
++  assert.match(bothHeaders.error.message, /retry-after=10/);
++
++  const malformed = await gate({
++    minutes: 1,
++    api: () => ({ http: 429, headers: { 'retry-after': 'not-a-number', 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '99999999999999999999' } }),
++  });
++  assert.equal(malformed.apiCalls.length, 4);
++
++  const rawLeak = await gate({
++    minutes: 0.5,
++    api: () => new Error('secret-token-value'),
++  });
++  assert.doesNotMatch(rawLeak.error.message, /secret-token-value/);
++  assert.match(rawLeak.error.message, /transport or JSON failure/);
++});
++
++test('checks the API once more at the deadline unless GitHub asked to wait longer', async () => {
++  const lateGreen = await gate({
++    minutes: 100 / 60,
++    api: (_, minutes) => (minutes < 91 / 60 ? pending : valid),
++  });
++  assert.equal(lateGreen.error, null);
++  assert.equal(lateGreen.source, 'GitHub API');
++  assert.ok(lateGreen.apiCalls.at(-1) >= 100 / 60 - 1e-6);
++
++  const respectWait = await gate({
++    minutes: 100 / 60,
++    api: call => (call <= 2 ? pending : { http: 429, headers: { 'retry-after': '120' } }),
++  });
++  assert.equal(respectWait.source, null);
++  assert.equal(respectWait.apiCalls.length, 4);
++});
++
+ // The gate above needs both workflows to succeed for the exact commit. On 26 December 2026 nothing was published for
+ // hours: a newer push cancelled the Windows run of each commit, and the Linux run waited behind the one before it.
+ test('a push to main is checked on its own: no other commit cancels its run or keeps it waiting', () => {
+diff --git a/docs/references/architecture.md b/docs/references/architecture.md
+index 203fc5c91..35d0ef6f7 100644
+--- a/docs/references/architecture.md
++++ b/docs/references/architecture.md
+@@ -17,6 +17,14 @@ packages/daemon (local open-artifacts daemon, one per machine)
+    └── Remote Link (syncs published artifacts to a self-hosted Node or Cloudflare site)
+ ```
+ 
++## Cloudflare production activation
++
++After a successful push check on `main`, each OS workflow writes its own release marker for the tested commit.
++The build reads `refs/release-checks/linux/<sha>` and `refs/release-checks/windows/<sha>` with `git ls-remote`.
++Both must point to the exact commit. The GitHub API can also confirm both workflows. A reported failure stops
++activation. Once the API shows an absent or pending run, the gate waits for API confirmation even if markers exist.
++Without sufficient evidence before the deadline, the live version stays in place. See [build and release](build-test-release.md).
++
+ ## Package map
+ 
+ ### Core platform
+diff --git a/docs/references/build-test-release.md b/docs/references/build-test-release.md
+index 16fe5c364..1e6c676fc 100644
+--- a/docs/references/build-test-release.md
++++ b/docs/references/build-test-release.md
+@@ -166,6 +166,23 @@ Cloudflare's Workers Builds also sets `CI=true`, and has no browser. A test that
+ cannot go quiet in GitHub Actions, skips when `WORKERS_CI` is set too; otherwise it stops every production release
+ (`deploy/cloudflare/RELEASE-VALIDATION.md`). `npm test` includes the release gate's own tests, `deploy/cloudflare/*.test.mjs`.
+ 
++Before a production build activates a commit, its release gate (`deploy/cloudflare/release-checks.mjs`) needs proof that
++Check and Check (Windows) both passed for that exact commit. On a push to `main`, each of the two ends with a job named
++Release marker. It runs only when the tests passed, and creates a ref named after the commit:
++`refs/release-checks/linux/<sha>` or `refs/release-checks/windows/<sha>`. The gate reads the two refs with
++`git ls-remote`, without a token. It also asks the GitHub API, which can confirm a pass or report a failure sooner, but
++the gate does not depend on it when it cannot be read: without a token GitHub answers only 60 API requests an hour from one
++address, and Cloudflare's build machines share theirs with others. When the API observes an absent or pending run,
++markers alone are not accepted even after a later API error; the gate waits until the API confirms both workflows
++succeeded. If the API never reads absence or pending, both markers suffice (proving the commit passed once, not the
++latest rerun). No proof by the deadline means no release.
++
++- To see a commit's markers: `git ls-remote origin "refs/release-checks/*/<sha>"`.
++- The markers are not branches or tags. They start no workflow, and an ordinary clone or fetch does not bring them.
++  Each is only a name for a commit already on `main`, so nothing deletes the old ones.
++- Renaming a test job, a marker or the repository means changing the Release marker job too. A test in
++  `release-checks.test.mjs` compares the workflow files with the gate.
++
+ Two more workflows keep issues and pull requests tied together (the rule is in `AGENTS.md`). Issue branch
+ (`.github/workflows/issue-branch.yml`, `scripts/issue-branch.mjs`) creates a linked `issue/N-…` branch from `main` when
+ the owner, a member or a collaborator opens an issue, or by hand for any issue number. Linked issue
+diff --git a/scripts/security-defaults.test.mjs b/scripts/security-defaults.test.mjs
+index 84cf2ab07..a05531d8b 100644
+--- a/scripts/security-defaults.test.mjs
++++ b/scripts/security-defaults.test.mjs
+@@ -104,7 +104,21 @@ test('build and automation actions use immutable revisions and ephemeral checkou
+     for (const action of actions) assert.match(action, /^[\w./-]+@[a-f0-9]{40}$/, name);
+     assert.match(source, /persist-credentials: false/, name);
+     assert.doesNotMatch(source, /persist-credentials: true|pull_request_target:/, name);
+-    if (name.startsWith('ci')) assert.doesNotMatch(source, /:\s*write\b|write-all/);
++    if (name.startsWith('ci')) {
++      const normalized = source.replaceAll('\r\n', '\n');
++      const parts = normalized.split('\n  release-marker:\n');
++      assert.ok(parts.length <= 2, name);
++      assert.doesNotMatch(parts[0], /:\s*write\b|write-all/, name);
++      if (parts.length === 2) {
++        const marker = parts[1];
++        const expectedNeeds = name === 'ci-windows' ? 'check-windows' : 'check';
++        assert.ok(marker.startsWith('    needs: ' + expectedNeeds + '\n'), name);
++        assert.ok(marker.includes('\n    permissions:\n      contents: write\n'), name);
++        assert.equal((marker.match(/:\s*write\b|write-all/g) ?? []).length, 1, name);
++        assert.doesNotMatch(marker, /uses:|npm|^ {2}[a-z0-9_-]+:/m, name);
++        assert.ok(marker.includes("\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'ianmaciel7/open-artifact'\n"), name);
++      }
++    }
+   }
+   const resolver = read('scripts/auto-resolve.mjs');
+   assert.doesNotMatch(resolver, /--yolo/);

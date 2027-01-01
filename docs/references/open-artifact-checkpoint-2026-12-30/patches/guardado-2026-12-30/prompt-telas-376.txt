@@ -1,0 +1,7 @@
+Take before/after screenshots for pull request 376 of the public repository ianmaciel7/open-artifact.
+- /home/user/wt-before is the merge base with main (before). /home/user/wt-after is the pull request head (after). Both have node_modules installed (npm ci --ignore-scripts). The current directory is wt-after.
+- The pull request title and description are in /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/pr-376-body.md; its "How to see it" section says which page and clicks show the change. Read AGENTS.md ("Appearance preservation").
+- Build what is needed in each tree (see AGENTS.md "Essential commands"; prefer partial builds), run it on localhost, and capture the same screen(s) in both trees with Playwright (require('playwright') works from any directory; chromium.launch() needs no options; do NOT install playwright or browsers). Same viewport (1440x900, deviceScaleFactor 2) and same theme for before and after. If the change has a mobile layout, also 390x844.
+- Save PNG files as /mnt/project-files/telas/376/antes-<name>.png and /mnt/project-files/telas/376/depois-<name>.png, and write /mnt/project-files/telas/376/LEIAME.md (Portuguese, short): which screens, viewport, theme, commit SHAs (short), and anything you could not capture and why.
+- Do not commit, push, or edit tracked files. Do not use GitHub or any remote service; localhost only. Stop any server you start. No personal data in the files.
+Finish by printing the list of files written.

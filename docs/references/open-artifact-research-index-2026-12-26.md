@@ -7,6 +7,13 @@ the owner's Open Artifact library and points back here.
 Rules for adding a note: say the source and the date, say what was seen first hand and what was only read, store no
 vendor image and nothing personal, then add a line here.
 
+## Backup before the restart (2026-12-30)
+
+| Subject | Note |
+| --- | --- |
+| Everything about the state of Open Artifact on 2026-12-30: code pin, open pull requests, patches, screens, decisions, what went wrong | [open-artifact-checkpoint-2026-12-30/README.md](open-artifact-checkpoint-2026-12-30/README.md) |
+| Database and artifact storage: shape only, how to export and restore | [open-artifact-checkpoint-2026-12-30/banco.md](open-artifact-checkpoint-2026-12-30/banco.md) |
+
 ## Agent tools and parity
 
 | Subject | Note |

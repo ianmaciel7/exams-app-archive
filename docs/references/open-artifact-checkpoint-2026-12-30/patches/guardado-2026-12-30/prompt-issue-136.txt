@@ -1,0 +1,8 @@
+Read-only triage of issue 136 in the public repository ianmaciel7/open-artifact. The current directory is main as of today, with full git history. Do not edit repository files, do not use the network, no git writes.
+Inputs: /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/issue-136.json (the issue) and /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/issue-136-comments.json (its latest comments, oldest first).
+Compare what the issue asks with what main contains today (read the code, docs and git log; merge commits name their pull request as "(#N)").
+Write /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/triage-136.md in English, max 35 lines, as a comment ready to post on the issue, with exactly three lists:
+1. Done on main (each item with the pull request number that did it, taken from git log; say "not found in git log" if unsure).
+2. Still missing (concrete, checked against the code; name the file or area).
+3. One to three small, independent next slices that nobody has claimed in the comments (each: scope in one sentence, files, how it would be tested). If another agent has claimed a piece, name who and leave it out of this list.
+If everything asked is done, say so and recommend closing. Be specific and do not guess: mark anything you could not verify. No personal data, no local absolute paths.

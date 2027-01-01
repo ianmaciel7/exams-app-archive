@@ -1,0 +1,12 @@
+You are implementing one step in the public repository ianmaciel7/open-artifact. Current directory: a git worktree at the tip of main. Read AGENTS.md first and follow it (documentation sync in English and zh-CN, appearance preservation, tests).
+
+Task: issue 775, "Page: a bottom bar with Comment and Edit element (Dev panel, step A)". The issue text is in /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/issue-775.md and the full plan is in /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/plano-518.md (read step A and the rule above it). In short: add a bar under the page (the built-in page type, packages/server-sdk/src/frame/client/) with Comment and Edit element, built from the shared UI kit like the bottom bars of the other artifact types. Comment opens the page's normal Comments in pick-a-place mode. Edit element is today's local element draft preview (localElementDraft, frame/client/draft-element-preview.ts), same limits, same dialog. It shows with or without the dev capability. Do NOT touch the Dev panel's tabs or button: this step only adds the new place.
+
+Rules:
+- Smallest complete change. Reuse existing components, strings (i18n in every language the file already has) and styles. Keep keyboard access, focus order, prefers-reduced-motion, light and dark themes, and a 390px wide layout.
+- Add or extend unit tests for the new behavior and run the narrowest ones; say what you ran and the result.
+- Update the docs AGENTS.md requires for this kind of change (English and zh-CN).
+- node_modules is installed (npm ci --ignore-scripts). Build only what you need (npm run build -- --only ...).
+- Screenshots: capture the page BEFORE (git stash or the same tree before your edits is not available, so use the untouched copy of main at /home/user/wt-775-before (node_modules installed) for "before") and AFTER, light and dark, at 1440 and 390 wide, with Playwright (require('playwright'), chromium.launch() with no options), localhost only. Save as /mnt/project-files/telas/775/antes-<theme>-<width>.png and depois-<theme>-<width>.png and write /mnt/project-files/telas/775/LEIAME.md in Portuguese (screens, viewport, theme, what could not be captured).
+- Do not commit, push, use GitHub or any remote service. No personal data, names or local paths in files. Stop any server you start.
+Finish with: the list of changed files, tests run with results, and anything left undone.

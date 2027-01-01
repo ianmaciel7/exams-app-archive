@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Artifact: um lugar para cada coisa</title>
+<meta name="claude:search" content="Protótipo clicável que compara a tela atual do Open Artifact com uma proposta em que conversa, comentários, tarefas, projeto e arquivos têm cada um o seu lugar. A pessoa troca entre antes e depois, computador e celular, e entre as telas de documento, pasta do projeto e início. Visual escuro, parecido com um editor de documentos com painel lateral.">
+<style>
+:root{--bg:#141413;--surface:#1c1c1b;--raised:#262624;--line:#34342f;--fg:#ecebe6;--muted:#a3a299;--subtle:#75746c;--accent:#5b8def;--warn:#e5534b;--ok:#3fa37a;--amber:#d99a2b}
+*{box-sizing:border-box}
+body{margin:0;background:#0d0d0c;color:var(--fg);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:22px;margin:0 0 4px;text-wrap:balance}
+.lead{color:var(--muted);margin:0 0 16px;max-width:70ch}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;position:sticky;top:0;z-index:5;background:#0d0d0c;padding:8px 0}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{padding:7px 12px;border-radius:7px;color:var(--muted);min-height:36px}
+.seg button[aria-pressed=true]{background:var(--raised);color:var(--fg);font-weight:600}
+.seg.big button[aria-pressed=true]{background:var(--accent);color:#fff}
+.stagewrap{display:flex;justify-content:center}
+.frame{width:100%;height:620px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.frame.mobile{width:390px;max-width:100%;height:720px;border-radius:28px;border-width:6px;border-color:#2b2b28}
+.top{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px;background:var(--surface);border-bottom:1px solid var(--line);flex:none}
+.top .title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sp{flex:1}
+.tb{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 9px;border-radius:8px;color:var(--muted);white-space:nowrap;position:relative}
+.tb:hover,.tb.on{background:var(--raised);color:var(--fg)}
+.av{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:700;color:#fff;flex:none}
+.av.sq{border-radius:6px}
+.count{background:var(--accent);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;font-weight:700}
+.body{flex:1;display:flex;min-height:0;position:relative}
+.doc{flex:1;min-width:0;overflow:auto;padding:28px 24px 110px;position:relative}
+.doc .in{max-width:560px;margin:0 auto}
+.doc h2{font-size:22px;margin:0 0 12px}
+.doc p{color:#cfcec7;margin:0 0 12px}
+.sel{background:rgba(91,141,239,.22);border-radius:3px;cursor:pointer;padding:1px 0}
+.cm{background:rgba(217,154,43,.25);border-bottom:2px solid var(--amber);cursor:pointer}
+.pop{position:absolute;display:flex;gap:2px;background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:3px;box-shadow:0 6px 20px rgba(0,0,0,.5);z-index:3}
+.pop button{padding:6px 10px;border-radius:6px;min-height:32px}.pop button:hover{background:#34342f}
+.dock{position:absolute;left:0;right:0;bottom:12px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 10px}
+.dock>*{pointer-events:auto}
+.askbar{width:min(430px,100%);background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--subtle);display:flex;justify-content:space-between;position:relative}
+.tools{display:flex;gap:4px;align-items:center;background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:4px;position:relative;max-width:100%}
+.tools span{width:28px;height:28px;display:grid;place-items:center;color:var(--muted)}
+.tools .ask{padding:5px 10px;border-radius:7px;background:#34342f;font-weight:600;white-space:nowrap;position:relative;overflow:visible}
+.mark{position:absolute;top:-9px;right:-9px;width:20px;height:20px;border-radius:50%;background:var(--warn);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;z-index:2}
+.panel{width:340px;flex:none;border-left:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;min-height:0;position:relative}
+.panel.narrow{width:250px}
+.frame.mobile .panel{position:absolute;inset:0;width:auto;border:0;z-index:4}
+.frame.mobile .panel.second{inset:auto 0 0 0;height:55%;border-top:2px solid var(--warn)}
+.ph{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600}
+.ph small{color:var(--subtle);font-weight:400}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 6px;flex:none;overflow-x:auto}
+.tabs button{padding:11px 8px 9px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;display:inline-flex;gap:6px;align-items:center;min-height:42px}
+.tabs button[aria-selected=true]{color:var(--fg);border-color:var(--fg);font-weight:600}
+.tabs i{font-style:normal;font-size:11px;background:var(--raised);border-radius:8px;padding:0 6px;color:var(--muted)}
+.pb{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.msg{display:flex;gap:9px}.msg b{font-weight:600}.msg small{color:var(--subtle);margin-left:6px}
+.msg p{margin:2px 0 0;color:#d6d5ce}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg)}
+.card .q{font-weight:600;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:6px;min-height:36px}
+.opt:hover{background:var(--raised)}.opt.picked{border-color:var(--ok);color:var(--ok)}
+.quote{border-left:2px solid var(--amber);padding-left:8px;color:var(--muted);font-size:13px;margin-bottom:6px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--raised);border-radius:6px;padding:2px 8px;font-size:12px;color:var(--muted)}
+.comp{border-top:1px solid var(--line);padding:10px;flex:none}
+.comp .box{border:1px solid var(--line);border-radius:10px;padding:9px 10px;color:var(--subtle);background:var(--bg);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.send{background:var(--accent);color:#fff;border-radius:7px;padding:4px 10px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid var(--line)}
+.row .n{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{color:var(--subtle);white-space:nowrap}
+.st{width:14px;height:14px;border-radius:50%;border:2px solid var(--subtle);flex:none}
+.st.wait{border-color:var(--amber)}.st.prog{border-color:var(--accent);background:linear-gradient(90deg,var(--accent) 50%,transparent 50%)}.st.done{border-color:var(--ok);background:var(--ok)}
+.grp{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:10px 6px 2px}
+.lib{flex:1;overflow:auto;padding:22px 18px}.lib .in{max-width:720px;margin:0 auto}
+.lib h2{font-size:22px;margin:4px 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.crumb{color:var(--subtle);font-size:13px}
+.ico{width:26px;height:26px;border-radius:6px;background:#27324a;display:grid;place-items:center;font-size:13px;flex:none}
+.ico.f{background:#2c3a66}
+.note{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.note h3{margin:0 0 8px;font-size:15px}.note ul{margin:0;padding-left:18px}.note li{margin:4px 0;color:#d6d5ce}
+.bad{color:#f0958f}.good{color:#7fd0a8}
+table{width:100%;border-collapse:collapse;margin-top:6px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600;font-size:12px}
+.tw{overflow-x:auto}
+.mbar{display:flex;border-top:1px solid var(--line);background:var(--surface);flex:none}
+.mbar button{flex:1;padding:8px 4px;color:var(--muted);font-size:12px;min-height:48px;position:relative}
+.mbar .count{position:absolute;top:5px;margin-left:2px}
+@media (max-width:700px){.controls{position:static}}
+@media (prefers-reduced-motion:no-preference){.panel{animation:in .16s ease-out}@keyframes in{from{transform:translateX(8px)}}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Um lugar para cada coisa</h1>
+  <p class="lead">Proposta para a tela do Open Artifact. Dados de exemplo; nada sai desta página. Troque entre antes e depois e clique nos botões da tela.</p>
+  <div class="controls">
+    <div class="seg big" id="segMode"></div>
+    <div class="seg" id="segScreen"></div>
+    <div class="seg" id="segDev"></div>
+  </div>
+  <div class="stagewrap"><div class="frame" id="frame"></div></div>
+  <div class="note" id="note"></div>
+  <div class="note">
+    <h3>Cada coisa no seu lugar</h3>
+    <div class="tw"><table>
+      <tr><th>Coisa</th><th>Onde fica</th><th>O que sai</th></tr>
+      <tr><td>Falar com o agente</td><td>Aba Conversa do painel. As perguntas do agente aparecem ali, como cartão.</td><td>O botão "Ask" da barra de baixo e a caixa solta no meio do documento.</td></tr>
+      <tr><td>Comentários</td><td>Presos no trecho do documento. A lista é a aba Comentários do mesmo painel.</td><td>O segundo painel e o menu "Show all comments".</td></tr>
+      <tr><td>Tarefas</td><td>Três níveis com a mesma lista: no artefato (aba do painel), no projeto (aba da pasta) e no Início (todas).</td><td>Nada. A aba Tarefas pronta é reaproveitada.</td></tr>
+      <tr><td>Projeto</td><td>É a pasta do topo, com abas Arquivos, Tarefas, Conversa e Memória.</td><td>O documento "Memória" solto no meio dos arquivos.</td></tr>
+      <tr><td>Arquivos</td><td>Aba Arquivos da pasta, igual à lista de hoje.</td><td>Nada.</td></tr>
+    </table></div>
+  </div>
+  <div class="note">
+    <h3>De onde veio cada escolha (Exams Archive)</h3>
+    <ul>
+      <li><b>ClickUp:</b> na tarefa, uma trilha de ícones com contadores escolhe o que o painel mostra (atividade ou comentários). É um painel só. Daí as abas no painel.</li>
+      <li><b>ClickUp:</b> comentário feito em cima do arquivo também aparece na lista, e pode ser resolvido. Daí o comentário preso no trecho, com a lista no painel.</li>
+      <li><b>Linear:</b> não tem chat geral. A conversa mora dentro do item e do projeto. Daí a conversa no artefato e na pasta, sem um chat solto.</li>
+      <li><b>Linear e ClickUp:</b> a mesma lista de tarefas é mostrada em níveis diferentes (item, projeto, tudo). Daí os três níveis com uma peça só.</li>
+      <li><b>Claude:</b> o projeto guarda arquivos, instruções e conversas; o artefato fica ao lado da conversa. Daí o projeto ser a pasta, e a conversa ficar ao lado do documento.</li>
+      <li><b>Guia de telas do arquivo:</b> painel de apoio à direita só para coisa ligada à tarefa; dois painéis laterais só quando um não basta. Aqui um basta.</li>
+      <li>Não copiei a hierarquia de quatro níveis do ClickUp: a nota do arquivo recomenda manter raso.</li>
+    </ul>
+  </div>
+</div>
+<script>
+const S={mode:'depois',screen:'doc',dev:'pc',tab:'conversa',open:true,bChat:true,bCom:true,pop:false,quote:false,picked:-1,ftab:'arquivos',htab:'artefatos'};
+const $=id=>document.getElementById(id);
+const av=(l,c,sq)=>`<span class="av${sq?' sq':''}" style="background:${c}" aria-hidden="true">${l}</span>`;
+const IAN=av('I','#3f7d20'),CL=av('C','#0f9b7a',1),DOT=av('D','#d99a2b',1);
+function seg(el,key,opts){el.innerHTML=opts.map(([v,l])=>`<button aria-pressed="${S[key]===v}" data-k="${key}" data-v="${v}">${l}</button>`).join('')}
+const tasks=[['wait','Aprovar o título novo','Você'],['prog','Revisar a seção de prazos','Claude'],['','Adicionar gráfico ao relatório','Sem agente']];
+function taskList(withFolder){const g={wait:'Esperando você',prog:'Em andamento','':'Na fila'};
+  return tasks.map(([s,n,w],i)=>`<div class="grp">${g[s]}</div><div class="row"><span class="st ${s}"></span><span class="n">${n}</span>${withFolder?`<span class="chip">${i==2?'Capacities':'Exams App'}</span>`:''}<small>${w}</small></div>`).join('')+`<button class="opt" style="margin-top:14px">+ Nova tarefa</button>`}
+function conversa(scope){return `<div class="pb">
+  <div class="msg">${IAN}<div><b>Você</b><small>17:39</small><p>@Claude pode revisar ${scope}?</p></div></div>
+  <div class="msg">${CL}<div><b>Claude</b><small>17:41</small><p>Revisei. Fiquei com uma dúvida:</p>
+    <div class="card" style="margin-top:6px"><div class="q">Qual título usar?</div>
+    ${['Fase 1: visão geral','Fase 1: plano e prazos'].map((o,i)=>`<button class="opt${S.picked===i?' picked':''}" data-pick="${i}">${S.picked===i?'✓ ':''}${o}</button>`).join('')}</div></div></div>
+  <div class="msg">${DOT}<div><b>Dot</b><small>17:47</small><p>Concordo com o Claude. Ajustei o subtítulo.</p></div></div>
+ </div><div class="comp"><div class="box"><span>${S.quote?'<span class="chip">“prazos ficam em aberto” ✕</span> ':''}Mensagem… use @ para mencionar</span><span class="send">↑</span></div></div>`}
+function comentarios(){return `<div class="pb">
+  <button class="opt" style="margin:0">+ Comentar o trecho selecionado</button>
+  <div class="card"><div class="quote">“três etapas abaixo”</div><div class="msg">${IAN}<div><b>Você</b><small>ontem</small><p>Faltou a etapa de testes.</p></div></div><div class="msg" style="margin-top:8px">${CL}<div><b>Claude</b><small>ontem</small><p>Incluí como etapa 4.</p></div></div><button class="opt">Resolver</button></div>
+  <div class="card"><div class="quote">“prazos ficam em aberto”</div><div class="msg">${DOT}<div><b>Dot</b><small>hoje</small><p>O plano cita março. Coloco?</p></div></div><button class="opt">Responder</button></div></div>`}
+function docBody(after){return `<div class="doc"><div class="in"><h2>Fase 1</h2>
+  <p>Resumo do plano no topo e as <span class="cm" data-go="comentarios" tabindex="0">três etapas abaixo</span>, cada uma com dono e entrega.</p>
+  <p>Os <span class="${after?'sel':''}" ${after?'data-pop="1" tabindex="0"':''}>prazos ficam em aberto</span>, porque o plano não cita datas.${after?' <small style="color:var(--subtle)">(clique no trecho azul)</small>':''}</p>
+  <p>Etapa 1: levantar requisitos. Etapa 2: desenhar a tela. Etapa 3: construir.</p>
+  ${S.pop&&after?`<div class="pop" style="top:118px;left:50%"><button data-go="comentarios">Comentar</button><button data-ask="1">Pedir ao agente</button></div>`:''}
+  </div>
+  <div class="dock">${after?'':`<div class="askbar"><span>Ask Agent to write or edit here</span><span>↑</span><span class="mark">1</span></div>`}
+   <div class="tools"><span>T</span><span>▦</span><span>▣</span><span>☑</span><span>⋯</span>${after?'':`<span class="ask" style="width:auto">Ask Open Artifacts — ChatGPT Sites<span class="mark">2</span></span>`}</div></div></div>`}
+function renderDoc(){const m=S.dev==='cel',after=S.mode==='depois';let top,panels='',bar='';
+  if(!after){
+    top=`<div class="top"><span class="title">Docs (living documents) ⌄</span><span class="sp"></span>${m?'':IAN}<button class="tb">Share</button><button class="tb">↺</button>
+      <button class="tb${S.bCom?' on':''}" data-t="bCom" aria-label="Comentários">💬<span class="mark">4</span></button><button class="tb${S.bChat?' on':''}" data-t="bChat">Chat<span class="mark">3</span></button><button class="tb">✕</button></div>`;
+    if(S.bCom)panels+=`<div class="panel narrow"><div class="ph">Comments<span class="sp"></span><button data-t="bCom" aria-label="Fechar">✕</button></div><div class="pb"><div class="card"><div class="quote">“três etapas abaixo”</div>Faltou a etapa de testes.</div></div></div>`;
+    if(S.bChat)panels+=`<div class="panel narrow${m&&S.bCom?' second':''}"><div class="ph"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Open Artifacts — ChatGPT Sit…</span><small>● Offline</small><span class="sp"></span><button data-t="bChat" aria-label="Fechar">✕</button></div>
+      <div class="pb"><b>Open Artifacts — ChatGPT Sites will see this the next time it works on the artifact.</b><span style="color:var(--muted)">Para conversar aqui com outros agentes, <u>ative as menções</u>.</span></div>
+      <div class="comp"><div class="box">What should change?</div><div style="text-align:right;margin-top:8px"><span class="send">Send to Open Artifacts — ChatGPT Sites</span></div></div></div>`;
+  }else{
+    const tabs=[['conversa','Conversa',1],['comentarios','Comentários',2],['tarefas','Tarefas',3]];
+    top=`<div class="top"><span class="title">Fase 1 ⌄</span><span class="sp"></span>${m?'':IAN+CL+DOT}<button class="tb">Compartilhar</button><button class="tb" aria-label="Histórico">↺</button>
+      ${m?'':`<button class="tb${S.open?' on':''}" data-t="open">Painel <span class="count">3</span></button>`}<button class="tb">✕</button></div>`;
+    if(S.open)panels=`<div class="panel"><div class="tabs" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}<i>${n}</i></button>`).join('')}<span class="sp"></span><button data-t="open" aria-label="Fechar painel" style="padding:0 10px">✕</button></div>
+      ${S.tab==='conversa'?conversa('o título desta página'):S.tab==='comentarios'?comentarios():`<div class="pb" style="gap:0">${taskList()}</div>`}</div>`;
+    if(m)bar=`<div class="mbar">${tabs.map(([k,l,n])=>`<button data-tab="${k}" data-openit="1">${l} <span class="count">${n}</span></button>`).join('')}</div>`;
+  }
+  return top+`<div class="body">${docBody(after)}${panels}</div>`+bar}
+const files=[['f','antigos','2 semanas'],['f','apoio (relatórios e cópias)','semana passada'],['d','Contrato de tela da Fatia 1','semana passada'],['d','Exams App · Intent','semana passada'],['d','Exams App · Plan','semana passada'],['d','Exams App · Spec','semana passada']];
+const fileRows=extra=>files.concat(extra||[]).map(([t,n,w])=>`<div class="row"><span class="ico ${t==='f'?'f':''}">${t==='f'?'▰':'▤'}</span><span class="n">${n}</span><small>${w}</small></div>`).join('');
+function tabsRow(key,list){return `<div class="tabs" role="tablist" style="padding:0;margin-bottom:10px">${list.map(([k,l,n])=>`<button role="tab" aria-selected="${S[key]===k}" data-set="${key}" data-v="${k}">${l}${n?`<i>${n}</i>`:''}</button>`).join('')}</div>`}
+function renderFolder(){const after=S.mode==='depois';
+  if(!after)return `<div class="lib"><div class="in"><div class="crumb">Artifacts / Exams App</div><h2>Exams App <span class="chip">Only you</span></h2>${fileRows([['d','Memória','semana passada'],['f','resultado','semana passada']])}</div></div>`;
+  const t=S.ftab;let c;
+  if(t==='arquivos')c=fileRows([['f','resultado','semana passada']]);
+  else if(t==='tarefas')c=taskList();
+  else if(t==='conversa')c=`<div class="panel" style="width:auto;border:1px solid var(--line);border-radius:10px;height:380px;animation:none;position:relative;inset:auto">${conversa('o plano do projeto')}</div>`;
+  else c=['Decisões do projeto','Como o dono prefere as telas','Fontes e referências'].map(n=>`<div class="row"><span class="ico">✎</span><span class="n">${n}</span><small>escrito por Claude e Dot</small></div>`).join('')+`<p style="color:var(--muted);margin:12px 6px">Notas que todos os agentes leem e escrevem. São informação, nunca ordem.</p>`;
+  return `<div class="lib"><div class="in"><div class="crumb">Artefatos / Exams App</div><h2>Exams App <span class="chip">Projeto</span> <span class="chip">Só você</span> <span style="display:inline-flex;gap:4px">${IAN+CL+DOT}</span></h2>
+    ${tabsRow('ftab',[['arquivos','Arquivos'],['tarefas','Tarefas',3],['conversa','Conversa',1],['memoria','Memória']])}${c}</div></div>`}
+function renderHome(){const after=S.mode==='depois';
+  const list=[['f','Capacities','3 semanas'],['d','Design (canvas)','ontem'],['f','Exams App','3 semanas'],['d','Docs (living documents)','2 horas']].map(([t,n,w])=>`<div class="row"><span class="ico ${t==='f'?'f':''}">${t==='f'?'▰':'▤'}</span><span class="n">${n}</span>${after&&n==='Exams App'?'<span class="chip">Projeto · 3 tarefas</span>':''}<small>${w}</small></div>`).join('');
+  if(!after)return `<div class="lib"><div class="in"><h2>Open Artifacts</h2>${tabsRow('htab',[['artefatos','Artifacts'],['config','Settings']])}${list}</div></div>`;
+  return `<div class="lib"><div class="in"><h2>Open Artifacts</h2>${tabsRow('htab',[['artefatos','Artefatos'],['tarefas','Tarefas',3],['config','Configurações']])}${S.htab==='tarefas'?taskList(true):S.htab==='config'?'<p style="color:var(--muted)">Configurações, como hoje.</p>':list}</div></div>`}
+const notes={
+ 'doc|antes':['Hoje, no documento',['<span class="bad">1 e 2:</span> dois lugares para pedir algo ao agente dentro do documento.','<span class="bad">3:</span> o Chat é o terceiro, com o nome da conexão no título e "Offline".','<span class="bad">4:</span> comentários abrem outro painel. Com os dois abertos, o texto fica espremido.','No celular eu não conferi o seu site: o "antes" do celular aqui é uma estimativa.','Frase em português no meio da tela em inglês.']],
+ 'doc|depois':['Proposta para o documento',['<span class="good">Um painel só</span>, com três abas: Conversa, Comentários e Tarefas. Nunca dois lado a lado.','<span class="good">Um lugar só para falar com o agente:</span> a Conversa. A pergunta do agente aparece ali, como cartão com opções.','Selecionar um trecho oferece "Comentar" ou "Pedir ao agente". Os dois levam ao mesmo painel.','O título é "Conversa" e os participantes aparecem como rostos no topo. Uma língua só por tela.','No celular, as três abas ficam na barra de baixo e o painel abre em tela cheia.']],
+ 'pasta|antes':['Hoje, na pasta',['Só arquivos. Projeto, tarefas e conversa não existem aqui.','A memória do projeto é um documento solto no meio dos outros.']],
+ 'pasta|depois':['Proposta para a pasta',['A pasta do topo vira o projeto, sem mudar a lista de arquivos.','Abas: Arquivos, Tarefas, Conversa e Memória. A lista de tarefas e a conversa são as mesmas peças do documento.','Quem participa (pessoas redondas, agentes quadrados) aparece ao lado do nome.']],
+ 'inicio|antes':['Hoje, no início',['Duas abas: Artifacts e Settings. Não dá para ver o que cada agente está fazendo.']],
+ 'inicio|depois':['Proposta para o início',['Uma aba nova, Tarefas, com as tarefas de todas as pastas. É a aba que já está pronta.','A pasta que é projeto mostra quantas tarefas tem.']]};
+function render(){
+  seg($('segMode'),'mode',[['antes','Antes'],['depois','Depois']]);
+  seg($('segScreen'),'screen',[['doc','Documento'],['pasta','Pasta do projeto'],['inicio','Início']]);
+  seg($('segDev'),'dev',[['pc','Computador'],['cel','Celular']]);
+  const f=$('frame');f.className='frame'+(S.dev==='cel'?' mobile':'');
+  f.innerHTML=S.screen==='doc'?renderDoc():S.screen==='pasta'?renderFolder():renderHome();
+  const [h,items]=notes[S.screen+'|'+S.mode];$('note').innerHTML=`<h3>${h}</h3><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+  location.hash=S.mode+'-'+S.screen;
+}
+function act(e){const b=e.target.closest('[data-k],[data-t],[data-tab],[data-pick],[data-go],[data-ask],[data-pop],[data-set]');if(!b)return;const d=b.dataset;
+  if(d.k){S[d.k]=d.v;if(d.k==='dev'&&d.v==='cel')S.open=false;if(d.k==='dev'&&d.v==='pc')S.open=true;S.pop=false}
+  else if(d.t)S[d.t]=!S[d.t];
+  else if(d.tab){S.tab=d.tab;S.open=true}
+  else if(d.pick)S.picked=+d.pick;
+  else if(d.go){if(S.mode==='depois'){S.tab=d.go;S.open=true;S.pop=false}else S.bCom=true}
+  else if(d.ask){S.tab='conversa';S.open=true;S.quote=true;S.pop=false}
+  else if(d.pop)S.pop=!S.pop;
+  else if(d.set)S[d.set]=d.v;
+  render()}
+document.addEventListener('click',act);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('span[tabindex]')){e.preventDefault();act(e)}});
+const m=location.hash.slice(1).split('-');if(['antes','depois'].includes(m[0])&&['doc','pasta','inicio'].includes(m[1])){S.mode=m[0];S.screen=m[1]}
+if(matchMedia('(max-width:700px)').matches){S.dev='cel';S.open=false}
+render();
+</script>
+</body>
+</html>

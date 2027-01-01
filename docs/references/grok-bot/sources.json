@@ -154,6 +154,69 @@
       "notes": "Accessibility reference; not Grok-specific evidence.",
       "storage": "link-only",
       "reviewed_on": "2026-11-25"
+    },
+    {
+      "id": "alex-abraham-bouncing",
+      "title": "Bouncing Grok Bots — Alex Abraham",
+      "url": "https://memorabl.es/work/bouncing-grok-bots",
+      "kind": "secondary-gallery",
+      "notes": "Catalog description: continuous movement with character changes on edge contact, DVD screensaver reference; original social post inaccessible, playback not measured.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "id": "benji-taylor-pano",
+      "title": "Grok Bot Character Animation — PANO candidate",
+      "url": "https://pano.vasa.works/item/motion/jf3p9z7-grok-bot-character-animation",
+      "kind": "secondary-gallery",
+      "notes": "Candidate link; source page inaccessible on review date; authorship and behavior not verified here.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "id": "benji-taylor-mascots",
+      "title": "Grok Bot Mascots — Benji Taylor",
+      "url": "https://memorabl.es/work/grok-bot-mascots",
+      "kind": "secondary-gallery",
+      "notes": "Catalog attributes launch animation: blinking, bouncing, stacking characters and resolution into logo; not measured playback.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "id": "grok-bot-animation-study",
+      "title": "Grok Bot Animation Study",
+      "url": "https://github.com/iiiiiiiian/grok-bot-animation-study",
+      "kind": "community-code",
+      "notes": "README inspected, not executed: spring-like interpolation, procedural geometry, polygon eyes, state switching, pointer interaction. Independent study mentions extracted analysis materials and restricts proprietary redistribution. 1200 ms sequence is not official xAI timing.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "id": "grok-bot-animation-study-demo",
+      "title": "Grok Bot Animation Study — README demo",
+      "url": "https://github.com/user-attachments/assets/89aab788-5b74-495e-b90f-e39274e54337",
+      "kind": "community-demo",
+      "notes": "Public attachment linked by the independent project's README. Playback and redistribution rights not verified.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "id": "jenny-wen-new-characters",
+      "title": "New Grok Bot Characters — Jenny Wen",
+      "url": "https://memorabl.es/work/new-grok-bot-characters",
+      "kind": "secondary-gallery",
+      "notes": "Catalog credits Luke Barker and Kenneth Kuh: eight character variants, idle poses, blinking, squinting, wobble. No measured playback.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-01"
+    },
+    {
+      "id": "benji-taylor-sphere",
+      "title": "Grok Bot on the Sphere — Benji Taylor",
+      "url": "https://memorabl.es/work/grok-bot-on-the-sphere",
+      "kind": "secondary-gallery",
+      "notes": "Catalog describes out-of-home blinking face and racing helmet. Not evidence of product UI motion.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-01"
     }
   ]
 }

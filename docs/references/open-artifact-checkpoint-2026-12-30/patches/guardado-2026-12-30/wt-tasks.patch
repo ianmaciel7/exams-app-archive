@@ -1,0 +1,229 @@
+diff --git a/docs/hosting.md b/docs/hosting.md
+index 040de280..a1eb8b92 100644
+--- a/docs/hosting.md
++++ b/docs/hosting.md
+@@ -66,7 +66,8 @@ The product and the code use different words for the same things. The guides use
+   or check it. **List** and **Board** show the same tasks (a board column is a state); dragging a card to another
+   column does what its buttons do (approve, check, send back, reopen, or take a task back from the agent that has
+   it), and a move no button makes is refused in words. **Back to the queue**, in a task an agent has, frees it
+-  for any agent when that one went quiet. In the list, the checkbox beside a task picks it; with one or more picked, a
++  for any agent when that one went quiet. In the list, a column header row above the groups names the visible marks on
++  wide screens (hidden below 900 px), **+ New task** at the end of each group focuses the request box, and the checkbox beside a task picks it; with one or more picked, a
+   bar at the bottom moves them to a state or gives them a priority together, and says how many it could not change. **Display** sets the order
+   (last changed, priority, due day, name), whether done tasks and empty groups show, and which marks each task
+   carries. **Filter** keeps the tasks whose priority, agent or folder is (or is not) a value you pick; each filter
+diff --git a/docs/hosting.zh-CN.md b/docs/hosting.zh-CN.md
+index 16d8364c..ce23fdee 100644
+--- a/docs/hosting.zh-CN.md
++++ b/docs/hosting.zh-CN.md
+@@ -53,7 +53,7 @@ Open Artifacts 在你自己的电脑上生成作品：幻灯片、文档、表
+   `OA_TRASH_DAYS` 天（默认 30 天；`0` 表示一直保留，直到所有者永久删除），首页的**设置 → 回收站**会写明保留多久。那里的**清空回收站**（或先 `open-artifacts trash empty [--site <站点>] --dry-run`，再 `--confirm`）只永久删除预览里列出的作品：预览之后恢复或新移入回收站的作品会被保留，作品正在被删除时的恢复会被拒绝，不会丢失。首页顶上的
+   **上传**（或者把 `.zip` 拖到首页上）接收不超过站点上限的 `.zip`（Node 上 100 MiB，Cloudflare 上 32 MiB），更大的文件在发送前就会被拒绝。
+ - 登录之后，首页多一个**任务**标签：你交给 agent 的事情，等你处理的排在最前。输入要做的事并按**提出**就排进队列；agent 用
+-  `ArtifactTasks` 领取，只有你能批准或验收。**列表**和**看板**显示同一批任务（看板的一列是一个状态）；把卡片拖到另一列，等于按下任务里对应的按钮（批准、验收、退回、重新打开，或者从正在处理它的 agent 手里收回），没有对应按钮的移动会用文字说明并拒绝。任务在某个 agent 手里而它没了动静时，任务里的**放回队列**会把它交还给任何 agent。在列表里，任务旁的复选框用来选中它；选中一项或多项后，底部会出现一条操作栏，可以把它们一起移到某个状态或设为同一优先级，并说明有多少项无法更改。**显示**决定排序
++  `ArtifactTasks` 领取，只有你能批准或验收。**列表**和**看板**显示同一批任务（看板的一列是一个状态）；把卡片拖到另一列，等于按下任务里对应的按钮（批准、验收、退回、重新打开，或者从正在处理它的 agent 手里收回），没有对应按钮的移动会用文字说明并拒绝。任务在某个 agent 手里而它没了动静时，任务里的**放回队列**会把它交还给任何 agent。在列表里，分组上方有一行列标题显示当前可见的标记（窄于 900 px 时隐藏），每个分组末尾的 **+ 新建任务** 会把焦点移到输入框；任务旁的复选框用来选中它；选中一项或多项后，底部会出现一条操作栏，可以把它们一起移到某个状态或设为同一优先级，并说明有多少项无法更改。**显示**决定排序
+   （最近更改、优先级、截止日、名称）、是否显示已完成的任务和空分组，以及每个任务上显示哪些标记；**筛选**只留下优先级、agent 或文件夹是（或不是）你所选值的任务，每个筛选显示成一个可以切换或去掉的标签。浏览器会记住这些选择。打开
+   一个任务能看到请求、结果、优先级和截止日、当前状态下你能做的操作，以及历史记录和评论框。
+ - 首页就是[作品库页面](library.zh-CN.md)，标题是站点的名字（插件给的品牌名，没有就是“Open Artifacts”），上传旁边是你的账号（没登录时是
+diff --git a/e2e/README.md b/e2e/README.md
+index 8b82bc0f..9e1df80e 100644
+--- a/e2e/README.md
++++ b/e2e/README.md
+@@ -392,7 +392,7 @@ line has them). `lib/fake-agent-bin.mjs` runs it as a program and appends its ar
+ 
+ **A site's Tasks tab** (`host-tasks.test.mjs`, Chrome only)
+ 
+-- The owner signs in on the real host, opens **Tasks**, types two requests and sends each with Enter: both are listed under Queued. A row opens the task's dialog (Stop for a queued one); Escape closes it.
++- The owner signs in on the real host, opens **Tasks**, types two requests and sends each with Enter: both are listed under Queued. At 1440 px the column header row sits above the groups aligned with the visible marks, hiding a mark in **Display** drops its header column, and **+ New task** at the end of a group focuses the request box. A row opens the task's dialog (Stop for a queued one); Escape closes it.
+ - Both rows picked with their checkboxes: a bar says "2 selected"; **Priority** High changes the two and the page says "2 tasks changed."; **Move to** Done, which no action of the owner leads to from the queue, changes none and says so.
+ - **Board** shows the same tasks as cards. A card dragged to a column no action of the owner leads to stays, and the page says so. **Display** hides the empty groups and a reload keeps the choice. **Filter** keeps the tasks with no agent; "is not" keeps none and says so; **Clear all** brings them back.
+ 
+diff --git a/e2e/host-tasks.test.mjs b/e2e/host-tasks.test.mjs
+index 60e30164..caed9e94 100644
+--- a/e2e/host-tasks.test.mjs
++++ b/e2e/host-tasks.test.mjs
+@@ -105,6 +105,30 @@ describe("a site's Tasks tab in Chrome", { skip: skip() }, () => {
+     assert.equal(await page.evaluate("document.querySelector('.oa-task-group[data-status=fila] h2').innerText.replace(/\\s+/g, ' ')"), 'Queued 2');
+     await shots(page, 'tasks-list.png');
+ 
++    // 1b. At 1440px the list has a column header row aligned with the row columns, hiding a mark hides its header column,
++    // and "+ New task" at the end of a group focuses the ask box.
++    const head = await page.evaluate(`(() => {
++      const h = document.querySelector('[data-testid=task-list-head]');
++      const row = document.querySelector('[data-testid=task-row]');
++      if (!h || !row) return null;
++      const cols = [...h.children].map((el) => el.getAttribute('data-col'));
++      const align = ['due', 'folder', 'when', 'holder'].map((c) => {
++        const a = h.querySelector('[data-col=' + c + ']')?.getBoundingClientRect();
++        const b = row.querySelector('.oa-task-' + c)?.getBoundingClientRect();
++        return a && b ? Math.abs(a.left - b.left) <= 1 && Math.abs(a.width - b.width) <= 1 : false;
++      });
++      return { visible: h.getBoundingClientRect().height > 0, ariaHidden: h.getAttribute('aria-hidden'), cols, align };
++    })()`);
++    assert.deepEqual(head, { visible: true, ariaHidden: 'true', cols: ['task', 'due', 'folder', 'when', 'holder'], align: [true, true, true, true] });
++    await clickOn(page, q('task-display'), 'Display');
++    await clickOn(page, q('task-mark-due'), 'hide Due day');
++    assert.ok(await page.waitFor(`!document.querySelector('[data-testid=task-list-head] [data-col=due]')`, 10000), 'hiding Due day left its header column');
++    await clickOn(page, q('task-mark-due'), 'show Due day');
++    assert.ok(await page.waitFor(`!!document.querySelector('[data-testid=task-list-head] [data-col=due]')`, 10000), 'showing Due day did not restore its header column');
++    await clickOn(page, q('task-display'), 'close Display');
++    await clickOn(page, "document.querySelector('.oa-task-group[data-status=fila] [data-testid=task-group-add]')", '+ New task');
++    assert.ok(await page.waitFor(`document.activeElement === ${q('task-ask')}`, 10000), '+ New task did not focus the ask box');
++
+     // 2. A row opens the task: a queued one can be stopped. Escape closes it.
+     await clickOn(page, q('task-row'), 'the first task');
+     assert.ok(await page.waitFor(`!!${q('task-stop')}`, 10000), 'the dialog offers no Stop');
+diff --git a/packages/library-page/src/components/TasksView.tsx b/packages/library-page/src/components/TasksView.tsx
+index 45b5046f..4b80f5d6 100644
+--- a/packages/library-page/src/components/TasksView.tsx
++++ b/packages/library-page/src/components/TasksView.tsx
+@@ -209,6 +209,13 @@ export function TasksView({ api }: { api: TasksApi }) {
+     return made;
+   });
+   const marks = (mark: TaskMark) => !display.hide.includes(mark);
++  const askInput = useRef<HTMLInputElement>(null);
++  const focusAsk = () => {
++    const input = askInput.current;
++    if (!input) return;
++    input.scrollIntoView?.({ block: 'nearest' });
++    input.focus();
++  };
+   const listGuard = useRef(createTaskListGuard());
+ 
+   const load = useCallback(() => {
+@@ -303,7 +310,7 @@ export function TasksView({ api }: { api: TasksApi }) {
+   return (
+     <section className="oa-tasks" data-testid="tasks-view" aria-label={t('tasks.tab')}>
+       <form className="oa-task-ask" onSubmit={ask}>
+-        <input value={title} aria-label={t('tasks.ask')} placeholder={t('tasks.ask')} maxLength={SITE_TASK_TITLE_MAX} data-testid="task-ask" onChange={(event) => setTitle(event.target.value)} />
++        <input ref={askInput} value={title} aria-label={t('tasks.ask')} placeholder={t('tasks.ask')} maxLength={SITE_TASK_TITLE_MAX} data-testid="task-ask" onChange={(event) => setTitle(event.target.value)} />
+         <button type="submit" className="oa-btn" data-primary="true" disabled={busy || !title.trim()}>{t('tasks.ask.send')}</button>
+       </form>
+       {error && <p className="oa-field-error" role="alert">{error}</p>}
+@@ -365,6 +372,15 @@ export function TasksView({ api }: { api: TasksApi }) {
+           </div>
+         </section>
+       )}
++      {list !== null && display.view === 'list' && groups.length > 0 && (
++        <div className="oa-task-head" data-testid="task-list-head" aria-hidden="true">
++          <span className="oa-task-title" data-col="task">{t('tasks.col.task')}</span>
++          {marks('due') && <span className="oa-task-due" data-col="due">{t('tasks.display.mark.due')}</span>}
++          {marks('folder') && <span className="oa-task-folder" data-col="folder">{t('tasks.display.mark.folder')}</span>}
++          {marks('when') && <span className="oa-task-when" data-col="when">{t('tasks.display.mark.when')}</span>}
++          {marks('holder') && <span className="oa-task-holder" data-col="holder">{t('tasks.display.mark.holder')}</span>}
++        </div>
++      )}
+       {list !== null && display.view === 'list' && groups.map(({ status, tasks }) => (
+         <section key={status} className="oa-task-group" data-status={status}>
+           <h2><StatusMark status={status} />{t(`tasks.status.${status}` as Key)}<span>{tasks.length}</span></h2>
+@@ -378,8 +394,8 @@ export function TasksView({ api }: { api: TasksApi }) {
+                     {marks('status') && <StatusMark status={task.status} />}
+                     <span className="oa-task-title">{task.title}</span>
+                     {task.status === 'voce' && <span className="oa-task-chip" data-wait="true">{t(`tasks.reason.${task.reason ?? 'conferir'}` as Key)}</span>}
+-                    {marks('due') && task.due_on && task.status !== 'feito' && <span className="oa-task-due">{t('tasks.due', { day: dayWords(task.due_on, t) })}</span>}
+-                    {marks('folder') && task.folder && <span className="oa-task-chip">{task.folder.name}</span>}
++                    {marks('due') && <span className="oa-task-due">{task.due_on && task.status !== 'feito' ? t('tasks.due', { day: dayWords(task.due_on, t) }) : ''}</span>}
++                    {marks('folder') && <span className="oa-task-folder">{task.folder && <span className="oa-task-chip">{task.folder.name}</span>}</span>}
+                     {marks('when') && <span className="oa-task-when">{since(task.updated_at, now, t)}</span>}
+                     {marks('holder') && <span className="oa-task-holder" data-none={holderName(task) ? undefined : 'true'}>{holderName(task) || t('tasks.holder.none')}</span>}
+                   </button>
+@@ -387,6 +403,7 @@ export function TasksView({ api }: { api: TasksApi }) {
+               ))}
+             </ul>
+           )}
++          <button type="button" className="oa-task-add" data-testid="task-group-add" onClick={focusAsk}>{t('tasks.add')}</button>
+         </section>
+       ))}
+       {note && <p className="oa-task-note" role="status" data-testid="task-bulk-note">{note}</p>}
+diff --git a/packages/library-page/src/i18n.ts b/packages/library-page/src/i18n.ts
+index 22710d05..1968d234 100644
+--- a/packages/library-page/src/i18n.ts
++++ b/packages/library-page/src/i18n.ts
+@@ -22,6 +22,8 @@ export const zh = {
+   'tasks.tab': '任务',
+   'tasks.ask': '想让 agent 做什么？',
+   'tasks.ask.send': '提出',
++  'tasks.add': '+ 新建任务',
++  'tasks.col.task': '任务',
+   'tasks.view': '查看方式',
+   'tasks.view.list': '列表',
+   'tasks.view.board': '看板',
+@@ -423,6 +425,8 @@ export const en: Record<Key, string> = {
+   'tasks.tab': 'Tasks',
+   'tasks.ask': 'What do you want done?',
+   'tasks.ask.send': 'Ask',
++  'tasks.add': '+ New task',
++  'tasks.col.task': 'Task',
+   'tasks.view': 'View as',
+   'tasks.view.list': 'List',
+   'tasks.view.board': 'Board',
+diff --git a/packages/library-page/src/styles.ts b/packages/library-page/src/styles.ts
+index c190cbb2..e070dcbf 100644
+--- a/packages/library-page/src/styles.ts
++++ b/packages/library-page/src/styles.ts
+@@ -25,11 +25,16 @@ export const PAGE_CSS = `
+ .oa-task-ask input{flex:1;min-width:0;box-sizing:border-box;height:38px;padding:0 12px;border:1px solid var(--oa-page-border);border-radius:10px;background:none;color:var(--oa-page-text-primary);font:inherit;outline:none}
+ .oa-task-ask input:focus{border-color:var(--oa-page-accent)}
+ .oa-task-ask .oa-btn{height:38px}
++.oa-task-head{display:flex;align-items:center;gap:10px;padding:0 17px 0 41px;margin-bottom:-6px;color:var(--oa-page-text-tertiary);font-size:12px;font-weight:500;line-height:18px}
++.oa-task-head span{color:inherit;font-size:inherit;font-weight:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .oa-task-group{border:1px solid var(--oa-page-border);border-radius:12px;overflow:hidden}
+ .oa-task-group h2{display:flex;align-items:center;gap:8px;margin:0;padding:9px 16px;background:var(--oa-page-hover-bg);font-size:14px;font-weight:600;line-height:20px}
+ .oa-task-group h2 span:last-child{color:var(--oa-page-text-tertiary);font-weight:400}
+ .oa-task-group ul{margin:0;padding:0;list-style:none}
+ .oa-task-empty{margin:0;padding:10px 16px;color:var(--oa-page-text-tertiary);font-size:14px}
++.oa-task-add{display:flex;align-items:center;width:100%;min-height:38px;padding:6px 16px;border:0;border-top:1px solid var(--oa-page-border);background:none;color:var(--oa-page-text-tertiary);font:inherit;font-size:13px;text-align:left;cursor:pointer}
++.oa-task-add:hover{background:var(--oa-page-hover-bg);color:var(--oa-page-text-primary)}
++.oa-task-add:focus-visible{outline:2px solid var(--oa-page-accent);outline-offset:-2px}
+ .oa-task-row{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 16px;border:0;border-top:1px solid var(--oa-page-border);background:none;color:var(--oa-page-text-primary);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+ .oa-task-row:hover{background:var(--oa-page-hover-bg)}
+ .oa-task-line{display:flex;align-items:stretch;border-top:1px solid var(--oa-page-border)}
+@@ -46,6 +51,11 @@ export const PAGE_CSS = `
+ .oa-task-chip{flex:none;max-width:160px;padding:1px 8px;border:1px solid var(--oa-page-border);border-radius:999px;color:var(--oa-page-text-secondary);font-size:12px;line-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .oa-task-chip[data-wait=true]{border-color:transparent;background:color-mix(in srgb,#e9b949 22%,var(--oa-page-bg));color:var(--oa-page-text-primary)}
+ .oa-task-due,.oa-task-when{flex:none;color:var(--oa-page-text-tertiary);font-size:12px;white-space:nowrap}
++.oa-task-head .oa-task-due,.oa-task-row .oa-task-due{width:96px;overflow:hidden;text-overflow:ellipsis}
++.oa-task-head .oa-task-folder,.oa-task-row .oa-task-folder{flex:none;width:136px;min-width:0}
++.oa-task-row .oa-task-folder{display:inline-flex;align-items:center}
++.oa-task-row .oa-task-folder .oa-task-chip{max-width:100%;box-sizing:border-box}
++.oa-task-head .oa-task-when,.oa-task-row .oa-task-when{width:112px;overflow:hidden;text-overflow:ellipsis}
+ .oa-task-holder{flex:none;width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--oa-page-text-secondary);font-size:13px}
+ .oa-task-holder[data-none=true]{color:var(--oa-page-text-caption)}
+ .oa-task-status{flex:none;display:inline-block;box-sizing:border-box;width:14px;height:14px;margin-right:2px;border:2px solid var(--oa-task-c,var(--oa-page-text-tertiary));border-radius:50%;vertical-align:-2px}
+@@ -117,7 +127,8 @@ export const PAGE_CSS = `
+ .oa-task-comment{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+ .oa-task-comment textarea{flex:1;min-width:0;box-sizing:border-box;padding:8px 12px;border:1px solid var(--oa-page-border);border-radius:10px;background:none;color:var(--oa-page-text-primary);font:inherit;resize:vertical;outline:none}
+ .oa-task-comment textarea:focus{border-color:var(--oa-page-accent)}
+-@media (max-width:640px){.oa-task-when,.oa-task-row .oa-task-chip:not([data-wait]),.oa-task-due{display:none}.oa-task-holder{width:auto;max-width:96px}.oa-task-row{padding:6px 12px}.oa-task-props{grid-template-columns:90px 1fr}}
++@media (max-width:899px){.oa-task-head{display:none}.oa-task-row .oa-task-due,.oa-task-row .oa-task-folder,.oa-task-row .oa-task-when{width:auto}.oa-task-row .oa-task-due:empty,.oa-task-row .oa-task-folder:empty{display:none}}
++@media (max-width:640px){.oa-task-when,.oa-task-row .oa-task-folder,.oa-task-row .oa-task-chip:not([data-wait]),.oa-task-due{display:none}.oa-task-holder{width:auto;max-width:96px}.oa-task-row{padding:6px 12px}.oa-task-props{grid-template-columns:90px 1fr}}
+ .oa-title{display:flex;align-items:center;gap:8px;min-width:0}
+ .oa-version{position:relative;flex:none;display:inline-flex;align-items:center;height:20px;padding:0 7px;border:0;border-radius:10px;background:var(--oa-page-hover-bg);color:var(--oa-page-text-tertiary);font:inherit;font-size:12px;line-height:20px;font-variant-numeric:tabular-nums;cursor:pointer}
+ .oa-version:hover{color:var(--oa-page-text-secondary)}
+diff --git a/packages/library-page/test/tasks-view.test.ts b/packages/library-page/test/tasks-view.test.ts
+index 0ac93dd2..2392d335 100644
+--- a/packages/library-page/test/tasks-view.test.ts
++++ b/packages/library-page/test/tasks-view.test.ts
+@@ -8,6 +8,7 @@ import { describe, it } from 'node:test';
+ import { fileURLToPath } from 'node:url';
+ import type { SiteTask, SiteTaskList } from '@openartifactsai/protocol';
+ import { actorName, createTaskListGuard, holderName, mergeTaskList, mergeTaskView } from '../src/tasks-view.ts';
++import { en, zh } from '../src/i18n.ts';
+ import { PAGE_CSS } from '../src/styles.ts';
+ 
+ const taskOf = (over: Partial<SiteTask> = {}): SiteTask => ({
+@@ -50,6 +51,14 @@ describe('TasksView identity display', () => {
+     assert.match(PAGE_CSS, /\.oa-dialog \.oa-field-error,\.oa-tasks>\.oa-field-error\{/);
+     assert.match(PAGE_CSS, /\.oa-tasks>\.oa-field-error\{margin:0\}/);
+   });
++
++  it('styles the list column header row and end-of-group add button, hiding the header below 900px', () => {
++    assert.match(PAGE_CSS, /\.oa-task-head\{[^}]*display:flex/);
++    assert.match(PAGE_CSS, /@media \(max-width:899px\)\{[^}]*\.oa-task-head\{display:none\}/);
++    assert.match(PAGE_CSS, /\.oa-task-add\{[^}]*cursor:pointer/);
++    assert.ok(en['tasks.col.task'] && zh['tasks.col.task']);
++    assert.ok(en['tasks.add'] && zh['tasks.add']);
++  });
+ });
+ 
+ describe('TasksView stale-response guard', () => {

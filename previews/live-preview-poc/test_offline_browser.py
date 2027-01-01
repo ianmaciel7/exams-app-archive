@@ -65,5 +65,37 @@ class OfflinePreviewBrowserTests(unittest.TestCase):
                 browser.close()
 
 
+    def test_manual_stop_preserves_frame_and_disables_controls(self):
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE"))
+            try:
+                page = browser.new_page()
+                requests = []
+                def forbid(route):
+                    requests.append(route.request.url)
+                    route.abort()
+                page.route("**/*", forbid)
+                start = datetime(2027, 1, 1, tzinfo=timezone.utc)
+                page.clock.install(time=start)
+                page.clock.pause_at(start + timedelta(seconds=1))
+                page.set_content(HTML)
+                iframe = page.frame_locator("#preview")
+                iframe.get_by_role("button").click()
+                page.locator("#advance").click()
+                page.locator("#stop").click()
+                status = page.locator("#status").inner_text()
+                self.assertIn("Simulação encerrada", status)
+                for control in ("advance", "fail", "refresh", "stop"):
+                    self.assertTrue(page.locator("#" + control).is_disabled())
+                page.clock.run_for(50000)
+                self.assertEqual(page.locator("#status").inner_text(), status)
+                self.assertEqual(iframe.locator("h1").inner_text(), "Revisão 1")
+                self.assertEqual(iframe.get_by_role("button").inner_text(), "Funcionou!")
+                self.assertEqual(requests, [])
+            finally:
+                browser.close()
+
+
+
 if __name__ == "__main__":
     unittest.main()

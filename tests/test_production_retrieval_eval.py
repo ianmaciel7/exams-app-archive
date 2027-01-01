@@ -79,3 +79,54 @@ def test_runner_context_projection_and_scoring():
     rows[0]["context_payload"]["audit_sha256"] = "tampered"
     with pytest.raises(ValueError):
         compare(rows, {"q": ["alias"]})
+
+
+def test_precision_at_10_counts_missing_ranks_and_duplicate_evidence():
+    rows = [{"id": "q", "hits": [
+        {"id": "a"},
+        {"id": "duplicate", "occurrences": [{"hit_id": "a"}]},
+        {"id": "b"},
+    ], "unavailable": [], "latency_ms": 1}]
+    report = score(rows, {"q": ["a", "b"]})
+    assert report["mean_precision_at_10"] == 0.2
+    assert report["mean_returned_precision_at_10"] == 2 / 3
+    assert report["mean_recall"] == 1
+    assert score(rows, {"q": []})["mean_precision_at_10"] is None
+    with pytest.raises(ValueError):
+        score(rows + rows, {"q": ["a"]})
+    with pytest.raises(ValueError):
+        score(rows, {"q": ["a", "a"]})
+
+
+
+def test_precision_at_10_preserves_raw_ranks_for_exact_duplicate_ids():
+    # The relevant result at rank 11 must not be promoted by deduplication.
+    hits = [{"id": "irrelevant"}] * 9 + [{"id": "at-ten"}, {"id": "at-eleven"}]
+    hits += [{"id": f"tail-{i}"} for i in range(11)]
+    rows = [{"id": "q", "hits": hits, "unavailable": [], "latency_ms": 1}]
+    report = score(rows, {"q": ["at-ten", "at-eleven"]})
+    assert report["mean_precision_at_10"] == 0.1
+    assert report["mean_returned_precision_at_10"] == 0.1
+    assert report["mean_recall"] == 1
+
+
+def test_precision_at_10_counts_original_slots_and_overlap():
+    rows = [{"id": "q", "hits": [
+        {"id": "group", "occurrences": [{"hit_id": "a"}, {"hit_id": "b"}]},
+        {"id": "group", "occurrences": [{"hit_id": "c"}]},
+        {"id": "other", "occurrences": [{"hit_id": "b"}, {"hit_id": "c"}]},
+        {"id": "repeat", "occurrences": [{"hit_id": "a"}]},
+    ], "unavailable": [], "latency_ms": 1}]
+    report = score(rows, {"q": ["a", "b", "c"]})
+    assert report["mean_precision_at_10"] == 0.2
+    assert report["mean_returned_precision_at_10"] == 0.5
+
+
+def test_precision_at_10_zero_positive_and_negative_denominator():
+    rows = [{"id": "q", "hits": [], "unavailable": [], "latency_ms": 1}]
+    positive = score(rows, {"q": ["a"]})
+    assert positive["mean_precision_at_10"] == 0
+    assert positive["mean_returned_precision_at_10"] == 0
+    negative = score(rows, {"q": []})
+    assert negative["mean_precision_at_10"] is None
+    assert negative["mean_returned_precision_at_10"] is None

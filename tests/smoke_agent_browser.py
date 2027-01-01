@@ -179,3 +179,4 @@ def check_browser():
 if __name__ == "__main__":
     asyncio.run(check_mcp())
     check_browser()
+    subprocess.run([sys.executable, str(ROOT / "previews/live-preview-poc/test_offline_browser.py")], cwd=ROOT, check=True)
