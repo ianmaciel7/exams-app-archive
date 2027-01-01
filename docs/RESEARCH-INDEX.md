@@ -64,3 +64,23 @@ Use `python scripts/research_index.py --coverage --db .cache/public-research.sql
 ## Apple-derived operational quality (historical scope)
 
 [Operational catalog and acceptance contracts](references/ui-ux-research-sources/apple-operational-quality-2026-11-28.md) records 13 scoped enrichments for workspace resizing, toolbars, lifecycle, gesture arbitration, functional evidence, profiling, privacy and agent actions. Search e.g. `python scripts/research_index.py 'toolbar priority' --kind pattern`. The source pins and follow-up preserve historical evidence; live UI, private plugin parity and runtime verification are not claimed.
+
+## Claude, ClickUp and Linear public references (2026-12-30)
+
+[Comparative note](references/ui-ux-research-sources/claude-clickup-linear-public-references-2026-12-30.md) and 14 registered link-only source records use the existing FTS5 source projection. Examples: `Open Claude UI`, `Open ClickUp`, `Itsaplan`, `FlowSpace`, `Linear Sync Engine`. These retrieve sources, not runtime validation or proprietary code.
+
+## Agent work and quota observability (2026-12-30)
+
+[Source catalog](references/ui-ux-research-sources/agent-work-reference-catalog-2026-12-30.md) adds 32 link-only FTS5 records; examples: `QualityLayer`, `Software Factory`, `QuotaGem`, `ClaudeBar`. Documentary evidence only, not operational setup or runtime validation.
+
+## Complementary research coverage (2026-12-30)
+
+[Remaining reference gaps](references/ui-ux-research-sources/open-artifact-remaining-reference-gaps-2026-12-30.md): 27 distinct candidate records. Examples: `Plane`, `AFFiNE`, `Penpot`, `Univer`, `Langfuse`, `Ragas`, `MCP Inspector`. Documentary references, not verified product behavior.
+
+## AI design studios (2026-12-30)
+
+[Public design workflow references](references/ui-ux-research-sources/ai-design-studio-public-references-2026-12-30.md) add eight distinct source records. Examples: `Ghost Studio`, `Design Jarvis`, `Design Studio`, `Superdesign`. Documentary only; no runtime claims.
+
+## Figma-related public editor references (2026-12-30)
+
+[Figma-related editor reference note](references/ui-ux-research-sources/figma-public-editor-references-2026-12-30.md) includes 15 distinct link-only records: `OpenPencil`, `Grida`, `Made by Evan`, `FigPro`, `Canvo`. Documentary only, not runtime or internal protocol reproduction.
