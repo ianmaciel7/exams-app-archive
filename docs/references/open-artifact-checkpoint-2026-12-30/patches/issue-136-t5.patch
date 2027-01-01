@@ -1,0 +1,442 @@
+diff --git a/packages/host/test/mcp-access-change.test.ts b/packages/host/test/mcp-access-change.test.ts
+new file mode 100644
+index 00000000..7fac0f8b
+--- /dev/null
++++ b/packages/host/test/mcp-access-change.test.ts
+@@ -0,0 +1,436 @@
++/**
++ * Access changes between an agent's read and write on the hosted MCP server (issue #136, scenario T136-5): lowering a
++ * role, revoking or expiring a grant, or revoking the OAuth connection after a read must refuse a subsequent write
++ * (even with the matching `if_match`) and leave the artifact's files, version, and side effects unchanged.
++ */
++import assert from 'node:assert/strict';
++import { createHash } from 'node:crypto';
++import { readFile } from 'node:fs/promises';
++import { join } from 'node:path';
++import { test } from 'node:test';
++import type { UserRecord } from '../src/core/types.ts';
++import { APP, CIMD_ID, makeMcpHost, type McpHost } from './mcp-fixture.ts';
++
++const sha = (text: string): string => createHash('sha256').update(text).digest('hex');
++const urlOf = (id: string): string => `open-artifacts://artifact/${id}`;
++const errorOf = (result: Record<string, unknown>): { code: string; message: string } | undefined =>
++  result.error as { code: string; message: string } | undefined;
++
++const grant = (
++  host: McpHost,
++  artifactId: string,
++  to: UserRecord,
++  role: 'viewer' | 'commenter' | 'editor',
++  by: UserRecord,
++  expiresAt?: string,
++) => host.catalog.upsertGrant({ artifactId, subjectKind: 'user', subject: to.id, role, createdBy: by.id, ...(expiresAt ? { expiresAt } : {}) });
++
++async function readText(host: McpHost, artifactId: string, rel: string): Promise<string | null> {
++  return readFile(join(host.dataDir, 'artifacts', artifactId, rel), 'utf8').catch(() => null);
++}
++
++async function snapshotOf(host: McpHost, artifactId: string, paths: readonly string[], touched: { count: number }) {
++  const row = await host.catalog.getArtifact(artifactId);
++  assert.ok(row, `artifact ${artifactId} should still exist`);
++  const files: Record<string, string | null> = {};
++  for (const path of paths) files[path] = await readText(host, artifactId, path);
++  return {
++    manifest: await host.services.files.manifest(artifactId),
++    files,
++    artifact: {
++      updatedAt: row.updatedAt,
++      grantsVersion: row.grantsVersion,
++      title: row.title,
++      trashedAt: row.trashedAt,
++    },
++    touched: touched.count,
++    actions: host.actions.length,
++  };
++}
++
++function trackTouched(host: McpHost): { count: number } {
++  const counter = { count: 0 };
++  host.events.on('artifact-touched', () => {
++    counter.count++;
++  });
++  return counter;
++}
++
++test('role lowered from editor to viewer after read refuses writes with correct if_match and mutates nothing', async () => {
++  const host = await makeMcpHost();
++  try {
++    const touched = trackTouched(host);
++    const bo = await host.person('Bo');
++    const ada = await host.person('Ada');
++    const initialBoard = '{"title":"Board"}';
++    const initialNotes = 'keep these notes';
++    const artifact = await host.artifact(bo.user, {
++      'project/board.json': initialBoard,
++      'notes.txt': initialNotes,
++    });
++    const url = urlOf(artifact.id);
++    await grant(host, artifact.id, ada.user, 'editor', bo.user);
++    const adaToken = (await host.connect(ada.cookie)).access_token;
++
++    // Editor reads both files and obtains their exact sha256 bases (warming AccessCache too).
++    const readBoard = await host.tool(adaToken, 'Artifact', { action: 'read', url, path: 'project/board.json' });
++    const readNotes = await host.tool(adaToken, 'Artifact', { action: 'read', url, path: 'notes.txt' });
++    assert.equal(errorOf(readBoard), undefined, JSON.stringify(readBoard));
++    assert.equal(errorOf(readNotes), undefined, JSON.stringify(readNotes));
++    assert.equal(readBoard.sha256, sha(initialBoard));
++    assert.equal(readNotes.sha256, sha(initialNotes));
++
++    // Stay well inside AccessCache's 10s maxAgeMs so the cache must observe the grants_version bump.
++    host.advance(1_000);
++    await grant(host, artifact.id, ada.user, 'viewer', bo.user);
++
++    const trackedPaths = ['project/board.json', 'notes.txt', 'added.txt'];
++    const before = await snapshotOf(host, artifact.id, trackedPaths, touched);
++    host.advance(1_000);
++
++    const attempts: Array<{ label: string; args: Record<string, unknown> }> = [
++      {
++        label: 'publish with exact if_match and new file guard',
++        args: {
++          action: 'publish',
++          url,
++          files: { 'project/board.json': '{"title":"Tampered"}', 'added.txt': 'should not land' },
++          if_match: { 'project/board.json': readBoard.sha256, 'added.txt': null },
++        },
++      },
++      {
++        label: 'publish delete with exact if_match',
++        args: {
++          action: 'publish',
++          url,
++          files: { 'notes.txt': null },
++          if_match: { 'notes.txt': readNotes.sha256 },
++        },
++      },
++      {
++        label: 'publish with forced wildcard if_match',
++        args: {
++          action: 'publish',
++          url,
++          files: { 'project/board.json': '{"title":"Forced"}' },
++          if_match: { 'project/board.json': '*' },
++        },
++      },
++      {
++        label: 'publish relying on last-read seen map',
++        args: {
++          action: 'publish',
++          url,
++          files: { 'project/board.json': '{"title":"Implicit"}' },
++        },
++      },
++      {
++        label: 'rename',
++        args: { action: 'rename', url, title: 'Renamed by viewer' },
++      },
++      {
++        label: 'write-effect action',
++        args: { action: 'call', url, name: 'tidy', args: {} },
++      },
++    ];
++
++    for (const attempt of attempts) {
++      const res = await host.tool(adaToken, 'Artifact', attempt.args);
++      const err = errorOf(res);
++      assert.equal(err?.code, 'not_granted', `${attempt.label}: ${JSON.stringify(res)}`);
++      assert.match(err!.message, /viewer.*editor/i, `${attempt.label}: ${err!.message}`);
++      assert.equal(res.written, undefined, `${attempt.label}: must not report written files`);
++    }
++
++    assert.deepEqual(await snapshotOf(host, artifact.id, trackedPaths, touched), before);
++
++    // Reading as a viewer still works and sees the unmodified content.
++    const afterRead = await host.tool(adaToken, 'Artifact', { action: 'read', url, path: 'project/board.json' });
++    assert.equal(errorOf(afterRead), undefined, JSON.stringify(afterRead));
++    assert.equal(afterRead.content, initialBoard);
++    assert.equal(afterRead.sha256, sha(initialBoard));
++  } finally {
++    await host.close();
++  }
++});
++
++test('role lowered from editor to viewer after read refuses ArtifactData writes with correct if_match', async () => {
++  const host = await makeMcpHost();
++  try {
++    const touched = trackTouched(host);
++    const bo = await host.person('Bo');
++    const ada = await host.person('Ada');
++    const artifact = await host.artifact(bo.user, { 'project/board.json': '{"title":"Data"}' }, { type: 'data', title: 'Data' });
++    const url = urlOf(artifact.id);
++    const boToken = (await host.connect(bo.cookie)).access_token;
++    const adaToken = (await host.connect(ada.cookie)).access_token;
++    await grant(host, artifact.id, ada.user, 'editor', bo.user);
++
++    const seeded = await host.tool(boToken, 'ArtifactData', { action: 'set', url, path: 'items/1', data: { v: 1 } });
++    assert.equal(errorOf(seeded), undefined, JSON.stringify(seeded));
++
++    const read = await host.tool(adaToken, 'ArtifactData', { action: 'get', url, path: 'items/1' });
++    assert.equal(errorOf(read), undefined, JSON.stringify(read));
++    assert.equal(typeof read.sha256, 'string');
++
++    host.advance(1_000);
++    await grant(host, artifact.id, ada.user, 'viewer', bo.user);
++
++    const before = await snapshotOf(host, artifact.id, ['project/board.json'], touched);
++    host.advance(1_000);
++
++    const setRes = await host.tool(adaToken, 'ArtifactData', { action: 'set', url, path: 'items/1', data: { v: 2 }, if_match: read.sha256 });
++    assert.equal(errorOf(setRes)?.code, 'not_granted', JSON.stringify(setRes));
++    const delRes = await host.tool(adaToken, 'ArtifactData', { action: 'delete', url, path: 'items/1', if_match: read.sha256 });
++    assert.equal(errorOf(delRes)?.code, 'not_granted', JSON.stringify(delRes));
++
++    assert.deepEqual(await snapshotOf(host, artifact.id, ['project/board.json'], touched), before);
++
++    const check = await host.tool(boToken, 'ArtifactData', { action: 'get', url, path: 'items/1' });
++    assert.equal(errorOf(check), undefined, JSON.stringify(check));
++    assert.deepEqual(check.data, { v: 1 });
++  } finally {
++    await host.close();
++  }
++});
++
++test('artifact grant revoked after read refuses write with correct if_match and mutates nothing', async () => {
++  const host = await makeMcpHost();
++  try {
++    const touched = trackTouched(host);
++    const bo = await host.person('Bo');
++    const ada = await host.person('Ada');
++    const initialBoard = '{"title":"Shared"}';
++    const artifact = await host.artifact(bo.user, { 'project/board.json': initialBoard });
++    const url = urlOf(artifact.id);
++    await grant(host, artifact.id, ada.user, 'editor', bo.user);
++    const adaToken = (await host.connect(ada.cookie)).access_token;
++
++    const read = await host.tool(adaToken, 'Artifact', { action: 'read', url, path: 'project/board.json' });
++    assert.equal(errorOf(read), undefined, JSON.stringify(read));
++    assert.equal(read.sha256, sha(initialBoard));
++
++    host.advance(1_000);
++    await host.catalog.removeGrant(artifact.id, 'user', ada.user.id);
++
++    const trackedPaths = ['project/board.json', 'added.txt'];
++    const before = await snapshotOf(host, artifact.id, trackedPaths, touched);
++    host.advance(1_000);
++
++    const pub = await host.tool(adaToken, 'Artifact', {
++      action: 'publish',
++      url,
++      files: { 'project/board.json': '{"title":"After revoke"}', 'added.txt': 'nope' },
++      if_match: { 'project/board.json': read.sha256, 'added.txt': null },
++    });
++    assert.equal(errorOf(pub)?.code, 'not_found', JSON.stringify(pub));
++    assert.equal(pub.written, undefined);
++
++    const ren = await host.tool(adaToken, 'Artifact', { action: 'rename', url, title: 'After revoke' });
++    assert.equal(errorOf(ren)?.code, 'not_found', JSON.stringify(ren));
++
++    assert.deepEqual(await snapshotOf(host, artifact.id, trackedPaths, touched), before);
++  } finally {
++    await host.close();
++  }
++});
++
++test('folder grant lowered to viewer or revoked after read refuses write with correct if_match', async () => {
++  const host = await makeMcpHost();
++  try {
++    const touched = trackTouched(host);
++    const bo = await host.person('Bo');
++    const ada = await host.person('Ada');
++    const initialBoard = '{"title":"In Folder"}';
++    const folder = await host.catalog.createFolder({ name: 'Team', createdBy: bo.user.id });
++    const artifact = await host.artifact(bo.user, { 'project/board.json': initialBoard });
++    await host.catalog.moveArtifactToFolder(artifact.id, folder.id);
++    await host.catalog.upsertFolderGrant({
++      folderId: folder.id,
++      subjectKind: 'user',
++      subject: ada.user.id,
++      role: 'editor',
++      createdBy: bo.user.id,
++    });
++    const url = urlOf(artifact.id);
++    const adaToken = (await host.connect(ada.cookie)).access_token;
++
++    const read = await host.tool(adaToken, 'Artifact', { action: 'read', url, path: 'project/board.json' });
++    assert.equal(errorOf(read), undefined, JSON.stringify(read));
++    assert.equal(read.sha256, sha(initialBoard));
++
++    const trackedPaths = ['project/board.json', 'added.txt'];
++
++    // Lower folder grant from editor to viewer.
++    host.advance(1_000);
++    await host.catalog.upsertFolderGrant({
++      folderId: folder.id,
++      subjectKind: 'user',
++      subject: ada.user.id,
++      role: 'viewer',
++      createdBy: bo.user.id,
++    });
++    const beforeDowngrade = await snapshotOf(host, artifact.id, trackedPaths, touched);
++    host.advance(1_000);
++
++    const lowered = await host.tool(adaToken, 'Artifact', {
++      action: 'publish',
++      url,
++      files: { 'project/board.json': '{"title":"Viewer write"}' },
++      if_match: { 'project/board.json': read.sha256 },
++    });
++    assert.equal(errorOf(lowered)?.code, 'not_granted', JSON.stringify(lowered));
++    assert.deepEqual(await snapshotOf(host, artifact.id, trackedPaths, touched), beforeDowngrade);
++
++    // Revoke folder grant altogether.
++    host.advance(1_000);
++    await host.catalog.removeFolderGrant(folder.id, 'user', ada.user.id);
++    const beforeRevoke = await snapshotOf(host, artifact.id, trackedPaths, touched);
++    host.advance(1_000);
++
++    const revoked = await host.tool(adaToken, 'Artifact', {
++      action: 'publish',
++      url,
++      files: { 'project/board.json': '{"title":"Revoked write"}', 'added.txt': 'nope' },
++      if_match: { 'project/board.json': read.sha256, 'added.txt': null },
++    });
++    assert.equal(errorOf(revoked)?.code, 'not_found', JSON.stringify(revoked));
++    assert.deepEqual(await snapshotOf(host, artifact.id, trackedPaths, touched), beforeRevoke);
++  } finally {
++    await host.close();
++  }
++});
++
++test('connection disconnected via connected-apps route after read refuses write with 401 and mutates nothing', async () => {
++  const host = await makeMcpHost();
++  try {
++    const touched = trackTouched(host);
++    const bo = await host.person('Bo');
++    const ada = await host.person('Ada');
++    const initialBoard = '{"title":"Connected"}';
++    const artifact = await host.artifact(bo.user, { 'project/board.json': initialBoard });
++    const url = urlOf(artifact.id);
++    await grant(host, artifact.id, ada.user, 'editor', bo.user);
++
++    for (const actor of [
++      { label: 'editor', cookie: ada.cookie },
++      { label: 'owner', cookie: bo.cookie },
++    ]) {
++      const tokens = await host.connect(actor.cookie);
++      const read = await host.tool(tokens.access_token, 'Artifact', { action: 'read', url, path: 'project/board.json' });
++      assert.equal(errorOf(read), undefined, `${actor.label}: ${JSON.stringify(read)}`);
++      assert.equal(read.sha256, sha(initialBoard));
++
++      const listed = (await (await host.fetch('/api/open-artifacts.auth.tokens', { cookie: actor.cookie })).json()) as {
++        apps: Array<{ id: string; clientId: string }>;
++      };
++      assert.equal(listed.apps.length, 1, actor.label);
++
++      host.advance(1_000);
++      const disconnected = await host.fetch('/api/open-artifacts.auth.tokens.revoke', {
++        cookie: actor.cookie,
++        origin: APP,
++        body: { id: listed.apps[0]!.id },
++      });
++      assert.equal(disconnected.status, 200, actor.label);
++
++      const trackedPaths = ['project/board.json', 'added.txt'];
++      const before = await snapshotOf(host, artifact.id, trackedPaths, touched);
++      host.advance(1_000);
++
++      const write = await host.rpc(tokens.access_token, 'tools/call', {
++        name: 'Artifact',
++        arguments: {
++          action: 'publish',
++          url,
++          files: { 'project/board.json': `{"title":"By revoked ${actor.label}"}`, 'added.txt': 'nope' },
++          if_match: { 'project/board.json': read.sha256, 'added.txt': null },
++        },
++      });
++      assert.equal(write.status, 401, `${actor.label}: ${JSON.stringify(write)}`);
++      assert.equal(write.body.error, 'invalid_token', `${actor.label}: ${JSON.stringify(write.body)}`);
++      assert.deepEqual(await snapshotOf(host, artifact.id, trackedPaths, touched), before, actor.label);
++    }
++  } finally {
++    await host.close();
++  }
++});
++
++test('connection revoked via OAuth /oauth/revoke after read refuses write with 401 and mutates nothing', async () => {
++  const host = await makeMcpHost();
++  try {
++    const touched = trackTouched(host);
++    const bo = await host.person('Bo');
++    const ada = await host.person('Ada');
++    const initialBoard = '{"title":"OAuth Revoke"}';
++    const artifact = await host.artifact(bo.user, { 'project/board.json': initialBoard });
++    const url = urlOf(artifact.id);
++    await grant(host, artifact.id, ada.user, 'editor', bo.user);
++    const tokens = await host.connect(ada.cookie);
++
++    const read = await host.tool(tokens.access_token, 'Artifact', { action: 'read', url, path: 'project/board.json' });
++    assert.equal(errorOf(read), undefined, JSON.stringify(read));
++    assert.equal(read.sha256, sha(initialBoard));
++
++    host.advance(1_000);
++    const revoked = await host.fetch('/oauth/revoke', {
++      form: { token: tokens.access_token, client_id: CIMD_ID },
++    });
++    assert.equal(revoked.status, 200);
++
++    const trackedPaths = ['project/board.json', 'added.txt'];
++    const before = await snapshotOf(host, artifact.id, trackedPaths, touched);
++    host.advance(1_000);
++
++    const write = await host.rpc(tokens.access_token, 'tools/call', {
++      name: 'Artifact',
++      arguments: {
++        action: 'publish',
++        url,
++        files: { 'project/board.json': '{"title":"After OAuth revoke"}', 'added.txt': 'nope' },
++        if_match: { 'project/board.json': read.sha256, 'added.txt': null },
++      },
++    });
++    assert.equal(write.status, 401, JSON.stringify(write));
++    assert.equal(write.body.error, 'invalid_token', JSON.stringify(write.body));
++    assert.deepEqual(await snapshotOf(host, artifact.id, trackedPaths, touched), before);
++  } finally {
++    await host.close();
++  }
++});
++
++test('time-limited editor grant expiring between read and write refuses write with correct if_match', async () => {
++  const host = await makeMcpHost();
++  try {
++    const touched = trackTouched(host);
++    const bo = await host.person('Bo');
++    const ada = await host.person('Ada');
++    const initialBoard = '{"title":"Expiring"}';
++    const artifact = await host.artifact(bo.user, { 'project/board.json': initialBoard });
++    const url = urlOf(artifact.id);
++    const expiresAt = new Date(host.ctx.now().getTime() + 2_000).toISOString();
++    await grant(host, artifact.id, ada.user, 'editor', bo.user, expiresAt);
++    const adaToken = (await host.connect(ada.cookie)).access_token;
++
++    const read = await host.tool(adaToken, 'Artifact', { action: 'read', url, path: 'project/board.json' });
++    assert.equal(errorOf(read), undefined, JSON.stringify(read));
++    assert.equal(read.sha256, sha(initialBoard));
++
++    const trackedPaths = ['project/board.json', 'added.txt'];
++    const before = await snapshotOf(host, artifact.id, trackedPaths, touched);
++
++    // Advance past grant expiry while staying within AccessCache's 10s maxAgeMs.
++    host.advance(3_000);
++    const write = await host.tool(adaToken, 'Artifact', {
++      action: 'publish',
++      url,
++      files: { 'project/board.json': '{"title":"Expired write"}', 'added.txt': 'nope' },
++      if_match: { 'project/board.json': read.sha256, 'added.txt': null },
++    });
++    assert.equal(errorOf(write)?.code, 'not_found', JSON.stringify(write));
++    assert.equal(write.written, undefined);
++    assert.deepEqual(await snapshotOf(host, artifact.id, trackedPaths, touched), before);
++  } finally {
++    await host.close();
++  }
++});

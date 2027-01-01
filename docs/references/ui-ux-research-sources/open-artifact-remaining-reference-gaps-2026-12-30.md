@@ -1,0 +1,51 @@
+# Open Artifact and Exams Archive: remaining reference coverage gaps
+
+2026-12-30. Follow-up to the [Claude/ClickUp/Linear study](claude-clickup-linear-public-references-2026-12-30.md) and [agent-work source catalog](agent-work-reference-catalog-2026-12-30.md). The PR's source register (608 entries) was checked for these exact repository URLs and titles; none was already a matching record. The archive tree already includes Excalidraw and Storybook visual evidence, so those are not added again here. This does not prove that the topics were absent from all other files. The purpose is complementary research coverage, not feature parity, implementation, or dependency selection.
+
+## Candidate primary sources
+
+26 pinned README documents read and repository metadata verified; GrapesJS metadata only (README path not retrieved). License labels from GitHub are preliminary: not a grant to copy code/assets or use paid editions. No external software installed, run or tested; no changes to private product data.
+
+| Group | Source | Evidence | Documented capability | Proposed research question | License label |
+|---|---|---|---|---|---|
+| Gestão | [Plane](https://github.com/makeplane/plane/blob/306fb48c4ff1197bdbd25bd0e5ae5066fd9e696a/README.md) | README fixado | Issues, ciclos, subtarefas e roadmaps | Comparar hierarquia de tarefas, triagem e visualizações; complementa ClickUp/Linear. | AGPL-3.0 |
+| Gestão | [Huly](https://github.com/hcengineering/platform/blob/a1dd19d4f7699e8b8d9e0dbeb610c7884b6255bc/README.md) | README fixado | Chat e gestão de projetos no mesmo workspace | Comparar vinculação de conversa, tarefas e contexto de projeto. | EPL-2.0 |
+| Gestão | [OpenProject](https://github.com/opf/openproject/blob/2d6b0a3378bd9d9a3e54a157915f80b027b54db2/README.md) | README fixado | Planejamento ágil, portfólio, Gantt e tempo | Comparar dependências e cronogramas, inclusive visualização de progresso. | GPL-3.0 |
+| Conhecimento | [AppFlowy](https://github.com/AppFlowy-IO/AppFlowy/blob/8fcee27d9bd93aad4ee0191d5d8d915d6a9a4e93/README.md) | README fixado | Wikis, documentos em blocos e bases de tarefas | Comparar conteúdo editável, navegação e relações entre dados. | AGPL-3.0 |
+| Conhecimento | [AFFiNE](https://github.com/toeverything/AFFiNE/blob/216fe12f27018d6eb1b35776bf8a5cb0d03cadb6/README.md) | README fixado | Documentos, canvas e tabelas em workspace | Estudar transições entre texto, quadro e dados sem perder contexto. | não confirmada |
+| Conhecimento | [Outline](https://github.com/outline/outline/blob/8f4ed21880ac6b4e662b149cefca69dff8ac915d/README.md) | README fixado | Pasta de conhecimento colaborativa e Markdown | Comparar pesquisa, organização, referências e histórico. | não confirmada |
+| Docs | [BlockNote](https://github.com/TypeCellOS/BlockNote/blob/bce63d7e2f71d0e4f31993a3255579a17a0db443/README.md) | README fixado | Editor de texto em blocos extensíveis | Comparar interações de escrita e reordenação no editor Docs. | não confirmada |
+| Colaboração | [Yjs](https://github.com/yjs/yjs/blob/6f37fde1837f6c6957df155b640165abf00ea456/README.md) | README fixado | Tipos de dados compartilhados para colaboração | Referência conceitual para consistência de edição simultânea e recuperação offline. | não confirmada |
+| Colaboração | [Automerge](https://github.com/automerge/automerge/blob/bc2d09ef52672fc7b1453d249c2995e9345ea381/README.md) | README fixado | Estruturas CRDT semelhantes a JSON | Comparar propriedades de convergência e histórico sem prometer compatibilidade. | MIT |
+| Design | [Penpot](https://github.com/penpot/penpot/blob/1c868a6bf3bff543d555206f5776f910f1efaeb1/README.md) | README fixado | Design colaborativo e tokens de design | Comparar componentes, tokens e comunicação entre Design System e Design. | MPL-2.0 |
+| Whiteboard | [tldraw](https://github.com/tldraw/tldraw/blob/4ef85f2787670b6eaaf5e4f94786dac1bac9bd93/README.md) | README fixado | SDK de canvas infinito e formas extensíveis | Comparar seleção, navegação, zoom e edição no Whiteboard; verificar licença. | não confirmada |
+| Sheets | [Univer](https://github.com/dream-num/univer/blob/12a111282356389f2810ae6f6987c5ded52256f7/README.md) | README fixado | Planilha, cálculo, comandos e colaboração | Comparar fórmulas, importação/exportação e consistência de undo/redo. | Apache-2.0 |
+| Slides | [reveal.js](https://github.com/hakimel/reveal.js/blob/e240e175232fa2de660a02bc0d7bf5f655b159bb/README.md) | README fixado | Framework de apresentação HTML | Comparar navegação e reprodução de apresentações; não equivale a editor de slides. | MIT |
+| Data | [Apache Superset](https://github.com/apache/superset/blob/78e12f945400febc697405eb1a84d330e1331a23/README.md) | README fixado | Exploração e visualização de dados | Comparar filtros, gráficos, dashboards e legibilidade de métricas. | Apache-2.0 |
+| Motion | [Remotion](https://github.com/remotion-dev/remotion/blob/44da443b9c491361743ff8c049346aae2eee96ec/README.md) | README fixado | Criação programática de vídeo com React | Comparar timeline, preview e exportação visual; verificar condições de licença. | não confirmada |
+| Observabilidade | [Langfuse](https://github.com/langfuse/langfuse/blob/d0a9c7210de9022ec8cf9fa2dcce91dddf657a6c/README.md) | README fixado | Observabilidade e avaliação de aplicações de IA | Comparar informação agregada de tempo, custo e chamadas, usando dados sintéticos/sem segredos. | não confirmada |
+| Observabilidade | [Phoenix](https://github.com/Arize-ai/phoenix/blob/e18b1f4475ee29bf1c5f1d858fc85353d0cab3e4/README.md) | README fixado | Traces, avaliação e feedback humano | Comparar diagnóstico de falhas, exemplo de teste e evidência de qualidade sem dados privados. | não confirmada |
+| Observabilidade | [OpenTelemetry](https://github.com/open-telemetry/opentelemetry-specification/blob/7ebe673dafaf0309679b7a5cbab8f27738efe59d/README.md) | README fixado | Especificação de telemetria | Referência para métricas interoperáveis e rastreamento de latência sem conteúdo sensível. | Apache-2.0 |
+| Qualidade | [Playwright](https://github.com/microsoft/playwright/blob/39fbf06a2696f194d06ffa611b2d990293d43445/README.md) | README fixado | Testes web em Chromium, Firefox e WebKit | Comparar evidência de interação e regressão visual, em ambiente de teste autorizado. | Apache-2.0 |
+| Qualidade | [axe-core](https://github.com/dequelabs/axe-core/blob/a2d21d2becd4d3c6fe391b5b54f48b71119e744d/README.md) | README fixado | Testes automatizados de acessibilidade | Cobrir parte das verificações de acessibilidade; não substitui avaliação humana. | MPL-2.0 |
+| MCP | [MCP Inspector](https://github.com/modelcontextprotocol/inspector/blob/71cb25b2b4a6dfe168df27c4d85f480a8e5739f4/README.md) | README fixado | Verificação determinística de servidores MCP | Comparar clareza dos contratos de ferramentas de um servidor próprio, sem testar terceiros. | não confirmada |
+| Page | [GrapesJS](https://github.com/GrapesJS/grapesjs) | metadados | Framework de construção visual de páginas | Candidato para comparar edição e composição de páginas; documentação específica ainda não confirmada. | não confirmada |
+| RAG | [Haystack](https://github.com/deepset-ai/haystack/blob/be71a386a8524facda16b2397c4706060bf153a6/README.md) | README fixado | Pesquisa de documentos e RAG modular | Comparar proveniência, resultados de busca e separação de recuperação e resposta em corpus sintético. | Apache-2.0 |
+| RAG | [Ragas](https://github.com/vibrantlabsai/ragas/blob/8c63f10d500c44efbf24fdb9e2920de2104c321c/README.md) | README fixado | Avaliação de aplicações LLM | Comparar relevância, fundamentação e cobertura de respostas em corpus de teste autorizado. | Apache-2.0 |
+| API | [OpenAPI Specification](https://github.com/OAI/OpenAPI-Specification/blob/4f86429f134f7e48b6351563549b4502fc69de52/README.md) | README fixado | Especificação de contratos de API HTTP | Comparar documentação de capacidades e parâmetros entre interfaces do próprio produto. | Apache-2.0 |
+| MCP | [Model Context Protocol](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/b01915d4bbce59b39f65a36a89282f40e72921a4/README.md) | README fixado | Especificação de ferramentas, recursos e contexto MCP | Referência primária para contratos compatíveis e permissões documentadas. | não confirmada |
+| Skills | [Agent Skills](https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/README.md) | README fixado | Formato de skills com metadados e referências | Comparar organização de conhecimentos e documentação de uso, sem execução de instruções externas. | Apache-2.0 |
+
+## Priority order
+
+1. **Products closest to Open Artifact:** Plane, Huly, AppFlowy, AFFiNE, Penpot and Univer. They provide references for issue/project state, knowledge workspace, cross-format navigation and design/data editors.
+2. **Foundations and reliability:** Yjs/Automerge (compare consistency concepts), BlockNote (controlled Docs editing), tldraw (canvas interactions), Playwright/axe-core (authorized local/runtime usability and accessibility tests). Do not copy dependencies without license analysis and real fit tests.
+3. **Measure and verify:** Langfuse, Phoenix and OpenTelemetry (aggregate cost, time, quality); Haystack and Ragas (authorized fictional/approved RAG corpus and provenance/evaluation). No credential handling or private prompts included.
+4. **Common contracts:** official OpenAPI, MCP specification, MCP Inspector and Agent Skills format; compare the project's own API, CLI, tools, and skills. No tool execution against outside services.
+5. **Coverage for all artifact types:** Docs → BlockNote; Design and DS → Penpot; Whiteboard → tldraw plus existing Excalidraw; Sheets → Univer; Slides → reveal.js; Data → Superset; Motion → Remotion; Page → GrapesJS. These examples illustrate research dimensions rather than prove functional or visual parity.
+
+For each later audit require version/source provenance, declared versus observed capability, relevant acceptance hypothesis, licensing review, explicit limitations, and evidence from the authorized own test environment. No blanket claim of complete coverage.
+
+## Retrieval
+
+27 distinct additional source records in the same source register, with explicit documentary evidence tier. Only indexed research references, not new implementation.

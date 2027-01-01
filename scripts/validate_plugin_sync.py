@@ -85,6 +85,7 @@ CANONICAL_FILES: tuple[str, ...] = (
     "skills/logo-craft/SKILL.md",
     "skills/logo-craft/references/logo-craft-2026-12-02.md",
     "skills/mcp-first/SKILL.md",
+    "skills/page-composition/SKILL.md",
     "skills/real-project-sketch-capture/SKILL.md",
     "skills/runtime-ui-verification/SKILL.md",
     "skills/save/SKILL.md",

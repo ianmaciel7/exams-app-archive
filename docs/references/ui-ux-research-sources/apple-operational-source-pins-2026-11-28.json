@@ -1,0 +1,1940 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-11-28",
+  "scope": "Follow-up revision pins and selected skill review. Current HEAD pins are not retroactive proof of earlier reads. Selected bodies inspected for transferable principles; no installation, recursive nested-reference audit or full source-code review.",
+  "repositories": [
+    {
+      "repository": "mariusfanu/xcode-skills",
+      "commit": "c55c3d1139550e6c2eb31dc90f6d23eecc6c9145",
+      "url": "https://github.com/mariusfanu/xcode-skills/tree/c55c3d1139550e6c2eb31dc90f6d23eecc6c9145",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "superagents-lab/xcode27-skills",
+      "commit": "6f9ff8d5ad6000491cb0f483a776b7062e41cd97",
+      "url": "https://github.com/superagents-lab/xcode27-skills/tree/6f9ff8d5ad6000491cb0f483a776b7062e41cd97",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "apple/foundation-models-utilities",
+      "commit": "6c5a04c917b244f5b312d50cff305a8d3316d818",
+      "url": "https://github.com/apple/foundation-models-utilities/tree/6c5a04c917b244f5b312d50cff305a8d3316d818",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "apple/coreai-models",
+      "commit": "ca2aecf0bf9f4f04ee2107af059b42dd309e9723",
+      "url": "https://github.com/apple/coreai-models/tree/ca2aecf0bf9f4f04ee2107af059b42dd309e9723",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "dickwu/apple-design-skill",
+      "commit": "ab027f02f51572fcf494cbc182dd26b888a1d2bd",
+      "url": "https://github.com/dickwu/apple-design-skill/tree/ab027f02f51572fcf494cbc182dd26b888a1d2bd",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "efey1ldirim/apple-skill",
+      "commit": "d581fa24fabeb5a4bbf7ac0f03f81553f3a7a2a6",
+      "url": "https://github.com/efey1ldirim/apple-skill/tree/d581fa24fabeb5a4bbf7ac0f03f81553f3a7a2a6",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "justinwetch/HIGAgentSkills",
+      "commit": "2206ff935b4affa9ad249a5399a3e8e29f5f6edd",
+      "url": "https://github.com/justinwetch/HIGAgentSkills/tree/2206ff935b4affa9ad249a5399a3e8e29f5f6edd",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "davidcafor/apple-hig-skill",
+      "commit": "d9b88ac72e244f40bb6784c2bc977e4a2c011774",
+      "url": "https://github.com/davidcafor/apple-hig-skill/tree/d9b88ac72e244f40bb6784c2bc977e4a2c011774",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "ykswang/apple-hig-skill",
+      "commit": "9dbbb980f522f0e8b36ed456e632a2741cefce1d",
+      "url": "https://github.com/ykswang/apple-hig-skill/tree/9dbbb980f522f0e8b36ed456e632a2741cefce1d",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "al1h3n/apple-skills",
+      "commit": "fa4a5c76db8b432b6af1f13f3f0a1cde23b5391e",
+      "url": "https://github.com/al1h3n/apple-skills/tree/fa4a5c76db8b432b6af1f13f3f0a1cde23b5391e",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "alirezarezvani/claude-skills",
+      "commit": "d3cc4c620288c571a95efc898edc91f522acaa7f",
+      "url": "https://github.com/alirezarezvani/claude-skills/tree/d3cc4c620288c571a95efc898edc91f522acaa7f",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "Zinoo00/apple-human-interface-guideline-skills",
+      "commit": "faab62a9b7c005487eb9138e92ec0631112f3054",
+      "url": "https://github.com/Zinoo00/apple-human-interface-guideline-skills/tree/faab62a9b7c005487eb9138e92ec0631112f3054",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "ebuntario/apple-hig",
+      "commit": "c434b91bf06854e7fc25c59c71f6957077190727",
+      "url": "https://github.com/ebuntario/apple-hig/tree/c434b91bf06854e7fc25c59c71f6957077190727",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "Neel-Sh/Apple-HIG",
+      "commit": "e8e6d747381a47358712852ddfb23faf3871f428",
+      "url": "https://github.com/Neel-Sh/Apple-HIG/tree/e8e6d747381a47358712852ddfb23faf3871f428",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "openai/plugins",
+      "commit": "981b02c0c44058b595f3b4180002c3ae3c806d40",
+      "url": "https://github.com/openai/plugins/tree/981b02c0c44058b595f3b4180002c3ae3c806d40",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "Prisma-Labs-Dev/apple-skills",
+      "commit": "498626005e65783ebe8570a103b2335cf397768c",
+      "url": "https://github.com/Prisma-Labs-Dev/apple-skills/tree/498626005e65783ebe8570a103b2335cf397768c",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "swift-library/skills",
+      "commit": "968fe876e6f7da9f104758b5d847ce01a35eaa82",
+      "url": "https://github.com/swift-library/skills/tree/968fe876e6f7da9f104758b5d847ce01a35eaa82",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "coryparrry/apple-engineering-skills",
+      "commit": "fdee7a50c87630ad848b51ddaf44fa52e9b525f7",
+      "url": "https://github.com/coryparrry/apple-engineering-skills/tree/fdee7a50c87630ad848b51ddaf44fa52e9b525f7",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "JordanCoin/ios-skills-collection",
+      "commit": "90d180768169d5b422790042fe1606976abb1a0c",
+      "url": "https://github.com/JordanCoin/ios-skills-collection/tree/90d180768169d5b422790042fe1606976abb1a0c",
+      "status": "HEAD verified 2026-11-28"
+    },
+    {
+      "repository": "twostraws/Swift-Agent-Skills",
+      "commit": "8d77b240351348f9e406eea4a51d093294a4a03f",
+      "url": "https://github.com/twostraws/Swift-Agent-Skills/tree/8d77b240351348f9e406eea4a51d093294a4a03f",
+      "status": "HEAD verified 2026-11-28"
+    }
+  ],
+  "collections": [
+    {
+      "repository": "Prisma-Labs-Dev/apple-skills",
+      "commit": "498626005e65783ebe8570a103b2335cf397768c",
+      "entrypoints": 34,
+      "reviewed": [
+        {
+          "path": "disabled-skills/guide-swiftui-animations/SKILL.md",
+          "blob_sha": "9e7065500ccd98df320e36baff2fbf0303a12cab",
+          "url": "https://github.com/Prisma-Labs-Dev/apple-skills/blob/498626005e65783ebe8570a103b2335cf397768c/disabled-skills/guide-swiftui-animations/SKILL.md"
+        },
+        {
+          "path": "disabled-skills/guide-swiftui-ui-patterns/SKILL.md",
+          "blob_sha": "1c1aa2bd3096980efc74c115ae27b3d3712ebdc6",
+          "url": "https://github.com/Prisma-Labs-Dev/apple-skills/blob/498626005e65783ebe8570a103b2335cf397768c/disabled-skills/guide-swiftui-ui-patterns/SKILL.md"
+        },
+        {
+          "path": "disabled-skills/guide-swiftui-view-refactor/SKILL.md",
+          "blob_sha": "07025ab32cb547c4e566c2ac3a2c05b7e2ede285",
+          "url": "https://github.com/Prisma-Labs-Dev/apple-skills/blob/498626005e65783ebe8570a103b2335cf397768c/disabled-skills/guide-swiftui-view-refactor/SKILL.md"
+        },
+        {
+          "path": "disabled-skills/ios-design-consultant/SKILL.md",
+          "blob_sha": "4ee215d50e55c5cbc6d9743e43e18c113b438454",
+          "url": "https://github.com/Prisma-Labs-Dev/apple-skills/blob/498626005e65783ebe8570a103b2335cf397768c/disabled-skills/ios-design-consultant/SKILL.md"
+        },
+        {
+          "path": "disabled-skills/ios-ui-craft/SKILL.md",
+          "blob_sha": "3264d05283def1168a54adecd28877e30e879c1e",
+          "url": "https://github.com/Prisma-Labs-Dev/apple-skills/blob/498626005e65783ebe8570a103b2335cf397768c/disabled-skills/ios-ui-craft/SKILL.md"
+        },
+        {
+          "path": "skills/core-animation/SKILL.md",
+          "blob_sha": "14e5413b523697592601da8d90d95face20487a2",
+          "url": "https://github.com/Prisma-Labs-Dev/apple-skills/blob/498626005e65783ebe8570a103b2335cf397768c/skills/core-animation/SKILL.md"
+        },
+        {
+          "path": "skills/guide-swift-testing/SKILL.md",
+          "blob_sha": "657de1cd61b0f4d51f56b6d89607a07806cfffa2",
+          "url": "https://github.com/Prisma-Labs-Dev/apple-skills/blob/498626005e65783ebe8570a103b2335cf397768c/skills/guide-swift-testing/SKILL.md"
+        },
+        {
+          "path": "skills/guide-swiftui-charts/SKILL.md",
+          "blob_sha": "1fa17f0f8e6ad285c838fcde33ddc5bceffeb7f0",
+          "url": "https://github.com/Prisma-Labs-Dev/apple-skills/blob/498626005e65783ebe8570a103b2335cf397768c/skills/guide-swiftui-charts/SKILL.md"
+        },
+        {
+          "path": "skills/guide-swiftui-performance-audit/SKILL.md",
+          "blob_sha": "f0c3833698063043d51e54fafeacb385e9e6123f",
+          "url": "https://github.com/Prisma-Labs-Dev/apple-skills/blob/498626005e65783ebe8570a103b2335cf397768c/skills/guide-swiftui-performance-audit/SKILL.md"
+        },
+        {
+          "path": "skills/hig/SKILL.md",
+          "blob_sha": "e5c51bf037238e3a424cf40d9a4ba0870b14421b",
+          "url": "https://github.com/Prisma-Labs-Dev/apple-skills/blob/498626005e65783ebe8570a103b2335cf397768c/skills/hig/SKILL.md"
+        },
+        {
+          "path": "skills/ios-liquid-glass/SKILL.md",
+          "blob_sha": "3d57459efab90faed88dce8a8bf4c8c22d2cf7c7",
+          "url": "https://github.com/Prisma-Labs-Dev/apple-skills/blob/498626005e65783ebe8570a103b2335cf397768c/skills/ios-liquid-glass/SKILL.md"
+        },
+        {
+          "path": "skills/swift-testing/SKILL.md",
+          "blob_sha": "044313e954017332b1396b3d95aaa236f338799d",
+          "url": "https://github.com/Prisma-Labs-Dev/apple-skills/blob/498626005e65783ebe8570a103b2335cf397768c/skills/swift-testing/SKILL.md"
+        },
+        {
+          "path": "skills/swiftui/SKILL.md",
+          "blob_sha": "8b28f06b380a8073b81e399e301fabcd72b76a55",
+          "url": "https://github.com/Prisma-Labs-Dev/apple-skills/blob/498626005e65783ebe8570a103b2335cf397768c/skills/swiftui/SKILL.md"
+        },
+        {
+          "path": "skills/xcuitest/SKILL.md",
+          "blob_sha": "626bd32ce9917db80404b6a0f6e20d7ca3f6c176",
+          "url": "https://github.com/Prisma-Labs-Dev/apple-skills/blob/498626005e65783ebe8570a103b2335cf397768c/skills/xcuitest/SKILL.md"
+        }
+      ],
+      "other_entrypoints": [
+        {
+          "path": "skills/apple-aso/SKILL.md",
+          "blob_sha": "4bca3ce5c2309560caf2c1afb8f55a55a20df70e",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/apple-docs-index/SKILL.md",
+          "blob_sha": "83e248727917dc2a4131f1cf22837e1bdd67985d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/backgroundtasks/SKILL.md",
+          "blob_sha": "a1d60e998dea3ce23b71e9355e3b309c1834b76c",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/combine/SKILL.md",
+          "blob_sha": "058175fae86a90e0eae8fc7ef35a4e70cd618565",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/corehaptics/SKILL.md",
+          "blob_sha": "2440c9e253ef79cdc368a7c8d6247967db020d76",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eventkit/SKILL.md",
+          "blob_sha": "1c1d5566631f6813a187a6baafa1c1edc6bd81f1",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/guide-macos-spm-packaging/SKILL.md",
+          "blob_sha": "637ec93120bbc5ee585ee4da2806daad25a6c3e4",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/guide-swift-concurrency/SKILL.md",
+          "blob_sha": "f1ec1ec0626cd74ae650dc40020aed765b2ac44f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/guide-swiftdata/SKILL.md",
+          "blob_sha": "5da1ab36c56e3203f2d13985580d881062325b8c",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/healthkit/SKILL.md",
+          "blob_sha": "56340ca3c3e4c85946a1b52a4adfdfa0ebf8cab2",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/ios-dev/SKILL.md",
+          "blob_sha": "81857a32bb02b17ac9bc58cb9cfe79175f38b951",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/mapkit/SKILL.md",
+          "blob_sha": "837cdeefd63377235fbb2cd9942e245aef015c4c",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/photosui/SKILL.md",
+          "blob_sha": "af05647d5de9d7250dd4dd6be7a5eac0b8b6ddf9",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/storekit/SKILL.md",
+          "blob_sha": "53382f5777a3aab8593bcbf766bf501b8bad60dd",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swift-concurrency/SKILL.md",
+          "blob_sha": "730ee64655bc1e2cb1eb985c5a1c84d25da8c9fc",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swiftdata/SKILL.md",
+          "blob_sha": "737d8de14d4e6b11ed659908a0b61e8fdecf0d97",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/tipkit/SKILL.md",
+          "blob_sha": "fc0b1d58b946c6d4a58aced0507d1691f93a4a46",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/uikit/SKILL.md",
+          "blob_sha": "39de2623880de0b8b61cd59f1fe3a07556ff9df2",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/usernotifications/SKILL.md",
+          "blob_sha": "30054a43d8de28079ba5c9e36e7cab681db96566",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/widgetkit/SKILL.md",
+          "blob_sha": "cc17ca40f5e97f4400396712fe145f5010f0a3c7",
+          "status": "inventory-only-this-follow-up"
+        }
+      ]
+    },
+    {
+      "repository": "swift-library/skills",
+      "commit": "968fe876e6f7da9f104758b5d847ce01a35eaa82",
+      "entrypoints": 102,
+      "reviewed": [
+        {
+          "path": "skills/accessibility-patterns/SKILL.md",
+          "blob_sha": "ed6c53b70498b116004ba0c7bc0311e49f2eb464",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/accessibility-patterns/SKILL.md"
+        },
+        {
+          "path": "skills/app-intents-patterns/SKILL.md",
+          "blob_sha": "b1101f2db539b107c6c6730ff351ecd386437cd3",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/app-intents-patterns/SKILL.md"
+        },
+        {
+          "path": "skills/core-motion-patterns/SKILL.md",
+          "blob_sha": "5f7d387854950119243ff0ed9b88bbefa4f76414",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/core-motion-patterns/SKILL.md"
+        },
+        {
+          "path": "skills/figma-swiftui/SKILL.md",
+          "blob_sha": "d013cbbe331fa52dcd58f73d74a0df0b9e94f5e1",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/figma-swiftui/SKILL.md"
+        },
+        {
+          "path": "skills/focus-engine-patterns/SKILL.md",
+          "blob_sha": "73e52f0619f185d97e33726b719745e8e732e90b",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/focus-engine-patterns/SKILL.md"
+        },
+        {
+          "path": "skills/interface-writing/SKILL.md",
+          "blob_sha": "675554901c9c2d37f8ad005206384665697d3998",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/interface-writing/SKILL.md"
+        },
+        {
+          "path": "skills/swift-charts-patterns/SKILL.md",
+          "blob_sha": "1b99d2adc281e4dd8c2979f35c1e71c0e855b914",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/swift-charts-patterns/SKILL.md"
+        },
+        {
+          "path": "skills/swift-design-tokens-patterns/SKILL.md",
+          "blob_sha": "c964197d39752246d53166b9b91eeedaaad19bb6",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/swift-design-tokens-patterns/SKILL.md"
+        },
+        {
+          "path": "skills/swift-interface-distiller-patterns/SKILL.md",
+          "blob_sha": "4e7232d9e8a174b68c7e9a340a7ea8f2e6686df8",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/swift-interface-distiller-patterns/SKILL.md"
+        },
+        {
+          "path": "skills/swift-testing-patterns/SKILL.md",
+          "blob_sha": "8c7cf4bcb14e38c50ccd58a1363ccffc40b82264",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/swift-testing-patterns/SKILL.md"
+        },
+        {
+          "path": "skills/swiftui-architecture/SKILL.md",
+          "blob_sha": "107423ce8eff12c39303f94e655db34594c1e48c",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/swiftui-architecture/SKILL.md"
+        },
+        {
+          "path": "skills/swiftui-design/SKILL.md",
+          "blob_sha": "9cf4c9fef9b52ed9f512395351b99ee2e98ef2f0",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/swiftui-design/SKILL.md"
+        },
+        {
+          "path": "skills/swiftui-patterns/SKILL.md",
+          "blob_sha": "653a5923acaa4e0ed32532cc9d7072477be16b16",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/swiftui-patterns/SKILL.md"
+        },
+        {
+          "path": "skills/swiftui-performance/SKILL.md",
+          "blob_sha": "81bc268d79fc3ecddbceefd4373da5e24f24fd79",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/swiftui-performance/SKILL.md"
+        },
+        {
+          "path": "skills/swiftui-tca-architecture/SKILL.md",
+          "blob_sha": "20a79e131c79a50b5b7685de390608b18cf2462a",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/swiftui-tca-architecture/SKILL.md"
+        },
+        {
+          "path": "skills/widgetkit-design/SKILL.md",
+          "blob_sha": "cb9bcf3e0c65f687193db213b4da3fb9faf1c178",
+          "url": "https://github.com/swift-library/skills/blob/968fe876e6f7da9f104758b5d847ce01a35eaa82/skills/widgetkit-design/SKILL.md"
+        }
+      ],
+      "other_entrypoints": [
+        {
+          "path": "skills/accessorysetupkit-patterns/SKILL.md",
+          "blob_sha": "bed2a1a217701b9717afa1a50e897089a6d53a0e",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/activitykit-patterns/SKILL.md",
+          "blob_sha": "ec62d5c0588e1540719715f56c0895be097241df",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/adattributionkit-patterns/SKILL.md",
+          "blob_sha": "01e7934fcaca6d21927532422c6cce11f85672e2",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/alarmkit-patterns/SKILL.md",
+          "blob_sha": "4f97f4d29ddd8c93d6ad0e83d0b93c2ce6949491",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/app-clips-patterns/SKILL.md",
+          "blob_sha": "f071163ae11d587cec3c8367e20bfced7a3eecc6",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/apple-platform-release/SKILL.md",
+          "blob_sha": "7024fe0db27311e0fe5f796f08dd3967056813dc",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/appmigrationkit-patterns/SKILL.md",
+          "blob_sha": "1de95e55bba1070eef5b10f7e2050f3be9f2c865",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/audioaccessorykit-patterns/SKILL.md",
+          "blob_sha": "99b4b4fa97d4236f532b0653a96cf06b74a4b40f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/authenticationservices-patterns/SKILL.md",
+          "blob_sha": "37aa8b8f66369b3f07249d4bd7e1a53bbbacaa7d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/avkit-patterns/SKILL.md",
+          "blob_sha": "8be1474ebff1cbd80bc5e9266a819457e673fff4",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/background-tasks-patterns/SKILL.md",
+          "blob_sha": "623ec2be219678f4a1b33d890d0f02ae19da1a40",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/bridge-js-patterns/SKILL.md",
+          "blob_sha": "1ab6facdc771cd5ed84e54c16e5ae091d233d257",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/browserenginekit-patterns/SKILL.md",
+          "blob_sha": "688f7fde2b1fec6651e0ad16d14b1eb4bb5bf313",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/callkit-patterns/SKILL.md",
+          "blob_sha": "90b97d3b9e8014785317195127fab8084c47d6b4",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/carplay-patterns/SKILL.md",
+          "blob_sha": "5504344a9537dbb4073be371c381048bd8505418",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/certificate-trust-patterns/SKILL.md",
+          "blob_sha": "2ac959e962c258b0018cd6c24fbcc3bc369ea6c4",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/cloudkit-patterns/SKILL.md",
+          "blob_sha": "eee4cb313a1873fe15f93de6c1dfe5cec85eb6ec",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/contacts-patterns/SKILL.md",
+          "blob_sha": "ae278e030a7ccd2c84ef9dfa42626766afb8f795",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/core-bluetooth-patterns/SKILL.md",
+          "blob_sha": "7dda4a08a1a7f83b2f0fa3cb4627932fd99f3020",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/core-data-patterns/SKILL.md",
+          "blob_sha": "d7869f5e9206cb936f8da83d0f679a8f362e20e0",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/core-haptics-patterns/SKILL.md",
+          "blob_sha": "1064af62cb08019cdba3b583a210643a3523b3f1",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/core-ml-patterns/SKILL.md",
+          "blob_sha": "f17f6372556aa31c4a3173b6ad5f56ddd0a11f5a",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/core-nfc-patterns/SKILL.md",
+          "blob_sha": "b65f1b2b0eb3a6f280af5df581933a3bba7a2f19",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/cryptokit-patterns/SKILL.md",
+          "blob_sha": "e859cac25030f9bc2c746d632cf18c18f6835f9b",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/cryptotokenkit-patterns/SKILL.md",
+          "blob_sha": "0c7beca7d04d2018e39afa3e9abcedaae30dd72a",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/devicecheck-patterns/SKILL.md",
+          "blob_sha": "7aa231f9e14e5d3e6ce6927e816df5583eae834f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dockkit-patterns/SKILL.md",
+          "blob_sha": "6379c3ec735c2c1c1076f6be4794453f9dcceabd",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/energykit-patterns/SKILL.md",
+          "blob_sha": "3abd01d0cdc79caf6af18d4504db97a977828729",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eventkit-patterns/SKILL.md",
+          "blob_sha": "a85cebbf61ee30be94400ee55841930b41040278",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/financekit-patterns/SKILL.md",
+          "blob_sha": "983707a3bf73780a0a6ab5c95f73ae2790ace77f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/foundation-models-patterns/SKILL.md",
+          "blob_sha": "6bf69cadd9962da7397fd20a1d7e6585494bf520",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/foundation-urlsession-patterns/SKILL.md",
+          "blob_sha": "1f5b1281126396af451dbaa3752cc3a3f4eb9488",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/gamekit-patterns/SKILL.md",
+          "blob_sha": "63c14dbfe82ea7b258ae8a4f463b0bcdaeef11ad",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/group-activities-patterns/SKILL.md",
+          "blob_sha": "4dd85123a4509d4a4cd811d2ff925ead0044bf54",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/healthkit-patterns/SKILL.md",
+          "blob_sha": "2d2ae7ba3ddc5d8354f22e1af300f4f64f5aec8c",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/homekit-patterns/SKILL.md",
+          "blob_sha": "41ccc3120c87115de5c2ac76f6ed75af6fca344a",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/ios-simulator/SKILL.md",
+          "blob_sha": "facf79ec1870f1c15d79fb2ba626878ad6a7fc2d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/javascriptkit-patterns/SKILL.md",
+          "blob_sha": "135527d040f612baa47f163befee9520ea918423",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/keychain-patterns/SKILL.md",
+          "blob_sha": "728906bde230cf7aba2fba483999802d1ef32375",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/macos-tcc-permissions-patterns/SKILL.md",
+          "blob_sha": "f1aea2406b9540bfb0bb23ccca263113d453dd35",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/mapkit-patterns/SKILL.md",
+          "blob_sha": "fe9d50cd0d4d3b238351219a4f05396975aa80bb",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/metrickit-patterns/SKILL.md",
+          "blob_sha": "f53588898e4c5c00dd3084ba9538deb606652a57",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/mlx-swift-patterns/SKILL.md",
+          "blob_sha": "b54cd4d27559bae944973c5bcf008b659037a962",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/musickit-patterns/SKILL.md",
+          "blob_sha": "1bfb27bf447882d8a9dfdac22744e8f85e18402e",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/natural-language-patterns/SKILL.md",
+          "blob_sha": "9b81ffae04c78e846cdc8defeafb445a97f14f14",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/network-framework-patterns/SKILL.md",
+          "blob_sha": "5c5da1d1bf4c07dcdcbfb42eabe22ab5e7a1258f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/paperkit-patterns/SKILL.md",
+          "blob_sha": "03ff6fbfc01c6c1598a0fc6dde4f8831652cda37",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/passkit-patterns/SKILL.md",
+          "blob_sha": "7516ff5154fc85645a6e60204f681fddde3c78f0",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/pdfkit-patterns/SKILL.md",
+          "blob_sha": "5662608048bd0c90ce9e7f8b402327b04e4dcd12",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/pencilkit-patterns/SKILL.md",
+          "blob_sha": "da28ebf3fc02d76f6693d57b6b46cc53d3ec58f5",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/permissionkit-patterns/SKILL.md",
+          "blob_sha": "faa651168eb5cc4d5b8346fe3b0658378ee00e85",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/photokit-patterns/SKILL.md",
+          "blob_sha": "8f229ee6d514a3ac1550de06bcaa86cea3e897fb",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/realitykit-patterns/SKILL.md",
+          "blob_sha": "712ff52102201e4df3cc6501b4515d143e1cfc56",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/relevancekit-patterns/SKILL.md",
+          "blob_sha": "9baa7aa4a1b5db050ccffaa6ce02651948e9d0c4",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/scenekit-patterns/SKILL.md",
+          "blob_sha": "e84fd19978260b0a4a9dc188283f4a109907289a",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/sensorkit-patterns/SKILL.md",
+          "blob_sha": "2c0e27452314fc626ab121765afed3ae5e932c1d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/speech-patterns/SKILL.md",
+          "blob_sha": "f33b4ff2078b85991f5e159601f0c844a7d3b322",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/spritekit-patterns/SKILL.md",
+          "blob_sha": "051e43b5db8dabb34670fecbb83f98ad35f6c7f2",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/storekit-patterns/SKILL.md",
+          "blob_sha": "d33a29af9837bf3fe8f2c21b038c3df96816efb0",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swift-code-taste/SKILL.md",
+          "blob_sha": "afd80b7c70463b6844667816e3e9a24a8967f1cb",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swift-concurrency-patterns/SKILL.md",
+          "blob_sha": "2ec403b4408d9a0a7611b6e0a9ef909f103c2561",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swift-data-writable-patterns/SKILL.md",
+          "blob_sha": "736ec021283c29bf81489c86bc15df40f2783511",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swift-programming-language/SKILL.md",
+          "blob_sha": "949421f5474e826061bfc50fd69da4f4cf396fa6",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swift-python-patterns/SKILL.md",
+          "blob_sha": "b67970612ed641560eca10d3a4e309a473128ad9",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swift-sh-patterns/SKILL.md",
+          "blob_sha": "fc2e3caf0e674cab8723e99bcf8c739832dffb7a",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swiftdata-patterns/SKILL.md",
+          "blob_sha": "8c9247e6ab177bb5bef1d3317ff64793aec42d7f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swiftlint-patterns/SKILL.md",
+          "blob_sha": "64caeec649cf2186de180aefb5acde720f88a79c",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swiftpm-architecture/SKILL.md",
+          "blob_sha": "c4595d6ef1db82b3b6813b19fa199c6cfd3b1393",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swiftpm-distiller/SKILL.md",
+          "blob_sha": "5ecdd433f19466c741a1f08492749c1cd5b5d4d3",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swiftpm-docs/SKILL.md",
+          "blob_sha": "0a3ccadc1b034c4610f6d72058f69c5e58eca444",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swiftpm-github-release/SKILL.md",
+          "blob_sha": "2b98559855572ab456923919c5e50c0ecc559ff4",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swiftpm-index/SKILL.md",
+          "blob_sha": "a915e601eb052aca0edc8314a70ddae0665446b5",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swiftpm-macos-app-packaging/SKILL.md",
+          "blob_sha": "5a44e7f8762ec3aed575f9216921ee20b1d4c348",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swiftpm-plugin-patterns/SKILL.md",
+          "blob_sha": "5e0ebeb49d098a569f722332b846048329391045",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swiftpm-readme/SKILL.md",
+          "blob_sha": "48b885a41d03487c5639a91fd5fc382fbef9bf4e",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/swiftwasm-patterns/SKILL.md",
+          "blob_sha": "0bf9ab7d0ab39e7007296cd924ba11e6b5d950ec",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/tabletopkit-patterns/SKILL.md",
+          "blob_sha": "07e2a9cbc7416b60394b3b1c040f835cfb8d2d77",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/tipkit-patterns/SKILL.md",
+          "blob_sha": "b3adacb976834dfa84920513289f301174f6f4f1",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/uikit-architecture/SKILL.md",
+          "blob_sha": "7f513c679c4ff04146ab7ffbaf65a87bdef561ee",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/user-notifications-patterns/SKILL.md",
+          "blob_sha": "09578e0f6b5b9df21162642df3e20b332d1befdc",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/vision-patterns/SKILL.md",
+          "blob_sha": "02e4669d7978e8c86232f5e5525ebb50a0100c9e",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/weatherkit-patterns/SKILL.md",
+          "blob_sha": "465de02d15f5977fb418d8375aed276d8f352e8d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/webkit-patterns/SKILL.md",
+          "blob_sha": "19025b0ea80c14ff10e47c4f174ec6cd5f12dd17",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/widgetkit-patterns/SKILL.md",
+          "blob_sha": "9c8cd127815c774ff4084406eb840e77a7c02d40",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/xcode-instruments/SKILL.md",
+          "blob_sha": "b7197e930db82e5d73c797fdf80db9ef1a856a1d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/xcode-localization-patterns/SKILL.md",
+          "blob_sha": "c69e6348f080998ff4883b7c331ce62ea816ed8e",
+          "status": "inventory-only-this-follow-up"
+        }
+      ]
+    },
+    {
+      "repository": "coryparrry/apple-engineering-skills",
+      "commit": "fdee7a50c87630ad848b51ddaf44fa52e9b525f7",
+      "entrypoints": 13,
+      "reviewed": [
+        {
+          "path": "skills/apple-authoritative-game-systems/SKILL.md",
+          "blob_sha": "9d9efafe5778dfd1f7083c80160d10fea7dcad40",
+          "url": "https://github.com/coryparrry/apple-engineering-skills/blob/fdee7a50c87630ad848b51ddaf44fa52e9b525f7/skills/apple-authoritative-game-systems/SKILL.md"
+        },
+        {
+          "path": "skills/apple-foundation-models-production/SKILL.md",
+          "blob_sha": "56f5274758e085288e4e1d0e76ce22d3beb22280",
+          "url": "https://github.com/coryparrry/apple-engineering-skills/blob/fdee7a50c87630ad848b51ddaf44fa52e9b525f7/skills/apple-foundation-models-production/SKILL.md"
+        },
+        {
+          "path": "skills/apple-persistence-integrity/SKILL.md",
+          "blob_sha": "ce642cafc27fb2109475c24e46133b96e14e7eee",
+          "url": "https://github.com/coryparrry/apple-engineering-skills/blob/fdee7a50c87630ad848b51ddaf44fa52e9b525f7/skills/apple-persistence-integrity/SKILL.md"
+        },
+        {
+          "path": "skills/apple-privacy-telemetry/SKILL.md",
+          "blob_sha": "2af325b04db189302e83b0d39571d91ab29e0ce7",
+          "url": "https://github.com/coryparrry/apple-engineering-skills/blob/fdee7a50c87630ad848b51ddaf44fa52e9b525f7/skills/apple-privacy-telemetry/SKILL.md"
+        },
+        {
+          "path": "skills/apple-release-provenance/SKILL.md",
+          "blob_sha": "6d7c341342f4e66e4f9a1e5e7ef2d69836ddd510",
+          "url": "https://github.com/coryparrry/apple-engineering-skills/blob/fdee7a50c87630ad848b51ddaf44fa52e9b525f7/skills/apple-release-provenance/SKILL.md"
+        },
+        {
+          "path": "skills/apple-runtime-performance-proof/SKILL.md",
+          "blob_sha": "2a453fce681bdf665886d698404363177330ab1d",
+          "url": "https://github.com/coryparrry/apple-engineering-skills/blob/fdee7a50c87630ad848b51ddaf44fa52e9b525f7/skills/apple-runtime-performance-proof/SKILL.md"
+        },
+        {
+          "path": "skills/apple-vision-image-pipeline/SKILL.md",
+          "blob_sha": "971d1eed6abcb727b25d8bac84724d32b9fbde50",
+          "url": "https://github.com/coryparrry/apple-engineering-skills/blob/fdee7a50c87630ad848b51ddaf44fa52e9b525f7/skills/apple-vision-image-pipeline/SKILL.md"
+        },
+        {
+          "path": "skills/macos-accessibility-tcc/SKILL.md",
+          "blob_sha": "9d084e9291affda3da016fca1d9ec752e658f052",
+          "url": "https://github.com/coryparrry/apple-engineering-skills/blob/fdee7a50c87630ad848b51ddaf44fa52e9b525f7/skills/macos-accessibility-tcc/SKILL.md"
+        },
+        {
+          "path": "skills/macos-app-lifecycle-bridge/SKILL.md",
+          "blob_sha": "af98da7fcb8be8630df677625fcf618d872ccb0c",
+          "url": "https://github.com/coryparrry/apple-engineering-skills/blob/fdee7a50c87630ad848b51ddaf44fa52e9b525f7/skills/macos-app-lifecycle-bridge/SKILL.md"
+        },
+        {
+          "path": "skills/macos-local-ipc-integrity/SKILL.md",
+          "blob_sha": "244c1fdc14022b9f2020a0f3ddfd5552f7ae9ff6",
+          "url": "https://github.com/coryparrry/apple-engineering-skills/blob/fdee7a50c87630ad848b51ddaf44fa52e9b525f7/skills/macos-local-ipc-integrity/SKILL.md"
+        },
+        {
+          "path": "skills/macos-screen-capture-lifecycle/SKILL.md",
+          "blob_sha": "c09b68ae73097c2b88ffd80c3c5c443063cfa395",
+          "url": "https://github.com/coryparrry/apple-engineering-skills/blob/fdee7a50c87630ad848b51ddaf44fa52e9b525f7/skills/macos-screen-capture-lifecycle/SKILL.md"
+        },
+        {
+          "path": "skills/swift-concurrency-runtime/SKILL.md",
+          "blob_sha": "fdfb97f8ad7a914512edaba3ec99d194551d699c",
+          "url": "https://github.com/coryparrry/apple-engineering-skills/blob/fdee7a50c87630ad848b51ddaf44fa52e9b525f7/skills/swift-concurrency-runtime/SKILL.md"
+        },
+        {
+          "path": "skills/swift-package-contracts/SKILL.md",
+          "blob_sha": "3dcad86247e522c39cc6844b4dfccb85eddd463b",
+          "url": "https://github.com/coryparrry/apple-engineering-skills/blob/fdee7a50c87630ad848b51ddaf44fa52e9b525f7/skills/swift-package-contracts/SKILL.md"
+        }
+      ],
+      "other_entrypoints": []
+    },
+    {
+      "repository": "JordanCoin/ios-skills-collection",
+      "commit": "90d180768169d5b422790042fe1606976abb1a0c",
+      "entrypoints": 206,
+      "reviewed": [
+        {
+          "path": "skills/dimillian--react-component-performance/SKILL.md",
+          "blob_sha": "558359894716adaca5319959b2d60a93b4f72949",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/dimillian--react-component-performance/SKILL.md"
+        },
+        {
+          "path": "skills/dimillian--review-and-simplify-changes/SKILL.md",
+          "blob_sha": "eef09a3b74d8a930a8a71e2331e4e9af8e1d7f22",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/dimillian--review-and-simplify-changes/SKILL.md"
+        },
+        {
+          "path": "skills/dpearson2699--swiftui-layout-components/SKILL.md",
+          "blob_sha": "3d845019f997727c0bb92c6406f0dafe268ec244",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/dpearson2699--swiftui-layout-components/SKILL.md"
+        },
+        {
+          "path": "skills/dpearson2699--swiftui-navigation/SKILL.md",
+          "blob_sha": "bb42f9a4363400114b798e90ed91153fd86f282d",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/dpearson2699--swiftui-navigation/SKILL.md"
+        },
+        {
+          "path": "skills/dpearson2699--swiftui-gestures/SKILL.md",
+          "blob_sha": "85b9b17c59b4099f58972585b511facf5332b649",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/dpearson2699--swiftui-gestures/SKILL.md"
+        },
+        {
+          "path": "skills/dpearson2699--swiftui-animation/SKILL.md",
+          "blob_sha": "90e7d6addc7d2247981af6229d0c529baa15a897",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/dpearson2699--swiftui-animation/SKILL.md"
+        },
+        {
+          "path": "skills/edwardsanchez--motioneyes-animation-debug/SKILL.md",
+          "blob_sha": "3e6832454aa544353cda45ab2ffb645f45eff199",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/edwardsanchez--motioneyes-animation-debug/SKILL.md"
+        },
+        {
+          "path": "skills/edwardsanchez--motioneyes-visual-analysis/SKILL.md",
+          "blob_sha": "0abf52c4678dc08abee690e6ad592655c1cab868",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/edwardsanchez--motioneyes-visual-analysis/SKILL.md"
+        },
+        {
+          "path": "skills/eronred--app-icon-optimization/SKILL.md",
+          "blob_sha": "486e2ab4d7814d40cf70200ee5a3e2694b62a649",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/eronred--app-icon-optimization/SKILL.md"
+        },
+        {
+          "path": "skills/iron-ham--xcode-preview-capture/SKILL.md",
+          "blob_sha": "5d80a01c881d6e6ca9d5810cfc63d79cae38f657",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/iron-ham--xcode-preview-capture/SKILL.md"
+        },
+        {
+          "path": "skills/jordancoin--design-philosophy/SKILL.md",
+          "blob_sha": "9082a5970f6adcef034228c872b15d594e8d7af0",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/jordancoin--design-philosophy/SKILL.md"
+        },
+        {
+          "path": "skills/jordancoin--ios-design-stack/SKILL.md",
+          "blob_sha": "639e008a859ecefcdd7a519c42ec06c258232ae3",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/jordancoin--ios-design-stack/SKILL.md"
+        },
+        {
+          "path": "skills/jordancoin--ios-design-tokens/SKILL.md",
+          "blob_sha": "f9d0012a30c4532012edc2f3202ba57b98d527c3",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/jordancoin--ios-design-tokens/SKILL.md"
+        },
+        {
+          "path": "skills/jordancoin--pencil-ios-design/SKILL.md",
+          "blob_sha": "b3fd6286b1d2f7f235fb5384bf3cf06842d329c1",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/jordancoin--pencil-ios-design/SKILL.md"
+        },
+        {
+          "path": "skills/dadederk--ios-accessibility/SKILL.md",
+          "blob_sha": "363bd73d33eef1fc936ee5f55f20b84e2de16060",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/dadederk--ios-accessibility/SKILL.md"
+        },
+        {
+          "path": "skills/rgmez--appkit-accessibility-auditor/SKILL.md",
+          "blob_sha": "946ecac85c8434488674b51a62234cb888b333f1",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/rgmez--appkit-accessibility-auditor/SKILL.md"
+        },
+        {
+          "path": "skills/rgmez--swiftui-accessibility-auditor/SKILL.md",
+          "blob_sha": "bb077aa2ae63cbedff6cf21fc038dde941af2590",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/rgmez--swiftui-accessibility-auditor/SKILL.md"
+        },
+        {
+          "path": "skills/rgmez--uikit-accessibility-auditor/SKILL.md",
+          "blob_sha": "b7c3a31068225ad1692f6824095f506526e0c070",
+          "url": "https://github.com/JordanCoin/ios-skills-collection/blob/90d180768169d5b422790042fe1606976abb1a0c/skills/rgmez--uikit-accessibility-auditor/SKILL.md"
+        }
+      ],
+      "other_entrypoints": [
+        {
+          "path": "skills/_router/SKILL.md",
+          "blob_sha": "8e51803646d3616ce48770058df62766a0dcd081",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/adamlyttleapps--aso-appstore-screenshots/SKILL.md",
+          "blob_sha": "3a0b06f55389a7d09d542780ae4dfc12b467b53b",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/andrewgleave--cleanse/SKILL.md",
+          "blob_sha": "aebd6addf44fd1c2c6eff8fba14e40ca3a2ec1ff",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/andrewgleave--critical-reasoning/SKILL.md",
+          "blob_sha": "f7154139aba781713d9fb0c50a4cfb469a6b55c5",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/andrewgleave--writing-for-interfaces/SKILL.md",
+          "blob_sha": "b7021fc914a97791c7d7ca84c102e730b185a4d1",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/arimunandar--code-review-checklist/SKILL.md",
+          "blob_sha": "a5a21a30016816da5338dd88b55754fd1e22e06d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/arimunandar--interview-patterns/SKILL.md",
+          "blob_sha": "21deda2e823c92c62c0b0ce88802376eeba5a0fa",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/arimunandar--ios-performance/SKILL.md",
+          "blob_sha": "1fc117f25f78390959cc583ab0727f9aa870b5bc",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/arimunandar--ios-security/SKILL.md",
+          "blob_sha": "7f37dfcf690d7e0a7c64c1010bc6a73ef328c26a",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/arimunandar--ios-testing/SKILL.md",
+          "blob_sha": "fe6b1e426561ef890c2a60ba00383a58e95f641b",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/arimunandar--legacy-migration/SKILL.md",
+          "blob_sha": "273bab26cd0f708543513ea8b6b7602af9aa0530",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/arimunandar--swift-concurrency/SKILL.md",
+          "blob_sha": "69c1dd0784acf76a02061dabd28bf787bbed511f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/arimunandar--swiftui-patterns/SKILL.md",
+          "blob_sha": "3714dfe9c774a6d0b9b442033c541233df9a2b70",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/arimunandar--uikit-layouting/SKILL.md",
+          "blob_sha": "0520f84dfdc02992014e7a6a798a3c1a2641e3c5",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/arimunandar--uikit-legacy/SKILL.md",
+          "blob_sha": "97b036ce4f1dd4574a0394ff978468aae54f2c2e",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/arimunandar--vip-architecture/SKILL.md",
+          "blob_sha": "4a02115fafc96b5fa4bc52a386b8cdaba24cb96d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/arjitj2--swiftui-design-principles/SKILL.md",
+          "blob_sha": "6c085e70a545ed73e1a3f65a01044f1dbdcb7559",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/avdlee--core-data-expert/SKILL.md",
+          "blob_sha": "95f2c66f709eca60306855d5da53fa9123adba8f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/avdlee--spm-build-analysis/SKILL.md",
+          "blob_sha": "34ce475e429deb67fe469b0ebb42643bad88f5ff",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/avdlee--swift-concurrency/SKILL.md",
+          "blob_sha": "f2b711474f5b99ddcf95940331a4537003e3c6ce",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/avdlee--swift-testing-expert/SKILL.md",
+          "blob_sha": "a5c7d8cf59ee6ba5f13ffaef951127a94cb17bd1",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/avdlee--swiftui-expert/SKILL.md",
+          "blob_sha": "f12241cbaac234d509ca140d25c82a97e50ea83d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/avdlee--update-swiftui-apis/SKILL.md",
+          "blob_sha": "be5dde2327d2a98f8b8178da1f61cf73dbf54ea5",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/avdlee--xcode-build-benchmark/SKILL.md",
+          "blob_sha": "09b50bf53ea76a70dfdd0e283293bb190336613d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/avdlee--xcode-build-fixer/SKILL.md",
+          "blob_sha": "1ae341e4f9c53cf9b169d89b6aaa7d1c4cd834ef",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/avdlee--xcode-build-orchestrator/SKILL.md",
+          "blob_sha": "f099017a7e56cf640fb6d4a4e46df6720a3a7ca5",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/avdlee--xcode-compilation-analyzer/SKILL.md",
+          "blob_sha": "0ecf5d0fc7750c611cff4e8274ace375d213bb8c",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/avdlee--xcode-project-analyzer/SKILL.md",
+          "blob_sha": "329045474abc7a8b7bbbc921e396d9a1835047b9",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/bocato--swift-testing/SKILL.md",
+          "blob_sha": "5d36e6967ca80b60a4605aed3f4d92fe88cbb76b",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/conorluddy--ios-simulator-skill/SKILL.md",
+          "blob_sha": "405e677eb252a60a554faf3a077a107711bd1e6f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/daetojemax--figma-to-swiftui-skill/SKILL.md",
+          "blob_sha": "78f6ef5bf15efc7ad79f8fcd407ff2f177f366d9",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dimillian--app-store-changelog/SKILL.md",
+          "blob_sha": "c79a7e19d98c99d00921db85b2d8dbfbe8ceaeb8",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dimillian--bug-hunt-swarm/SKILL.md",
+          "blob_sha": "9f864e6e95819ef7c6dbd8d012e31ef0f13d00eb",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dimillian--github/SKILL.md",
+          "blob_sha": "c21bd7ef2fdfc9f7235dd6ad3a1f0276091d47a6",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dimillian--ios-debugger-agent/SKILL.md",
+          "blob_sha": "3205bf4096c91a0b393f483e5d1d77aab6a47a75",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dimillian--macos-menubar-tuist-app/SKILL.md",
+          "blob_sha": "5bedf439b62b129b49d802bd35000da9c8123d98",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dimillian--macos-spm-app-packaging/SKILL.md",
+          "blob_sha": "4f40a7ec559ef6a1da57fa31c1a8835d44cb1909",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dimillian--orchestrate-batch-refactor/SKILL.md",
+          "blob_sha": "91935ef0cc5f1ace37e1e81c02ade39b164f532b",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dimillian--project-skill-audit/SKILL.md",
+          "blob_sha": "a7c9c96cc115c1f82dfc6ce41c9b02ed4ad47bee",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dimillian--review-swarm/SKILL.md",
+          "blob_sha": "d88413d80e606c6da9382af58cf82a36d033d43f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dimillian--swift-concurrency-expert/SKILL.md",
+          "blob_sha": "dad79a53aa6d5489345910bd7eb6921a32af03d2",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dimillian--swiftui-liquid-glass/SKILL.md",
+          "blob_sha": "c06e23f87a5b58ae55d9a655e7706868e5f340bf",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dimillian--swiftui-performance-audit/SKILL.md",
+          "blob_sha": "7d1fdc737c60b3f0b4dad96279b0646e6856a97a",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dimillian--swiftui-ui-patterns/SKILL.md",
+          "blob_sha": "d7a18c3c67a8479f105ce97db1a497758d434125",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dimillian--swiftui-view-refactor/SKILL.md",
+          "blob_sha": "d28c79bb36081870a048a61fba006b769201d996",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--accessorysetupkit/SKILL.md",
+          "blob_sha": "01c31f56674d1276954db87ee8d3376e36c4f101",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--activitykit/SKILL.md",
+          "blob_sha": "1d67daa0d96818c0365690f2b3fe14ca3085c053",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--adattributionkit/SKILL.md",
+          "blob_sha": "b5016b934cce2da0cea67962c0c0d98246ebb691",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--alarmkit/SKILL.md",
+          "blob_sha": "650eb3e5dcb8c3d2f9d21e2ef1302da89d26d5c5",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--app-clips/SKILL.md",
+          "blob_sha": "c29e5d7d16d165f9e2ecca39849edbb449e29b8c",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--app-intents/SKILL.md",
+          "blob_sha": "365fb86c2ad47b558a80110fbfd896cfc9005fac",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--app-store-review/SKILL.md",
+          "blob_sha": "d3b65e65e7e2ff91a6cebff39f13f89387ed1b3e",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--apple-on-device-ai/SKILL.md",
+          "blob_sha": "3772c52eee5c4d2a07fe857f23e3bdd9085ea428",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--appmigrationkit/SKILL.md",
+          "blob_sha": "c0d5a5c53cac43d76e3156fbc1060fc8e6cc2762",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--audioaccessorykit/SKILL.md",
+          "blob_sha": "fc0a9062a27b0197d6f9e67c18ea694001d67485",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--authentication/SKILL.md",
+          "blob_sha": "3d53e78fec8ec7fd8dcee5b6d0cf58be94e6f779",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--avkit/SKILL.md",
+          "blob_sha": "fb8de6f5f2391b1c75b2789516b1c6b0cef36275",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--background-processing/SKILL.md",
+          "blob_sha": "afc4f45b52abc3ccd352ea6a707cfe578366ec39",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--browserenginekit/SKILL.md",
+          "blob_sha": "634235441641e8440b61e9c39f194bb4b1028c0c",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--callkit/SKILL.md",
+          "blob_sha": "4aa2a2e999d155ce94ec839cbcb521ae28016c1d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--carplay/SKILL.md",
+          "blob_sha": "bcf8948a5c9c00ce639330ac06c05514df97df8c",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--cloudkit/SKILL.md",
+          "blob_sha": "1df0c9bdb9e8099298673ba14ed08c2c59a1dd3b",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--contacts-framework/SKILL.md",
+          "blob_sha": "1e42b83ca2f0aaf2fd0b2ecd473d9459092017c6",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--core-bluetooth/SKILL.md",
+          "blob_sha": "7c732d75f995d81a1b1406f1a292cfcfb695bbdf",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--core-motion/SKILL.md",
+          "blob_sha": "f4cf514646381f38b881c84bebbcf2d03a522e1a",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--core-nfc/SKILL.md",
+          "blob_sha": "898dbc2bde9f119248c3851e0486c028ae475307",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--coreml/SKILL.md",
+          "blob_sha": "d3aeac2f05b0ce51d2f776007c081d2db03e5367",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--cryptokit/SKILL.md",
+          "blob_sha": "8be9469f654ef1cc5c13d5419c22d921b3f9a467",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--cryptotokenkit/SKILL.md",
+          "blob_sha": "b3fc0b693143b02a6d18225f4d611c14c79b4ebb",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--debugging-instruments/SKILL.md",
+          "blob_sha": "ae765296943e5595399ddb1631ef0cf51f8d86f9",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--device-integrity/SKILL.md",
+          "blob_sha": "5cbf841add643e8148c051e8789af3eb092f4b1e",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--dockkit/SKILL.md",
+          "blob_sha": "c8207fb76a9246e59c09b033a2959946a277ae69",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--energykit/SKILL.md",
+          "blob_sha": "0359123a354d8b022f8b932dadb375864cf47d28",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--eventkit/SKILL.md",
+          "blob_sha": "5b2f20884ca729fe8ae223edb6a201aba9719d01",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--financekit/SKILL.md",
+          "blob_sha": "9be5a56e71878ad59ca78ec19e04946a890892c2",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--gamekit/SKILL.md",
+          "blob_sha": "a6173ca172fb233adddac3a578fcb324c15160ac",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--healthkit/SKILL.md",
+          "blob_sha": "b59f8fd999faa608c8165f72986b6844e26418c6",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--homekit/SKILL.md",
+          "blob_sha": "dc84548dcc6d922ca8778721cdb56ccc4f3c3ea0",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--ios-accessibility/SKILL.md",
+          "blob_sha": "0387a3761c4a56fed946c7dd92ff024a18580d0e",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--ios-localization/SKILL.md",
+          "blob_sha": "2ba67ed6797115ccc7a4e32c0cab1fccf26811a9",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--ios-networking/SKILL.md",
+          "blob_sha": "d3b1a764ff64ec2ae80e85444b126d2a9947a306",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--ios-security/SKILL.md",
+          "blob_sha": "a8978643aa48d63b2fbbf54a2f7a7a36e74f2fd1",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--mapkit/SKILL.md",
+          "blob_sha": "b31203c019a2647fabd06d855f73a5334a81d391",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--metrickit/SKILL.md",
+          "blob_sha": "ff5adae5e30e188c697e2689fe9f047c4faef289",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--musickit/SKILL.md",
+          "blob_sha": "a8b9d3e12460c6a735a607572096d8b10a989ede",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--natural-language/SKILL.md",
+          "blob_sha": "5a723f7bf522a0793d5fab31b904ac65a5e5c265",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--paperkit/SKILL.md",
+          "blob_sha": "fc8b85d923128b5db04b112846ff0e02fd942293",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--passkit/SKILL.md",
+          "blob_sha": "b7637a1a7ef31ed2eddc6bda1246777fd1de8bef",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--pdfkit/SKILL.md",
+          "blob_sha": "a223daae5fb44d78d2d39b2b2c5715bd989b4792",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--pencilkit/SKILL.md",
+          "blob_sha": "60dd3ff465cf097c5c2fbed3ac02a05fe1055a4a",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--permissionkit/SKILL.md",
+          "blob_sha": "cc2e55a8d60f31b0efd6a46803dfa2da31fdd190",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--photokit/SKILL.md",
+          "blob_sha": "1453da39bddb7b5cda4d1b69c2952e22b31bb3ad",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--push-notifications/SKILL.md",
+          "blob_sha": "90236d92156e97954bfe31c71fea9f05af062c0c",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--realitykit/SKILL.md",
+          "blob_sha": "0a68a713871dd13355d3199b562622654683fa48",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--relevancekit/SKILL.md",
+          "blob_sha": "92c8b2100cd5b46d56206bd905d2860c4d89d461",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--scenekit/SKILL.md",
+          "blob_sha": "a43998736b55fdd6a8f932722f55dd47b4992395",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--sensorkit/SKILL.md",
+          "blob_sha": "81f5f0bfec06b5c38a4cce334e3ef53e61fb033e",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--shareplay-activities/SKILL.md",
+          "blob_sha": "7b5c73770800a37f3175a735ba9348d15664f0fc",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--speech-recognition/SKILL.md",
+          "blob_sha": "c667ce7490f6069ce4514e82c7c4b1fb99f9f719",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--spritekit/SKILL.md",
+          "blob_sha": "abe8a33cb9da70fad7c230042a2ec8dee424e8f0",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--storekit/SKILL.md",
+          "blob_sha": "7273f9ebf5b600d837adb818f69339ff8358898d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--swift-charts/SKILL.md",
+          "blob_sha": "6dde19e7038b4c75cd84ebb2acbdec23b2f71d9a",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--swift-codable/SKILL.md",
+          "blob_sha": "0ac81735f89523595fc6914f8d060a2eed3299f0",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--swift-concurrency/SKILL.md",
+          "blob_sha": "95876e9315e3c10a67f91a0518831093c6984d1e",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--swift-language/SKILL.md",
+          "blob_sha": "3210d53107b3f8b0c31674c4ab2cb31507045580",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--swift-testing/SKILL.md",
+          "blob_sha": "ccb585f98cc2c5957fb605493bbc8b9ee17f95d7",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--swiftdata/SKILL.md",
+          "blob_sha": "a7927bd2228f39eca81c62c163739b0d98a4f7f4",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--swiftui-liquid-glass/SKILL.md",
+          "blob_sha": "bdd79149accb6c8e06a45fabe74debba7bc16c23",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--swiftui-patterns/SKILL.md",
+          "blob_sha": "2a63fd8760aa21773c726370d4e366d0a790f048",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--swiftui-performance/SKILL.md",
+          "blob_sha": "70d5c43559a71c88b710c2f21ae1f0c4fcbe2c14",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--swiftui-uikit-interop/SKILL.md",
+          "blob_sha": "d652ca6e8340e1d865da75a43ab982cea5127edd",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--swiftui-webkit/SKILL.md",
+          "blob_sha": "2f8b32ec1832eb54cff52040b657b9de57cc8e42",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--tabletopkit/SKILL.md",
+          "blob_sha": "0824df57a48bb5fe31e66d17ceaf6c97581b9131",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--tipkit/SKILL.md",
+          "blob_sha": "ddb088021e6febe1bb380710d59418ee9fc6301b",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--vision-framework/SKILL.md",
+          "blob_sha": "9a8b88a357c4e48a5807aa5521810762190def12",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--weatherkit/SKILL.md",
+          "blob_sha": "0f5b999392bcfc22ff2a3ca536ae474cace1c8de",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/dpearson2699--widgetkit/SKILL.md",
+          "blob_sha": "876bf567ed500d972571393228eaf7d6c5040610",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/efremidze--swift-architecture-skill/SKILL.md",
+          "blob_sha": "97a66fa762405e1a86a0679af00b2fc502b024d1",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/erikote04--swift-api-design-guidelines-skill/SKILL.md",
+          "blob_sha": "04e0d385558585995e88573fe5190d0a130d087d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--ab-test-store-listing/SKILL.md",
+          "blob_sha": "f178797cb5cb6c8c9163a75a7c7cc0515575e22f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--android-aso/SKILL.md",
+          "blob_sha": "e8ffb4afbdde0c292990fa1dbb46007e433876d2",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--app-analytics/SKILL.md",
+          "blob_sha": "3dd5b1f9eb103697dcb64b23236287f5a50ac712",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--app-clips/SKILL.md",
+          "blob_sha": "b12bcc721a41b04edb918006f760f4e623e23910",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--app-launch/SKILL.md",
+          "blob_sha": "ac7da1dc1eaa2c78599e914f9a9e888d094e0ac7",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--app-marketing-context/SKILL.md",
+          "blob_sha": "e5f8d73d8cc26619a5159a243bed679fe10ea442",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--app-store-featured/SKILL.md",
+          "blob_sha": "a59d56d082bdbf815a339a0a87d4d1eb86f06d48",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--apple-search-ads/SKILL.md",
+          "blob_sha": "a6d5c401a03c5834054aba3861ae8df097ab7da2",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--asc-metrics/SKILL.md",
+          "blob_sha": "66f10ce72b1b137596e013cb0377c89dd5748955",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--aso-audit/SKILL.md",
+          "blob_sha": "291042c081c45ffa827f0978823618a7eae35fb3",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--competitor-analysis/SKILL.md",
+          "blob_sha": "53a159c6f19d8f2ea67e4dba6c0b613805d05c86",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--competitor-tracking/SKILL.md",
+          "blob_sha": "603fd1e4c382322cc3e22b0d347ba02b661d3653",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--crash-analytics/SKILL.md",
+          "blob_sha": "20cc32889848400bb548b831528014f778c6624a",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--in-app-events/SKILL.md",
+          "blob_sha": "fec47e87b93e021723e4db16c819fe262dee070f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--keyword-research/SKILL.md",
+          "blob_sha": "442102c24939ca7f0a2609c945ab46626e1ea129",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--localization/SKILL.md",
+          "blob_sha": "c33b52aaaabee1394cfe1883d476b565afbcdfc9",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--market-movers/SKILL.md",
+          "blob_sha": "9a66ad8737f3b6ef5ace34e0c3e71d84ee9c816d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--market-pulse/SKILL.md",
+          "blob_sha": "80d11f294db8178332170c376c459c541ab40960",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--metadata-optimization/SKILL.md",
+          "blob_sha": "08b01b2a112d61fbd9bf0f2e3ae69ce58aecfa05",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--monetization-strategy/SKILL.md",
+          "blob_sha": "675edc5d4a42d8228e25bab49d6a8b2ee2f46999",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--onboarding-optimization/SKILL.md",
+          "blob_sha": "76889a804d06ee4d032d24a8a17d01d1dedfadf9",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--press-and-pr/SKILL.md",
+          "blob_sha": "ab1b8e6c17b6329a0ec2d762545a0ab897efbb2d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--rating-prompt-strategy/SKILL.md",
+          "blob_sha": "bf403525311fe49fc980430154595bb2cdbef9fc",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--retention-optimization/SKILL.md",
+          "blob_sha": "7e9dd2f535ac0b3345dbcfb76b6909df9fa6f66c",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--review-management/SKILL.md",
+          "blob_sha": "45cd19391893687d391b89770720438b977d6624",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--screenshot-optimization/SKILL.md",
+          "blob_sha": "2ba7140e333faad3d492f2b82e64a02b76e24902",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--seasonal-aso/SKILL.md",
+          "blob_sha": "a56d34361ae42a0554269150a265dbee097093a5",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--subscription-lifecycle/SKILL.md",
+          "blob_sha": "f500793d0fb56e3203dc6ff6dc57744d0ffa032f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/eronred--ua-campaign/SKILL.md",
+          "blob_sha": "e7396b1d0ec721909e08ebd0eb3d81e4cfedbc17",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/getsentry--xcodebuildmcp-cli/SKILL.md",
+          "blob_sha": "f7ca6af49b9b3960279b72eeb0d11a183c512ca4",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/getsentry--xcodebuildmcp/SKILL.md",
+          "blob_sha": "86764097d05d5e0d85fe3d3c90ec3f1857430058",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/harryworld--xcode-26/SKILL.md",
+          "blob_sha": "4a0c9ca32b95fdbd3340540107dfca569435f4e9",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/ivan-magda--swift-security-expert/SKILL.md",
+          "blob_sha": "c4f89bc72f5020c0a9ac5d4b955f01761e19ff80",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/kimsungwhee--apple-docs-mcp/SKILL.md",
+          "blob_sha": "8e41a84f19382f8053940bb94f049bac16aac664",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/martinlasek--swift-coding-guideline/SKILL.md",
+          "blob_sha": "b486263aa4566b85e2580b66f05739d66ad0f531",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/martinlasek--swiftui-coding-guideline/SKILL.md",
+          "blob_sha": "d9bc22b22d3f423b5c5ee4933e5936044e9e1717",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/pasqualevittoriosi--swift-accessibility/SKILL.md",
+          "blob_sha": "6cbe0b11f17a0e4a2e02938a2374f101f37735e6",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-ad-hoc-distribution/SKILL.md",
+          "blob_sha": "1277a1cf8526c8df1f92be6b0364da0957e2f137",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-analytics-reports/SKILL.md",
+          "blob_sha": "f24aeff30b8aa51a94ac35958b4cdbc285184976",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-app-create-ui/SKILL.md",
+          "blob_sha": "018e7e58197be36c3c618a45429de0b9e0667109",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-apple-ads/SKILL.md",
+          "blob_sha": "46a7083f99544e2fb7e35803e851b8d6c9315937",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-aso-audit/SKILL.md",
+          "blob_sha": "4c08e6f5a25c6d7c8bbbffb67e3d9fea26bd40dc",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-build-lifecycle/SKILL.md",
+          "blob_sha": "525de10901b162bde5a836c90ef8ac0d4024214c",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-cli-usage/SKILL.md",
+          "blob_sha": "7a6e1e6b1b20aae4bc7929b0cf422b553ac7f2fd",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-crash-triage/SKILL.md",
+          "blob_sha": "382eaae6f80639462132d049598d5ca35654bb1e",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-id-resolver/SKILL.md",
+          "blob_sha": "6fbff50a7c293240fc588af8aed33ec51cbe9db8",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-localize-metadata/SKILL.md",
+          "blob_sha": "295b95f3597ecd285e92b3658d65d49a674bcc05",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-metadata-sync/SKILL.md",
+          "blob_sha": "3f338998868fd2c9928ca3b38a8d4bf003fa822f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-notarization/SKILL.md",
+          "blob_sha": "6e14084d7b3eac99c936e6640a2677fed89e8f49",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-ppp-pricing/SKILL.md",
+          "blob_sha": "de57b9a21c88163d7b09530a5111c46f76212959",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-release-flow/SKILL.md",
+          "blob_sha": "9f017349731f7241c879aa2bca20c0663099220e",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-revenuecat-catalog-sync/SKILL.md",
+          "blob_sha": "6a87c604cbb863e8cf7775d8198b3075e599c085",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-screenshot-resize/SKILL.md",
+          "blob_sha": "892256d5af7862a342d175dcfefdd06a9c0fc4e2",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-shots-pipeline/SKILL.md",
+          "blob_sha": "04f42300ff70106348441da1f4831eb6f8d0e34f",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-signing-setup/SKILL.md",
+          "blob_sha": "79b505209100b38a54886570c124e0332574af79",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-submission-health/SKILL.md",
+          "blob_sha": "6a9b97b39c3ccb539d1c57329f7d06543d10879c",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-subscription-localization/SKILL.md",
+          "blob_sha": "cc2998209ac9c19e7d45a2806b2881340238f869",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-testflight-orchestration/SKILL.md",
+          "blob_sha": "231df0d4cea4adb5951f0b8112c7606c7ec3630d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-wall-submit/SKILL.md",
+          "blob_sha": "82a1e133a596aed99d53b06c1a6df2ff80923805",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-whats-new-writer/SKILL.md",
+          "blob_sha": "fcc4c2d7ed8e4ff3698c84787cd84f58287b3477",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-workflow/SKILL.md",
+          "blob_sha": "f799fccc15b290a4a519987dde22a64e6128c7e7",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/rudrankriyam--asc-xcode-build/SKILL.md",
+          "blob_sha": "edc8216cb9139a57e8f5a639f90a2f516a1b5dea",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/timbroddin--app-store-aso-skill/SKILL.md",
+          "blob_sha": "e100a5119627691af6bf64a3c09219b01e8c54c7",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/truongduy2611--app-store-preflight/SKILL.md",
+          "blob_sha": "63199535cf1900a15c7076c53b2cca39a018ab32",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/twostraws--swift-concurrency-pro/SKILL.md",
+          "blob_sha": "5549099b5473626ad78da0c61546706f3ea6b30d",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/twostraws--swift-testing-pro/SKILL.md",
+          "blob_sha": "b26429479c8615d293bd41b23ed0e6a02b2e1ad7",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/twostraws--swiftdata-pro/SKILL.md",
+          "blob_sha": "83735a31b8b58e3d8087e188fc858733807decde",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/twostraws--swiftui-pro/SKILL.md",
+          "blob_sha": "e8e699bc72e7d02ddd8ee37b0581c0e859092e55",
+          "status": "inventory-only-this-follow-up"
+        },
+        {
+          "path": "skills/vanab--swiftdata-expert-skill/SKILL.md",
+          "blob_sha": "23a7766d621338f4a98e2659082164add80978be",
+          "status": "inventory-only-this-follow-up"
+        }
+      ]
+    }
+  ],
+  "reviewed_entrypoint_count": 61
+}

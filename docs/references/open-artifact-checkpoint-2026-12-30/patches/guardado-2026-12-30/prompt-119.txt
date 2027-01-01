@@ -1,0 +1,16 @@
+You are working in the public repository ianmaciel7/open-artifact. Current directory: a git worktree at the tip of main with node_modules installed (npm ci --ignore-scripts). Read AGENTS.md first and follow it.
+
+Task: issue 119, "Chat: choose @mentions in the text without requiring the mention name at registration". The issue is in /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/issue-119.md and all its comments in /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/issue-119-comments.md (several slices were already merged: Enter picks the suggestion, keyboard fixes, alias replacement, Unicode matching, held Enter).
+
+Step 1, read only: compare the issue's "Comportamento esperado" and "Aceite" with the code on main (packages/shell/src/shell/components/AskPane.tsx, the chat participants UI, the mention helpers and the host's chat participant routes). Write a short table: each expected behavior, done or missing, with file and line as evidence.
+Step 2: implement the missing part that is the heart of the issue if it is still missing: registering or enabling a chat participant must NOT require filling the mention name. Suggest the connection's name as the default alias, keep editing it optional, keep existing aliases, show distinguishable names on a collision, and keep delivery bound to the authenticated identity, never to an ambiguous display name. Smallest complete change; reuse what exists. If that part is already done, pick the next missing behavior from your table, the smallest one, and do that instead. If nothing is missing, change nothing and say so.
+
+Rules:
+- Bug-style discipline: write the test first, see it fail, then make it pass; say so.
+- Do not touch packages/host/src/core/auth/, authz/, crypto.ts, page-token.ts, app/security.ts or the schema migrations (packages/host/src/core/catalog/schema.ts, packages/host-cloudflare/src/d1.ts). If the change cannot be done without them, stop and report the plan instead of editing.
+- Strings go through the Shell catalog (English and Chinese). Keep keyboard access, screen reader names, IME handling, light and dark.
+- Update the docs AGENTS.md requires (English and zh-CN) if behavior people or agents see changes.
+- Run the narrowest tests and npm run typecheck; report exact commands and counts.
+- If the screen changes, take before/after screenshots (before = /home/user/wt-775-before, an untouched older main with node_modules; say if that is not close enough) light and dark at 1440 and 390 wide with Playwright (require('playwright'), chromium.launch() with no options), localhost only, into /mnt/project-files/telas/119/ with a LEIAME.md in Portuguese.
+- Do not commit, push, or use GitHub or any remote service. No personal data, names or local paths in files. Stop any server you start.
+Finish with: the table from step 1, changed files, tests run with results (and which failed before the change), and anything left undone.

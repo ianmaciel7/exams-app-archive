@@ -1,0 +1,907 @@
+diff --git a/artifact-types/page/SKILL.md b/artifact-types/page/SKILL.md
+index 7e58716c..96015893 100644
+--- a/artifact-types/page/SKILL.md
++++ b/artifact-types/page/SKILL.md
+@@ -127,7 +127,7 @@ Capabilities are never written in the page. You declare them with the `capabilit
+ | `{}` | Declare none: the page keeps only `artifact` and `permissions`. People can still comment on it. |
+ | `{"db": true, "assets": true}` | This is the whole set from now on (it replaces the previous one). |
+ 
+-People can comment on every page: the Comments button is there without declaring anything. Declare `"comments": true`
++People can comment on every page: the Comments button and the floating bottom bar's **Comment** action are there without declaring anything. On this computer, the owner also gets **Edit element** in the bottom bar (with or without `dev`) to open the isolated local element draft preview (same limits: unique `data-oa-edit-id` leaf text and hex color, never written to disk). Declare `"comments": true`
+ only when the page's own script uses the threads, and `"comments": false` only when the person wants no comments.
+ 
+ A value is `true` or an object of options. Open views reload with the new set. The declaration lives in the
+diff --git a/docs/types/page.md b/docs/types/page.md
+index a824815d..2b630654 100644
+--- a/docs/types/page.md
++++ b/docs/types/page.md
+@@ -13,6 +13,7 @@
+ - **Live**: every open view reloads when `index.html` or the declaration changes; database writes show in every view at once.
+ - **Versions of the page's files, on this computer**: each `Artifact publish` to a page keeps a version of its files in `<root>/history/` (first what changed on disk since the last version, such as the agent's own edits, then what the publish wrote; one publish, one version). `open-artifacts history <root>` lists them newest first, `open-artifacts history <root> show <n> <path>` prints a file as version `n` left it, and `open-artifacts history <root> restore <n> [path…]` brings it back as a new version, so a restore can be undone too. Only the page's own files are kept: what people wrote through the page under `db/`, its comments and the folder's bookkeeping are never rewound. If a restore cannot finish, it says so and leaves the files as they were; if it finished but its hidden staging folder could not be removed afterwards, it says so as a warning and names that folder. A file of the page that cannot be read (no permission, a disk error) is never recorded as deleted: that version is skipped, the publish still goes through, and a restore is refused until the files can be read. The versions stay on this computer: the page's zip (its download, and what a publish sends) leaves `history/` out. There is no history view on the page yet, what the page itself writes in the browser is not recorded, and a hosted site keeps no versions of a page.
+ - **Comments**: on by default, as in every other type: whoever may comment has the Comments button, and threads are kept beside the page and answered by the agent. Declaring `comments: false` takes the button away; declaring `comments: true` also gives the page's own script the threads (`use("comments")`). In comment mode (the Comments button or Alt+C; Esc leaves it) on a page that places no anchors itself, the element under the pointer is outlined with what it is called and its size (`button "Save" · 120×32`); a click comments on it, and the agent gets that name with the element's selector, size, the point clicked within it and the viewport. Outside comment mode the page's own clicks are untouched.
++- **Bottom bar**: a floating bar centered at the bottom of a built-in page with **Comment** (shown to whoever may comment; opens normal Comments in pick-a-place mode) and **Edit element** (shown to the owner on this computer, on an unrestricted non-snapshot page; starts the isolated local element draft preview with the same limits and dialog, without modifying the page). Both appear with or without `dev` declared.
+ - **Inspect mode**: Alt+I, pressed while the page has focus, turns it on and off for any page (Esc leaves it). The element under the pointer is outlined in blue with its name, its size and its distances to its parent's edges (`button "Save" · 120×32 · ↑16 ←24 →24 ↓8 to parent`), drawn as red guides with the parent's outline dashed. While inspecting, G shows or hides a layout grid over the viewport: 12 columns with 24 px gutters and margins from 1024 px wide, 8 columns (16 px) from 600 px, 4 below, and an 8 px baseline; a note in the corner says which. Alt+I is reserved on every page, whether or not anyone inspects it: outside a text field the page never receives it, so give a shortcut of your own another key (Alt+C is reserved the same way for whoever may comment, unless the page declares `comments: false`, and for the owner on pages with the Dev panel). While inspecting, the page also gives up G and Esc, except in a text field; an Esc the page handles itself (`preventDefault()`) does not end inspecting. Its clicks stay its own, nothing is stored, and a page reloaded while inspecting comes back to it.
+ - **Dev panel (open questions, the owner's answers and notes)**: off unless the artifact turns it on by declaring `dev` (`capabilities: {"dev": true}` on `Artifact` publish; it is no capability of the page, which gets nothing from it). The artifact's owner then sees a **Dev** button in the top bar, beside **Share** and **Chat** (where no such bar is drawn, the button sits in the corner of the page's frame). It opens a panel docked beside the page, which gets narrower and is never covered (on the right, 420 px to begin with). Its edge is dragged, or moved with the arrow keys, Home and End, from 320 to 1200 px and never past 60% of the window (a double click goes back to 420). There are no buttons to set how it looks: its text and its lists follow its width by themselves (13 px up to the usual width, 15 px at the most). The width, tab and whether it is open are kept for each artifact in that browser, so the page loads again as it was left. On a window narrower than 760 px it takes the whole width, over the page, until **Ver o app** or Esc closes it, and there it does not come back by itself when the page loads again. **Abrir em outra janela**, in the panel's head, moves the whole panel into a browser window of its own, to keep on a second screen: every tab works there, with the same live data, and the page has its full width back. The **Dev** button then shows another icon and brings that window to the front, and **Comentar na página** still works: press it there, then click the place in the page's window. Closing the window, or **Voltar para o lado da página** in it, puts the panel back beside the page. The window belongs to the page that opened it: it closes when the page is left or loaded again, and the panel is then beside the page. Its address is `about:blank`. Where no window can be opened (a browser that blocks pop-ups, and Open Artifacts Desktop, which opens none), the panel says so and stays where it is. The Dev panel and the Chat pane are open one at a time: opening one closes the other, and a message being written in Chat is still there when it opens again (one already sent is not). The panel lists the open questions of the page's database (documents of its `duvidas` collection with a question `q` and no `answer`; an answer is text that is not blank, `true`/`false` or a number, `0` included), in the order of their `order`. Each is a card: the question, how sure the agent is (`conf`: `certo`, `provavel` or `chute`), its reason (`why`) folded behind **Ver explicação**, and its `options` side by side, the recommended one (`rec`) marked with the word *recomendo*. A document whose `kind` is `recado` is a message rather than a question: its card has three quick answers instead, **Pode seguir**, **Não** and **Depois**, and no field. Under the questions, **Esperando você** lists the agent's work that waits for the owner, read only. How many both are is beside **Para você** and on the **Dev** button, with the panel closed too; a number that could not be read is left out. Opening it writes nothing. Where the artifact also declares `db` and its rules let the owner write the question, each of its `options` is a button and a field takes another answer (**Enviar**, or Ctrl/⌘+Enter; at most 4000 characters): either writes `answer` and `answeredAt` (the server's clock, in milliseconds) into that document, and nothing else, and the list is read again. A ready answer waits four seconds before it is sent, since nothing reopens an answered question: **Desfazer** takes it back, choosing another replaces it, and writing one stops it. The four seconds do not run while the keyboard's focus is in the card, which then also has **Enviar agora**. It goes by itself only while its **Desfazer** is in view: when the panel is closed, another tab is shown, the list cannot be read again, the card is scrolled away or the window is hidden, it is not sent, and stays chosen in its card with **Enviar**. Leaving the page sends nothing that was still waiting. An answer that could not be written is said in its card, also when the panel was closed meanwhile, with **Tentar de novo** where another try may help. What is typed is sent only by its button or the shortcut. With the focus in a card, the keys 1 to 9 choose a ready answer. A question that changed or was answered meanwhile is not written over: the panel says so and reads the list again. Any other question is shown only, and is answered in the page's own panel. The panel has four tabs and opens on the first, **Para você** (those questions), or on the one it was closed on. **Comentários** is where the owner sees what they found wrong with the page, and can write more: each comment (text, at most 4000 characters; **Enviar comentário**, or Ctrl/⌘+Enter) becomes one new document of a `dev_notes` collection, `{text, photos, status: "new", createdAt}`. Where the artifact also declares `assets`, a comment takes up to 10 pictures (PNG, JPEG, GIF or WebP, 20 MB each) from **Adicionar foto**, pasted or dropped on the panel or on the box on the page: they go up when the comment is sent and `photos` holds their asset ids; without `assets` the panel says so and the text still goes. **Comentar na página**, at the top of the panel on every tab (Alt+C too, unless the page declares `comments: true`), writes one on the page as on a whiteboard: the next click (or Enter on the focused element; Esc cancels) opens a box right there, Enter sends it (Shift+Enter starts a line), and a pin stays at the place while the panel is open. Links and buttons of the page do nothing until it is sent or given up. A pin opens the comment's card, with its pictures and where it stands; a comment pressed in the list scrolls the page to its place and opens the same card, which says so when the place is no longer there. On a narrow window the panel steps aside meanwhile. It needs no `comments` in the declaration, and these are not the page's Comments: only the owner has them. `place` holds the element's selector `path`, the point in it (`x`, `y`, from 0 to 1), a short `label` and a `detail` for the agent. The owner sees where each one stands without reloading: *Nova*, *Vista*, *Em conserto* or *Consertada*, with the agent's short reading of it (**Entendi assim**) and what was done (**O que foi feito**). The agent says so by writing `status` (`seen`, `fixing` or `fixed`), `understood`, `done` and `statusAt` into the document with its usual data tool; a `fixed` note moves to a folded history. Without `db`, or where its rules do not let the owner write `dev_notes`, the tab shows the notes and says why there is no field. The notes are the owner's whatever the `db` rules say: through the page's own database calls nobody below the owner's level reads, makes, changes or removes one, and on a site an editor's agent does not write one either. What that does not stop: a site admin, who holds the owner's level, and a script of the page itself while the owner has it open, which acts as the owner. **Andamento** shows the agent's work, read only: the documents of an `andamento` collection that have a `title` and a `status` of `voce`, `fazendo`, `fila` or `feito`, each with its `who` and `updatedAt`, and its `detail` once the card is pressed. With the panel made wide (drag its edge; it needs a window of about 1340 px or more) it is a board of four columns: **Na fila**, **Fazendo**, **Esperando você**, **Feito**. Narrower, the ones that have something are stacked and **Feito** starts folded. Each shows five first (the last five done), then **Ver mais**. Nothing is dragged: the agent moves its own cards. The tab also says when an agent last read the owner's words (the `meta/leitura` document, `{at, by}`). The server gives it to the same viewer only and under the same `db` rules, and the tab writes nothing. **Plano** shows that same work and those questions as one path, from what is done to what is planned. Each card is a point with a mark and its state in words: *Feito* (`feito`, work status only; not a verified test or owner approval), *Dúvida* (`voce`), *Em execução* (`fazendo`) or *Planejado* (`fila`). The questions are all in one point, **Perguntas**, since no document says which card a question is about; it is *Dúvida* while one is open and *Sem perguntas pendentes* otherwise. On top, *Atenção · N pontos em aberto* counts the open questions and the cards in `voce`, and is not there for none. Pressing a point goes into it, in the same place: **Dúvida do agente** (its open questions, answered with the same card and limits as in **Para você**), **Respostas registradas** (the last 50 answers; not proof of approval) and **Rascunho do que o agente entendeu** (the card's `detail`). **Voltar** or Esc comes back to the path, in the panel's own window too. The line between two points is their order, not a dependency. A plan shows at most 200 cards: past that it keeps every finished one and every one that waits for the owner (with at least the newest finished one when those that wait fill it), cuts what is in progress or planned first, and says how many it left out. The button is there with or without questions. The focus moves to the panel when it opens; Esc there closes it and gives the focus back to the button. Only the owner gets it, and only while the artifact is private: editors, viewers, commenters, a site admin who does not own the artifact, share-link guests and anonymous visitors never get the button, and nobody does, the owner included, while the artifact is public or shared by a link (its own, or one of a folder it is in). The server refuses the list and the answer in each of those cases, and taking `dev` out of the declaration turns the panel off again without touching the page. This computer's own view is its owner's, so it shows the panel there; a snapshot of the page never does. If the questions change while the panel reads them page by page, it reads the list again from the top, so none shows twice or is passed over. When the panel is taken away while open, what it showed is cleared and the focus goes back to the page. The panel's labels are in Portuguese for now.
+ - **On a site too**: a page published to a site (self-hosted Node, or Cloudflare) runs there for everyone it is shared with, each person on a page host of their own; the database, comments and uploads sync both ways with this computer.
+@@ -207,4 +208,4 @@ Check `ref.available` before using synchronous members such as `db.collection()`
+ 
+ ### Experimental localized draft preview
+ 
+-The development-only static draft host (#389) accepts an inert body fragment with explicit unique target IDs. It previews leaf text and hex colors in a separate script-disabled, network-denied iframe, without saving or reloading the live artifact. Unsupported markup and external dependencies are refused. The normal publish, snapshot, permission and revision contracts remain unchanged; no user-facing or MCP draft action is exposed yet.
++The development-only static draft host (#389) accepts an inert body fragment with explicit unique target IDs. It previews leaf text and hex colors in a separate script-disabled, network-denied iframe, without saving or reloading the live artifact. On a local built-in page, the owner can open it from **Edit element** in the bottom bar (with or without `dev`), as well as from the Dev panel when `dev` is declared. Unsupported markup and external dependencies are refused. The normal publish, snapshot, permission and revision contracts remain unchanged; no MCP draft action is exposed.
+diff --git a/docs/types/page.zh-CN.md b/docs/types/page.zh-CN.md
+index 75dc3723..6e4271a7 100644
+--- a/docs/types/page.zh-CN.md
++++ b/docs/types/page.zh-CN.md
+@@ -13,6 +13,7 @@
+ - **实时**：`index.html` 或能力声明变化时，所有打开的视图都会重新加载；数据库写入会立即出现在每个视图里。
+ - **页面文件的版本（在本机）**：每次对页面执行 `Artifact publish`，都会在 `<root>/history/` 里保存一份页面文件的版本（先记下自上个版本以来磁盘上的变化，例如 Agent 自己的修改，再记下这次发布写入的内容；一次发布就是一个版本）。`open-artifacts history <root>` 从新到旧列出这些版本，`open-artifacts history <root> show <n> <path>` 打印某个文件在版本 `n` 时的内容，`open-artifacts history <root> restore <n> [path…]` 把它恢复成一个新版本，因此恢复本身也可以撤销。只保存页面自己的文件：大家通过页面写在 `db/` 下的数据、评论以及文件夹的内部记录都不会被回退。如果恢复无法完成，它会说明原因，并让文件保持原样；如果恢复已经完成，但之后无法删除它的隐藏暂存文件夹，它会以警告说明，并给出该文件夹的位置。页面中无法读取的文件（没有权限、磁盘错误）绝不会被记成已删除：这一版本会被跳过，发布照常完成，在文件能被读取之前恢复会被拒绝。这些版本只留在本机：页面的 zip（下载的和发布时发送的）不包含 `history/`。页面上暂时还没有历史视图，页面自己在浏览器里写入的内容不会被记录，托管站点也不保存页面的版本。
+ - **评论**：与其他类型一样默认开启：可以评论的人都会看到评论按钮，评论线程保存在页面旁边，由 Agent 回复。声明 `comments: false` 会去掉这个按钮；声明 `comments: true` 还会让页面自己的脚本使用这些线程（`use("comments")`）。在评论模式下（评论按钮或 Alt+C；按 Esc 退出），如果页面没有自己放置锚点，指针下的元素会被框出，旁边显示它的名称和尺寸（`button "Save" · 120×32`）；点击即对它评论，Agent 会收到这个名称，以及元素的选择器、尺寸、点击位置在元素内的比例和视口大小。不在评论模式时，页面自己的点击不受影响。
++- **底部工具栏**：内置页面底部居中浮动一条工具栏，提供 **Comment**（对可以评论的人显示，进入正常评论的选点模式）和 **Edit element**（仅对本机所有者在未受限的非快照页面上显示，以同样的限制和对话框打开隔离的局部元素草稿预览，不修改或重新加载页面）。无论是否声明 `dev`，这两个按钮都会按上述条件显示。
+ - **检查模式**：页面获得焦点时按 Alt+I 即可开关，任何页面都可用（按 Esc 退出）。指针下的元素会以蓝框标出，旁边显示它的名称、尺寸以及到父元素各边的距离（`button "Save" · 120×32 · ↑16 ←24 →24 ↓8 to parent`），距离以红色参考线画出，父元素以虚线框出。检查时按 G 可显示或隐藏覆盖视口的布局网格：宽度 1024 px 起为 12 列、24 px 间距和边距，600 px 起为 8 列（16 px），更窄时为 4 列，另有 8 px 基线；角落的说明会写出当前规格。Alt+I 在所有页面上都被保留，无论是否有人在检查：焦点不在文本框内时，页面收不到这个组合键，所以页面自己的快捷键请改用其他键（对可以评论的人，Alt+C 同样被保留，除非页面声明 `comments: false`；对所有者，带 Dev 面板的页面上也是如此）。检查时，页面还会让出 G 和 Esc（在文本框内除外）；页面自行处理的 Esc（调用了 `preventDefault()`）不会结束检查。页面的点击仍归页面自己，不保存任何内容；检查时重新加载的页面会回到检查模式。
+ - **Dev 面板（未回答的问题，以及所有者的回答和笔记）**：默认关闭，只有制品通过声明 `dev` 才会开启（在 `Artifact` publish 时传 `capabilities: {"dev": true}`；它不是页面的能力，页面本身得不到任何东西）。开启后，制品的所有者会在顶栏中 **Share** 和**聊天**旁边看到 **Dev** 按钮（没有这条顶栏时，按钮在页面外框的角落）。点击后打开停靠在页面旁边的面板：页面会变窄，但不会被遮住（位于右侧，初始宽 420 px）。面板边缘可以拖动，也可以用方向键、Home 和 End 调整，范围为 320 到 1200 px，且不超过窗口宽度的 60%（双击恢复为 420）；面板没有调整外观的按钮：文字和列表会随面板宽度自动调整（常用宽度及以下为 13 px，最大宽度时为 15 px）。宽度、标签页以及是否打开，都会在该浏览器中按制品保存，重新加载页面时保持原样。窗口窄于 760 px 时，面板占满整个宽度并覆盖页面，直到按下 **Ver o app** 或 Esc 关闭；此时重新加载页面，面板不会自动打开。面板顶部的 **Abrir em outra janela** 会把整个面板移到单独的浏览器窗口，方便放在第二块屏幕上：所有标签页都能在那里使用，数据同样实时更新，页面则恢复完整宽度。此时 **Dev** 按钮会换成另一个图标，点击后把该窗口切换到最前面；**Comentar na página** 仍然可用：在该窗口中按下它，再到页面窗口中点击要评论的位置。关闭该窗口，或点击其中的 **Voltar para o lado da página**，面板就会回到页面旁边。该窗口属于打开它的页面：离开或重新加载页面时它会关闭，面板随之回到页面旁边。它的地址是 `about:blank`。无法打开窗口时（浏览器拦截了弹出窗口，或在不打开新窗口的 Open Artifacts Desktop 中），面板会说明情况并留在原处。Dev 面板和聊天窗格一次只打开一个：打开其中一个会关闭另一个，聊天中正在输入的内容在再次打开时仍然保留（已发送的不会保留）。面板列出页面数据库里未回答的问题（`duvidas` 集合中有问题 `q` 且没有 `answer` 的文档；回答指非空白的文本、`true`/`false` 或数字，包括 `0`），按 `order` 排序。每条是一张卡片：问题、代理的把握程度（`conf`：`certo`、`provavel` 或 `chute`）、折叠在 **Ver explicação** 后面的提问原因（`why`），以及并排的选项（`options`），推荐的选项（`rec`）用 *recomendo* 一词标出。`kind` 为 `recado` 的文档是一条消息而不是问题：它的卡片改为三个快捷回答 **Pode seguir**、**Não** 和 **Depois**，没有输入框。问题下方的 **Esperando você** 只读地列出代理等待所有者处理的工作。两者的总数显示在 **Para você** 旁边和 **Dev** 按钮上（面板关闭时也显示）；无法读取的数字不计入。打开它不会写入任何内容。如果制品还声明了 `db`，并且它的规则允许所有者写这个问题，那么每个 `options` 选项都是一个按钮，另有一个输入框用于填写其他回答（**Enviar**，或 Ctrl/⌘+Enter；最多 4000 个字符）：两种方式都只把 `answer` 和 `answeredAt`（服务器时间，毫秒）写入该文档，随后重新读取列表。选中现成的回答后会等待四秒才发送，因为已回答的问题无法重新打开：**Desfazer** 可以撤回，选择另一个会取代它，开始填写其他回答会让它停止。键盘焦点在卡片内时，这四秒不计时，卡片上还会有 **Enviar agora**，可以立即发送。只有当它的 **Desfazer** 仍在视野内时才会自动发送：如果面板被关闭、切换到其他标签页、列表重新读取失败、卡片被滚动出视野，或窗口被隐藏，它就不会发送，而是在卡片中保持选中，并提供 **Enviar**。离开页面不会发送仍在等待的回答。未能写入的回答会在其卡片中说明（即使期间面板已关闭），在重试可能有用时提供 **Tentar de novo**。输入的内容只会通过按钮或快捷键发送。焦点在卡片内时，按 1 到 9 可选择现成的回答。期间已被修改或回答的问题不会被覆盖：面板会说明情况并重新读取列表。其他问题只能查看，需在页面自己的面板里回答。面板有四个标签页，首次打开时显示第一个 **Para você**（上述问题），之后显示上次关闭时所在的标签页。**Comentários** 供所有者查看自己指出的页面问题，也可以继续写：每条评论（文本，最多 4000 个字符；**Enviar comentário**，或 Ctrl/⌘+Enter）成为 `dev_notes` 集合中的一个新文档 `{text, photos, status: "new", createdAt}`。如果制品还声明了 `assets`，每条评论最多可附 10 张图片（PNG、JPEG、GIF 或 WebP，每张不超过 20 MB），可通过 **Adicionar foto**、粘贴或拖放到面板或页面上的输入框添加：发送评论时才上传，`photos` 保存它们的资源 id；没有 `assets` 时面板会说明，文字仍可发送。面板顶部的 **Comentar na página** 在每个标签页都可用（页面没有声明 `comments: true` 时也可按 Alt+C），像在白板上一样直接在页面上写评论：下一次点击（或在获得焦点的元素上按 Enter；Esc 取消）会在该处打开输入框，Enter 发送（Shift+Enter 换行），面板打开期间该处会留有图钉。在发送或放弃之前，页面的链接和按钮不起作用。点击图钉会打开该评论的卡片，显示图片和进展；点击列表中的评论会把页面滚动到对应位置并打开同一张卡片，如果该位置已不存在，卡片会说明。窗口较窄时面板会暂时让开。声明中无需 `comments`，这些也不是页面的评论：只有所有者能看到。`place` 保存元素的选择器 `path`、元素内的点（`x`、`y`，0 到 1）、简短的 `label` 和供代理阅读的 `detail`。所有者无需刷新即可看到每条的进展：*Nova*（新）、*Vista*（已看到）、*Em conserto*（修复中）或 *Consertada*（已修复），以及代理对它的简短理解（**Entendi assim**）和所做的处理（**O que foi feito**）。代理用平常的数据工具把 `status`（`seen`、`fixing` 或 `fixed`）、`understood`、`done` 和 `statusAt` 写入该文档；`fixed` 的笔记会移到折叠的历史记录中。没有声明 `db`，或其规则不允许所有者写 `dev_notes` 时，标签页只显示笔记，并说明为什么没有输入框。无论 `db` 规则怎么写，笔记都只属于所有者：低于所有者级别的人无法通过页面自己的数据库调用读取、新建、修改或删除笔记，在站点上编辑者的代理也不能写入。这不能阻止两种情况：拥有所有者级别的站点管理员，以及所有者打开页面时页面自身的脚本（它以所有者身份运行）。**Andamento** 只读地显示代理的工作：`andamento` 集合中带有 `title` 且 `status` 为 `voce`、`fazendo`、`fila` 或 `feito` 的文档，每条显示 `who` 和 `updatedAt`，点开卡片后显示 `detail`。把面板拉宽后（拖动其边缘；窗口约需 1340 px 或更宽），它是四列看板：**Na fila**、**Fazendo**、**Esperando você**、**Feito**。较窄时，有内容的各组上下排列，**Feito** 默认收起。每组先显示五条（**Feito** 为最近完成的五条），其余点 **Ver mais**。不能拖动卡片：由代理更新自己的工作。标签页还显示代理上次读取所有者留言的时间（`meta/leitura` 文档，`{at, by}`）。服务器只把它给同一位查看者，并遵守同样的 `db` 规则；这个标签页不写入任何内容。**Plano** 把同样的工作和问题显示为一条路径，从已完成到计划中。每张卡片是一个点，带有图标和文字状态：*Feito*（`feito`，仅代表工作状态，并不意味着测试已验证或所有者已批准）、*Dúvida*（`voce`）、*Em execução*（`fazendo`）或 *Planejado*（`fila`）。所有问题都在同一个点 **Perguntas** 中，因为没有文档说明某个问题属于哪张卡片；只要还有未回答的问题，它就是 *Dúvida*；否则显示 *Sem perguntas pendentes*。顶部的 *Atenção · N pontos em aberto* 统计未回答的问题和 `voce` 状态的卡片，为零时不显示。点按一个点会在原处进入它：**Dúvida do agente**（它的未回答问题，用与 **Para você** 相同的卡片和限制回答）、**Respostas registradas**（最近 50 条回答，不代表批准）和 **Rascunho do que o agente entendeu**（卡片的 `detail`）。按 **Voltar** 或 Esc 返回路径，在面板的单独窗口中也一样。两点之间的连线表示顺序，不是依赖关系。一条路径最多显示 200 张卡片：超过时会保留所有已完成的卡片和所有等待所有者的卡片（等待所有者的卡片占满时，至少保留最近完成的一张），优先省去进行中和计划中的卡片，并说明省去了多少张。无论有没有问题，按钮都会出现。打开时焦点移到面板；在面板内按 Esc 关闭，焦点回到按钮。只有所有者能看到它，而且只在制品是私有的时候：编辑者、查看者、评论者、不是该制品所有者的站点管理员、通过分享链接进入的访客和匿名访问者都不会看到这个按钮；只要制品是公开的或通过链接分享（制品自己的链接，或它所在文件夹的链接），任何人都看不到，包括所有者。在这些情况下服务器都会拒绝读取这份列表和写入回答；从声明中去掉 `dev` 会再次关闭面板，页面本身不受影响。本机自己的视图属于所有者，所以会显示面板；页面的快照永远不会显示。如果面板逐页读取时问题发生了变化，它会从头重新读取整个列表，因此不会有问题重复出现或被跳过。面板在打开时被收回，它显示过的内容会被清除，焦点回到页面。面板的文字目前是葡萄牙语。
+ - **也能放到站点上**：发布到站点（自建 Node 站点或 Cloudflare）的页面，对分享到的每个人都能运行，每人各有一个自己的页面主机；数据库、评论和上传的文件与这台电脑双向同步。
+@@ -194,4 +195,4 @@ TypeScript 页面可以从 `@openartifactsai/server-sdk/frame/imports` 导入 `a
+ 
+ ### 实验性的局部草稿预览
+ 
+-开发中的静态草稿宿主（#389）仅接受具有显式唯一目标 ID 的惰性 body 片段。它在禁用脚本和网络的独立 iframe 中预览叶子文本和十六进制颜色，不保存或重新加载正式作品。不支持的标记和外部依赖将被拒绝。正常发布、截图、权限及版本契约不变；目前尚未向用户或 MCP 开放草稿动作。
++开发中的静态草稿宿主（#389）仅接受具有显式唯一目标 ID 的惰性 body 片段。它在禁用脚本和网络的独立 iframe 中预览叶子文本和十六进制颜色，不保存或重新加载正式作品。在本机内置页面上，所有者可以从底部工具栏的 **Edit element** 打开它（无论是否声明 `dev`），声明了 `dev` 时也可从 Dev 面板打开。不支持的标记和外部依赖将被拒绝。正常发布、截图、权限及版本契约不变；目前未向 MCP 开放草稿动作。
+diff --git a/packages/server-sdk/src/frame/client/comments-ui/PageBar.tsx b/packages/server-sdk/src/frame/client/comments-ui/PageBar.tsx
+new file mode 100644
+index 00000000..c9792cbb
+--- /dev/null
++++ b/packages/server-sdk/src/frame/client/comments-ui/PageBar.tsx
+@@ -0,0 +1,173 @@
++/**
++ * Floating bottom bar for the built-in Page artifact type: Comment (normal page
++ * comments in pick-a-place mode) and Edit element (owner-local visual element
++ * draft preview). Built from the shared editor-kit chrome primitives like the
++ * bottom bars of the other artifact types.
++ */
++
++import { StrictMode, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
++import { createRoot } from 'react-dom/client';
++import { getToolbarKeyTarget, isTextField } from '@openartifactsai/editor-kit';
++import { ALT, Card, ChromeButton, ChromeDivider, Tip, TipGroup } from '@openartifactsai/editor-kit/react';
++import { isComposingKey } from '@openartifactsai/ui';
++
++/** State of the page bottom bar, pushed by shell.ts. */
++export interface PageBarState {
++  /** Whether Comment is available for this viewer. */
++  comment: boolean;
++  /** Whether normal Comment pick-a-place mode is currently on. */
++  commenting: boolean;
++  /** Whether Edit element (local owner draft preview) is available. */
++  edit: boolean;
++  /** Whether Edit element pick-an-element mode is currently on. */
++  editing: boolean;
++}
++
++/** Callbacks the shell provides to the page bottom bar. */
++export interface PageBarBridge {
++  toggleComment(): void;
++  toggleEdit(): void;
++}
++
++/** Handle returned to shell.ts to drive the mounted bottom bar. */
++export interface FramePageBarUi {
++  update(state: PageBarState): void;
++  focusEdit(): void;
++}
++
++function CommentIcon({ filled }: { filled: boolean }): ReactNode {
++  return (
++    <svg
++      viewBox="0 0 24 24"
++      className="size-4 shrink-0"
++      fill={filled ? 'currentColor' : 'none'}
++      stroke="currentColor"
++      strokeWidth={1.75}
++      strokeLinecap="round"
++      strokeLinejoin="round"
++      aria-hidden="true"
++    >
++      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
++    </svg>
++  );
++}
++
++function EditElementIcon(): ReactNode {
++  return (
++    <svg
++      viewBox="0 0 24 24"
++      className="size-4 shrink-0"
++      fill="none"
++      stroke="currentColor"
++      strokeWidth={1.75}
++      strokeLinecap="round"
++      strokeLinejoin="round"
++      aria-hidden="true"
++    >
++      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
++      <path d="m15 5 4 4" />
++    </svg>
++  );
++}
++
++const EMPTY: PageBarState = { comment: false, commenting: false, edit: false, editing: false };
++
++function onToolbarKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
++  if (isComposingKey(event.nativeEvent) || event.metaKey || event.ctrlKey || event.altKey) return;
++  if (isTextField(event.target)) return;
++  if (document.querySelector('[role="menu"], [role="listbox"]')) return;
++  const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not([disabled])')];
++  const active = document.activeElement;
++  const index = active instanceof HTMLButtonElement ? buttons.indexOf(active) : -1;
++  const next = getToolbarKeyTarget(event.key, index, buttons.length);
++  if (next === null) return;
++  event.preventDefault();
++  buttons[next]?.focus();
++}
++
++/** Mounts the Page bottom bar into `host`. */
++export function mountBar(host: HTMLElement, bridge: PageBarBridge): FramePageBarUi {
++  let current: PageBarState = EMPTY;
++  const listeners = new Set<() => void>();
++  const subscribe = (listener: () => void): (() => void) => {
++    listeners.add(listener);
++    return () => listeners.delete(listener);
++  };
++  const snapshot = (): PageBarState => current;
++
++  function BarView(): ReactNode {
++    const state = useSyncExternalStore(subscribe, snapshot, snapshot);
++    if (!state.comment && !state.edit) return null;
++    return (
++      <TipGroup>
++        <Card
++          role="toolbar"
++          aria-label="Page tools"
++          data-page-bar=""
++          className="max-w-full gap-1 overflow-x-auto p-1"
++          onKeyDown={onToolbarKeyDown}
++        >
++          {state.comment ? (
++            <Tip label={state.commenting ? 'Done commenting' : 'Comment'} shortcut={`${ALT}C`} side="top">
++              <ChromeButton
++                id="pageBarComment"
++                data-page-bar-action="comment"
++                size="lg"
++                pressed={state.commenting}
++                className="gap-1.5 px-2.5"
++                onClick={bridge.toggleComment}
++              >
++                <CommentIcon filled={state.commenting} />
++                <span>Comment</span>
++              </ChromeButton>
++            </Tip>
++          ) : null}
++          {state.comment && state.edit ? <ChromeDivider className="mx-0" /> : null}
++          {state.edit ? (
++            <Tip
++              label={state.editing ? 'Cancel element selection' : 'Preview text or color changes without saving'}
++              side="top"
++            >
++              <ChromeButton
++                id="pageBarEdit"
++                data-page-bar-action="edit"
++                size="lg"
++                pressed={state.editing}
++                className="gap-1.5 px-2.5"
++                onClick={bridge.toggleEdit}
++              >
++                <EditElementIcon />
++                <span>Edit element</span>
++              </ChromeButton>
++            </Tip>
++          ) : null}
++        </Card>
++      </TipGroup>
++    );
++  }
++
++  createRoot(host).render(
++    <StrictMode>
++      <BarView />
++    </StrictMode>,
++  );
++
++  return {
++    update(next) {
++      if (
++        next.comment === current.comment &&
++        next.commenting === current.commenting &&
++        next.edit === current.edit &&
++        next.editing === current.editing
++      ) {
++        return;
++      }
++      current = { ...next };
++      for (const listener of listeners) listener();
++    },
++    focusEdit() {
++      const button = host.querySelector<HTMLButtonElement>('#pageBarEdit');
++      button?.focus();
++    },
++  };
++}
+diff --git a/packages/server-sdk/src/frame/client/comments-ui/main.tsx b/packages/server-sdk/src/frame/client/comments-ui/main.tsx
+index 6fb6b02d..276819ed 100644
+--- a/packages/server-sdk/src/frame/client/comments-ui/main.tsx
++++ b/packages/server-sdk/src/frame/client/comments-ui/main.tsx
+@@ -23,6 +23,7 @@
+ 
+ import './styles.css';
+ import { openElementDraft } from '../draft-element-preview.ts';
++import { mountBar, type FramePageBarUi, type PageBarBridge, type PageBarState } from './PageBar.tsx';
+ import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+ import { createRoot } from 'react-dom/client';
+ import { COMMENT_TEXT_BYTES, COMMENT_TOO_LONG, commentTextBytes, createComments, type CommentsController, type PinPlace } from '@openartifactsai/editor-kit';
+@@ -556,10 +557,12 @@ export function mount(host: HTMLElement, bridge: FrameCommentsBridge, options: F
+   };
+ }
+ 
++export type { FramePageBarUi, PageBarBridge, PageBarState };
++
+ declare global {
+   interface Window {
+-    __openArtifactsFrameComments?: { mount: typeof mount; openElementDraft: typeof openElementDraft };
++    __openArtifactsFrameComments?: { mount: typeof mount; mountBar: typeof mountBar; openElementDraft: typeof openElementDraft };
+   }
+ }
+ 
+-window.__openArtifactsFrameComments = { mount, openElementDraft };
++window.__openArtifactsFrameComments = { mount, mountBar, openElementDraft };
+diff --git a/packages/server-sdk/src/frame/client/comments-ui/styles.css b/packages/server-sdk/src/frame/client/comments-ui/styles.css
+index c2960ecc..dcf09804 100644
+--- a/packages/server-sdk/src/frame/client/comments-ui/styles.css
++++ b/packages/server-sdk/src/frame/client/comments-ui/styles.css
+@@ -105,3 +105,18 @@
+   box-shadow: var(--chrome-card-shadow);
+   pointer-events: auto;
+ }
++
++@media (max-width: 560px) {
++  .frame-comments-launcher {
++    bottom: calc(16px + var(--foot-bar, 0px));
++  }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  #page-bar *,
++  #page-bar *::before,
++  #page-bar *::after {
++    transition-duration: 0.01ms !important;
++    animation-duration: 0.01ms !important;
++  }
++}
+diff --git a/packages/server-sdk/src/frame/client/shell.css b/packages/server-sdk/src/frame/client/shell.css
+index 6cb4b1fd..87c7c166 100644
+--- a/packages/server-sdk/src/frame/client/shell.css
++++ b/packages/server-sdk/src/frame/client/shell.css
+@@ -2,6 +2,8 @@
+   color-scheme: light dark;
+   /* The room the Dev panel takes from the page, at its right (shell.ts, layoutDev). */
+   --dock-right: 0px;
++  /* The room the Page bottom bar takes at the foot of the page (shell.ts, syncPageBar). */
++  --foot-bar: 0px;
+   --bg: #faf9f5;
+   --fg: #1f1e1b;
+   --muted: #6b6860;
+@@ -13,7 +15,7 @@
+   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+ }
+ @media (prefers-color-scheme: dark) {
+-  :root {
++  :root:not([data-theme="light"]) {
+     --bg: #1f1e1b;
+     --fg: #f0eee6;
+     --muted: #a8a59c;
+@@ -21,6 +23,13 @@
+     --line: rgba(240, 238, 230, 0.16);
+   }
+ }
++:root[data-theme="dark"] {
++  --bg: #1f1e1b;
++  --fg: #f0eee6;
++  --muted: #a8a59c;
++  --card: #2a2925;
++  --line: rgba(240, 238, 230, 0.16);
++}
+ * { box-sizing: border-box; }
+ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); }
+ #stage { position: fixed; inset: 0 var(--dock-right) 0 0; }
+@@ -30,6 +39,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+    at the window's. Only the cards and the list take the pointer (they say so). */
+ #comments-ui, #notes-ui { position: fixed; inset: 0 var(--dock-right) 0 0; z-index: 10; contain: layout; overflow: clip; pointer-events: none; }
+ #comments-ui[hidden] { display: none; }
++/* Floating bottom bar for the built-in page type: centred in the page area, below open comment cards/lists and Dev panel. */
++#page-bar {
++  position: fixed; inset: auto var(--dock-right) 12px 0; z-index: 9;
++  display: flex; justify-content: center; padding: 0 12px; pointer-events: none;
++}
++#page-bar[hidden] { display: none; }
+ #stage iframe[data-page-ring] { outline: 2px solid var(--accent); outline-offset: -2px; }
+ .problem-card .row { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
+ .problem-card button {
+@@ -47,7 +62,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+ .problem-card p { margin: 0 0 12px; color: var(--muted); }
+ .note { font-size: 12px; }
+ .toast {
+-  position: fixed; left: calc((100% - var(--dock-right)) / 2); bottom: 16px; transform: translateX(-50%); z-index: 40;
++  position: fixed; left: calc((100% - var(--dock-right)) / 2); bottom: calc(16px + var(--foot-bar)); transform: translateX(-50%); z-index: 40;
+   background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 10px; box-shadow: var(--shadow);
+   max-width: calc(100vw - var(--dock-right) - 32px);
+ }
+@@ -195,7 +210,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+ /* Where on the page a note is about; and, while the person points at it, what says so at the foot of the page. */
+ .dev-place { margin: 6px 0 0; overflow-wrap: anywhere; }
+ .dev-point {
+-  position: fixed; left: calc((100% - var(--dock-right)) / 2); bottom: 14px; z-index: 20; transform: translateX(-50%);
++  position: fixed; left: calc((100% - var(--dock-right)) / 2); bottom: calc(14px + var(--foot-bar)); z-index: 20; transform: translateX(-50%);
+   width: max-content; max-width: calc(100vw - var(--dock-right) - 24px);
+   box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 12px;
+   background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+@@ -326,6 +341,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+ /* Said to a screen reader only. */
+ .dev-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+ @media print {
+-  .dev-open, .dev-panel, .dev-point { display: none; }
+-  :root { --dock-right: 0px !important; }
++  .dev-open, .dev-panel, .dev-point, #page-bar { display: none; }
++  :root { --dock-right: 0px !important; --foot-bar: 0px !important; }
+ }
+diff --git a/packages/server-sdk/src/frame/client/shell.html b/packages/server-sdk/src/frame/client/shell.html
+index 88c41aa2..a234bec4 100644
+--- a/packages/server-sdk/src/frame/client/shell.html
++++ b/packages/server-sdk/src/frame/client/shell.html
+@@ -27,6 +27,7 @@ html[data-open-artifacts-shell] #page-loading { display: none; }
+ <main id="stage" aria-live="polite"></main>
+ <div id="page-loading" role="status">Loading the page…</div>
+ <div id="comments-ui"></div>
++<div id="page-bar" hidden></div>
+ <div id="problem" class="problem" hidden role="alert">
+   <div class="problem-card">
+     <h2 id="problemTitle">This page did not start</h2>
+diff --git a/packages/server-sdk/src/frame/client/shell.ts b/packages/server-sdk/src/frame/client/shell.ts
+index 83f973c2..4b360b62 100644
+--- a/packages/server-sdk/src/frame/client/shell.ts
++++ b/packages/server-sdk/src/frame/client/shell.ts
+@@ -25,7 +25,7 @@
+ 
+ import type { ChromeAction, ChromeCommand, ChromeExportItem, ChromeFormat, ChromeReport, ChromeWhy, PageToShell, ShellToPage, TranslateStatus } from '@openartifactsai/protocol';
+ import type { CapErrorBody, DevAndamento, DevCard, DevCardStatus, DevDuvida, DevDuvidasPage, DevNote, DevNotePlace, DevNotes, DevNoteStatus, DevPlanNode, DevPlano, DevPlanState, FrameEvent, FrameInit, FrameSession } from '../wire.ts';
+-import type { FrameCommentsUi, PageThread } from './comments-ui/main.tsx';
++import type { FrameCommentsUi, FramePageBarUi, PageThread } from './comments-ui/main.tsx';
+ import type { McpShellHost, McpShellModule } from './mcp-shell.ts';
+ 
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+@@ -85,7 +85,7 @@ type Any = any;
+   let pageWin: Window | null = null;
+   let contentOrigin = '';
+   let ver = '';
+-  let draftPick: { base: string; broker: number; frame: HTMLIFrameElement } | null = null;
++  let draftPick: { base: string; broker: number; frame: HTMLIFrameElement; source?: 'dev' | 'bar' } | null = null;
+   let draftPreview: { dispose(): void } | null = null;
+   let draftPending: { nonce: string; dispose(): void } | null = null;
+   /** The broker generation: a call stamped with another is refused. */
+@@ -429,7 +429,11 @@ type Any = any;
+     toPage({ __frame_size_poke: true });
+   }
+ 
+-  const theme = (): 'light' | 'dark' => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
++  const theme = (): 'light' | 'dark' => {
++    const pinned = document.documentElement.dataset.theme;
++    if (pinned === 'light' || pinned === 'dark') return pinned;
++    return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
++  };
+   const hostVisible = (): boolean => document.visibilityState !== 'hidden';
+ 
+   function initMessage(): { __frame_init: FrameInit } {
+@@ -1615,6 +1619,11 @@ type Any = any;
+ 
+   function fromOuter(m: ShellToPage): void {
+     if (m.openArtifacts === 'chrome_hello') {
++      const scheme = m.theme?.scheme;
++      if (scheme === 'light' || scheme === 'dark') {
++        document.documentElement.dataset.theme = scheme;
++        toPage({ __frame_theme: { theme: theme() } });
++      }
+       const draws = new Set(Array.isArray(m.draws) ? m.draws.filter((d): d is NonNullable<typeof d> => typeof d === 'string') : []);
+       const before = hostDrawsSave();
+       chrome.outerDraws = draws;
+@@ -1732,7 +1741,7 @@ type Any = any;
+   function ui(): FrameCommentsUi | null {
+     if (views !== undefined) return views;
+     const bundle = window.__openArtifactsFrameComments;
+-    if (!bundle) return null;
++    if (!bundle?.mount) return null;
+     views = bundle.mount(
+       $('comments-ui'),
+       {
+@@ -1816,6 +1825,7 @@ type Any = any;
+     else if (available && !outer) ui();
+     sendCommentsState();
+     sendReport();
++    syncPageBar();
+     if (available) void refreshThreads();
+   }
+ 
+@@ -1826,6 +1836,7 @@ type Any = any;
+     if (on === comments.on) return;
+     // One of the two takes the page's clicks at a time.
+     if (on) {
++      closeElementDraft();
+       setNoting(false);
+       notes.views?.close();
+     }
+@@ -1839,6 +1850,39 @@ type Any = any;
+     layoutDev();
+     sendCommentsState();
+     sendReport();
++    syncPageBar();
++  }
++
++  /** Floating bottom bar for the built-in `page` type: Comment and Edit element (with or without `dev`). */
++  let pageBar: FramePageBarUi | null | undefined;
++  function syncPageBar(): void {
++    const host = $('page-bar');
++    if (!host) return;
++    const isPage = session?.key === 'page' && !session.snapshot;
++    const comment = isPage && !!session?.comments?.available;
++    const edit = isPage && localElementDraft();
++    const shown = comment || edit;
++    host.hidden = !shown;
++    document.documentElement.style.setProperty('--foot-bar', shown ? '48px' : '0px');
++    if (!shown) {
++      pageBar?.update({ comment: false, commenting: false, edit: false, editing: false });
++      return;
++    }
++    if (pageBar === undefined) {
++      const bundle = window.__openArtifactsFrameComments;
++      pageBar = bundle?.mountBar
++        ? bundle.mountBar(host, {
++            toggleComment: () => setMode(!comments.on),
++            toggleEdit: () => beginElementDraft('bar'),
++          })
++        : null;
++    }
++    pageBar?.update({
++      comment,
++      commenting: comment && comments.on,
++      edit,
++      editing: edit && notes.on && !!draftPick,
++    });
+   }
+ 
+   function setList(open: boolean): void {
+@@ -2586,7 +2630,7 @@ type Any = any;
+     draft.type = 'button';
+     draft.title = 'Selecione um elemento para experimentar texto e cor sem gravar a página';
+     draft.hidden = !localElementDraft();
+-    draft.addEventListener('click', beginElementDraft);
++    draft.addEventListener('click', () => beginElementDraft('dev'));
+     head.append(title, comment, draft, away, close);
+     const tabs = devEl('div', 'dev-tabs');
+     tabs.setAttribute('role', 'tablist');
+@@ -2774,6 +2818,7 @@ type Any = any;
+     if (!localElementDraft()) closeElementDraft();
+     const draft = document.getElementById('devDraft') ?? dev.win?.document.getElementById('devDraft');
+     if (draft) draft.hidden = !localElementDraft();
++    syncPageBar();
+     if (!devShown()) {
+       for (const id of [...dev.waiting.keys()]) dropDevWait(id);
+       dev.kept.clear();
+@@ -2850,7 +2895,7 @@ type Any = any;
+    * Shell is asked to take the focus (`dev_refocus`).
+    */
+   function closeDev(refocus: boolean): void {
+-    closeElementDraft();
++    if (draftPick?.source !== 'bar') closeElementDraft();
+     if (!dev.open || !dev.panel || !dev.button) return;
+     if (dev.tick !== null) clearInterval(dev.tick);
+     dev.tick = null;
+@@ -2941,7 +2986,7 @@ type Any = any;
+    * beside the page. Closed by the person, the panel comes back where it was ({@link dockDev}).
+    */
+   function openDevWindow(pointer: boolean): void {
+-    closeElementDraft();
++    if (draftPick?.source !== 'bar') closeElementDraft();
+     if (!dev.open || !dev.panel || !devShown()) return;
+     if (dev.win) return frontDev();
+     let win: Window | null = null;
+@@ -3935,7 +3980,7 @@ type Any = any;
+   function noteViews(): FrameCommentsUi | null {
+     if (notes.views) return notes.views;
+     const bundle = window.__openArtifactsFrameComments;
+-    if (!bundle) return null;
++    if (!bundle?.mount) return null;
+     const host = devEl('div', '');
+     host.id = 'notes-ui';
+     host.lang = 'pt-BR';
+@@ -4034,7 +4079,7 @@ type Any = any;
+ 
+   /** Local owner-only visual sample. No hosted ACL, no persist, no source read. */
+   function localElementDraft(): boolean {
+-    return !!session?.dev && session.key === 'page' && session.me.id === 'local' &&
++    return !!session && session.key === 'page' && session.me.id === 'local' &&
+       session.me.isOwner && !session.snapshot && !session.sandbox &&
+       LOCAL_ORIGIN.test(location.origin) && LOCAL_ORIGIN.test(session.shellOrigin);
+   }
+@@ -4047,18 +4092,23 @@ type Any = any;
+     if (pending || open) tellNotes('', true);
+     open?.dispose();
+   }
+-  function beginElementDraft(): void {
+-    if (!localElementDraft() || !frame || !ready || !dev.open || dev.win)
+-      return toast('A prévia está disponível no painel Dev local, junto da página.');
++  function beginElementDraft(source: 'dev' | 'bar' = 'dev'): void {
++    if (source === 'bar' && draftPick && notes.on) {
++      closeElementDraft();
++      document.getElementById('pageBarEdit')?.focus();
++      return;
++    }
++    if (!localElementDraft() || !frame || !ready || (source !== 'bar' && (!dev.open || dev.win)))
++      return toast(source === 'bar' ? 'The page is not ready yet. Try again in a moment.' : 'A prévia está disponível no painel Dev local, junto da página.');
+     if (notes.on || notes.views?.open() || writingNote())
+       return toast('Termine o comentário atual antes de selecionar.');
+     closeElementDraft();
+-    draftPick = { base: ver, broker: gen, frame };
++    draftPick = { base: ver, broker: gen, frame, source };
+     setNoting(true);
+     if (!notes.on) draftPick = null;
+   }
+   function showElementDraft(raw: unknown, pick: NonNullable<typeof draftPick>, nonce: string): void {
+-    const current = () => localElementDraft() && dev.open && !dev.win &&
++    const current = () => localElementDraft() && (pick.source === 'bar' || (dev.open && !dev.win)) &&
+       frame === pick.frame && ver === pick.base && gen === pick.broker && ready;
+     const open = window.__openArtifactsFrameComments?.openElementDraft;
+     if (!open || !current()) return;
+@@ -4068,7 +4118,7 @@ type Any = any;
+         draftPreview = open(raw, pick.base, randomId(20), current, () => {
+           const wasOpen = draftPreview !== null;
+           draftPreview = null;
+-          if (current()) { if (wasOpen) tellNotes('', true); document.getElementById('devDraft')?.focus(); }
++          if (current()) { if (wasOpen) tellNotes('', true); document.getElementById(pick.source === 'bar' ? 'pageBarEdit' : 'devDraft')?.focus(); }
+         });
+       } catch {
+         if (current()) tellNotes('', true);
+@@ -4101,8 +4151,8 @@ type Any = any;
+   function setNoting(on: boolean): void {
+     if (on === notes.on) return;
+     if (on) {
+-      if (!devShown() || !frame) return;
+-      if (notes.last && notes.last.write !== 'yes') return toast('Aqui não dá para escrever comentários.');
++      if ((!draftPick && !devShown()) || !frame) return;
++      if (!draftPick && notes.last && notes.last.write !== 'yes') return toast('Aqui não dá para escrever comentários.');
+       if (!ready) return toast('A página ainda não abriu. Espere e tente de novo.');
+       setMode(false);
+       notes.from = '';
+@@ -4114,12 +4164,13 @@ type Any = any;
+     notes.on = on;
+     if (!on) draftPick = null;
+     if (!on && notes.views && notes.views.draftText() !== null) notes.views.close();
+-    dev.comment?.setAttribute('aria-pressed', String(on));
++    dev.comment?.setAttribute('aria-pressed', String(on && !draftPick));
+     // What to do next is said at the foot of the page, which may be on another screen.
+-    if (dev.win) tellDev(on ? 'Agora vá à janela da página e clique onde está o problema.' : '');
++    if (dev.win && !draftPick) tellDev(on ? 'Agora vá à janela da página e clique onde está o problema.' : '');
+     layoutDev();
+     tellNotes();
+     drawNoteBar();
++    syncPageBar();
+     if (on) frame?.focus();
+   }
+ 
+@@ -4151,8 +4202,10 @@ type Any = any;
+     // The box says it closed ({@link noteViews}), which ends the asking too.
+     if (notes.views?.open()) return notes.views.close();
+     if (!notes.on) return;
++    const fromBar = draftPick?.source === 'bar';
+     setNoting(false);
+-    refocusNotes();
++    if (fromBar) document.getElementById('pageBarEdit')?.focus();
++    else refocusNotes();
+   }
+ 
+   function refocusNotes(): void {
+@@ -4172,7 +4225,11 @@ type Any = any;
+       const pick = draftPick;
+       setNoting(false);
+       if (m.draft !== null && m.draft !== undefined) showElementDraft(m.draft, pick, notes.nonce);
+-      else { if (!m.cancelled) toast('Este elemento não tem uma prévia disponível. Escolha um texto com identificador estável.'); refocusNotes(); }
++      else {
++        if (!m.cancelled) toast('Este elemento não tem uma prévia disponível. Escolha um texto com identificador estável.');
++        if (pick.source === 'bar') document.getElementById('pageBarEdit')?.focus();
++        else refocusNotes();
++      }
+       return;
+     }
+     if (m.place === null) return escapeNotes();
+diff --git a/packages/server-sdk/test/frame-draft-selection.test.ts b/packages/server-sdk/test/frame-draft-selection.test.ts
+index 9befe0ab..cebef585 100644
+--- a/packages/server-sdk/test/frame-draft-selection.test.ts
++++ b/packages/server-sdk/test/frame-draft-selection.test.ts
+@@ -16,7 +16,7 @@ const shellStub="let notes={on:false,nonce:'n1',told:'',views:null,last:null},de
+ for(const [name,body] of [["trusted click marker, source untouched","noteClick(event());return marker()&&posts.length===1&&target.firstChild.nodeValue==='A'&&target.authorStyle===css&&Object.keys(target.attrs).length===1&&animations===1"],["trusted Enter","noteKey(event(true));return marker()&&posts.length===1"],["untrusted click","noteClick(event(false));return !marker()&&posts.length===0"],["untrusted Enter","noteKey(event(false));return !marker()&&posts.length===0"],["Escape","noteKey(event(true,'Escape'));return !marker()&&posts[0].cancelled"],["ambiguous target","targets.push(new HTMLElement('span'));targets[1].setAttribute('data-oa-edit-id','a');noteClick(event());return !marker()&&posts[0].draft===null"],["invalid target","target.blocked=true;noteClick(event());return !marker()&&posts[0].draft===null"],["normal receipt retains","noteClick(event());onNotes({on:false,pins:[]});return !!marker()"],["explicit clear","noteClick(event());onNotes({on:false,pins:[],clearDraftHighlight:true});return !marker()&&cancelled===1&&listeners.size===0"],["new nonce clear","noteClick(event());onNotes({on:true,draft:true,nonce:'n2',pins:[]});return !marker()"],["timeout cleanup","noteClick(event());expire();return !marker()&&cancelled===1&&frames.size===0&&tasks.size===0"],["reduced static","reduced=true;noteClick(event());const m=marker();expire();return !!m&&!marker()&&animations===0"],["scroll cleanup","noteClick(event());listeners.get('d:scroll')();return !marker()"],["resize cleanup","noteClick(event());listeners.get('w:resize')();return !marker()"],["pagehide cleanup","noteClick(event());listeners.get('w:pagehide')();return !marker()"],["pref change cleanup","noteClick(event());listeners.get('m:change')();return !marker()"],["target changed text","noteClick(event());target.firstChild.nodeValue='B';observer.f();return !marker()"],["duplicate after selection","noteClick(event());const d=new HTMLElement('span');d.setAttribute('data-oa-edit-id','a');targets.push(d);observer.f();return !marker()"],["geometry movement","noteClick(event());target.rect={...target.rect,left:11};tick();return !marker()"],["offscreen","target.rect={left:900,right:1000,top:20,bottom:50,width:100,height:30};noteClick(event());return !marker()&&posts.length===1"],["clipping","target.rect={left:-10,right:50,top:20,bottom:50,width:60,height:30};noteClick(event());return marker()?.style.left==='0px'&&marker()?.style.width==='50px'"],["no pointer, no AX","noteClick(event());return marker()?.style['pointer-events']==='none'&&marker()?.attrs['aria-hidden']==='true'"],["trusted new action cancels matching pending sample","noteClick(event());listeners.get('d:pointerdown')(event());return !marker()&&posts.length===2&&posts[1].nonce==='n1'&&posts[1].cancelled&&posts[1].draft===null"],["untrusted interruption ignored","noteClick(event());listeners.get('d:keydown')(event(false));return !!marker()&&posts.length===1"]]){
+  test('Page selection runtime: '+name,()=>assert.ok(vm.runInNewContext(runtimeStub+runtimeSource+'\n(()=>{'+body+'})()',{}, {timeout:1000})));
+ }
+-for(const [name,body] of [["normal feedback yields once then opens","showElementDraft({},pick,'n1');const queued=opened===0&&queue.size===1&&listeners.size===2;flush();return queued&&opened===1&&listeners.size===0&&draftPending===null"],["reduced motion opens without delay","reduced=true;showElementDraft({},pick,'n1');return opened===1&&queue.size===0&&listeners.size===0"],["explicit close cancels pending and clears marker","showElementDraft({},pick,'n1');closeElementDraft();flush();return opened===0&&queue.size===0&&listeners.size===0&&posts.some(m=>m.clearDraftHighlight)"],["author action in original frame cancels nonce","showElementDraft({},pick,'n1');onNoteAt({nonce:'n1',cancelled:true,draft:null});flush();return opened===0&&posts.some(m=>m.clearDraftHighlight)"],["wrong nonce cannot cancel","showElementDraft({},pick,'n1');onNoteAt({nonce:'stale',cancelled:true,draft:null});flush();return opened===1"],["trusted shell action cancels pending","showElementDraft({},pick,'n1');listeners.get('pointerdown')({isTrusted:true});flush();return opened===0&&listeners.size===0"],["untrusted shell action cannot cancel","showElementDraft({},pick,'n1');listeners.get('keydown')({isTrusted:false});flush();return opened===1"],["stale version prevents opening","showElementDraft({},pick,'n1');ver='v2';flush();return opened===0&&listeners.size===0"],["stale frame prevents opening","showElementDraft({},pick,'n1');frame={};flush();return opened===0"],["revoked owner prevents opening","showElementDraft({},pick,'n1');authorized=false;flush();return opened===0"],["new notes mode cannot be interrupted","showElementDraft({},pick,'n1');notes.on=true;flush();return opened===0"],["hidden document does not open modal","showElementDraft({},pick,'n1');document.visibilityState='hidden';flush();return opened===0"],["explicit clear bypasses tell dedup","tellNotes();tellNotes('',true);tellNotes('',true);return posts.length===2&&posts.every(m=>m.clearDraftHighlight===true)"]]){
++for(const [name,body] of [["normal feedback yields once then opens","showElementDraft({},pick,'n1');const queued=opened===0&&queue.size===1&&listeners.size===2;flush();return queued&&opened===1&&listeners.size===0&&draftPending===null"],["reduced motion opens without delay","reduced=true;showElementDraft({},pick,'n1');return opened===1&&queue.size===0&&listeners.size===0"],["bar pick opens without dev panel open","dev.open=false;reduced=true;showElementDraft({},{...pick,source:'bar'},'n1');return opened===1&&queue.size===0"],["bar pick still respects revoked owner","dev.open=false;authorized=false;reduced=true;showElementDraft({},{...pick,source:'bar'},'n1');return opened===0"],["explicit close cancels pending and clears marker","showElementDraft({},pick,'n1');closeElementDraft();flush();return opened===0&&queue.size===0&&listeners.size===0&&posts.some(m=>m.clearDraftHighlight)"],["author action in original frame cancels nonce","showElementDraft({},pick,'n1');onNoteAt({nonce:'n1',cancelled:true,draft:null});flush();return opened===0&&posts.some(m=>m.clearDraftHighlight)"],["wrong nonce cannot cancel","showElementDraft({},pick,'n1');onNoteAt({nonce:'stale',cancelled:true,draft:null});flush();return opened===1"],["trusted shell action cancels pending","showElementDraft({},pick,'n1');listeners.get('pointerdown')({isTrusted:true});flush();return opened===0&&listeners.size===0"],["untrusted shell action cannot cancel","showElementDraft({},pick,'n1');listeners.get('keydown')({isTrusted:false});flush();return opened===1"],["stale version prevents opening","showElementDraft({},pick,'n1');ver='v2';flush();return opened===0&&listeners.size===0"],["stale frame prevents opening","showElementDraft({},pick,'n1');frame={};flush();return opened===0"],["revoked owner prevents opening","showElementDraft({},pick,'n1');authorized=false;flush();return opened===0"],["new notes mode cannot be interrupted","showElementDraft({},pick,'n1');notes.on=true;flush();return opened===0"],["hidden document does not open modal","showElementDraft({},pick,'n1');document.visibilityState='hidden';flush();return opened===0"],["explicit clear bypasses tell dedup","tellNotes();tellNotes('',true);tellNotes('',true);return posts.length===2&&posts.every(m=>m.clearDraftHighlight===true)"]]){
+  test('Page selection shell: '+name,()=>assert.ok(vm.runInNewContext(shellStub+shellSource+'\n(()=>{'+body+'})()',{}, {timeout:1000})));
+ }
+ 
+diff --git a/packages/server-sdk/test/frame-inner-shell-dev.test.ts b/packages/server-sdk/test/frame-inner-shell-dev.test.ts
+index a38ed9e4..802fb3d4 100644
+--- a/packages/server-sdk/test/frame-inner-shell-dev.test.ts
++++ b/packages/server-sdk/test/frame-inner-shell-dev.test.ts
+@@ -266,6 +266,18 @@ const OUTER = 'http://127.0.0.1:5000';
+ interface ShellOptions {
+   /** The comment views' bundle (comments.js); none: it did not load. */
+   views?: Views;
++  /** The page bottom bar stand-in (`mountBar` on `__openArtifactsFrameComments`). */
++  bar?: FakePageBar;
++  /** Stand-in for `openElementDraft` on `__openArtifactsFrameComments`. */
++  openElementDraft?: (raw: unknown, base: string, session: string, current: () => boolean, done: () => void) => { dispose(): void };
++  /** Built-in `page` or another type key (`null` by default). */
++  key?: string | null;
++  /** Viewer identity overrides (`id: 'u'` by default). */
++  me?: { id: string; isOwner?: boolean; name?: string; avatarUrl?: string | null; color?: string };
++  /** Optional iframe sandbox attribute (restricted type). */
++  sandbox?: string;
++  /** Optional `session.shellOrigin` override (`HERE` by default). */
++  shellOrigin?: string;
+   dev?: { duvidas: boolean };
+   /** The viewer may comment (`session.comments.available`), and the capabilities the page declares. */
+   comments?: boolean;
+@@ -409,11 +421,11 @@ async function innerShell(opts: ShellOptions = {}): Promise<Shell> {
+   const session: Record<string, unknown> = {
+     id: 'art_x',
+     title: 'Notes',
+-    key: null,
++    key: opts.key ?? null,
+     ver: 'v1',
+     contract: '0.2.92',
+     contentOrigin: CONTENT,
+-    shellOrigin: HERE,
++    shellOrigin: opts.shellOrigin ?? HERE,
+     brokerGen: 3,
+     grants: opts.grants ?? [],
+     stubs: {},
+@@ -421,9 +433,10 @@ async function innerShell(opts: ShellOptions = {}): Promise<Shell> {
+     capabilities: {},
+     flags: {},
+     readyTimeoutS: 60,
+-    me: { id: 'u', name: 'Me', avatarUrl: null, color: '#000' },
++    me: { id: 'u', name: 'Me', avatarUrl: null, color: '#000', ...opts.me },
+     comments: { available: opts.comments ?? false, count: 0 },
+     agent: { available: false, name: null },
++    ...(opts.sandbox ? { sandbox: opts.sandbox } : {}),
+     ...(opts.dev ? { dev: opts.dev } : {}),
+     ...(opts.snapshot ? { snapshot: true } : {}),
+   };
+@@ -513,7 +526,13 @@ async function innerShell(opts: ShellOptions = {}): Promise<Shell> {
+       return { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) };
+     },
+   });
+-  if (opts.views) win.__openArtifactsFrameComments = { mount: opts.views.mount };
++  if (opts.views || opts.bar || opts.openElementDraft) {
++    win.__openArtifactsFrameComments = {
++      ...(opts.views ? { mount: opts.views.mount } : {}),
++      ...(opts.bar ? { mountBar: opts.bar.mountBar } : {}),
++      ...(opts.openElementDraft ? { openElementDraft: opts.openElementDraft } : {}),
++    };
++  }
+   win.window = win;
+   win.self = win;
+   win.top = win;
+@@ -583,6 +602,40 @@ async function innerShell(opts: ShellOptions = {}): Promise<Shell> {
+   };
+ }
+ 
++/** Stands in for the Page bottom bar (`comments-ui/PageBar.tsx`). */
++interface FakePageBar {
++  mountBar: (host: El, bridge: { toggleComment(): void; toggleEdit(): void }) => { update(state: Any): void; focusEdit(): void };
++  host: El | null;
++  bridge: { toggleComment(): void; toggleEdit(): void } | null;
++  state: { comment: boolean; commenting: boolean; edit: boolean; editing: boolean } | null;
++  updates: { comment: boolean; commenting: boolean; edit: boolean; editing: boolean }[];
++  focused: number;
++}
++function fakePageBar(): FakePageBar {
++  const bar: FakePageBar = {
++    host: null,
++    bridge: null,
++    state: null,
++    updates: [],
++    focused: 0,
++    mountBar(host, bridge) {
++      assert.equal(bar.host, null, 'mounted once');
++      bar.host = host;
++      bar.bridge = bridge;
++      return {
++        update(state: Any) {
++          bar.state = { ...state };
++          bar.updates.push({ ...state });
++        },
++        focusEdit() {
++          bar.focused++;
++        },
++      };
++    },
++  };
++  return bar;
++}
++
+ /** Stands in for the comment views (comments-ui/main.tsx): what the shell gave them, and the person's part. */
+ interface Views {
+   mount: (host: El, bridge: Any, options: Any) => Any;
+@@ -3768,3 +3821,167 @@ describe('the Dev panel in a browser window of its own', () => {
+     assert.equal(dock(shell), '0px');
+   });
+ });
++
++describe('Page bottom bar (Comment and Edit element)', () => {
++  const LOCAL_OWNER = { id: 'local', isOwner: true, name: 'Owner' };
++  const foot = (shell: Shell): string => shell.root.style['--foot-bar'] ?? '';
++
++  it('shows Comment and Edit element on a built-in local page without dev, and toggles normal comment mode', async () => {
++    const views = fakeViews();
++    const bar = fakePageBar();
++    const shell = await innerShell({
++      key: 'page',
++      me: LOCAL_OWNER,
++      comments: true,
++      views,
++      bar,
++      outer: { draws: ['comments'] },
++      cap: () => ({ threads: [] }),
++    });
++    shell.fromPage({ __frame_connect: true });
++    shell.fromPage({ __frame_ready: true });
++
++    assert.equal(bar.host?.hidden, false);
++    assert.equal(foot(shell), '48px');
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: false });
++    assert.equal(shell.button(), undefined, 'no Dev button without session.dev');
++
++    // Pressing Comment opens the page's normal Comments in pick-a-place mode.
++    bar.bridge!.toggleComment();
++    assert.deepEqual(bar.state, { comment: true, commenting: true, edit: true, editing: false });
++    assert.equal(views.mode, true);
++    assert.equal(shell.toPage.filter((m) => m.__open_artifacts_comments && m.op === 'mode').at(-1)?.on, true);
++    assert.equal(shell.toOuter.filter((m) => m.openArtifacts === 'chrome_report').at(-1)?.report?.comments?.on, true);
++
++    // Pressing Comment again leaves comment mode.
++    bar.bridge!.toggleComment();
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: false });
++    assert.equal(views.mode, false);
++    assert.equal(shell.toPage.filter((m) => m.__open_artifacts_comments && m.op === 'mode').at(-1)?.on, false);
++  });
++
++  it('Edit element works without dev: picks an element, opens the isolated draft preview, and leaves comment mode cleanly', async () => {
++    const views = fakeViews();
++    const bar = fakePageBar();
++    let opened: { raw: unknown; base: string; current: () => boolean; done: () => void } | null = null;
++    const shell = await innerShell({
++      key: 'page',
++      me: LOCAL_OWNER,
++      comments: true,
++      views,
++      bar,
++      outer: { draws: ['comments'] },
++      cap: () => ({ threads: [] }),
++      openElementDraft: (raw, base, _session, current, done) => {
++        opened = { raw, base, current, done };
++        return { dispose: () => done() };
++      },
++    });
++    shell.fromPage({ __frame_connect: true });
++    shell.fromPage({ __frame_ready: true });
++
++    // Turning on Comment mode then clicking Edit element cleanly leaves Comment mode and starts element picking.
++    bar.bridge!.toggleComment();
++    assert.equal(bar.state?.commenting, true);
++    bar.bridge!.toggleEdit();
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: true });
++    assert.equal(views.mode, false);
++    const noteMsg = shell.toPage.filter((m) => m.__open_artifacts_notes).at(-1);
++    assert.equal(noteMsg?.on, true);
++    assert.equal(noteMsg?.draft, true);
++    assert.ok(typeof noteMsg?.nonce === 'string' && noteMsg.nonce.length > 0);
++
++    // Clicking Edit element a second time cancels picking.
++    bar.bridge!.toggleEdit();
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: false });
++    assert.equal(shell.toPage.filter((m) => m.__open_artifacts_notes).at(-1)?.on, false);
++
++    // Picking an element sends the draft payload and opens the existing preview dialog without dev.
++    bar.bridge!.toggleEdit();
++    const pickMsg = shell.toPage.filter((m) => m.__open_artifacts_notes).at(-1);
++    const draft = { id: 'headline', tag: 'H1', text: 'Hello', color: '#112233' };
++    shell.fromPage({ __open_artifacts_note_at: true, nonce: pickMsg.nonce, draft, cancelled: false });
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: false });
++    await shell.until(() => opened !== null, 'draft preview to open');
++    assert.deepEqual(opened!.raw, draft);
++    assert.equal(opened!.base, 'v1');
++    assert.equal(opened!.current(), true);
++    opened!.done();
++  });
++
++  it('works alongside the Dev panel without altering its button or tabs', async () => {
++    const bar = fakePageBar();
++    const shell = await innerShell({
++      key: 'page',
++      me: LOCAL_OWNER,
++      comments: true,
++      dev: { duvidas: false },
++      views: fakeViews(),
++      bar,
++      cap: () => ({ threads: [] }),
++    });
++    assert.equal(bar.host?.hidden, false);
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: false });
++    assert.equal(shell.button()?.shown, true, 'Dev button stays present');
++    assert.equal(shell.panel()?.byClass('dev-tab').length, 4, 'Dev tabs stay untouched');
++  });
++
++  it('hides Edit element for hosted, non-owner, hosted-origin, restricted, and snapshot sessions; hides bar when neither applies', async () => {
++    const cases: { name: string; opts: ShellOptions; expectShown: boolean; expectState?: { comment: boolean; edit: boolean } }[] = [
++      { name: 'hosted commenter', opts: { key: 'page', me: { id: 'site-user', isOwner: false }, comments: true }, expectShown: true, expectState: { comment: true, edit: false } },
++      { name: 'hosted owner', opts: { key: 'page', me: { id: 'site-owner', isOwner: true }, comments: true }, expectShown: true, expectState: { comment: true, edit: false } },
++      { name: 'local non-owner', opts: { key: 'page', me: { id: 'local', isOwner: false }, comments: true }, expectShown: true, expectState: { comment: true, edit: false } },
++      { name: 'hosted origin', opts: { key: 'page', me: LOCAL_OWNER, shellOrigin: 'https://site.example.invalid', comments: true }, expectShown: true, expectState: { comment: true, edit: false } },
++      { name: 'sandboxed page', opts: { key: 'page', me: LOCAL_OWNER, sandbox: 'allow-scripts allow-same-origin', comments: true }, expectShown: true, expectState: { comment: true, edit: false } },
++      { name: 'local owner with comments off', opts: { key: 'page', me: LOCAL_OWNER, comments: false }, expectShown: true, expectState: { comment: false, edit: true } },
++      { name: 'hosted read-only viewer', opts: { key: 'page', me: { id: 'site-user', isOwner: false }, comments: false }, expectShown: false },
++      { name: 'snapshot view', opts: { key: 'page', me: LOCAL_OWNER, comments: false, snapshot: true }, expectShown: false },
++      { name: 'non-page custom type', opts: { key: 'custom-type', me: LOCAL_OWNER, comments: true }, expectShown: false },
++    ];
++    for (const c of cases) {
++      const bar = fakePageBar();
++      const shell = await innerShell({ ...c.opts, views: fakeViews(), bar, cap: () => ({ threads: [] }) });
++      if (c.expectShown) {
++        assert.equal(bar.host?.hidden, false, `${c.name}: bar visible`);
++        assert.equal(foot(shell), '48px', `${c.name}: foot room set`);
++        assert.equal(bar.state?.comment, c.expectState!.comment, `${c.name}: comment`);
++        assert.equal(bar.state?.edit, c.expectState!.edit, `${c.name}: edit`);
++      } else {
++        assert.equal(bar.host, null, `${c.name}: bar not mounted`);
++        assert.equal(foot(shell), '0px', `${c.name}: no foot room`);
++      }
++    }
++  });
++
++  it('keeps Edit element when comments are turned off by rewire and restores Comment when turned back on', async () => {
++    const bar = fakePageBar();
++    const shell = await innerShell({
++      key: 'page',
++      me: LOCAL_OWNER,
++      comments: true,
++      views: fakeViews(),
++      bar,
++      cap: () => ({ threads: [] }),
++    });
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: false });
++    shell.session.comments = { available: false, count: 0 };
++    shell.event({ t: 'rewired', brokerGen: 4, caps: [], reason: 'files' });
++    await shell.until(() => bar.state?.comment === false, 'Comment hidden after rewire');
++    assert.deepEqual(bar.state, { comment: false, commenting: false, edit: true, editing: false });
++    assert.equal(bar.host?.hidden, false);
++    shell.session.comments = { available: true, count: 0 };
++    shell.event({ t: 'rewired', brokerGen: 5, caps: [], reason: 'files' });
++    await shell.until(() => bar.state?.comment === true, 'Comment restored after rewire');
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: false });
++  });
++
++  it('follows host theme scheme sent in chrome_hello', async () => {
++    const shell = await innerShell({ key: 'page', me: LOCAL_OWNER, comments: true, outer: { draws: ['comments'] }, cap: () => ({ threads: [] }) });
++    shell.fromOuter({ openArtifacts: 'chrome_hello', draws: ['comments'], theme: { scheme: 'dark' } });
++    assert.equal(shell.root.dataset.theme, 'dark');
++    assert.equal(shell.toPage.filter((m) => m.__frame_theme).at(-1)?.__frame_theme?.theme, 'dark');
++    shell.fromOuter({ openArtifacts: 'chrome_hello', draws: ['comments'], theme: { scheme: 'light' } });
++    assert.equal(shell.root.dataset.theme, 'light');
++    assert.equal(shell.toPage.filter((m) => m.__frame_theme).at(-1)?.__frame_theme?.theme, 'light');
++  });
++});

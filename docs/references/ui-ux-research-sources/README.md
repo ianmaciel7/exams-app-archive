@@ -227,3 +227,23 @@ The same award-backed catalog now includes a domain-specific knowledge, science,
 - [Figma MCP, tool by tool, against Open Artifact](figma-mcp-tool-by-tool-vs-open-artifact-2026-12-25.md): tool list seen first hand, tools not run; Open Artifact side read in code where marked "checked".
 - [CLI, MCP tools, skills and API of Open Artifact: what is in tune](open-artifact-cli-mcp-skills-api-parity-2026-12-26.md): first-hand reading of the public repository at one commit; dated snapshot.
 - [Index of the notes kept for the Open Artifact project](../open-artifact-research-index-2026-12-26.md).
+
+## Claude, ClickUp and Linear: independent public reference implementations (2026-12-30)
+
+- [Comparative evidence, licenses and proposed acceptance hypotheses](claude-clickup-linear-public-references-2026-12-30.md). 12 pinned repositories, one author-reported study and one official Linear reference; 14 link-only source records. Documentary and bounded UI source evidence, no runtime or proprietary code reuse.
+
+## Agent work and quota observability (2026-12-30)
+
+- [Public reference catalog: 32 sources, governance, workspace UX, quota visibility](agent-work-reference-catalog-2026-12-30.md). 31 pinned README documents, one metadata-only source; no runtime or installation claim.
+
+## Remaining reference coverage (2026-12-30)
+
+- [Complementary research gaps: 27 primary project sources](open-artifact-remaining-reference-gaps-2026-12-30.md). Plans, content editors, collaboration, all artifact types, observability, RAG and common contracts; candidate research only.
+
+## AI design studios (2026-12-30)
+
+- [Eight AI design studio and workflow references](ai-design-studio-public-references-2026-12-30.md): design research, attribution, user approvals, critique, prototype workspace and handoff; eight pinned README documents.
+
+## Figma-related public editor references (2026-12-30)
+
+- [Fifteen public sources: editor clones, document viewers and historical design account](figma-public-editor-references-2026-12-30.md). Fourteen pinned README documents and one first-party historical article. No internal-protocol reproduction or runtime claims.
