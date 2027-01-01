@@ -1,0 +1,39 @@
+{
+  "number": 50,
+  "type": "pull_request",
+  "title": "chore: add CodeGraph local index ignore file",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-01T17:31:37Z",
+  "updated_at": "2026-12-01T17:31:45Z",
+  "closed_at": "2026-12-01T17:31:41Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/50",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "Adds .codegraph/.gitignore so the local CodeGraph index stays out of Git.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/50#issuecomment-7319442118",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-01T17:31:45Z",
+      "updated_at": "2026-12-01T17:31:45Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-01T17:31:41Z",
+    "head": "chore/codegraph-init",
+    "head_sha": "4473fd6c1365ad7d289ac328f70ff72b0459827b",
+    "base": "dev",
+    "base_sha": "5eb788c74d4f4615dd072c409fdb9d1db9867f4c",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

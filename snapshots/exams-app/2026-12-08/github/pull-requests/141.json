@@ -1,0 +1,50 @@
+{
+  "number": 141,
+  "type": "pull_request",
+  "title": "feat(design-system): component standards & craft primitives",
+  "state": "closed",
+  "state_reason": null,
+  "created_at": "2026-12-03T13:39:25Z",
+  "updated_at": "2026-12-03T13:39:44Z",
+  "closed_at": "2026-12-03T13:39:41Z",
+  "source_url": "https://github.com/ianmaciel7/exams-app/pull/141",
+  "author": "ianmaciel7",
+  "assignees": [],
+  "labels": [],
+  "milestone": null,
+  "body": "## Summary\nCompletes the \"Design System — Component Standards & Craft\" checklist where it can be finished statically.\n\n**Done**\n- New primitives: `IconButton` (required accessible name), `Kbd`, `Tooltip` (hover/focus, Escape, hoverable, viewport-clamped portal), `Popover` (non-modal dialog, focus restore, outside/Escape close, viewport-clamped).\n- Semantic Lucide `Icon` registry (13 names, `ExamsUI.ICON_NAMES`) and `Button` `leadingIcon` / `trailingIcon` contract.\n- `component-standards.md`: anatomy, geometry, icon contract, states/feedback, overlays, review criteria, official references.\n- Interactive border contrast raised above 4.4:1 in both themes.\n- Existing question-number input (validated) and `details` disclosure reused — no duplicates.\n- Decisions of 2026-12-03 recorded: three panes on wide screens, full entity page as destination (Intent, Spec, Research & Strategy dated note, `AppShell`/`EntityPreview` docs, memories).\n\n**Skipped by design**\n- Menu / ContextMenu: no current use case (\"when needed\").\n- Avatar: not approved.\n\n**Open (needs browser / manual verification)**\n- Keyboard, touch, 200% zoom, long labels, reduced motion and viewport-edge behaviour of Tooltip/Popover have not been verified in a real browser.\n\n## Validation\n- `design-system check`: OK, 180 files, no findings. `generate` up to date.\n- Docs `check` for Intent, Spec, Research & Strategy: OK.\n- Markdown export diff of approved Docs confirms only the intended changes.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+  "comments": [
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/141#issuecomment-7380166449",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-03T13:39:35Z",
+      "updated_at": "2026-12-03T13:39:35Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"10af385fe12d43fe71c7389b181f615d13fb26f7\",\"has_any_findings\":true,\"has_unresolved_findings\":true,\"status\":\"failed\"},\"security_review\":{\"commit_sha\":null,\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":null}} -->\n\n<details>\n<summary><strong>Codex Review Summary</strong>: ❌ Failed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ❌ **Failed** <relative-time datetime=\"2026-12-03T13:39:30.466412Z\">2026-12-03T13:39:30.466412Z</relative-time><br/>We couldn’t complete this review. Comment `@codex review` to try again. | `10af385` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>",
+      "kind": "discussion"
+    },
+    {
+      "source_url": "https://github.com/ianmaciel7/exams-app/pull/141#issuecomment-7380168045",
+      "author": "chatgpt-codex-connector[bot]",
+      "date": "2026-12-03T13:39:38Z",
+      "updated_at": "2026-12-03T13:39:38Z",
+      "state": null,
+      "path": null,
+      "line": null,
+      "body": "You have reached your Codex usage limits for code reviews. You can see your limits in the [Codex usage dashboard](https://chatgpt.com/codex/cloud/settings/usage).\nTo continue using code reviews, you can upgrade your account or add credits to your account and enable them for code reviews in your [settings](https://chatgpt.com/settings/code-review).",
+      "kind": "discussion"
+    }
+  ],
+  "pull_request": {
+    "merged_at": "2026-12-03T13:39:41Z",
+    "head": "codex/design-system-craft",
+    "head_sha": "10af385fe12d43fe71c7389b181f615d13fb26f7",
+    "base": "dev",
+    "base_sha": "62bfdc4a5a800841ce21fd16288376de5b827e45",
+    "draft": false,
+    "reviews": [],
+    "inline_comments": []
+  }
+}

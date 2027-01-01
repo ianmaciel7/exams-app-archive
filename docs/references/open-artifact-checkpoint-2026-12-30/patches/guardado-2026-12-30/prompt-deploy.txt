@@ -1,0 +1,7 @@
+Read-only diagnosis in the public repository ianmaciel7/open-artifact (current directory = main at commit f2edf6bc). Do not edit files, do not use the network.
+
+Facts: the Cloudflare "Workers Builds" run for commit f2edf6bc (pull request 758, which changed only one test file) failed at 17:27:27 UTC on 2026-12-30, while the Linux and Windows checks on main were green. The Worker "open-artifacts" shows as modified at 17:27:23 UTC, 4 seconds earlier, so the suspicion is a step that runs AFTER the upload. A similar failure happened on 2026-12-29 at 21:39 UTC, cause never read. Check-run data for the commit is in /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/checks-f2edf6bc.json (may hold the failure text; read it first).
+
+Question: in deploy/cloudflare/deploy-existing.mjs and everything it calls, which steps run after the upload, and which of them can fail within seconds even though the new version is already live? Also read deploy/cloudflare/RELEASE-VALIDATION.md ("Automatic publication").
+
+Answer in English, max 45 lines, written to /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/result-deploy.md and printed: (1) ordered list of post-upload steps with file:line, (2) the most likely failing step and why, with the evidence, (3) how to confirm (exact command or where to look), (4) the smallest fix, as a described diff (do not apply it). Say clearly what is evidence and what is a guess. No personal data, no tokens.

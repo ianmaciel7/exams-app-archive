@@ -27,3 +27,7 @@ Exact production animation curves, durations, source-code license and complete s
 
 - [Visual evidence gallery](media/README.md): preserved upstream PNGs and animated GIFs with pinned source revision and MIT notices.
 - [Media provenance manifest](media/manifest.json): paths, source blob SHAs, byte sizes, license and official link-only resources.
+
+- [Professional animated identity benchmark — 2026-12-01](professional-motion-benchmark.md): contextualized author/studio references, documented access limits and transferable motion research.
+
+- [Reproducible expression and independent ambient timing — original guidance](animation-engine-research-2026-12-01.md): independent public references and proposed tests; not a native engine reconstruction.

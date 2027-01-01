@@ -1,0 +1,17 @@
+{
+  "format": "open-artifact-docs",
+  "version": 1,
+  "id": "0da02d2d-303b-4de0-9411-f6e9169b2849",
+  "name": "v0.3.0 - Daily Practice - Define",
+  "created": "2026-12-08T18:44:22.839Z",
+  "updated": "2026-12-08T18:44:22.945Z",
+  "head": 2,
+  "tabs": {
+    "f690e3a3-fba4": {
+      "name": "Tab 1",
+      "order": "V",
+      "node": "5a7ef4af-af57"
+    }
+  },
+  "enums": {}
+}

@@ -505,7 +505,10 @@ def _search_ontology(
     ontology_scope = "public" if scope == "public" else None
     res = ontology.resolve_query(query, domain=domain, scope=ontology_scope, limit=8, min_confidence=0.60)
     hits: list[dict[str, Any]] = []
-    for cand in res.get("candidates", []):
+    candidates = res.get("candidates", [])
+    if not res.get("is_ambiguous"):
+        candidates = ontology.with_parent_context(candidates, scope=ontology_scope, domain=domain, limit=10)
+    for cand in candidates:
         cid = cand["canonical_id"]
         c_scope = cand.get("scope", "public")
         if scope == "public" and c_scope != "public":
@@ -571,11 +574,10 @@ def _search_public_research_and_concepts(
     audits: list[SourceAuditEntry] = []
 
     # 1. Concept packs resolution
-    catalog, groups = concept_packs.group_records(records, taxonomy)
-    matched_concepts = concept_packs.resolve(query, catalog)
     pack_hits = 0
-    if matched_concepts:
-        pack_res = concept_packs.build_pack(query, records, taxonomy, limit=12)
+    # build_pack already resolves the query and groups the same catalog.
+    pack_res = concept_packs.build_pack(query, records, taxonomy, limit=12)
+    if pack_res.get("packs"):
         for pack in pack_res.get("packs", []):
             cid = pack["concept"]["id"]
             for ev in pack.get("evidence", []):

@@ -1,0 +1,1992 @@
+diff --git a/docs/references/architecture.md b/docs/references/architecture.md
+index 203fc5c91..5ec7feb47 100644
+--- a/docs/references/architecture.md
++++ b/docs/references/architecture.md
+@@ -1698,9 +1698,13 @@ outlives its pane (`ask-draft.ts`). The button only places the panel; who may re
+ comment views (`client/comments-ui/main.tsx`) mounted a second time, in `#notes-ui`: the shell tells the page which places
+ to follow and whether the next click is one (`__open_artifacts_notes`), and the page answers with `__open_artifacts_note_at`
+ and `__open_artifacts_notes_placed`; no comment thread is made. How much waits for the owner is the `total` of the open questions
+-plus `counts.voce` of `GET api/frame/dev/andamento` (whole, where `items` is cut), read while the panel is closed too. Its colours, sizes and controls
+-are the Shell's (`packages/ui` `styles.css` and `button.tsx`) copied into `client/shell.css`, whose document does not load
+-that package; a test compares the colours. The Shell covers the frame while its document loads and lifts the cover on the page's
++plus `counts.voce` of `GET api/frame/dev/andamento` (whole, where `items` is cut), read while the panel is closed too. Its shape (width, edge,
++head, strip, cards, field, send button, empty line) is the Chat pane's too, and is written once, in `packages/ui/src/panel.css`:
++the frame serves it at the start of `shell.css` (joined by `localClientFile` from source, by `scripts/build.mjs` when built),
++and the Shell imports it. The rest (its colours and buttons, from `packages/ui` `styles.css` and `button.tsx`) is copied into
++`client/shell.css`, whose document does not load that package; tests compare the colours and the two panels' look. The Chat
++pane's edge (`ChatEdge.tsx`) works as the panel's does, with the same numbers (`chat-width.ts`; a test compares them with
++`DEV_WIDTH`), and its width is kept for each artifact in the Shell's own `localStorage` (`open-artifacts.chat-panel.<id>`). The Shell covers the frame while its document loads and lifts the cover on the page's
+ first report, on `load` for a static page, or `FRAME_READY_FALLBACK_MS` after `load`. A static page never reports, so
+ a document it navigates to shows at once, with no cover. A new frame that gets neither `load` nor a report within
+ `FRAME_LOAD_TIMEOUT_MS` of visible time keeps loading under its cover, with a notice over it that says so and offers
+diff --git a/e2e/beside-dev-panel.test.mjs b/e2e/beside-dev-panel.test.mjs
+index 68620a713..a7ab5abd1 100644
+--- a/e2e/beside-dev-panel.test.mjs
++++ b/e2e/beside-dev-panel.test.mjs
+@@ -12,7 +12,8 @@
+ // The Chat pane talks to an API that answers when the test says so. Closed while a message is on its way and opened
+ // again, it sends it once; a directed reply comes back as the reply it was, and tried again it is the same message; an
+ // artifact handed over leaves no text behind and opens no Chat over a Dev panel opened meanwhile. A page without a Dev
+-// panel keeps no draft.
++// panel keeps no draft. The two panels have one shape: their heads, cards, fields and buttons measure the same, and the
++// Chat's edge sets its width as the Dev panel's does.
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+ import http from 'node:http';
+@@ -53,6 +54,9 @@ async function bundle(contents, resolveDir) {
+   return outputFiles.find(f => f.path.endsWith('.js')).text;
+ }
+ 
++const read = file => fs.readFileSync(path.join(repoRoot, 'packages', file), 'utf8');
++/** The frame's stylesheet as it is served: the shape it shares with the Chat pane, then its own. */
++const frameStyles = () => `${read('ui/src/panel.css')}\n${read('server-sdk/src/frame/client/shell.css')}`;
+ const page = (css, script) => ['text/html', `<!doctype html><html><head><meta charset="utf-8"><title>Fixture</title><style>${css}</style></head><body><div id="stage"></div><div id="comments-ui"></div><div id="root"></div><script src="/app.js"></script>${script}</body></html>`];
+ const WAIT = 5000;
+ 
+@@ -70,7 +74,7 @@ describe('the comment views beside the Dev panel', { skip }, () => {
+ 
+   before(async () => {
+     const app = await bundle("import './main.tsx';", 'packages/server-sdk/src/frame/client/comments-ui');
+-    const css = fs.readFileSync(path.join(repoRoot, 'packages/server-sdk/src/frame/client/shell.css'), 'utf8');
++    const css = frameStyles();
+     ctx.server = await serve({
+       '/': page(css, `<script>
+         const at = '2026-01-01T00:00:00Z';
+@@ -197,7 +201,7 @@ describe('the cards of the Dev panel', { skip }, () => {
+     const card = (status, n) => ({ id: `${status}${n}`, order: n, status, title: `Trabalho ${n}`, detail: 'Detalhe.', who: 'agente', updatedAt: null });
+     const cards = [card('voce', 1), card('fazendo', 1), card('fila', 1), card('fila', 2), ...[1, 2, 3, 4, 5, 6].map(n => card('feito', n))];
+     const files = {
+-      '/f/art_x/': ['text/html', source('shell.html')], '/f/art_x/shell.css': ['text/css', source('shell.css')],
++      '/f/art_x/': ['text/html', source('shell.html')], '/f/art_x/shell.css': ['text/css', frameStyles()],
+       '/f/art_x/shell.js': ['text/javascript', outputFiles[0].text], '/f/art_x/comments.css': ['text/css', ''], '/f/art_x/comments.js': ['text/javascript', ''],
+     };
+     ctx.server = await serve(files, async (pathname, body) => {
+@@ -457,10 +461,10 @@ describe('the Chat pane that closes for the Dev panel', { skip }, () => {
+   const OWNER = { harness: 'dsh', session: 's1', live: true };
+   const sent = { json: { status: 'delivered', via: 'channel' } };
+   /** A new page showing `boot`, which `owner` has (or no session), with the Chat pane open. */
+-  async function start(boot, { owner = null, dev = true } = {}) {
++  async function start(boot, { owner = null, dev = true, at = '/' } = {}) {
+     ctx.calls = [];
+     ctx.held = null;
+-    ctx.page = await ctx.browser.load(ctx.server.origin, { ready: "typeof useShell === 'function'", ignore: [/favicon\.ico/, /Failed to load resource/] });
++    ctx.page = await ctx.browser.load(ctx.server.origin + at, { ready: "typeof useShell === 'function'", ignore: [/favicon\.ico/, /Failed to load resource/] });
+     await run(`(useShell.setState({ boot: ${JSON.stringify({ ...BOOT, id: `art_${++ctx.n}`, ...boot })}, artifact: ${JSON.stringify({ id: `art_${ctx.n}`, owner })}, report: ${dev ? '{ dev: { open: false } }' : '{}'} }), true)`);
+     await chat(true);
+   }
+@@ -486,7 +490,12 @@ describe('the Chat pane that closes for the Dev panel', { skip }, () => {
+       assign: { artifact: { id: 'x', owner: OWNER } },
+       artifact: { artifact: { id: 'x', owner: OWNER } },
+     };
+-    ctx.server = await serve({ '/': page('', ''), '/app.js': ['text/javascript', app] }, async (pathname, body) => {
++    // The panes' own styles, without the utilities the build makes.
++    const styles = `${read('ui/src/styles.css')}\n${read('ui/src/panel.css')}\n${read('shell/src/styles.css')}`.replace(/^@(import|source) .*$/gm, '');
++    const styled = `${styles} * { box-sizing: border-box } #root { display: flex; justify-content: flex-end } button { font: inherit; border: 0 }`;
++    // The Dev panel's parts, under the frame's stylesheet, to measure against.
++    const parts = `<aside class="dev-panel" style="height:600px"><div class="dev-head"><h2>Dev</h2></div><p class="dev-note">x</p><div class="dev-body"><p class="dev-state">x</p><ol class="dev-list"><li class="dev-ask"><p class="dev-kind">x</p>x<div class="dev-answer"><textarea rows="1" placeholder="x"></textarea><button class="dev-send">x</button></div></li></ol></div></aside>`;
++    ctx.server = await serve({ '/': page('', ''), '/styled': page(styled, ''), '/dev': ['text/html', `<!doctype html><meta charset="utf-8"><style>${frameStyles()}</style>${parts}`], '/app.js': ['text/javascript', app] }, async (pathname, body) => {
+       const route = pathname.split('.').at(-1);
+       ctx.calls.push({ route, body });
+       const name = route === 'chat' ? body.action : route;
+@@ -571,6 +580,88 @@ describe('the Chat pane that closes for the Dev panel', { skip }, () => {
+     await chat(true);
+     assert.equal(await value(), '');
+   });
++
++  /** What of an element makes the panels look alike. */
++  const LOOK = "(sel => { const s = getComputedStyle(document.querySelector(sel)); return ['fontSize', 'fontWeight', 'lineHeight', 'color', 'backgroundColor', 'minHeight', 'padding', 'gap', 'borderRadius', 'borderTopWidth', 'borderBottomWidth', 'borderBottomColor', 'boxSizing'].map(k => k + ': ' + s[k]).join('; '); })";
++  /** Not from the shared sheet: the button's are the kit's utilities, and a flex item's least height is the page's doing. */
++  const KITS = [['panel', 'minHeight'], ...['fontWeight', 'lineHeight', 'gap', 'borderRadius'].map(k => ['send', k])];
++  const width = () => run("document.querySelector('aside').getBoundingClientRect().width");
++  const REPLY = [{ text: 'Uma mensagem', at: '2026-01-01T00:00:00Z', delivery: 'delivered', settled: 'done', reply: 'Uma resposta', repliedAt: '2026-01-01T00:01:00Z' }];
++
++  it('has the shape of the Dev panel: head, strip, cards, field, button and empty line measure the same, light and dark', T, async () => {
++    const looks = {};
++    const read = async (name, prefix) => {
++      for (const scheme of ['light', 'dark']) {
++        await ctx.page.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
++        looks[name] = { ...looks[name], [scheme]: {} };
++        for (const part of ['panel', 'head', 'head h2', 'note', 'body', 'list', 'kind', 'answer', 'answer textarea', 'send']) looks[name][scheme][part] = (await run(`${LOOK}('.${prefix}-${part}')`)).split('; ').filter((it) => !KITS.some(([of, k]) => of === part && it.startsWith(k + ':'))).join('; ');
++      }
++    };
++    await start({}, { owner: OWNER, at: '/styled' });
++    assert.equal(await run("document.querySelector('.chat-state').textContent"), 'No messages yet.');
++    assert.equal(await run("document.querySelectorAll('aside ol > li').length"), 0, 'the empty line is no message');
++    await ctx.page.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
++    const empty = await run(`${LOOK}('.chat-state')`);
++    await run(`(useShell.setState({ sent: ${JSON.stringify(REPLY)} }), document.activeElement.blur(), true)`);
++    await until("document.querySelectorAll('.chat-card').length === 2 && !document.querySelector('.chat-state')");
++    assert.deepEqual(await run("[...document.querySelectorAll('.chat-kind')].map(p => p.textContent.split(' · ')[0])"), ['You', 'Agent'], 'each card says whose it is');
++    assert.equal(await run("document.querySelector('aside h2').textContent"), 'Chat');
++    assert.equal(await run("document.querySelector('aside').getAttribute('aria-label')"), 'Chat with Agent');
++    await until("(document.querySelector('.chat-send').disabled = false, true)");
++    await read('chat', 'chat');
++    const card = await run(`${LOOK}('.chat-card')`);
++    ctx.page = await ctx.browser.load(`${ctx.server.origin}/dev`, { ready: "!!document.querySelector('.dev-send')", ignore: [/favicon\.ico/] });
++    await read('dev', 'dev');
++    assert.deepEqual(looks.chat, looks.dev);
++    assert.equal(card, await run(`${LOOK}('.dev-ask')`));
++    await ctx.page.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
++    assert.equal(empty, await run(`${LOOK}('.dev-state')`));
++  });
++
++  it('its edge sets its width, by mouse and by keyboard, and the width is there when it opens again', T, async () => {
++    await start({}, { owner: OWNER, at: '/styled' });
++    const EDGE = "document.querySelector('[role=separator]')";
++    const now = async () => [await width(), Number(await run(`${EDGE}.getAttribute('aria-valuenow')`))];
++    assert.deepEqual(await now(), [420, 420]);
++    assert.equal(await run(`${EDGE}.getAttribute('aria-label') + ' ' + (document.getElementById(${EDGE}.getAttribute('aria-controls')) === document.querySelector('aside'))`), 'Chat width true');
++    const at = await run(`(() => { const r = ${EDGE}.getBoundingClientRect(); return [r.x + 4, r.y + 100]; })()`);
++    await ctx.page.dragMouse(at, [at[0] - 100, at[1] + 20]);
++    await until("document.querySelector('aside').getBoundingClientRect().width === 520");
++    assert.equal(await run("!!document.querySelector('[data-drag-cover]')"), false, 'nothing is left over the page');
++    await chat(false);
++    await chat(true);
++    assert.deepEqual(await now(), [520, 520]);
++    await run(`(${EDGE}.focus(), true)`);
++    for (const [key, to] of [['ArrowLeft', 544], ['ArrowRight', 520], ['Home', 320], ['End', Math.min(1200, Math.floor(await run('innerWidth') * 0.6))]]) {
++      await ctx.page.press(key);
++      await until(`document.querySelector('aside').getBoundingClientRect().width === ${to}`);
++    }
++    await run(`(${EDGE}.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })), true)`);
++    await until("document.querySelector('aside').getBoundingClientRect().width === 420");
++    // On a narrow window it takes all of it, and there is no edge to move.
++    await ctx.page.cdp('Emulation.setDeviceMetricsOverride', { width: 600, height: 800, deviceScaleFactor: 1, mobile: false });
++    await until(`document.querySelector('aside').getBoundingClientRect().width === 600 && !${EDGE}`);
++  });
++
++  it('nothing leaves it at its least width: a message, the longest send button, and the picker of who gets it', T, async () => {
++    const OUT = "[...document.querySelectorAll('aside button, aside textarea, aside select, aside li, aside p')].filter(el => { const r = el.getBoundingClientRect(), p = document.querySelector('aside').getBoundingClientRect(); return r.width && (r.left < p.left - 0.5 || r.right > p.right + 0.5); }).map(el => el.outerHTML.slice(0, 120))";
++    const least = async () => { await run("(document.querySelector('[role=separator]').focus(), true)"); await ctx.page.press('Home'); await until("document.querySelector('aside').getBoundingClientRect().width === 320"); };
++    await start({}, { owner: { ...OWNER, wakeMode: 'draft' }, at: '/styled' });
++    await run(`(useShell.setState({ sent: [{ ...${JSON.stringify(REPLY[0])}, text: 'UmaPalavraSemNenhumEspaço'.repeat(6) }] }), true)`);
++    await least();
++    await shots(ctx.page, 'chat-least-draft.png');
++    assert.deepEqual(await run(OUT), []);
++    await start({}, { at: '/styled' });
++    await until("!!document.querySelector('[data-testid=assign-button]')");
++    await least();
++    await shots(ctx.page, 'chat-least-picker.png');
++    assert.deepEqual(await run(OUT), []);
++    await start({ cloud: { user: { id: 'u1', name: 'Ana' }, role: 'owner', appOrigin: '', signInUrl: '', signOutUrl: '' } }, { at: '/styled' });
++    await click('Responder');
++    await least();
++    await shots(ctx.page, 'chat-least-directed.png');
++    assert.deepEqual(await run(OUT), []);
++  });
+ });
+ 
+ // Actual shell in Chrome, with synthetic identity/session responses only.
+diff --git a/e2e/home-new.test.mjs b/e2e/home-new.test.mjs
+index 1f7797df8..f75d6f0cc 100644
+--- a/e2e/home-new.test.mjs
++++ b/e2e/home-new.test.mjs
+@@ -412,7 +412,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
+     return made.id;
+   };
+   /** What the Ask pane says under each message it sent ("just now · delivered", ...). */
+-  const SENT_STATE = "[...document.querySelectorAll('aside ol li span')].map(s => s.textContent).join(' | ')";
++  const SENT_STATE = "[...document.querySelectorAll('aside ol li .chat-kind')].map(s => s.textContent).join(' | ')";
+   /** Types `text` in the Ask pane's box and sends it. */
+   const sendFromPane = async (page, text) => {
+     await clickOn(page, 'aside form textarea');
+@@ -562,7 +562,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
+       // The page says the session has it; the pane's log shows what the person said, not the whole prompt.
+       assert.ok(await page.waitFor("!!document.querySelector('[data-testid=empty-artifact][data-owned]')", 10000), 'the page does not say a session has it');
+       assert.equal(await page.evaluate("!!document.querySelector('[data-testid=empty-hand-over-box]')"), false);
+-      const logged = await page.evaluate("[...document.querySelectorAll('aside ol li')].map(li => li.firstChild.textContent).join('|')");
++      const logged = await page.evaluate("[...document.querySelectorAll('aside ol li')].map(li => li.lastChild.textContent).join('|')");
+       assert.equal(logged, 'Release notes for version 2');
+       // The session writes it (here: the type's starting files): the page takes the empty state's place by itself.
+       const started = await fetch(`${ctx.daemon.origin}/api/open-artifacts.artifacts.blank`, {
+@@ -876,7 +876,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
+       // It has its owner: Send is back, the box is empty, and the log shows what went with it.
+       assert.ok(await page.waitFor("!document.querySelector('[data-testid=assign-box]') && !!document.querySelector('aside button[type=submit]')", 10000), 'the pane did not go back to Send');
+       assert.equal(await page.evaluate("document.querySelector('aside form textarea').value"), '');
+-      assert.equal(await page.evaluate("[...document.querySelectorAll('aside ol li')].map(li => li.firstChild.textContent).join('|')"), 'Tighten the opening');
++      assert.equal(await page.evaluate("[...document.querySelectorAll('aside ol li')].map(li => li.lastChild.textContent).join('|')"), 'Tighten the opening');
+       assert.deepEqual(page.problems, []);
+     } finally {
+       await page.close();
+@@ -904,7 +904,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
+       // The page says the session has it; the pane's picker stays, on that session now (the app can start another).
+       assert.ok(await empty.waitFor(`!!document.querySelector('[data-testid=empty-artifact][data-owned]') && ${SESSION}?.value === 'stay'`, 10000), 'the page does not say a session has it');
+       assert.equal(await empty.evaluate(`${SESSION}.options[0].textContent`), 'Pane Launcher · current session');
+-      assert.equal(await empty.evaluate("[...document.querySelectorAll('aside ol li')].map(li => li.firstChild.textContent).join('|')"), 'A poster for the spring sale');
++      assert.equal(await empty.evaluate("[...document.querySelectorAll('aside ol li')].map(li => li.lastChild.textContent).join('|')"), 'A poster for the spring sale');
+       assert.deepEqual(empty.problems, []);
+     } finally {
+       await empty.close();
+@@ -948,7 +948,7 @@ describe('making an artifact without an agent', { skip: skip() }, () => {
+       // The pane shows the owner now: Send is back, the box is empty, the log has what went.
+       assert.ok(await page.waitFor("!document.querySelector('[data-testid=assign-box]') && !!document.querySelector('aside button[type=submit]')", 10000), 'the pane did not go back to Send');
+       assert.equal(await page.evaluate("document.querySelector('aside form textarea').value"), '');
+-      assert.equal(await page.evaluate("[...document.querySelectorAll('aside ol li')].map(li => li.firstChild.textContent).join('|')"), 'Add a closing paragraph');
++      assert.equal(await page.evaluate("[...document.querySelectorAll('aside ol li')].map(li => li.lastChild.textContent).join('|')"), 'Add a closing paragraph');
+       assert.deepEqual(page.problems, []);
+     } finally {
+       await page.close();
+diff --git a/packages/server-sdk/src/frame/client/shell.css b/packages/server-sdk/src/frame/client/shell.css
+index 6cb4b1fd6..ab4578550 100644
+--- a/packages/server-sdk/src/frame/client/shell.css
++++ b/packages/server-sdk/src/frame/client/shell.css
+@@ -1,3 +1,6 @@
++/* The shape the Dev panel shares with the outer Shell's Chat pane (its width, edge, head, strip, cards, field, send button)
++   is in packages/ui/src/panel.css, which is served before this file, as one stylesheet with it (panelStyles in
++   frame/local.ts, scripts/build.mjs). Here is what is the Dev panel's alone, and the rest of the frame. */
+ :root {
+   color-scheme: light dark;
+   /* The room the Dev panel takes from the page, at its right (shell.ts, layoutDev). */
+@@ -60,9 +63,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+ .sample-ask:hover { border-color: var(--accent); color: var(--accent); }
+ /* The Dev panel (the owner's only): docked beside the page, right or left, as wide as shell.ts sets it; its own button at
+    the bottom left only where the outer Shell's bar has none. Its sizes are in em: the person sets its text size.
+-   It looks as the outer Shell's Chat pane does, so the two read as one place: these are the Shell's own values, copied
+-   (packages/ui/src/styles.css and button.tsx, packages/shell AskPane.tsx), since that package's styles are not loaded
+-   here. 1em is the Shell's 13px: 0.9231em its 12px, 2.1538em its 28px button, 2.4615em its 32px one. */
++   It looks as the outer Shell's Chat pane does, so the two read as one place: the shape is one stylesheet (panel.css, see
++   the top). The colours are the Shell's own values, copied (packages/ui/src/styles.css), and so are the buttons' sizes
++   (button.tsx), since those are not loaded here. 1em is the Shell's 13px: 0.9231em its 12px, 2.1538em its 28px button,
++   2.4615em its 32px one. */
+ .dev-open, .dev-panel, .dev-point, .dev-slot {
+   --card: #ffffff;
+   --soft: #f7f7f5;
+@@ -103,13 +107,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+ .dev-open[hidden], .dev-panel[hidden] { display: none; }
+ .dev-open:focus-visible, .dev-panel button:focus-visible, .dev-slot button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+ .dev-panel {
+-  position: fixed; top: 0; bottom: 0; right: 0; z-index: 20; width: 420px; max-width: 100%; padding-left: 9px; display: flex; flex-direction: column;
+-  background: var(--card); color: var(--fg); font-size: 13px; container: dev-panel / inline-size;
+-  /* The text follows the panel's width by itself: the Chat pane's 13px up to the usual width, 15px at the most there is. */
+-  --dev-text: clamp(13px, 10.26px + 0.667cqi, 15px);
++  position: fixed; top: 0; bottom: 0; right: 0; z-index: 20;
+ }
+-.dev-panel > * { font-size: var(--dev-text); }
+-.dev-panel[data-narrow] { left: 0; right: 0; width: auto; padding: 0; }
+ /* In a browser window of its own (shell.ts, openDevWindow) it fills the window. On a wide screen what it shows keeps to a
+    column in the middle, and what stands in one line beside the page stands in columns: no line of text runs from one
+    side of the screen to the other. */
+@@ -120,23 +119,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+ .dev-panel[data-window] .dev-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 34em), 1fr)); align-items: start; }
+ .dev-panel[data-window] .dev-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 24em), 1fr)); }
+ .dev-panel[data-window] :is(.dev-compose, .dev-locked) { max-width: 52em; }
+-/* The edge between the page and the panel: dragged, or moved with the keyboard. */
+-.dev-edge {
+-  position: absolute; top: 0; bottom: 0; left: 0; width: 9px; display: grid; place-items: center; cursor: col-resize; touch-action: none;
+-  background: var(--card); border: solid var(--line); border-width: 0 1px;
+-}
+ .dev-edge[hidden], .dev-tool[hidden] { display: none; }
+-.dev-edge::before { content: ""; width: 3px; height: 34px; border-radius: 2px; background: var(--muted); opacity: 0.6; }
+-.dev-edge:hover::before, .dev-edge:focus-visible::before, [data-dev-dragging] .dev-edge::before { background: var(--accent); opacity: 1; }
+-.dev-edge:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+ /* While the edge is dragged the page's frame takes no pointer (it would swallow the drag), and no text is selected. */
+ [data-dev-dragging], [data-dev-dragging] * { cursor: col-resize !important; user-select: none; }
+ [data-dev-dragging] #stage iframe { pointer-events: none; }
+ .dev-panel:focus { outline: none; }
+ .dev-panel:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+ .dev-panel[data-pointer]:focus-visible { outline: none; }
+-.dev-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; min-height: 44px; padding: 5px 6px 5px 14px; border-bottom: 1px solid var(--line); }
+-.dev-head h2 { flex: 1; margin: 0; font-size: 1em; font-weight: 500; }
+ /* What the panel adds to a comment on the page, inside its box or card there (a shadow root with this sheet). */
+ .dev-slot { color: var(--fg); font-size: 13px; }
+ .dev-slot > p:last-child { margin-bottom: 0; }
+@@ -187,7 +176,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+ .dev-none { margin: 0; color: var(--muted); font-size: 0.9231em; }
+ /* One beside the other as soon as the panel has room for two. */
+ .dev-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr)); align-items: start; gap: 10px; }
+-.dev-card { border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
+ .dev-card h4 { margin: 0; font-size: 1em; font-weight: 500; overflow-wrap: anywhere; }
+ .dev-detail { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+ .dev-meta { margin: 4px 0 0; font-size: 0.8462em; color: var(--muted); overflow-wrap: anywhere; }
+@@ -252,30 +240,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+ .dev-compose textarea {
+   display: block; width: 100%; min-height: 72px; max-height: 40vh; field-sizing: content; resize: vertical; font: inherit; color: inherit;
+ }
+-/* Every field, as the Chat pane's is. */
+-.dev-panel textarea { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; outline: none; }
+-.dev-panel textarea::placeholder { color: var(--muted); opacity: 1; }
+-.dev-panel textarea:focus { border-color: var(--accent); }
+-@media (forced-colors: active) {
+-  .dev-panel textarea:focus { outline: 2px solid; }
+-}
+ .dev-compose textarea:disabled { opacity: 0.55; }
+ .dev-compose-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+ .dev-locked { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; }
+ .dev-status { color: var(--fg); }
+ .dev-reply { padding-left: 8px; border-left: 2px solid var(--line); }
+ .dev-panel .dev-more { margin-top: 6px; font-size: 0.9231em; }
+-.dev-note, .dev-told { margin: 0; padding: 8px 14px; font-size: calc(0.9231 * var(--dev-text)); color: var(--muted); border-bottom: 1px solid var(--line); }
+ .dev-told { color: var(--fg); background: var(--accent-soft); }
+ .dev-note:empty, .dev-told:empty { display: none; }
+-.dev-body { flex: 1; min-height: 0; overflow: auto; padding: 14px; }
+-.dev-state { margin: 0 0 10px; font-size: 0.9231em; color: var(--muted); }
+-.dev-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+ /* One question's card: what it is, the question, how sure the agent is, its answers side by side, and a field. */
+-.dev-ask { border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
+ .dev-ask:focus { outline: none; }
+ .dev-ask:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+-.dev-kind { display: flex; align-items: center; gap: 0.4em; margin: 0 0 4px; font-size: 0.9231em; color: var(--muted); }
+ .dev-ask h3 { margin: 0; font-size: 1em; font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; }
+ .dev-about { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; }
+ .dev-conf {
+@@ -311,13 +286,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+ /* Nothing said: it takes no room beside the buttons (still there, so what comes is read out). */
+ .dev-wait span:empty { margin-right: -8px; }
+ .dev-wait span:not(:empty), .dev-panel .dev-wait button { margin-top: 8px; }
+-.dev-answer { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+-.dev-answer textarea {
+-  flex: 1 1 11em; min-width: 0; min-height: 2.4615em; max-height: 40vh; field-sizing: content; resize: vertical; font: inherit; color: inherit;
+-}
+-.dev-panel .dev-answer textarea { padding: 0.4em 12px; }
+-.dev-panel .dev-send { min-height: 2.4615em; padding: 0 0.9231em; border-color: transparent; background: var(--accent); color: var(--accent-fg); }
+-.dev-panel .dev-send:hover, .dev-panel .dev-send:disabled:hover { background: var(--accent); filter: brightness(1.1); }
+ .dev-panel button:disabled, .dev-panel .dev-send[aria-disabled="true"], .dev-panel textarea:disabled { opacity: 0.45; cursor: default; }
+ .dev-panel .dev-send:disabled:hover, .dev-panel .dev-send[aria-disabled="true"]:hover { filter: none; }
+ .dev-panel .dev-pick:disabled:hover { background: var(--card); }
+diff --git a/packages/server-sdk/src/frame/local.ts b/packages/server-sdk/src/frame/local.ts
+index 57eb4eb66..244dcbf5d 100644
+--- a/packages/server-sdk/src/frame/local.ts
++++ b/packages/server-sdk/src/frame/local.ts
+@@ -236,6 +236,14 @@ function protocolSampleFile(): string {
+   return fileURLToPath(import.meta.resolve('@openartifactsai/protocol/sample'));
+ }
+ 
++/**
++ * The shape the Dev panel shares with the Shell's Chat pane (packages/ui panel.css), which a build puts at the start of
++ * shell.css: from source, the two are joined here.
++ */
++function panelStyles(): string {
++  return readFileSync(fileURLToPath(import.meta.resolve('@openartifactsai/ui/panel.css')), 'utf8');
++}
++
+ /** The client folder: the built scripts, or, from source, the .ts with its types stripped. */
+ function localClientFile(name: string): FrameFile | null {
+   if (name === 'sample.js') {
+@@ -259,6 +267,10 @@ function localClientFile(name: string): FrameFile | null {
+     return { size: body.length, mtimeMs: null, body };
+   }
+   if (name === 'comments.js' || name === 'comments.css') return storedFile(builtClientFile(name));
++  if (name === 'shell.css' && existsSync(join(CLIENT_DIR, 'shell.ts'))) {
++    const body = Buffer.from(`${panelStyles()}\n${readFileSync(join(CLIENT_DIR, name), 'utf8')}`, 'utf8');
++    return { size: body.length, mtimeMs: null, body };
++  }
+   return storedFile(join(CLIENT_DIR, name));
+ }
+ 
+diff --git a/packages/server-sdk/test/frame.test.ts b/packages/server-sdk/test/frame.test.ts
+index 5214ee74c..87643d866 100644
+--- a/packages/server-sdk/test/frame.test.ts
++++ b/packages/server-sdk/test/frame.test.ts
+@@ -183,6 +183,12 @@ describe('frame-host', () => {
+     assert.equal(js.status, 200);
+     assert.match(String(js.headers['content-type']), /javascript/);
+     assert.doesNotMatch(js.text, /^import /m, 'served as a classic script');
++    // One stylesheet, from source as built: the shape the Dev panel shares with the Shell's Chat pane, then the frame's own.
++    const css = await http(port, { path: `${page}shell.css` });
++    assert.equal(css.status, 200);
++    assert.match(String(css.headers['content-type']), /css/);
++    const shape = css.text.indexOf('.dev-panel, .chat-panel {');
++    assert.ok(shape >= 0 && shape < css.text.indexOf('.dev-open, .dev-panel, .dev-point, .dev-slot {'), 'the shared rules come first');
+     const s = await shellApi('session');
+     assert.equal(s.status, 200, s.text);
+     const session = s.json as FrameSession;
+diff --git a/packages/shell/src/lib/i18n.ts b/packages/shell/src/lib/i18n.ts
+index 150a87b65..d502fabb9 100644
+--- a/packages/shell/src/lib/i18n.ts
++++ b/packages/shell/src/lib/i18n.ts
+@@ -58,6 +58,9 @@ const EN = {
+   onlyThisComputer: 'Only this computer',
+   ask: 'Chat',
+   hideAsk: 'Hide',
++  chatWidth: 'Chat width',
++  chatWidthHow: 'Drag to change the width',
++  chatEmpty: 'No messages yet.',
+   dev: 'Dev',
+   showDev: 'Dev: show the questions waiting for your answer',
+   showDevWaiting: 'Dev: show what waits for you ({count})',
+@@ -318,8 +321,6 @@ const EN = {
+   sentCloudMcp: 'Sent. {agent} will see it the next time it works on the artifact.',
+   sentCloudNone: 'Sent. It waits until an agent is connected.',
+   viaWaitingAgent: 'waiting for the agent',
+-  statusConnected: 'Connected',
+-  statusNoAgent: 'No agent',
+ 
+   // ---- empty and problem pages
+   emptyTitle: 'This artifact is empty',
+@@ -1049,6 +1050,9 @@ const ZH: Partial<Record<MessageKey, string>> = {
+   onlyThisComputer: '仅这台电脑',
+   ask: '聊天',
+   hideAsk: '收起',
++  chatWidth: '聊天面板宽度',
++  chatWidthHow: '拖动可调整宽度',
++  chatEmpty: '还没有消息。',
+   dev: 'Dev',
+   showDev: 'Dev：显示等你回答的问题',
+   showDevWaiting: 'Dev：显示等你处理的内容（{count}）',
+@@ -1296,8 +1300,6 @@ const ZH: Partial<Record<MessageKey, string>> = {
+   sentCloudMcp: '已发送。{agent} 下次处理这个作品时会看到。',
+   sentCloudNone: '已发送。会等到有 Agent 连接为止。',
+   viaWaitingAgent: '等 Agent 接收',
+-  statusConnected: '已连接',
+-  statusNoAgent: '无 Agent',
+   emptyTitle: '这个作品还是空的',
+   emptyBody: '{root} 里还没有写入 {type} 的内容。由 Agent 来写：先说说要做什么，再交给它。',
+   emptyBrief: '要做什么？',
+diff --git a/packages/shell/src/shell/chat-width.ts b/packages/shell/src/shell/chat-width.ts
+new file mode 100644
+index 000000000..d581aefe0
+--- /dev/null
++++ b/packages/shell/src/shell/chat-width.ts
+@@ -0,0 +1,52 @@
++/**
++ * How wide the Chat pane is beside the page: as the Dev panel is (server-sdk frame/client/shell.ts, `DEV_WIDTH`), which
++ * stands in the same place. That script is served as it is, with no imports, so the numbers are here too; a test compares
++ * them. The person's width is kept for the artifact on this device, apart from the Dev panel's: that one is in the
++ * frame's own storage, which on most hosts is of another origin.
++ */
++
++/** In px: the width it starts with, its limits, the most of the window it takes, and what one arrow key adds or takes. */
++export const CHAT_WIDTH = { start: 420, min: 320, max: 1200, share: 0.6, step: 24 };
++
++/** The widest it may be in a window this wide. */
++export const chatMaxWidth = (room: number): number => Math.max(CHAT_WIDTH.min, Math.min(CHAT_WIDTH.max, Math.floor(room * CHAT_WIDTH.share)));
++
++/** `width` as far as a window this wide has room for it. */
++export const chatFit = (width: number, room: number): number => Math.round(Math.min(Math.max(width, CHAT_WIDTH.min), chatMaxWidth(room)));
++
++/** What is kept once the person sets `width`: at the most the window has room for, a larger one chosen before stays chosen. */
++export function chatChosen(width: number, before: number, room: number): number {
++  const now = chatFit(width, room);
++  return now < chatMaxWidth(room) || before < now ? now : before;
++}
++
++/** Where a key pressed on the edge takes it; `null` for a key that is not the edge's. To the left the pane is wider. */
++export function chatWidthByKey(key: string, width: number, room: number): number | null {
++  if (key === 'ArrowLeft') return width + CHAT_WIDTH.step;
++  if (key === 'ArrowRight') return width - CHAT_WIDTH.step;
++  if (key === 'Home') return CHAT_WIDTH.min;
++  if (key === 'End') return chatMaxWidth(room);
++  return null;
++}
++
++const keyOf = (artifactId: string): string => `open-artifacts.chat-panel.${artifactId}`;
++
++/** The width the person chose for this artifact's Chat on this device, else the one it starts with. */
++export function keptChatWidth(artifactId: string): number {
++  try {
++    const kept: unknown = JSON.parse(localStorage.getItem(keyOf(artifactId)) ?? 'null');
++    if (typeof kept === 'number' && kept >= CHAT_WIDTH.min && kept <= CHAT_WIDTH.max) return Math.round(kept);
++  } catch {
++    // Blocked, or not what was written.
++  }
++  return CHAT_WIDTH.start;
++}
++
++/** Keeps it. Without storage it lasts as long as the pane is open. */
++export function keepChatWidth(artifactId: string, width: number): void {
++  try {
++    localStorage.setItem(keyOf(artifactId), JSON.stringify(width));
++  } catch {
++    // Blocked or full.
++  }
++}
+diff --git a/packages/shell/src/shell/components/AskPane.tsx b/packages/shell/src/shell/components/AskPane.tsx
+index 8342a0ba5..5059a31a5 100644
+--- a/packages/shell/src/shell/components/AskPane.tsx
++++ b/packages/shell/src/shell/components/AskPane.tsx
+@@ -1,7 +1,8 @@
+ /**
+  * The "Ask agent" pane beside the page: the owner session's state, what was
+  * sent from here, and a box whose messages go to that session
+- * (`artifacts.ask`).
++ * (`artifacts.ask`). It has the shape of the page's Dev panel, which stands in the same place: both take it from
++ * packages/ui panel.css (`.chat-*` here).
+  *
+  * On a cloud host no session owns the artifact: the pane says what the host says of the owner's agent (a linked
+  * computer connected or away, an MCP client used lately, or none), and, once sent, whether it has the request now.
+@@ -19,12 +20,12 @@
+  * artifact there with what is in the box (`move`). So a request is never stuck with a session that is gone.
+  */
+ 
+-import { ArrowUp, AtSign, Check, Clock, Copy, CornerUpLeft, ImagePlus, MoreHorizontal, Link2, Pencil, Pin, PinOff, Plus, Send, SmilePlus, Trash2, Users, X } from 'lucide-react';
++import { ArrowUp, AtSign, Check, Clock, Copy, CornerUpLeft, ImagePlus, MoreHorizontal, Link2, Pencil, Pin, PinOff, Plus, SmilePlus, Trash2, Users, X } from 'lucide-react';
+ import { Fragment, lazy, Suspense, useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
+ import { useStore } from 'zustand';
+ import { MAX_ASK_BYTES, utf8Bytes } from '@openartifactsai/protocol';
+ import { Button, IconButton, Menu, MenuItem, cn, isComposingKey } from '@openartifactsai/ui';
+-import { OwnerBadge } from '../../components/OwnerBadge.tsx';
++import { StatusDot } from '../../components/OwnerBadge.tsx';
+ import { ago, copyText } from '../../lib/format.ts';
+ import { cloudAskLine } from '../../lib/cloud.ts';
+ import { t, type MessageKey } from '../../lib/i18n.ts';
+@@ -37,6 +38,7 @@ import { openExternal } from '../bridge.ts';
+ import { useAgentName, useCloudAgent, useOwner, useOwnerState, useRole } from '../hooks.ts';
+ import { PEER_COLORS, inkOnColor, peerColorOf, peerInitials, takeOverText, withBrief, type Delivery, type HandOverChoices, type SentMessage } from '../model.ts';
+ import { useBoot, useShell } from '../store.ts';
++import { ChatEdge, useChatWidth } from './ChatEdge.tsx';
+ import { HandOverPicker, IdleApps, offersHandOver, useHandOverChoices } from './HandOver.tsx';
+ 
+ type RosterOptions = {
+@@ -232,7 +234,7 @@ function renderInline(line: string, artifactId: string): ReactNode[] {
+     if (at > last) nodes.push(line.slice(last, at));
+     if (match[1] !== undefined) {
+       nodes.push(
+-        <code key={key++} className="rounded bg-surface-2 px-1 py-0.5 font-mono text-[12px]">
++        <code key={key++} className="rounded bg-surface-2 px-1 py-0.5 font-mono text-[0.9231em]">
+           {match[1]}
+         </code>,
+       );
+@@ -339,7 +341,7 @@ function TakeOverPrompt({ choices }: { choices: HandOverChoices }) {
+   return (
+     <div data-testid="assign-none" className="mb-3.5">
+       <p className="mb-1.5 mt-0 text-xs text-fg-muted">{t('noSessionsOnline')}</p>
+-      <textarea readOnly value={prompt} aria-label={t('copyTakeOver')} className="block min-h-20 w-full resize-y rounded-lg border border-line bg-surface-2 px-2.5 py-2 font-mono text-[11px] leading-relaxed text-fg outline-none focus:border-accent" />
++      <textarea readOnly value={prompt} aria-label={t('copyTakeOver')} className="chat-field block min-h-20 w-full resize-y font-mono text-[11px] leading-relaxed" />
+       <div className="mt-1.5 flex items-center gap-2">
+         <Button
+           size="md"
+@@ -360,6 +362,16 @@ function TakeOverPrompt({ choices }: { choices: HandOverChoices }) {
+   );
+ }
+ 
++/** One message: whose it is, when, and where it stands, in small; then its words. */
++function MessageCard({ said, children, ...rest }: { said: ReactNode; children: ReactNode; 'data-testid'?: string }) {
++  return (
++    <li className="chat-card" {...rest}>
++      <p className="chat-kind">{said}</p>
++      {children}
++    </li>
++  );
++}
++
+ /** The ask pane. */
+ export function AskPane() {
+   const agent = useAgentName();
+@@ -380,8 +392,8 @@ export function AskPane() {
+   const picks = local && offersHandOver(choices);
+   const handsOver = picks && !owner;
+   const { state, note } = useStateLines(agent, handsOver);
+-  // A cloud host's agent: its own words for the dot, and "waiting for the agent" (there is no session to wait for).
+-  const badgeLabel = cloudAgent && ownerStatus !== 'working' ? t(cloudAgent.state === 'online' ? 'statusConnected' : cloudAgent.state === 'none' ? 'statusNoAgent' : 'statusOffline') : undefined;
++  const size = useChatWidth(boot.id);
++  const paneId = useId();
+   // The draft is not the pane's own: with a Dev panel there it outlives the pane (ask-draft.ts).
+   const [draft] = useState(() => takeDraft(boot.id));
+   const { text, busy, replyTo, offeredFor, note: chatStatus, handing } = useStore(draft);
+@@ -395,6 +407,7 @@ export function AskPane() {
+   const directedAvailable = !!boot.cloud?.user && (role === 'owner' || role === 'editor' || role === 'commenter');
+   const [roster, setRoster] = useState<ChatRoster | null>(null);
+   const [chat, setChat] = useState<ChatMessage[]>([]);
++  const [chatLoadedFor, setChatLoadedFor] = useState<string | null>(null);
+   const [cursor, setCursor] = useState(0);
+   const [menu, setMenu] = useState(true);
+   const [reload, setReload] = useState(0);
+@@ -411,7 +424,7 @@ export function AskPane() {
+   const held = holdsDirectedDrafts(offeredFor, boot.id, directedAvailable);
+   const readingChat = useRef<AbortController | null>(null);
+   useEffect(() => {
+-    setRoster(null); setChat([]); setChatOff(false); setPeople(false); setFresh(new Set());
++    setRoster(null); setChat([]); setChatLoadedFor(null); setChatOff(false); setPeople(false); setFresh(new Set());
+     setEditing(null); setDeleting(null); setPictures([]); setUploading(0); setRowMenu(null); setAllEmoji(false); setShownId(null);
+     marking.current.clear(); moveDraft(draft, boot.id);
+   }, [boot.id]);
+@@ -420,16 +433,20 @@ export function AskPane() {
+   }, [boot.id, directedAvailable]);
+   useEffect(() => {
+     // Losing the role (or the host) while the pane is open takes the directed history and its actions away.
+-    if (!directedAvailable) { setRoster(null); setChat([]); setChatOff(false); setPeople(false); return; }
++    if (!directedAvailable) { setRoster(null); setChat([]); setChatLoadedFor(null); setChatOff(false); setPeople(false); return; }
+     const controller = new AbortController();
+     readingChat.current = controller;
+     void chatRequest<ChatRoster>(boot.id, 'participants', {}, controller.signal).then(async (next) => {
+       if (controller.signal.aborted) return;
+       setRoster(next); setChatOff(false);
+       const history = await chatRequest<{ items: ChatMessage[] }>(boot.id, 'history', {}, controller.signal);
+-      if (!controller.signal.aborted) setChat(history.items);
++      if (!controller.signal.aborted) {
++        setChat(history.items);
++        setChatLoadedFor(boot.id);
++      }
+     }).catch((error: unknown) => {
+       if (controller.signal.aborted) return;
++      setChatLoadedFor(null);
+       if (error instanceof DirectedChatError && [401, 403, 404].includes(error.status)) { setRoster(null); setChat([]); setChatOff(error.status === 403); return; }
+       setChatStatus('Não foi possível consultar as mensagens dirigidas.');
+     }).finally(() => {
+@@ -651,22 +668,32 @@ export function AskPane() {
+   const sendLabel = t(owner?.wakeMode === 'draft' ? 'sendToConversation' : 'sendToAgent', { agent });
+   const placeholder = t(boot.empty && !owner ? 'emptyBrief' : 'askPlaceholder');
+ 
++  const takesOver = assignable && !!choices && !handsOver && !boot.empty;
++  const chatEmpty = !sent.length && !chat.length && !takesOver && (!directedAvailable || chatLoadedFor === boot.id);
+   return (
+     <aside
++      id={paneId}
+       aria-label={t('messageAgent', { agent })}
+-      className="flex w-[360px] max-w-full shrink-0 flex-col border-l border-line bg-surface max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-10 max-md:shadow-popup"
++      className="chat-panel"
++      data-narrow={size.width === null ? '' : undefined}
++      style={size.width === null ? undefined : { width: size.width }}
+     >
+-      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line pl-3.5 pr-1.5">
+-        <span className="min-w-0 flex-1 truncate font-medium">{chatEnabled ? 'Conversa' : agent}</span>
+-        {chatEnabled ? null : <OwnerBadge state={ownerStatus} {...(badgeLabel ? { label: badgeLabel } : {})} />}
++      {size.width === null ? null : <ChatEdge key={boot.id} controls={paneId} size={size} width={size.width} />}
++      <div className="chat-head">
++        <h2>{chatEnabled ? 'Conversa' : t('ask')}</h2>
+         {ownsChat ? <IconButton label="Participantes do chat" active={people} icon={<Users className="size-4" />} size="lg" onClick={() => setPeople((open) => !open)} /> : null}
+         <IconButton label={t('hideAsk')} icon={<X className="size-4" />} size="lg" onClick={() => showAsk(false)} />
+       </div>
+       {ownsChat && people ? <ChatParticipants key={boot.id} artifactId={boot.id} ownName={boot.cloud?.user?.name ?? ''} onChanged={() => setReload((n) => n + 1)} /> : null}
+-      <div className="min-h-0 flex-1 overflow-auto p-3.5">
+-        {chatEnabled ? null : <p className="mb-1 mt-0 font-medium">{state}</p>}
+-        {chatEnabled ? null : note ? <p className="mb-3.5 mt-0 text-xs text-fg-muted">{note}</p> : <div className="mb-3.5" />}
+-        {assignable && choices && !handsOver && !boot.empty ? <TakeOverPrompt choices={choices} /> : null}
++      {chatEnabled ? null : (
++        <p className="chat-note">
++          <StatusDot state={ownerStatus} className="mr-1.5" />
++          <span className="text-fg">{state}</span>
++          {note ? <> · {note}</> : null}
++        </p>
++      )}
++      <div className="chat-body">
++        {takesOver ? <TakeOverPrompt choices={choices} /> : null}
+         {chatOff && ownsChat && !people ? <p className="mb-3.5 mt-0 text-xs text-fg-muted">
+           Para conversar aqui com outros agentes, <button type="button" className="rounded-sm text-accent underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent" onClick={() => setPeople(true)}>ative as menções</button>.
+         </p> : null}
+@@ -682,10 +709,26 @@ export function AskPane() {
+             </li>)}
+           </ul>
+         </section> : null}
+-        <ol ref={log} className={cn('m-0 flex list-none flex-col p-0', chatEnabled ? 'gap-0' : 'gap-2.5')}>
++        {/* Outside the list: it is no message. */}
++        {chatEmpty ? <p className="chat-state">{t('chatEmpty')}</p> : null}
++        <ol ref={log} className={chatEnabled ? 'm-0 flex list-none flex-col gap-0 p-0' : 'chat-list'}>
+           {entries.map((entry, at) => {
+             if (entry.kind === 'ask') {
+               const message = entry.ask;
++              if (!chatEnabled) {
++                return (
++                  <Fragment key={message.id ?? `${message.at}-${entry.index}`}>
++                    <MessageCard said={`${t('youAlone')} · ${ago(message.at)} · ${t(deliveryKey(message, !!cloudAgent))}`}>
++                      <div className="whitespace-pre-wrap break-words">{message.text}</div>
++                    </MessageCard>
++                    {message.reply ? (
++                      <MessageCard data-testid="ask-reply" said={`${agent}${message.repliedAt ? ` · ${ago(message.repliedAt)}` : ''}`}>
++                        <AskReplyBody text={message.reply} artifactId={boot.id} />
++                      </MessageCard>
++                    ) : null}
++                  </Fragment>
++                );
++              }
+               return (
+                 <Fragment key={message.id ?? `${message.at}-${entry.index}`}>
+                   <li className="max-w-[92%] self-end whitespace-pre-wrap break-words rounded-2xl bg-surface-2 px-3 py-2 text-[13px]">
+@@ -810,7 +853,7 @@ export function AskPane() {
+           {fresh.size > 0 ? (fresh.size === 1 ? '1 mensagem nova' : fresh.size + ' mensagens novas') : ''}
+         </span>
+       </div>
+-      <div className="p-3">
++      <div className="chat-foot">
+         <form
+           onSubmit={(event) => {
+             event.preventDefault();
+@@ -831,89 +874,139 @@ export function AskPane() {
+             <span className="min-w-0 flex-1 truncate">Respondendo a {nameOf(replyTo)}: {excerpt(replyTo.text) || 'Imagem'}</span>
+             <IconButton size="sm" noTooltip label="Sair da resposta encadeada" icon={<X className="size-3.5" />} onClick={() => { setReplyTo(null); input.current?.focus(); }} />
+           </div> : null}
+-          <div className={chatEnabled ? 'rounded-xl border border-line bg-surface-2 focus-within:border-accent' : undefined}
+-            onDragOver={chatEnabled ? (event) => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); } : undefined}
+-            onDrop={chatEnabled ? (event) => { if (event.dataTransfer.files.length) { event.preventDefault(); addPictures(event.dataTransfer.files); } } : undefined}>
+-          {chatEnabled && (pictures.length || uploading) ? <div className="flex flex-wrap gap-2 px-3 pt-3">
+-            {pictures.map((image) => <ChatPicture key={image.id} artifactId={boot.id} image={image} onRemove={() => removePicture(image.id)} />)}
+-            {uploading ? <span role="status" className="grid h-14 place-items-center px-1 text-[11px] text-fg-muted">Enviando imagem…</span> : null}
+-          </div> : null}
+-          <textarea
+-            ref={input}
+-            rows={chatEnabled ? 1 : 3}
+-            value={text}
+-            placeholder={chatEnabled ? 'Mensagem… use @ para mencionar' : placeholder}
+-            aria-label={chatEnabled ? 'Mensagem' : placeholder}
+-            aria-invalid={tooLong || undefined}
+-            aria-describedby={tooLong ? statusId : undefined}
+-            // A draft that outlives the pane is not added to on its way: it goes whole once it is sent.
+-            readOnly={busy && (directed || keeps)}
+-            onChange={(event) => { setText(event.target.value); setCursor(event.target.selectionStart); setMenu(true); setChatStatus(''); }}
+-            onSelect={(event) => setCursor(event.currentTarget.selectionStart)}
+-            onPaste={chatEnabled ? (event) => {
+-              const files = [...event.clipboardData.files].filter((file) => file.type.startsWith('image/'));
+-              if (files.length) { event.preventDefault(); addPictures(files); }
+-            } : undefined}
+-            onKeyDown={(event) => {
+-              if (event.key === 'Escape' && suggestions.length && !isComposingKey(event.nativeEvent)) { event.preventDefault(); setMenu(false); return; }
+-              if (event.key === 'ArrowDown' && suggestions.length && !isComposingKey(event.nativeEvent)) {
+-                event.preventDefault(); document.getElementById(statusId + '-mention-0')?.focus(); return;
+-              }
+-              const enter = draftEnterAction({ key: event.key, shiftKey: event.shiftKey, repeat: event.repeat, composing: isComposingKey(event.nativeEvent) }, Boolean(suggestions[0]));
+-              if (enter) {
+-                event.preventDefault();
+-                // With a mention suggestion open, Enter accepts the first one and never sends the draft.
+-                if (enter === 'pick') choosePerson(suggestions[0]!);
+-                else if (enter === 'send') send();
+-              }
+-            }}
+-            className={chatEnabled
+-              ? 'block max-h-[40vh] min-h-9 w-full resize-none border-0 bg-transparent px-3 pb-1 pt-2.5 text-[13px] text-fg outline-none [field-sizing:content] placeholder:text-fg-muted'
+-              : 'block max-h-[40vh] min-h-[72px] w-full resize-y rounded-xl border border-line bg-surface-2 px-3 py-2.5 text-[13px] text-fg outline-none placeholder:text-fg-muted focus:border-accent'}
+-          />
+-          {chatEnabled ? <div className="flex items-center gap-1 px-1.5 pb-1.5">
+-            <IconButton size="md" className="[@media(pointer:coarse)]:size-10" label="Mencionar alguém" icon={<AtSign className="size-4" />} disabled={busy} onClick={() => {
+-              const el = input.current; const start = el?.selectionStart ?? text.length;
+-              const next = text.slice(0, start) + (start > 0 && !/\s$/.test(text.slice(0, start)) ? ' @' : '@') + text.slice(start);
+-              const caret = next.length - (text.length - start);
+-              setText(next); setCursor(caret); setMenu(true); setChatStatus('');
+-              requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(caret, caret); });
+-            }} />
+-            <IconButton size="md" className="[@media(pointer:coarse)]:size-10" label="Anexar imagem" icon={<ImagePlus className="size-4" />} disabled={busy || pictures.length + uploading >= CHAT_IMAGES_PER_MESSAGE}
+-              onClick={() => filePick.current?.click()} />
+-            <input ref={filePick} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden tabIndex={-1}
+-              onChange={(event) => { if (event.target.files) addPictures(event.target.files); event.target.value = ''; }} />
+-            <span className="flex-1" />
+-            <IconButton type="submit" size="md" label={directed ? 'Enviar para mencionados' : sendLabel} icon={<ArrowUp className="size-4" />} disabled={!canSend}
+-              className="rounded-full bg-accent text-white [@media(pointer:coarse)]:size-10 hover:bg-accent hover:text-white hover:opacity-90 disabled:bg-hover disabled:text-fg-subtle disabled:opacity-100" />
+-          </div> : null}
+-          </div>
+-          <span role="status" className="sr-only">
+-            {suggestions.length ? (suggestions.length === 1 ? '1 sugestão de menção' : suggestions.length + ' sugestões de menção') + '. Seta para baixo para escolher.' : ''}
+-          </span>
+-          {suggestions.length ? <ul aria-label="Sugestões de menção" className="m-0 mt-1.5 max-h-40 list-none overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-popup">
+-            {suggestions.map((p, i) => <li key={p.id}><Button size="md" variant="ghost" className="w-full justify-start" type="button" id={statusId + '-mention-' + i}
+-              onClick={() => choosePerson(p)} onKeyDown={(event) => {
+-                if (event.key === 'Escape') { event.preventDefault(); setMenu(false); input.current?.focus(); return; }
+-                const next = nextMentionFocus(event.key, i, suggestions.length);
+-                if (next === null) return;
+-                event.preventDefault();
+-                if (next < 0) input.current?.focus();
+-                else document.getElementById(statusId + '-mention-' + next)?.focus();
+-              }}>
+-              <span className="font-medium">@{p.alias}</span>
+-              {p.label.toLowerCase() === p.alias.toLowerCase() ? null : <span className="min-w-0 truncate text-fg-muted">{p.label}</span>}
+-            </Button></li>)}
+-          </ul> : null}
+-          {picks && !directed ? null : (
+-            <div className={chatEnabled ? 'mt-1 flex min-h-4 items-center gap-2' : 'mt-2 flex items-center gap-2'}>
+-              <span role="status" className={`min-w-0 flex-1 text-xs ${tooLong ? 'text-danger' : 'text-fg-muted'}`}>
+-                {tooLong ? <span id={statusId}>{t('askTooLong')}</span> : chatStatus || (directed && !destinations?.length ? (directedAvailable ? 'Escolha uma @menção autorizada.' : 'Mensagens dirigidas indisponíveis. O rascunho foi mantido; tire a @menção para perguntar ao agente.') : status)}
+-              </span>
+-              {chatEnabled ? null : <Button type="submit" size="lg" variant="primary" disabled={!canSend} icon={<Send className="size-3.5" />}>
+-                {directed ? 'Enviar para mencionados' : sendLabel}
+-              </Button>}
+-            </div>
++          {chatEnabled ? (
++            <>
++              <div className="rounded-xl border border-line bg-surface-2 focus-within:border-accent"
++                onDragOver={(event) => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); }}
++                onDrop={(event) => { if (event.dataTransfer.files.length) { event.preventDefault(); addPictures(event.dataTransfer.files); } }}>
++                {pictures.length || uploading ? <div className="flex flex-wrap gap-2 px-3 pt-3">
++                  {pictures.map((image) => <ChatPicture key={image.id} artifactId={boot.id} image={image} onRemove={() => removePicture(image.id)} />)}
++                  {uploading ? <span role="status" className="grid h-14 place-items-center px-1 text-[11px] text-fg-muted">Enviando imagem…</span> : null}
++                </div> : null}
++                <textarea
++                  ref={input}
++                  rows={1}
++                  value={text}
++                  placeholder="Mensagem… use @ para mencionar"
++                  aria-label="Mensagem"
++                  aria-invalid={tooLong || undefined}
++                  aria-describedby={tooLong ? statusId : undefined}
++                  // A draft that outlives the pane is not added to on its way: it goes whole once it is sent.
++                  readOnly={busy && (directed || keeps)}
++                  onChange={(event) => { setText(event.target.value); setCursor(event.target.selectionStart); setMenu(true); setChatStatus(''); }}
++                  onSelect={(event) => setCursor(event.currentTarget.selectionStart)}
++                  onPaste={(event) => {
++                    const files = [...event.clipboardData.files].filter((file) => file.type.startsWith('image/'));
++                    if (files.length) { event.preventDefault(); addPictures(files); }
++                  }}
++                  onKeyDown={(event) => {
++                    if (event.key === 'Escape' && suggestions.length && !isComposingKey(event.nativeEvent)) { event.preventDefault(); setMenu(false); return; }
++                    if (event.key === 'ArrowDown' && suggestions.length && !isComposingKey(event.nativeEvent)) {
++                      event.preventDefault(); document.getElementById(statusId + '-mention-0')?.focus(); return;
++                    }
++                    const enter = draftEnterAction({ key: event.key, shiftKey: event.shiftKey, repeat: event.repeat, composing: isComposingKey(event.nativeEvent) }, Boolean(suggestions[0]));
++                    if (enter) {
++                      event.preventDefault();
++                      // With a mention suggestion open, Enter accepts the first one and never sends the draft.
++                      if (enter === 'pick') choosePerson(suggestions[0]!);
++                      else if (enter === 'send') send();
++                    }
++                  }}
++                  className="block max-h-[40vh] min-h-9 w-full resize-none border-0 bg-transparent px-3 pb-1 pt-2.5 text-[13px] text-fg outline-none [field-sizing:content] placeholder:text-fg-subtle"
++                />
++                <div className="flex items-center gap-1 px-1.5 pb-1.5">
++                  <IconButton size="md" label="Mencionar alguém" icon={<AtSign className="size-4" />} disabled={busy} onClick={() => {
++                    const el = input.current; const start = el?.selectionStart ?? text.length;
++                    const next = text.slice(0, start) + (start > 0 && !/\s$/.test(text.slice(0, start)) ? ' @' : '@') + text.slice(start);
++                    const caret = next.length - (text.length - start);
++                    setText(next); setCursor(caret); setMenu(true); setChatStatus('');
++                    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(caret, caret); });
++                  }} />
++                  <IconButton size="md" label="Anexar imagem" icon={<ImagePlus className="size-4" />} disabled={busy || pictures.length + uploading >= CHAT_IMAGES_PER_MESSAGE}
++                    onClick={() => filePick.current?.click()} />
++                  <input ref={filePick} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden tabIndex={-1}
++                    onChange={(event) => { if (event.target.files) addPictures(event.target.files); event.target.value = ''; }} />
++                  <span className="flex-1" />
++                  <IconButton type="submit" size="md" label={directed ? 'Enviar para mencionados' : sendLabel} icon={<ArrowUp className="size-4" />} disabled={!canSend}
++                    className="rounded-full bg-accent text-white hover:bg-accent hover:text-white hover:opacity-90 disabled:bg-hover disabled:text-fg-subtle disabled:opacity-100" />
++                </div>
++              </div>
++              {suggestions.length ? <ul aria-label="Sugestões de menção" className="m-0 mt-1.5 max-h-40 list-none overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-popup">
++                {suggestions.map((p, i) => <li key={p.id}><Button size="md" variant="ghost" className="w-full justify-start" type="button" id={statusId + '-mention-' + i}
++                  onClick={() => choosePerson(p)} onKeyDown={(event) => {
++                    if (event.key === 'Escape') { event.preventDefault(); setMenu(false); input.current?.focus(); return; }
++                    const next = nextMentionFocus(event.key, i, suggestions.length);
++                    if (next === null) return;
++                    event.preventDefault();
++                    if (next < 0) input.current?.focus();
++                    else document.getElementById(statusId + '-mention-' + next)?.focus();
++                  }}>
++                  <span className="font-medium">@{p.alias}</span>
++                  {p.label.toLowerCase() === p.alias.toLowerCase() ? null : <span className="min-w-0 truncate text-fg-muted">{p.label}</span>}
++                </Button></li>)}
++              </ul> : null}
++              {picks && !directed ? null : (
++                <p role="status" className={`mb-0 mt-1 min-h-4 text-xs ${tooLong ? 'text-danger' : 'text-fg-muted'}`}>
++                  {tooLong ? <span id={statusId}>{t('askTooLong')}</span> : chatStatus || (directed && !destinations?.length ? (directedAvailable ? 'Escolha uma @menção autorizada.' : 'Mensagens dirigidas indisponíveis. O rascunho foi mantido; tire a @menção para perguntar ao agente.') : status)}
++                </p>
++              )}
++            </>
++          ) : (
++            <>
++              <div className="chat-answer">
++                <textarea
++                  ref={input}
++                  rows={1}
++                  value={text}
++                  placeholder={placeholder}
++                  aria-label={placeholder}
++                  aria-invalid={tooLong || undefined}
++                  aria-describedby={tooLong ? statusId : undefined}
++                  // A draft that outlives the pane is not added to on its way: it goes whole once it is sent.
++                  readOnly={busy && (directed || keeps)}
++                  onChange={(event) => { setText(event.target.value); setCursor(event.target.selectionStart); setMenu(true); setChatStatus(''); }}
++                  onSelect={(event) => setCursor(event.currentTarget.selectionStart)}
++                  onKeyDown={(event) => {
++                    if (event.key === 'Escape' && suggestions.length && !isComposingKey(event.nativeEvent)) { event.preventDefault(); setMenu(false); return; }
++                    if (event.key === 'ArrowDown' && suggestions.length && !isComposingKey(event.nativeEvent)) {
++                      event.preventDefault(); document.getElementById(statusId + '-mention-0')?.focus(); return;
++                    }
++                    const enter = draftEnterAction({ key: event.key, shiftKey: event.shiftKey, repeat: event.repeat, composing: isComposingKey(event.nativeEvent) }, Boolean(suggestions[0]));
++                    if (enter) {
++                      event.preventDefault();
++                      // With a mention suggestion open, Enter accepts the first one and never sends the draft.
++                      if (enter === 'pick') choosePerson(suggestions[0]!);
++                      else if (enter === 'send') send();
++                    }
++                  }}
++                  className="chat-field"
++                />
++                {suggestions.length ? <ul aria-label="Sugestões de menção" className="m-0 max-h-40 list-none overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-popup">
++                  {suggestions.map((p, i) => <li key={p.id}><Button size="md" variant="ghost" className="w-full justify-start" type="button" id={statusId + '-mention-' + i}
++                    onClick={() => choosePerson(p)} onKeyDown={(event) => {
++                      if (event.key === 'Escape') { event.preventDefault(); setMenu(false); input.current?.focus(); return; }
++                      const next = nextMentionFocus(event.key, i, suggestions.length);
++                      if (next === null) return;
++                      event.preventDefault();
++                      if (next < 0) input.current?.focus();
++                      else document.getElementById(statusId + '-mention-' + next)?.focus();
++                    }}>
++                    <span className="font-medium">@{p.alias}</span>
++                    {p.label.toLowerCase() === p.alias.toLowerCase() ? null : <span className="min-w-0 truncate text-fg-muted">{p.label}</span>}
++                  </Button></li>)}
++                </ul> : null}
++                {picks && !directed ? null : (
++                  <Button type="submit" size="lg" variant="primary" className="chat-send" disabled={!canSend}>
++                    {directed ? 'Enviar para mencionados' : sendLabel}
++                  </Button>
++                )}
++              </div>
++              {picks && !directed ? null : (
++                <p role="status" className={`m-0 text-xs not-empty:mt-1.5 ${tooLong ? 'text-danger' : 'text-fg-muted'}`}>
++                  {tooLong ? <span id={statusId}>{t('askTooLong')}</span> : chatStatus || (directed && !destinations?.length ? (directedAvailable ? 'Escolha uma @menção autorizada.' : 'Mensagens dirigidas indisponíveis. O rascunho foi mantido; tire a @menção para perguntar ao agente.') : status)}
++                </p>
++              )}
++            </>
+           )}
+           {/* Someone to pick: who gets it is chosen beside the button. Nobody owns it: sending is handing it over. */}
+           {picks && !directed ? (
+@@ -925,6 +1018,7 @@ export function AskPane() {
+               ) : null}
+               {owner ? null : <p className="mb-1.5 mt-0 text-xs font-medium">{t('assignTo')}</p>}
+               <HandOverPicker
++                inChat
+                 choices={choices}
+                 testid="assign"
+                 request={handOverRequest}
+diff --git a/packages/shell/src/shell/components/ChatEdge.tsx b/packages/shell/src/shell/components/ChatEdge.tsx
+new file mode 100644
+index 000000000..3abb69cf4
+--- /dev/null
++++ b/packages/shell/src/shell/components/ChatEdge.tsx
+@@ -0,0 +1,178 @@
++/**
++ * The edge between the page and the Chat pane, which sets the pane's width: a separator that is dragged, or moved with
++ * the arrows, Home and End; a double click puts the pane back to the width it starts with. It works as the Dev panel's
++ * does (server-sdk frame/client/shell.ts, `makeDevEdge`).
++ */
++
++import { dragCover, type DragCover } from '@openartifactsai/ui/drag-cover';
++import { useEffect, useRef, useState } from 'react';
++import { t } from '../../lib/i18n.ts';
++import { CHAT_WIDTH, chatChosen, chatFit, chatMaxWidth, chatWidthByKey, keepChatWidth, keptChatWidth } from '../chat-width.ts';
++import { ASK_BESIDE_MIN } from '../model.ts';
++
++/** The pane's width now, and what its edge does to it. */
++export interface ChatWidth {
++  /** `null` on a narrow window: the pane takes all of it, over the page, and has no edge. */
++  width: number | null;
++  max: number;
++  /** The edge is being dragged this far; `null` gives the drag up. */
++  drag: (width: number | null) => void;
++  /** The person set it: kept. */
++  set: (width: number) => void;
++  reset: () => void;
++}
++
++interface ActiveDrag {
++  pointer: number;
++  pointerType: string;
++  x: number;
++  from: number;
++  width: number;
++  moved: boolean;
++  target: HTMLDivElement;
++  captured: boolean;
++  stopListening: () => void;
++}
++
++/** How wide the Chat of this artifact is, in this window. */
++export function useChatWidth(artifactId: string): ChatWidth {
++  const [chosen, setChosen] = useState(() => ({ id: artifactId, width: keptChatWidth(artifactId) }));
++  const [dragged, setDragged] = useState<{ id: string; width: number } | null>(null);
++  const [room, setRoom] = useState(() => window.innerWidth);
++  useEffect(() => {
++    const onResize = (): void => {
++      const next = window.innerWidth;
++      setRoom(next);
++      if (next < ASK_BESIDE_MIN) setDragged(null);
++    };
++    window.addEventListener('resize', onResize);
++    return () => window.removeEventListener('resize', onResize);
++  }, []);
++  useEffect(() => {
++    setDragged((had) => (had?.id === artifactId ? had : null));
++    setChosen((had) => (had.id === artifactId ? had : { id: artifactId, width: keptChatWidth(artifactId) }));
++  }, [artifactId]);
++  const drag = (width: number | null): void => setDragged(width === null ? null : { id: artifactId, width });
++  const keep = (width: number): void => {
++    setDragged(null);
++    setChosen({ id: artifactId, width });
++    keepChatWidth(artifactId, width);
++  };
++  const current = chosen.id === artifactId ? chosen.width : keptChatWidth(artifactId);
++  const active = dragged?.id === artifactId ? dragged.width : null;
++  return {
++    width: room < ASK_BESIDE_MIN ? null : chatFit(active ?? current, room),
++    max: chatMaxWidth(room),
++    drag,
++    set: (width) => keep(chatChosen(width, current, room)),
++    reset: () => keep(CHAT_WIDTH.start),
++  };
++}
++
++/** The edge of the pane with the id `controls`. */
++export function ChatEdge({ controls, size, width }: { controls: string; size: ChatWidth; width: number }) {
++  const [dragging, setDragging] = useState(false);
++  const drag = useRef<ActiveDrag | null>(null);
++  const sizeRef = useRef(size);
++  sizeRef.current = size;
++  // The page is in a frame, which would take the pointer once over it: a layer over the window keeps it out meanwhile.
++  const cover = useRef<DragCover | null>(null);
++  const finish = (pointer: number, keep: boolean, notifyState: boolean): void => {
++    const now = drag.current;
++    if (!now || now.pointer !== pointer) return;
++    drag.current = null;
++    now.stopListening();
++    cover.current?.hide();
++    if (notifyState) setDragging(false);
++    if (now.captured) {
++      try {
++        if (typeof now.target.hasPointerCapture !== 'function' || now.target.hasPointerCapture(pointer)) {
++          now.target.releasePointerCapture?.(pointer);
++        }
++      } catch {
++        // Already released or cannot be released.
++      }
++    }
++    if (keep && now.moved) sizeRef.current.set(now.width);
++    else sizeRef.current.drag(null);
++  };
++  const end = (pointer: number, keep: boolean): void => finish(pointer, keep, true);
++  useEffect(() => () => {
++    if (drag.current) finish(drag.current.pointer, false, false);
++    else cover.current?.hide();
++  }, []);
++  return (
++    <div
++      role="separator"
++      tabIndex={0}
++      aria-orientation="vertical"
++      aria-controls={controls}
++      aria-label={t('chatWidth')}
++      aria-valuemin={CHAT_WIDTH.min}
++      aria-valuemax={size.max}
++      aria-valuenow={width}
++      title={t('chatWidthHow')}
++      data-dragging={dragging ? '' : undefined}
++      className="chat-edge"
++      onPointerDown={(event) => {
++        if (event.button !== 0 || drag.current) return;
++        event.preventDefault();
++        event.currentTarget.focus();
++        const target = event.currentTarget;
++        const pointer = event.pointerId;
++        const pointerType = event.pointerType;
++        const doc = target.ownerDocument ?? document;
++        const view = doc.defaultView ?? window;
++        const onBlur = (): void => end(pointer, false);
++        const onWindowPointerMove = (move: PointerEvent): void => {
++          if (move.pointerId !== pointer) return;
++          if (move.pointerType === 'mouse' && move.buttons === 0) end(pointer, false);
++        };
++        const onWindowMouseMove = (move: MouseEvent): void => {
++          if (pointerType === 'mouse' && move.buttons === 0) end(pointer, false);
++        };
++        const stopListening = (): void => {
++          view.removeEventListener('blur', onBlur);
++          view.removeEventListener('pointermove', onWindowPointerMove, true);
++          view.removeEventListener('mousemove', onWindowMouseMove, true);
++        };
++        drag.current = { pointer, pointerType, x: event.clientX, from: width, width, moved: false, target, captured: false, stopListening };
++        view.addEventListener('blur', onBlur);
++        view.addEventListener('pointermove', onWindowPointerMove, true);
++        view.addEventListener('mousemove', onWindowMouseMove, true);
++        (cover.current ??= dragCover(doc, 'col-resize')).show();
++        setDragging(true);
++        try {
++          target.setPointerCapture(pointer);
++          if (drag.current?.pointer === pointer) drag.current.captured = true;
++        } catch {
++          end(pointer, false);
++        }
++      }}
++      onPointerMove={(event) => {
++        const now = drag.current;
++        if (!now || event.pointerId !== now.pointer) return;
++        if (event.pointerType === 'mouse' && event.buttons === 0) {
++          end(now.pointer, false);
++          return;
++        }
++        const by = now.x - event.clientX;
++        if (!by && !now.moved) return;
++        now.moved = true;
++        now.width = now.from + by;
++        sizeRef.current.drag(now.width);
++      }}
++      onPointerUp={(event) => end(event.pointerId, true)}
++      onPointerCancel={(event) => end(event.pointerId, false)}
++      onLostPointerCapture={(event) => end(event.pointerId, true)}
++      onDoubleClick={() => size.reset()}
++      onKeyDown={(event) => {
++        if (event.altKey || event.ctrlKey || event.metaKey || drag.current) return;
++        const to = chatWidthByKey(event.key, width, window.innerWidth);
++        if (to === null) return;
++        event.preventDefault();
++        size.set(to);
++      }}
++    />
++  );
++}
+diff --git a/packages/shell/src/shell/components/HandOver.tsx b/packages/shell/src/shell/components/HandOver.tsx
+index 5d930d18b..c6ae96f8c 100644
+--- a/packages/shell/src/shell/components/HandOver.tsx
++++ b/packages/shell/src/shell/components/HandOver.tsx
+@@ -9,7 +9,7 @@
+ import type { SessionModelsResult } from '@openartifactsai/protocol';
+ import { Send, UserCheck } from 'lucide-react';
+ import { useEffect, useState, type MutableRefObject } from 'react';
+-import { Button } from '@openartifactsai/ui';
++import { Button, cn } from '@openartifactsai/ui';
+ import { api } from '../../lib/api.ts';
+ import { ago } from '../../lib/format.ts';
+ import { t } from '../../lib/i18n.ts';
+@@ -103,9 +103,11 @@ export function IdleApps({ choices }: { choices: HandOverChoices | null }) {
+  * the button is the form's own Send (`stay.button`, a submit button) and `stay.send` runs. Any other choice moves the
+  * artifact to the session picked, with what is in the box.
+  *
++ * `inChat`: it stands under the Chat's message box, with the look of that pane's own fields and button (panel.css).
++ *
+  * `flight`: whether a handing over is on its way, and what is said of it, where they are kept past the picker's own life.
+  */
+-export function HandOverPicker({ choices, request, testid, size = 'md', disabled = false, onDone, submitRef, stay, flight }: {
++export function HandOverPicker({ choices, request, testid, size = 'md', disabled = false, onDone, submitRef, stay, flight, inChat = false }: {
+   choices: HandOverChoices;
+   request?: () => { text: string; shown: string } | null;
+   testid: string;
+@@ -115,6 +117,7 @@ export function HandOverPicker({ choices, request, testid, size = 'md', disabled
+   submitRef?: MutableRefObject<(() => void) | null>;
+   stay?: { label: string; button: string; send: () => void; disabled: boolean; status: string };
+   flight?: { busy: boolean; status: string; set: (busy: boolean, status: string) => void };
++  inChat?: boolean;
+ }) {
+   const [chosen, setChosen] = useState('');
+   const [own, setOwn] = useState({ busy: false, status: '' });
+@@ -156,7 +159,8 @@ export function HandOverPicker({ choices, request, testid, size = 'md', disabled
+     }
+   };
+   if (submitRef) submitRef.current = () => (pick === STAY ? stay?.send() : void submit());
+-  const fieldClass = `rounded-lg border border-line bg-surface-2 px-2 text-[13px] text-fg outline-none focus:border-accent ${size === 'lg' ? 'h-9' : 'h-8'}`;
++  const fieldClass = inChat ? 'chat-field' : cn('rounded-lg border border-line bg-surface-2 px-2 text-[13px] text-fg outline-none focus:border-accent', size === 'lg' ? 'h-9' : 'h-8');
++  const buttonClass = inChat ? 'chat-send' : undefined;
+   const sessions = choices.sessions.map((s) => (
+     <option key={s.key} value={handOverValue({ session: s.key })}>
+       {s.label}
+@@ -203,11 +207,11 @@ export function HandOverPicker({ choices, request, testid, size = 'md', disabled
+           )}
+         </select>
+         {pick === STAY && stay ? (
+-          <Button type="submit" size={size} variant="primary" disabled={busy || stay.disabled} icon={<Send className="size-3.5" />}>
++          <Button type="submit" size={size} variant="primary" className={buttonClass} disabled={busy || stay.disabled} icon={inChat ? undefined : <Send className="size-3.5" />}>
+             {stay.button}
+           </Button>
+         ) : (
+-          <Button size={size} variant="primary" data-testid={`${testid}-button`} disabled={busy || disabled || !pick || !models} icon={<UserCheck className="size-3.5" />} onClick={() => void submit()}>
++          <Button size={size} variant="primary" className={buttonClass} data-testid={`${testid}-button`} disabled={busy || disabled || !pick || !models} icon={<UserCheck className="size-3.5" />} onClick={() => void submit()}>
+             {t('assignButton')}
+           </Button>
+         )}
+diff --git a/packages/shell/src/styles.css b/packages/shell/src/styles.css
+index dc1cdf556..b33acbf5a 100644
+--- a/packages/shell/src/styles.css
++++ b/packages/shell/src/styles.css
+@@ -1,6 +1,8 @@
+ @import "@openartifactsai/ui/styles.css";
+ /* The face the shared chrome stack asks for first (`--font-sans`), as the editor pages bundle it (editor-kit). */
+ @import "@fontsource-variable/inter/wght.css";
++/* The shape the Chat pane shares with the page's Dev panel. */
++@import "@openartifactsai/ui/panel.css";
+ @source "./";
+ 
+ html,
+@@ -10,6 +12,29 @@ body,
+   margin: 0;
+ }
+ 
++/* The Chat pane: what panel.css leaves to it. Its colours are the kit's, under the short names that sheet uses. */
++.chat-panel {
++  --card: var(--open-artifacts-surface);
++  --soft: var(--open-artifacts-surface-2);
++  --line: var(--open-artifacts-line);
++  --fg: var(--open-artifacts-fg);
++  --muted: var(--open-artifacts-fg-muted);
++  --accent: var(--open-artifacts-accent);
++  --accent-fg: var(--open-artifacts-accent-fg);
++  position: relative;
++  flex-shrink: 0;
++}
++.chat-panel[data-narrow] { position: absolute; top: 0; bottom: 0; z-index: 10; }
++/* A long word or a wide block of code stays in its card: `break-words` alone lets it widen the list. */
++.chat-card { min-width: 0; overflow-wrap: anywhere; }
++.chat-foot { padding: 0 14px 14px; }
++/* The kit's button, at the size of the text around it. */
++.chat-panel .chat-send { height: auto; border: 1px solid transparent; font-size: inherit; }
++/* A list or a short field, as high as the button beside it. */
++.chat-panel :is(select, input).chat-field { min-width: 0; height: 2.4615em; padding: 0 0.7692em; font: inherit; color: inherit; }
++/* The names an @ offers come after the box for the keyboard, and stand under it and its button. */
++.chat-answer > ul { flex: 1 1 100%; order: 1; }
++
+ /* The chat pane's entrances: a row or a section rises a few pixels as it fades in. Used with motion-safe only. */
+ @keyframes oa-rise {
+   from { opacity: 0; transform: translateY(4px); }
+diff --git a/packages/shell/test/chat-edge.test.ts b/packages/shell/test/chat-edge.test.ts
+new file mode 100644
+index 000000000..d6aaeb9ba
+--- /dev/null
++++ b/packages/shell/test/chat-edge.test.ts
+@@ -0,0 +1,599 @@
++/**
++ * Regression tests for the Chat pane's resize edge (`ChatEdge`, `useChatWidth`), `HandOverPicker`'s Send icon outside
++ * Chat, and `AskPane`'s empty-state guard while directed history is loading, failed, or switching artifact/role.
++ */
++
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { afterEach, beforeEach, describe, it } from 'node:test';
++import { build } from 'esbuild';
++
++interface Listener {
++  fn: (event: unknown) => void;
++  capture: boolean;
++}
++
++function makeFakeWindow(innerWidth = 1200) {
++  const listeners = new Map<string, Listener[]>();
++  const view = {
++    innerWidth,
++    addEventListener(type: string, fn: (event: unknown) => void, capture = false): void {
++      const list = listeners.get(type) ?? [];
++      list.push({ fn, capture: Boolean(capture) });
++      listeners.set(type, list);
++    },
++    removeEventListener(type: string, fn: (event: unknown) => void, capture = false): void {
++      const list = listeners.get(type);
++      if (!list) return;
++      listeners.set(
++        type,
++        list.filter((entry) => entry.fn !== fn || entry.capture !== Boolean(capture)),
++      );
++    },
++    fire(type: string, event: Record<string, unknown> = {}): void {
++      for (const entry of [...(listeners.get(type) ?? [])]) {
++        entry.fn({ type, ...event });
++      }
++    },
++    listenerCount(type?: string): number {
++      if (type) return listeners.get(type)?.length ?? 0;
++      let total = 0;
++      for (const list of listeners.values()) total += list.length;
++      return total;
++    },
++  };
++  return view;
++}
++
++function makeFakeDocument(view: ReturnType<typeof makeFakeWindow>) {
++  const appended: Array<{ isConnected: boolean; remove(): void }> = [];
++  const doc = {
++    defaultView: view,
++    fullscreenElement: null,
++    createElement() {
++      const node = {
++        attributes: new Map<string, string>(),
++        style: { cssText: '' },
++        parent: null as unknown,
++        get isConnected() {
++          return this.parent !== null;
++        },
++        setAttribute(name: string, value: string) {
++          this.attributes.set(name, value);
++        },
++        remove() {
++          this.parent = null;
++        },
++      };
++      appended.push(node);
++      return node;
++    },
++    body: {
++      append(node: { parent: unknown }) {
++        node.parent = doc.body;
++      },
++    },
++    hasCover(): boolean {
++      return appended.some((node) => node.isConnected);
++    },
++  };
++  return doc;
++}
++
++function makeFakeTarget(doc: ReturnType<typeof makeFakeDocument>, opts: { throwOnCapture?: boolean; fireLostOnRelease?: boolean } = {}) {
++  const captured = new Set<number>();
++  let releaseCalls = 0;
++  let focusCalls = 0;
++  let onLost: ((event: { pointerId: number }) => void) | null = null;
++  const target = {
++    ownerDocument: doc,
++    focus() {
++      focusCalls += 1;
++    },
++    setPointerCapture(id: number) {
++      if (opts.throwOnCapture) throw new Error('InvalidPointerId');
++      captured.add(id);
++    },
++    hasPointerCapture(id: number) {
++      return captured.has(id);
++    },
++    releasePointerCapture(id: number) {
++      releaseCalls += 1;
++      const had = captured.delete(id);
++      if (had && opts.fireLostOnRelease && onLost) onLost({ pointerId: id });
++    },
++    setLostHandler(fn: (event: { pointerId: number }) => void) {
++      onLost = fn;
++    },
++    get releaseCalls() {
++      return releaseCalls;
++    },
++    get focusCalls() {
++      return focusCalls;
++    },
++    isCaptured(id: number) {
++      return captured.has(id);
++    },
++  };
++  return target;
++}
++
++interface Harness {
++  render<T>(fn: () => T): T;
++  unmount(): void;
++  setStateCallsAfterUnmount(): number;
++}
++
++function createReactHarness(): { hooks: Record<string, unknown>; create: () => Harness } {
++  let current: {
++    states: unknown[];
++    refs: Array<{ current: unknown }>;
++    effects: Array<{ deps?: unknown[]; fn: () => void | (() => void); cleanup?: () => void }>;
++    cursor: number;
++    pending: Array<() => void>;
++    mounted: boolean;
++    writesAfterUnmount: number;
++  } | null = null;
++
++  const sameDeps = (a?: unknown[], b?: unknown[]) =>
++    !!a && !!b && a.length === b.length && a.every((item, idx) => Object.is(item, b[idx]));
++
++  const hooks = {
++    useState<T>(init: T | (() => T)) {
++      const inst = current!;
++      const idx = inst.cursor++;
++      if (!(idx in inst.states)) {
++        inst.states[idx] = typeof init === 'function' ? (init as () => T)() : init;
++      }
++      const setState = (next: T | ((prev: T) => T)) => {
++        if (!inst.mounted) {
++          inst.writesAfterUnmount += 1;
++          return;
++        }
++        const prev = inst.states[idx] as T;
++        inst.states[idx] = typeof next === 'function' ? (next as (p: T) => T)(prev) : next;
++      };
++      return [inst.states[idx] as T, setState] as const;
++    },
++    useRef<T>(init: T) {
++      const inst = current!;
++      const idx = inst.cursor++;
++      if (!(idx in inst.refs)) inst.refs[idx] = { current: init };
++      return inst.refs[idx] as { current: T };
++    },
++    useEffect(fn: () => void | (() => void), deps?: unknown[]) {
++      const inst = current!;
++      const idx = inst.cursor++;
++      const prev = inst.effects[idx];
++      if (!prev || !sameDeps(prev.deps, deps)) {
++        inst.pending.push(() => {
++          prev?.cleanup?.();
++          const cleanup = fn();
++          inst.effects[idx] = { deps, fn, ...(typeof cleanup === 'function' ? { cleanup } : {}) };
++        });
++      }
++    },
++  };
++
++  return {
++    hooks,
++    create(): Harness {
++      const inst = {
++        states: [] as unknown[],
++        refs: [] as Array<{ current: unknown }>,
++        effects: [] as Array<{ deps?: unknown[]; fn: () => void | (() => void); cleanup?: () => void }>,
++        cursor: 0,
++        pending: [] as Array<() => void>,
++        mounted: true,
++        writesAfterUnmount: 0,
++      };
++      return {
++        render<T>(fn: () => T): T {
++          current = inst;
++          inst.cursor = 0;
++          inst.pending = [];
++          const out = fn();
++          const tasks = inst.pending;
++          inst.pending = [];
++          for (const task of tasks) task();
++          current = null;
++          return out;
++        },
++        unmount() {
++          inst.mounted = false;
++          for (const effect of [...inst.effects].reverse()) effect?.cleanup?.();
++        },
++        setStateCallsAfterUnmount: () => inst.writesAfterUnmount,
++      };
++    },
++  };
++}
++
++const reactStub = createReactHarness();
++const jsxStub = {
++  jsx: (type: unknown, props: Record<string, unknown>) => ({ type, props }),
++  jsxs: (type: unknown, props: Record<string, unknown>) => ({ type, props }),
++  Fragment: Symbol('Fragment'),
++};
++
++async function loadChatEdgeModule() {
++  const result = await build({
++    entryPoints: [join(import.meta.dirname, '../src/shell/components/ChatEdge.tsx')],
++    bundle: true,
++    write: false,
++    format: 'cjs',
++    platform: 'node',
++    target: 'es2022',
++    jsx: 'automatic',
++    external: ['react', 'react/jsx-runtime'],
++    logLevel: 'silent',
++  });
++  const mod = { exports: {} as Record<string, unknown> };
++  const fn = new Function('require', 'module', 'exports', result.outputFiles[0]!.text);
++  fn(
++    (id: string) => {
++      if (id === 'react') return reactStub.hooks;
++      if (id === 'react/jsx-runtime') return jsxStub;
++      throw new Error(`Unexpected require: ${id}`);
++    },
++    mod,
++    mod.exports,
++  );
++  return mod.exports as {
++    useChatWidth: (artifactId: string) => {
++      width: number | null;
++      max: number;
++      drag: (width: number | null) => void;
++      set: (width: number) => void;
++      reset: () => void;
++    };
++    ChatEdge: (props: { controls: string; size: unknown; width: number }) => {
++      props: Record<string, unknown>;
++    };
++  };
++}
++
++const { ChatEdge, useChatWidth } = await loadChatEdgeModule();
++
++type EdgeProps = {
++  'data-dragging'?: string;
++  onPointerDown: (e: unknown) => void;
++  onPointerMove: (e: unknown) => void;
++  onPointerUp: (e: unknown) => void;
++  onPointerCancel: (e: unknown) => void;
++  onLostPointerCapture: (e: unknown) => void;
++  onDoubleClick: () => void;
++  onKeyDown: (e: unknown) => void;
++};
++
++describe('ChatEdge and useChatWidth drag cleanup', () => {
++  const hadWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
++  const hadDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
++  const hadStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
++
++  let view: ReturnType<typeof makeFakeWindow>;
++  let doc: ReturnType<typeof makeFakeDocument>;
++  let stored: Map<string, string>;
++
++  beforeEach(() => {
++    view = makeFakeWindow(1200);
++    doc = makeFakeDocument(view);
++    stored = new Map();
++    Object.defineProperty(globalThis, 'window', { value: view, configurable: true });
++    Object.defineProperty(globalThis, 'document', { value: doc, configurable: true });
++    Object.defineProperty(globalThis, 'localStorage', {
++      value: {
++        getItem: (k: string) => stored.get(k) ?? null,
++        setItem: (k: string, v: string) => void stored.set(k, v),
++      },
++      configurable: true,
++    });
++  });
++
++  afterEach(() => {
++    if (hadWindow) Object.defineProperty(globalThis, 'window', hadWindow);
++    else Reflect.deleteProperty(globalThis, 'window');
++    if (hadDocument) Object.defineProperty(globalThis, 'document', hadDocument);
++    else Reflect.deleteProperty(globalThis, 'document');
++    if (hadStorage) Object.defineProperty(globalThis, 'localStorage', hadStorage);
++    else Reflect.deleteProperty(globalThis, 'localStorage');
++  });
++
++  const mountConnected = (initialId = 'art_1') => {
++    let artifactId = initialId;
++    const widthHarness = reactStub.create();
++    const edgeHarness = reactStub.create();
++    let edgeMounted = true;
++    let size = widthHarness.render(() => useChatWidth(artifactId));
++    let props = (edgeHarness.render(() => ChatEdge({ controls: 'pane', size, width: size.width ?? 420 })).props as EdgeProps);
++
++    const rerender = () => {
++      size = widthHarness.render(() => useChatWidth(artifactId));
++      if (size.width === null) {
++        if (edgeMounted) {
++          edgeHarness.unmount();
++          edgeMounted = false;
++        }
++      } else {
++        edgeMounted = true;
++        props = edgeHarness.render(() => ChatEdge({ controls: 'pane', size, width: size.width! })).props as EdgeProps;
++      }
++    };
++    return {
++      get size() {
++        return size;
++      },
++      get props() {
++        return props;
++      },
++      get edgeMounted() {
++        return edgeMounted;
++      },
++      edgeHarness,
++      widthHarness,
++      rerender,
++      setArtifact(nextId: string) {
++        artifactId = nextId;
++        rerender();
++      },
++      resize(width: number) {
++        view.innerWidth = width;
++        view.fire('resize');
++        rerender();
++      },
++    };
++  };
++
++  const pEvent = (target: unknown, over: Record<string, unknown> = {}) => ({
++    button: 0,
++    buttons: 1,
++    pointerId: 1,
++    pointerType: 'mouse',
++    clientX: 800,
++    currentTarget: target,
++    preventDefault() {},
++    ...over,
++  });
++
++  const keyEvent = (key: string) => ({
++    key,
++    altKey: false,
++    ctrlKey: false,
++    metaKey: false,
++    preventDefault() {},
++  });
++
++  it('clears uncommitted dragged width when narrowing below 768 and restores saved width on widen', () => {
++    const app = mountConnected('art_1');
++    const target = makeFakeTarget(doc);
++    assert.equal(app.size.width, 420);
++
++    app.props.onPointerDown(pEvent(target, { clientX: 800 }));
++    app.rerender();
++    app.props.onPointerMove(pEvent(target, { clientX: 680 }));
++    app.rerender();
++    assert.equal(app.size.width, 540);
++    assert.equal(stored.get('open-artifacts.chat-panel.art_1'), undefined);
++
++    app.resize(700);
++    assert.equal(app.size.width, null);
++    assert.equal(app.edgeMounted, false);
++    assert.equal(doc.hasCover(), false);
++    assert.equal(target.isCaptured(1), false);
++    assert.equal(view.listenerCount('blur'), 0);
++
++    app.resize(1200);
++    assert.equal(app.size.width, 420);
++    assert.equal(stored.get('open-artifacts.chat-panel.art_1'), undefined);
++
++    app.props.onKeyDown(keyEvent('ArrowRight'));
++    app.rerender();
++    assert.equal(app.size.width, 396);
++    assert.equal(stored.get('open-artifacts.chat-panel.art_1'), '396');
++  });
++
++  it('keeps an active drag at exact breakpoint 768', () => {
++    const app = mountConnected('art_1');
++    const target = makeFakeTarget(doc);
++    app.props.onPointerDown(pEvent(target, { clientX: 800 }));
++    app.rerender();
++    app.props.onPointerMove(pEvent(target, { clientX: 760 }));
++    app.rerender();
++    assert.equal(app.size.width, 460);
++
++    app.resize(768);
++    assert.equal(app.edgeMounted, true);
++    assert.equal(app.size.width, 460);
++    assert.equal(doc.hasCover(), true);
++  });
++
++  it('scopes dragged width by artifactId so switching artifacts never leaks a stale drag', () => {
++    stored.set('open-artifacts.chat-panel.art_2', '500');
++    const app = mountConnected('art_1');
++    const target = makeFakeTarget(doc);
++    app.props.onPointerDown(pEvent(target, { clientX: 800 }));
++    app.rerender();
++    app.props.onPointerMove(pEvent(target, { clientX: 650 }));
++    app.rerender();
++    assert.equal(app.size.width, 570);
++
++    app.setArtifact('art_2');
++    assert.equal(app.size.width, 500);
++    app.setArtifact('art_1');
++    assert.equal(app.size.width, 420);
++  });
++
++  it('cleans up drag state, cover, and listeners when setPointerCapture throws', () => {
++    const app = mountConnected('art_1');
++    const target = makeFakeTarget(doc, { throwOnCapture: true });
++
++    app.props.onPointerDown(pEvent(target, { clientX: 800 }));
++    app.rerender();
++    assert.equal(app.props['data-dragging'], undefined);
++    assert.equal(doc.hasCover(), false);
++    assert.equal(target.releaseCalls, 0);
++    assert.equal(view.listenerCount('blur'), 0);
++    assert.equal(view.listenerCount('pointermove'), 0);
++    assert.equal(view.listenerCount('mousemove'), 0);
++
++    app.props.onKeyDown(keyEvent('ArrowRight'));
++    app.rerender();
++    assert.equal(app.size.width, 396);
++
++    const nextTarget = makeFakeTarget(doc);
++    app.props.onPointerDown(pEvent(nextTarget, { clientX: 800, pointerId: 2 }));
++    app.rerender();
++    assert.equal(app.props['data-dragging'], '');
++    assert.equal(doc.hasCover(), true);
++  });
++
++  it('cancels drag on window blur after effective capture and ignores re-entrant lostcapture and late pointerup', () => {
++    const app = mountConnected('art_1');
++    const target = makeFakeTarget(doc, { fireLostOnRelease: true });
++    target.setLostHandler((ev) => app.props.onLostPointerCapture(ev));
++
++    app.props.onPointerDown(pEvent(target, { clientX: 800 }));
++    app.rerender();
++    app.props.onPointerMove(pEvent(target, { clientX: 680 }));
++    app.rerender();
++    assert.equal(app.size.width, 540);
++    assert.equal(target.isCaptured(1), true);
++
++    view.fire('blur');
++    app.rerender();
++    assert.equal(app.size.width, 420);
++    assert.equal(app.props['data-dragging'], undefined);
++    assert.equal(doc.hasCover(), false);
++    assert.equal(target.isCaptured(1), false);
++    assert.equal(target.releaseCalls, 1);
++    assert.equal(view.listenerCount('blur'), 0);
++    assert.equal(stored.get('open-artifacts.chat-panel.art_1'), undefined);
++
++    // Late pointerup must not commit the discarded width.
++    app.props.onPointerUp(pEvent(target, { clientX: 680 }));
++    app.rerender();
++    assert.equal(app.size.width, 420);
++    assert.equal(stored.get('open-artifacts.chat-panel.art_1'), undefined);
++
++    app.props.onKeyDown(keyEvent('ArrowRight'));
++    app.rerender();
++    assert.equal(app.size.width, 396);
++  });
++
++  it('cancels mouse drag on zero-buttons pointermove or mousemove, ignoring other pointers and touch', () => {
++    const app = mountConnected('art_1');
++    const target = makeFakeTarget(doc);
++
++    app.props.onPointerDown(pEvent(target, { clientX: 800, pointerId: 1, pointerType: 'mouse' }));
++    app.rerender();
++    app.props.onPointerMove(pEvent(target, { clientX: 700, pointerId: 1, pointerType: 'mouse', buttons: 1 }));
++    app.rerender();
++    assert.equal(app.size.width, 520);
++
++    // Other pointer with buttons: 0 must be ignored.
++    view.fire('pointermove', { pointerId: 99, pointerType: 'mouse', buttons: 0 });
++    app.rerender();
++    assert.equal(app.size.width, 520);
++    assert.equal(doc.hasCover(), true);
++
++    // Same mouse pointer with buttons: 0 cancels.
++    view.fire('pointermove', { pointerId: 1, pointerType: 'mouse', buttons: 0 });
++    app.rerender();
++    assert.equal(app.size.width, 420);
++    assert.equal(doc.hasCover(), false);
++    assert.equal(target.isCaptured(1), false);
++
++    // Late pointerup is ignored.
++    app.props.onPointerUp(pEvent(target, { clientX: 700, pointerId: 1 }));
++    app.rerender();
++    assert.equal(app.size.width, 420);
++
++    // Mousemove with buttons: 0 also cancels mouse drag.
++    app.props.onPointerDown(pEvent(target, { clientX: 800, pointerId: 2, pointerType: 'mouse' }));
++    app.rerender();
++    app.props.onPointerMove(pEvent(target, { clientX: 700, pointerId: 2, pointerType: 'mouse', buttons: 1 }));
++    app.rerender();
++    view.fire('mousemove', { buttons: 0 });
++    app.rerender();
++    assert.equal(app.size.width, 420);
++    assert.equal(doc.hasCover(), false);
++
++    // Touch drag ignores zero-buttons pointermove and mousemove.
++    app.props.onPointerDown(pEvent(target, { clientX: 800, pointerId: 3, pointerType: 'touch' }));
++    app.rerender();
++    app.props.onPointerMove(pEvent(target, { clientX: 720, pointerId: 3, pointerType: 'touch', buttons: 0 }));
++    view.fire('pointermove', { pointerId: 3, pointerType: 'touch', buttons: 0 });
++    view.fire('mousemove', { buttons: 0 });
++    app.rerender();
++    assert.equal(app.size.width, 500);
++    assert.equal(doc.hasCover(), true);
++    app.props.onPointerUp(pEvent(target, { clientX: 720, pointerId: 3, pointerType: 'touch' }));
++    app.rerender();
++    assert.equal(app.size.width, 500);
++    assert.equal(stored.get('open-artifacts.chat-panel.art_1'), '500');
++  });
++
++  it('preserves normal pointerup, pointercancel, and lostpointercapture commit behavior', () => {
++    const app = mountConnected('art_1');
++    const target = makeFakeTarget(doc);
++
++    // Normal pointerup commits.
++    app.props.onPointerDown(pEvent(target, { clientX: 800, pointerId: 1 }));
++    app.rerender();
++    app.props.onPointerMove(pEvent(target, { clientX: 756, pointerId: 1 }));
++    app.rerender();
++    app.props.onPointerUp(pEvent(target, { clientX: 756, pointerId: 1 }));
++    app.rerender();
++    assert.equal(app.size.width, 464);
++    assert.equal(stored.get('open-artifacts.chat-panel.art_1'), '464');
++
++    // pointercancel discards.
++    app.props.onPointerDown(pEvent(target, { clientX: 800, pointerId: 2 }));
++    app.rerender();
++    app.props.onPointerMove(pEvent(target, { clientX: 600, pointerId: 2 }));
++    app.rerender();
++    app.props.onPointerCancel(pEvent(target, { clientX: 600, pointerId: 2 }));
++    app.rerender();
++    assert.equal(app.size.width, 464);
++    assert.equal(stored.get('open-artifacts.chat-panel.art_1'), '464');
++
++    // lostpointercapture keeps existing commit contract.
++    app.props.onPointerDown(pEvent(target, { clientX: 800, pointerId: 3 }));
++    app.rerender();
++    app.props.onPointerMove(pEvent(target, { clientX: 740, pointerId: 3 }));
++    app.rerender();
++    app.props.onLostPointerCapture(pEvent(target, { pointerId: 3 }));
++    app.rerender();
++    assert.equal(app.size.width, 524);
++    assert.equal(stored.get('open-artifacts.chat-panel.art_1'), '524');
++  });
++
++  it('cleans up listeners, cover, capture, and dragged width on unmount without calling setState on the unmounted edge', () => {
++    const app = mountConnected('art_1');
++    const target = makeFakeTarget(doc);
++    app.props.onPointerDown(pEvent(target, { clientX: 800 }));
++    app.rerender();
++    app.props.onPointerMove(pEvent(target, { clientX: 680 }));
++    app.rerender();
++    assert.equal(app.size.width, 540);
++
++    app.edgeHarness.unmount();
++    assert.equal(app.edgeHarness.setStateCallsAfterUnmount(), 0);
++    assert.equal(doc.hasCover(), false);
++    assert.equal(target.isCaptured(1), false);
++    assert.equal(view.listenerCount('blur'), 0);
++    assert.equal(view.listenerCount('pointermove'), 0);
++    assert.equal(view.listenerCount('mousemove'), 0);
++    assert.equal(app.widthHarness.render(() => useChatWidth('art_1')).width, 420);
++  });
++
++  it('keeps Send icon on HandOverPicker outside Chat and omits it inside Chat, and guards chatEmpty on directed history', () => {
++    const handOver = readFileSync(join(import.meta.dirname, '../src/shell/components/HandOver.tsx'), 'utf8');
++    assert.match(handOver, /icon=\{inChat \? undefined : <Send className="size-3\.5" \/>\}/);
++
++    const askPane = readFileSync(join(import.meta.dirname, '../src/shell/components/AskPane.tsx'), 'utf8');
++    assert.match(askPane, /<ChatEdge key=\{boot\.id\}/);
++    assert.match(askPane, /const chatEmpty = !sent\.length && !chat\.length && !takesOver && \(!directedAvailable \|\| chatLoadedFor === boot\.id\);/);
++  });
++});
+diff --git a/packages/shell/test/chat-width.test.ts b/packages/shell/test/chat-width.test.ts
+new file mode 100644
+index 000000000..bcfa03b19
+--- /dev/null
++++ b/packages/shell/test/chat-width.test.ts
+@@ -0,0 +1,52 @@
++/** How wide the Chat pane is (`shell/chat-width.ts`): as the Dev panel is, since the two stand in the same place. */
++
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { afterEach, describe, it } from 'node:test';
++import { CHAT_WIDTH, chatChosen, chatFit, chatMaxWidth, chatWidthByKey, keepChatWidth, keptChatWidth } from '../src/shell/chat-width.ts';
++
++describe('the Chat pane’s width', () => {
++  const had = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
++  const storage = (value: unknown): void => void Object.defineProperty(globalThis, 'localStorage', { value, configurable: true });
++  afterEach(() => (had ? Object.defineProperty(globalThis, 'localStorage', had) : Reflect.deleteProperty(globalThis, 'localStorage')));
++
++  it('has the Dev panel’s numbers: that script takes no imports, so they are written twice', () => {
++    const shell = readFileSync(join(import.meta.dirname, '../../server-sdk/src/frame/client/shell.ts'), 'utf8');
++    const numbers = /const DEV_WIDTH = \{([^}]*)\}/.exec(shell)?.[1] ?? '';
++    assert.deepEqual(Object.fromEntries([...numbers.matchAll(/(\w+): ([\d.]+)/g)].map((m) => [m[1], Number(m[2])])), CHAT_WIDTH);
++  });
++
++  it('keeps to its limits, and to its share of the window', () => {
++    assert.equal(chatFit(420, 1280), 420);
++    assert.equal(chatFit(100, 1280), 320);
++    assert.equal(chatFit(5000, 1280), 768);
++    assert.equal(chatFit(5000, 4000), 1200);
++    assert.equal(chatMaxWidth(400), 320, 'never less than the least');
++  });
++
++  it('a width chosen in a larger window stays chosen when the smaller one is at its most', () => {
++    assert.equal(chatChosen(2000, 1000, 1280), 1000);
++    assert.equal(chatChosen(700, 1000, 1280), 700);
++    assert.equal(chatChosen(2000, 420, 1280), 768);
++  });
++
++  it('the arrows move the edge, Home and End go to the limits, and any other key is not the edge’s', () => {
++    assert.deepEqual(['ArrowLeft', 'ArrowRight', 'Home', 'End', 'a'].map((key) => chatWidthByKey(key, 420, 1280)), [444, 396, 320, 768, null]);
++  });
++
++  it('is kept for each artifact; what is not a width it could have, or no storage, is the width it starts with', () => {
++    const kept = new Map<string, string>();
++    storage({ getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) });
++    keepChatWidth('a', 512);
++    assert.equal(keptChatWidth('a'), 512);
++    assert.equal(keptChatWidth('b'), 420);
++    for (const bad of ['12', '99999', '"512"', '{', 'null']) {
++      kept.set('open-artifacts.chat-panel.a', bad);
++      assert.equal(keptChatWidth('a'), 420, bad);
++    }
++    storage({ getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } });
++    keepChatWidth('a', 512);
++    assert.equal(keptChatWidth('a'), 420);
++  });
++});
+diff --git a/packages/shell/test/cloud.test.ts b/packages/shell/test/cloud.test.ts
+index 623bd126e..ddc50ecb0 100644
+--- a/packages/shell/test/cloud.test.ts
++++ b/packages/shell/test/cloud.test.ts
+@@ -238,7 +238,7 @@ describe("the Ask pane on a cloud host", () => {
+   });
+ 
+   it('has every word in English and Chinese', () => {
+-    const keys = ['askCloudOnline', 'askCloudOffline', 'askCloudMcp', 'askCloudNone', 'askCloudNoneOther', 'sentCloudDelivered', 'sentCloudOffline', 'sentCloudMcp', 'sentCloudNone', 'viaWaitingAgent', 'statusConnected', 'statusNoAgent'] as const;
++    const keys = ['askCloudOnline', 'askCloudOffline', 'askCloudMcp', 'askCloudNone', 'askCloudNoneOther', 'sentCloudDelivered', 'sentCloudOffline', 'sentCloudMcp', 'sentCloudNone', 'viaWaitingAgent'] as const;
+     for (const key of keys) assert.notEqual(translate('zh-CN', key, { agent: 'A' }), translate('en', key, { agent: 'A' }), key);
+   });
+ });
+diff --git a/packages/ui/package.json b/packages/ui/package.json
+index 681a748eb..3accf719b 100644
+--- a/packages/ui/package.json
++++ b/packages/ui/package.json
+@@ -16,7 +16,8 @@
+     "./tab-strip": "./src/tab-strip.tsx",
+     "./text-area": "./src/text-area.ts",
+     "./styles.css": "./src/styles.css",
+-    "./theme.css": "./src/theme.css"
++    "./theme.css": "./src/theme.css",
++    "./panel.css": "./src/panel.css"
+   },
+   "license": "Apache-2.0"
+ }
+diff --git a/packages/ui/src/panel.css b/packages/ui/src/panel.css
+new file mode 100644
+index 000000000..b0b55173b
+--- /dev/null
++++ b/packages/ui/src/panel.css
+@@ -0,0 +1,62 @@
++/*
++ * The shape of a panel that stands beside the page: its width and edge, its head, the strip under it, its cards, its
++ * field and send button, and what it says when it is empty.
++ *
++ * Two panels have it, and this is the only place that says it: the Dev panel (`.dev-*`, drawn by the frame's own shell,
++ * packages/server-sdk/src/frame/client/shell.ts) and the Chat pane (`.chat-*`, packages/shell AskPane.tsx). The frame
++ * serves these rules at the start of its shell.css (`panelStyles` in server-sdk frame/local.ts from source,
++ * scripts/build.mjs when built); the Shell imports them in its styles.css. What only one of them has stays with it.
++ *
++ * Plain CSS, with no Tailwind in it, since the frame has none. Each panel gives the short colour names below their
++ * values. 1em is the kit's 13px: 0.9231em its 12px, 2.4615em its 32px button.
++ */
++.dev-panel, .chat-panel {
++  width: 420px; max-width: 100%; padding-left: 9px; display: flex; flex-direction: column;
++  background: var(--card); color: var(--fg); font-size: 13px; line-height: 1.5; container-type: inline-size;
++  /* The text follows the panel's width by itself: 13px up to the usual width, 15px at the most there is. */
++  --dev-text: clamp(13px, 10.26px + 0.667cqi, 15px);
++}
++.dev-panel > *, .chat-panel > * { font-size: var(--dev-text); }
++/* On a narrow window there is no room beside the page: the panel takes the whole width, over it, and has no edge. */
++.dev-panel[data-narrow], .chat-panel[data-narrow] { left: 0; right: 0; width: auto; padding: 0; }
++
++/* The edge between the page and the panel: dragged, or moved with the keyboard. */
++.dev-edge, .chat-edge {
++  position: absolute; top: 0; bottom: 0; left: 0; width: 9px; display: grid; place-items: center; cursor: col-resize; touch-action: none;
++  background: var(--card); border: solid var(--line); border-width: 0 1px;
++}
++.dev-edge::before, .chat-edge::before { content: ""; width: 3px; height: 34px; border-radius: 2px; background: var(--muted); opacity: 0.6; }
++.dev-edge:hover::before, .dev-edge:focus-visible::before, [data-dev-dragging] .dev-edge::before,
++.chat-edge:hover::before, .chat-edge:focus-visible::before, .chat-edge[data-dragging]::before { background: var(--accent); opacity: 1; }
++.dev-edge:focus-visible, .chat-edge:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
++
++/* The head: the title, the actions, and the way out. */
++.dev-head, .chat-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; min-height: 44px; padding: 5px 6px 5px 14px; border-bottom: 1px solid var(--line); }
++.dev-head h2, .chat-head h2 { flex: 1; margin: 0; font-size: 1em; font-weight: 500; }
++
++/* The strip under it: what the panel says of itself now. */
++.dev-note, .dev-told, .chat-note { margin: 0; padding: 8px 14px; font-size: calc(0.9231 * var(--dev-text)); color: var(--muted); border-bottom: 1px solid var(--line); }
++
++/* What scrolls, and in it the cards: what one is, in small, then what it says. */
++.dev-body, .chat-body { flex: 1; min-height: 0; overflow: auto; padding: 14px; }
++.dev-list, .chat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
++.dev-ask, .dev-card, .chat-card { border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
++.dev-kind, .chat-kind { display: flex; align-items: center; gap: 0.4em; margin: 0 0 4px; font-size: 0.9231em; color: var(--muted); }
++/* One quiet line where there is nothing to list. */
++.dev-state, .chat-state { margin: 0 0 10px; font-size: 0.9231em; color: var(--muted); }
++
++/* A field. */
++.dev-panel textarea, .chat-panel .chat-field { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; outline: none; }
++.dev-panel textarea::placeholder, .chat-panel .chat-field::placeholder { color: var(--muted); opacity: 1; }
++.dev-panel textarea:focus, .chat-panel .chat-field:focus { border-color: var(--accent); }
++@media (forced-colors: active) {
++  .dev-panel textarea:focus, .chat-panel .chat-field:focus { outline: 2px solid; }
++}
++/* The one an answer or a message is written in: a line that grows with what is written, and its button beside it. */
++.dev-answer, .chat-answer { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 8px; margin-top: 8px; }
++.dev-answer textarea, .chat-answer textarea {
++  flex: 1 1 11em; min-width: 0; min-height: 2.4615em; max-height: 40vh; field-sizing: content; resize: vertical; font: inherit; color: inherit;
++}
++.dev-panel .dev-answer textarea, .chat-panel .chat-answer .chat-field { padding: 0.4em 12px; }
++.dev-panel .dev-send, .chat-panel .chat-send { min-height: 2.4615em; padding: 0 0.9231em; border-color: transparent; background: var(--accent); color: var(--accent-fg); }
++.dev-panel .dev-send:hover, .dev-panel .dev-send:disabled:hover, .chat-panel .chat-send:hover { background: var(--accent); filter: brightness(1.1); }
+diff --git a/scripts/build.mjs b/scripts/build.mjs
+index a6e9eedfe..cf2be4da4 100644
+--- a/scripts/build.mjs
++++ b/scripts/build.mjs
+@@ -27,7 +27,7 @@
+ 
+ import { build as esbuild } from 'esbuild';
+ import { execFileSync } from 'node:child_process';
+-import { chmod, cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
++import { chmod, cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+ import { existsSync } from 'node:fs';
+ import { createRequire } from 'node:module';
+ import { dirname, join, resolve } from 'node:path';
+@@ -192,7 +192,10 @@ async function buildFrame() {
+       logLevel: 'warning',
+     });
+   }
+-  for (const file of ['shell.html', 'shell.css']) await cp(join(src, 'src/frame/client', file), join(out, 'client', file));
++  await cp(join(src, 'src/frame/client/shell.html'), join(out, 'client/shell.html'));
++  // The shape the Dev panel shares with the Shell's Chat pane comes first (panelStyles in frame/local.ts does this from source).
++  const styles = [join(ROOT, 'packages/ui/src/panel.css'), join(src, 'src/frame/client/shell.css')];
++  await writeFile(join(out, 'client/shell.css'), (await Promise.all(styles.map((file) => readFile(file, 'utf8')))).join('\n'));
+   // The comment views (React and the editor kit's): comments.js and comments.css beside them.
+   runVite(join(src, 'vite.frame.config.ts'));
+ }

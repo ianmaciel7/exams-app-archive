@@ -30,3 +30,13 @@ agy plugin install ./plugins/exams-archive-native
 No authentication token should ever be embedded in a file or printed to logs. `gh auth login` is needed only for the local/private FTS5 release, not in ChatGPT.
 
 **Known limitation:** ChatGPT Personal Plugin Creator cannot be assumed to receive a GitHub webhook or scheduled redeploy automatically. Github-managed plugin sync is available only in supported workspace configurations.
+
+## Central recovery routing (December 2026)
+
+The repository is the single canonical archive; the old Notes query queue is unavailable and must not be used. The packaged stdio MCP provides historical metadata and pinned December record recovery, including a bounded public-only HTTPS fallback when GitHub CLI authentication fails. The canonical checkout supplies broader graph, source-content, public research and component tools; these are distinct coverage layers, not one complete content index. Private search requires authorized access and a restored index. Never send private queries to public branches, Actions, Pages or releases. Preserve encrypted originals; no new public backup material is authorized by plugin synchronization.
+
+Release 0.8.39 was integrated by PR #166. Installed local copies and ChatGPT account publication must be verified separately; never infer remote MCP registration from installed skills.
+
+### Verified deployment on 2026-12-09
+
+The 0.8.39 source at commit `2464ed37cf75efe77a5f79dd3aa7aeae12c9af40` was published to the private ChatGPT plugin using the CI-built artifact and verified after publication: 49 exact file hashes, three UTF-8 files equivalent after CRLF-to-LF normalization, zero missing or extra paths. Codex, Claude Code and Antigravity each matched all 52 canonical files byte-for-byte. The sync-state records the public-safe evidence. No private release ID, credentials or private queries are stored here. Local stdio smoke tests passed; a direct ChatGPT remote MCP connection is a separate, unverified deployment gate.

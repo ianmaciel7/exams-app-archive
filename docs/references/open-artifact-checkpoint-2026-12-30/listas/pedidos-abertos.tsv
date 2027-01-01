@@ -1,0 +1,15 @@
+number	draft	head_branch	head_sha	base	updated_at	title
+791	false	claude/project-thread-2fisyo	86d6ccfec3f29ff7dff82968892d4ae4e5aecf1c	main	2026-12-30T22:51:44Z	Fix the release audit (ws, glob) and bring in four ready patches
+789	false	claude/project-thread-sm9lzo	41693cbf16af52599c83fee3e143b3e32d423b6c	main	2026-12-30T22:48:32Z	Chat: the agent's open questions show in the Chat pane and are answered there
+786	false	claude/project-thread-eeqcmu	d58bcd66305127b81bae5e18a5369b3cc53175ff	main	2026-12-30T19:58:31Z	feat(chat): make the mention name optional
+772	false	dot/68-future-version-roundtrip	824fcf3125cd167718f9073d13976952a49bf475	main	2026-12-30T22:46:05Z	Test newer Design System ZIPs through library upload, reload and archive export
+770	false	dot/56-single-boolean-literal-props	3de750c9fdef16e957d444af8cff03c74f8f5312	main	2026-12-30T22:46:04Z	Fix single boolean literal props in Design System previews
+768	false	dot/34-design-html-font-roundtrip	4c2e7d498f6a5d530b76f94e92ec3b773bf53de9	main	2026-12-30T22:46:04Z	Test local font fidelity in Design offline HTML export
+766	false	dot/69-slides-two-systems-identity	125c422be9d4e49cb3fe27f79baa08fd5cba4a5f	main	2026-12-30T22:46:03Z	Test Slides look identity and palette persistence with two installed systems
+674	true	dot/502-runtime-switch-reservation	65fbc855b61902710fc5686dece0b0c1e93024d9	main	2026-12-30T16:36:08Z	Runtime: persist a conservative local switch-attempt reservation (policy proposal)
+601	false	issue/92-rename-generation-guards	e63f0111b330bc782da6ae0a5fc2b9b95b7c4e19	main	2026-12-30T18:11:00Z	fix(library-page): guard rename and renameFolder against stale responses
+513	false	claude/project-thread-47mivl	3cb99f7d4a1f19bdc9fbbf9b47755c5f6148a1d6	main	2026-12-30T20:01:25Z	Tasks kept by the site, and the ArtifactTasks tool for agents
+377	false	issue/368-chat-take-the-dev-panel-s-shape-head-wid	9c3cbd80a69f32df02a777230553e7eddf3c8025	main	2026-12-30T18:21:37Z	Chat: take the Dev panel's shape
+376	false	issue/365-tasks-on-an-artifact-open-comment-finish	56076fdf3a412eaadd86a326a098795341d09b36	main	2026-12-30T18:21:41Z	Tarefas: an artifact's own tasks, with a history only the server writes (first slice)
+375	false	issue/364-production-release-the-step-that-reads-t	dd02cf8a2d7e71e1ca9279f450e1910b7811606c	main	2026-12-30T17:40:42Z	Release gate: read markers the workflows leave, so GitHub's 403 no longer stops a release
+374	false	issue/367-dev-panel-an-answer-cannot-carry-a-pictu	2ba76a3a8ee221f46df87c03a112cac3d134be57	main	2026-12-30T18:21:33Z	Dev panel: pictures in an answer, and long text is never cut

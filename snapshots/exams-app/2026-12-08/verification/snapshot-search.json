@@ -1,0 +1,10 @@
+{
+  "counts": {
+    "issues": 126,
+    "pull-requests": 228
+  },
+  "exact_issue": 386,
+  "exact_pr": 387,
+  "text_search": "pass",
+  "scope": "archived GitHub issue/PR JSON; not the canonical full-history FTS index"
+}

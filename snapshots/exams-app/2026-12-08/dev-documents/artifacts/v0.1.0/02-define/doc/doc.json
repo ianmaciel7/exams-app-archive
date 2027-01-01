@@ -1,0 +1,17 @@
+{
+  "format": "open-artifact-docs",
+  "version": 1,
+  "id": "07519bea-4c15-43fe-9355-6d8a226420a6",
+  "name": "v0.1.0 - Learning Workspace - Define",
+  "created": "2026-12-07T12:29:18.778Z",
+  "updated": "2026-12-08T21:03:52.206Z",
+  "head": 10,
+  "tabs": {
+    "80f0e81b-85e2": {
+      "name": "Tab 1",
+      "order": "V",
+      "node": "f2b7db09-6b1b"
+    }
+  },
+  "enums": {}
+}

@@ -1,0 +1,100 @@
+diff --git a/e2e/slides-two-systems.test.mjs b/e2e/slides-two-systems.test.mjs
+new file mode 100644
+index 000000000..c16281847
+--- /dev/null
++++ b/e2e/slides-two-systems.test.mjs
+@@ -0,0 +1,94 @@
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { it } from 'node:test';
++import { findChrome, launch, screenshots } from './lib/browser.mjs';
++import { cli } from './lib/cli.mjs';
++import { browserOff, install, removeTmp, skipFor, tmpDir, typePath } from './lib/target.mjs';
++import { until } from './lib/http.mjs';
++
++it('Slides keeps the chosen namespace and its palette through reload and switching back', {
++  skip: skipFor('slides') || browserOff || !findChrome(),
++}, async () => {
++  const shot = screenshots();
++  const root = tmpDir('slides-deck');
++  const project = path.join(root, 'project');
++  const deck = path.join(project, 'deck.json');
++  const slide = path.join(project, 'slides/cover.html');
++  const run = cli(install(typePath('slides')).dir, {
++    HOME: tmpDir('slides-home'), OPEN_ARTIFACTS_TYPE_SERVER_HOME: tmpDir('slides-state'),
++  });
++  const at = '2026-11-15T00:00:00Z';
++  const systems = [
++    { namespace: 'bay', background: '#eef6ff', text: '#112244' },
++    { namespace: 'pine', background: '#efffee', text: '#113322' },
++  ];
++  // Both copies offer the same title, theme id and role names.
++  const records = systems.map(({ namespace }) => ({
++    namespace, title: 'Studio', artifact: '../' + namespace, version: null, copiedAt: at,
++  }));
++  const file = system => path.join(project, 'ds', system.namespace, 'tokens.json');
++  const source = system => JSON.stringify({
++    color: {
++      themes: [{ id: 'light', name: 'Light' }],
++      tokens: [{ name: 'background', value: system.background }, { name: 'text', value: system.text }],
++    },
++  });
++  let browser;
++  try {
++    for (const system of systems) {
++      fs.mkdirSync(path.dirname(file(system)), { recursive: true });
++      fs.writeFileSync(file(system), source(system));
++    }
++    fs.mkdirSync(path.dirname(slide));
++    fs.writeFileSync(slide, '<section id="cover" style="background:#ffffff;color:#111111"><p>Studio</p></section>');
++    fs.writeFileSync(deck, JSON.stringify({
++      v: 5, title: 'Two looks', order: ['cover'], cover: 'cover', sections: {},
++      format: { v: 1, shared: [] }, createdOnFiles: { v: 1, at }, designSystems: records,
++    }));
++    const { url } = await run.json(['open', root, '--json']);
++    browser = await launch();
++    const open = async () => {
++      const page = await browser.load(url, { ready: 'document.querySelector(\'button[aria-label="Properties"]\')' });
++      await page.evaluateAll(`if (!document.querySelector('aside[aria-label="Properties"]')) document.querySelector('button[aria-label="Properties"]')?.click()`);
++      const tab = `[...document.querySelectorAll('[aria-label="Panel"] button')].find(b => b.textContent === 'Theme')`;
++      assert.ok(await page.waitFor(tab));
++      await page.evaluateAll(tab + '?.click()');
++      for (const system of systems) assert.ok(await page.waitFor(tile(system)));
++      return page;
++    };
++    const tile = system => `document.querySelector('[data-look="${system.namespace}/light"]')`;
++    const rgb = hex => 'rgb(' + hex.slice(1).match(/../g).map(pair => parseInt(pair, 16)).join(', ') + ')';
++    const selected = system => `(() => {
++      const stage = document.querySelector('[data-open-artifacts-mode="edit"][data-open-artifacts-slide="cover"]');
++      if (!stage || ${tile(system)}?.getAttribute('aria-selected') !== 'true') return false;
++      const style = getComputedStyle(stage);
++      return style.backgroundColor === '${rgb(system.background)}' && style.color === '${rgb(system.text)}';
++    })()`;
++    const index = () => JSON.parse(fs.readFileSync(deck, 'utf8'));
++    let page = await open();
++    const pick = async (system, other) => {
++      await page.evaluateAll(tile(system) + '?.click()');
++      assert.ok(await page.waitFor(selected(system)));
++      assert.ok(await until(() => index().style?.theme?.recent[0].look === system.namespace + '/light'));
++      const html = () => fs.readFileSync(slide, 'utf8').toLowerCase();
++      assert.ok(await until(() => html().includes(system.background) && html().includes(system.text)), html());
++      assert.ok(!html().includes(other.background) && !html().includes(other.text));
++      assert.deepEqual(index().designSystems, records);
++      for (const copy of systems) assert.equal(fs.readFileSync(file(copy), 'utf8'), source(copy));
++    };
++    const [bay, pine] = systems;
++    await pick(pine, bay);
++    await page.close();
++    page = await open();
++    assert.ok(await page.waitFor(selected(pine)));
++    await shot(page, 'slides-pine-reopened.png');
++    await pick(bay, pine);
++    await shot(page, 'slides-bay.png');
++    await pick(pine, bay);
++  } finally {
++    await browser?.close();
++    await run.run(['stop', root]);
++    removeTmp();
++  }
++});
