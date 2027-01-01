@@ -348,20 +348,52 @@ def build_results(conn: sqlite3.Connection, query: str, repo: str | None,
     return _interleave_by_kind(buckets, kinds, limit)
 
 
-def list_images(conn: sqlite3.Connection, repo: str | None,
-                deleted_only: bool, limit: int) -> list[dict]:
-    sql = """SELECT r.name AS repository,'image' AS kind,i.commit_sha AS sha,i.path AS path,
-             i.kind AS summary,i.blob AS blob,i.bytes AS bytes,(i.kind='deleted') AS deleted
-             FROM images i JOIN repositories r ON r.id=i.repo_id WHERE 1=1"""
-    params: list = []
+def _image_filter(repo: str | None, deleted_only: bool) -> tuple[str, list]:
+    where, params = " WHERE 1=1", []
     if repo:
-        sql += " AND r.name=?"
+        where += " AND r.name=?"
         params.append(repo)
     if deleted_only:
-        sql += " AND i.kind='deleted'"
-    sql += " ORDER BY i.bytes DESC LIMIT ?"
-    params.append(limit)
-    return [dict(r) for r in conn.execute(sql, params)]
+        where += " AND i.kind='deleted'"
+    return where, params
+
+
+def _validate_image_page(limit: int, offset: int) -> None:
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 100:
+        raise ValueError("Image limit must be 1..100")
+    if not isinstance(offset, int) or isinstance(offset, bool) or not 0 <= offset <= 2**63 - 1:
+        raise ValueError("Image offset must be a nonnegative SQLite integer")
+
+
+def list_images(conn: sqlite3.Connection, repo: str | None,
+                deleted_only: bool, limit: int, offset: int = 0) -> list[dict]:
+    """List historical metadata only; never load private image descriptions."""
+    _validate_image_page(limit, offset)
+    where, params = _image_filter(repo, deleted_only)
+    sql = """SELECT r.name AS repository,'image' AS kind,i.commit_sha AS sha,i.path AS path,
+             i.kind AS summary,i.blob AS blob,i.bytes AS bytes,(i.kind='deleted') AS deleted
+             FROM images i JOIN repositories r ON r.id=i.repo_id""" + where
+    # Stable total order for the indexed occurrence key, including equal sizes.
+    sql += " ORDER BY i.bytes DESC,r.name,i.path,i.commit_sha,i.blob,i.kind LIMIT ? OFFSET ?"
+    return [dict(row) for row in conn.execute(sql, [*params, limit, offset])]
+
+
+def image_listing(conn: sqlite3.Connection, repo: str | None, deleted_only: bool,
+                   limit: int, offset: int = 0) -> dict:
+    """Count and return metadata rows from one read snapshot (not distinct blobs)."""
+    _validate_image_page(limit, offset)
+    where, params = _image_filter(repo, deleted_only)
+    conn.execute("SAVEPOINT image_page_read")
+    try:
+        total = conn.execute(
+            "SELECT COUNT(*) FROM images i JOIN repositories r ON r.id=i.repo_id" + where,
+            params).fetchone()[0]
+        rows = list_images(conn, repo, deleted_only, limit, offset)
+    finally:
+        conn.execute("RELEASE image_page_read")
+    return {"total": total, "offset": offset, "limit": limit,
+            "next_offset": offset + limit if offset + limit < total else None,
+            "rows": rows}
 
 
 def export_pages(conn: sqlite3.Connection, destination: Path) -> dict:
@@ -705,6 +737,8 @@ def main() -> None:
     p.add_argument("--repo")
     p.add_argument("--deleted-only", action="store_true")
     p.add_argument("--limit", type=int, default=20)
+    p.add_argument("--offset", type=int, default=0)
+    p.add_argument("--with-total", action="store_true", help="Return total occurrence count and next offset with metadata rows")
     sub.add_parser("stats")
     p = sub.add_parser("export-pages")
     p.add_argument("--output", type=Path, required=True)
@@ -792,7 +826,8 @@ def main() -> None:
                 result = build_results(conn, args.query, args.repo, args.kind,
                                        max(1, min(args.limit, 100)))
             elif args.command == "images":
-                result = list_images(conn, args.repo, args.deleted_only, max(1, min(args.limit, 100)))
+                query = (args.repo, args.deleted_only, max(1, min(args.limit, 100)), args.offset)
+                result = image_listing(conn, *query) if args.with_total else list_images(conn, *query)
             elif args.command == "stats":
                 result = [dict(row) for row in conn.execute(
                     """SELECT r.name AS repository,COUNT(DISTINCT c.sha) AS commits
