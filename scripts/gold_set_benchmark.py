@@ -1286,6 +1286,14 @@ def _aggregate_metrics(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def _query_failed_for_diagnostics(row: dict[str, Any], precision_at_10_min: float) -> bool:
+    return (
+        not row["resolved_ok"]
+        or row["recall_at_20"] < 1.0
+        or row["precision_at_10"] < precision_at_10_min
+    )
+
+
 def evaluate_gold_set(
     config_path: Path = DEFAULT_CONFIG_PATH,
     *,
@@ -1326,6 +1334,7 @@ def evaluate_gold_set(
             for mode, rows in runs.items()
         }
 
+        precision_at_10_min = 0.85
         failed_queries = [
             {
                 "query_id": r["query_id"],
@@ -1338,7 +1347,7 @@ def evaluate_gold_set(
                 "missed_evidence": r["missed_evidence"],
             }
             for r in primary_rows
-            if not r["resolved_ok"] or r["recall_at_20"] < 1.0
+            if _query_failed_for_diagnostics(r, precision_at_10_min)
         ]
 
         report = {
@@ -1357,14 +1366,14 @@ def evaluate_gold_set(
             "thresholds": {
                 "resolution_rate_min": 0.95,
                 "recall_at_20_min": 0.90,
-                "precision_at_10_min": 0.85,
+                "precision_at_10_min": precision_at_10_min,
             },
             "gate_passed": (
                 overall["resolution_rate"] >= 0.95
                 and overall["recall_at_20"] >= 0.90
-                and overall["precision_at_10"] >= 0.85
+                and overall["precision_at_10"] >= precision_at_10_min
                 and all(
-                    m["resolution_rate"] >= 0.95 and m["recall_at_20"] >= 0.90 and m["precision_at_10"] >= 0.85
+                    m["resolution_rate"] >= 0.95 and m["recall_at_20"] >= 0.90 and m["precision_at_10"] >= precision_at_10_min
                     for m in by_domain.values()
                 )
             ),
@@ -1491,6 +1500,16 @@ def main(argv: list[str] | None = None) -> int:
         "overall": report["overall"],
         "splits": report["splits"],
         "ablations": report["ablations"],
+        "failed_domains": {
+            dom: {metric: metrics[metric] for metric in
+                  ("resolution_rate", "recall_at_20", "precision_at_10")}
+            for dom, metrics in report["by_domain"].items()
+            if any(metrics[metric] < report["thresholds"][metric + "_min"]
+                   for metric in ("resolution_rate", "recall_at_20", "precision_at_10"))
+        },
+        "failed_queries_count": report["failed_queries_count"],
+        "failed_query_ids_sample": [row["query_id"] for row in report["failed_queries_sample"]],
+        "evaluation_scope": "label-aware synthetic regression, not production retrieval",
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0 if report["gate_passed"] else 1

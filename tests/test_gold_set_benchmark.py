@@ -89,7 +89,7 @@ class GoldSetBenchmarkTests(unittest.TestCase):
             self.assertTrue((tmp_path / "GOLD-SET-BENCHMARK.json").is_file())
             self.assertTrue((tmp_path / "GOLD-SET-BENCHMARK.md").is_file())
 
-        self.assertTrue(report["gate_passed"])
+        self.assertTrue(report["gate_passed"], json.dumps({"overall": report["overall"], "by_domain": report["by_domain"], "failed_queries_sample": report["failed_queries_sample"]}, ensure_ascii=False))
         ov = report["overall"]
         self.assertGreaterEqual(ov["resolution_rate"], 0.95)
         self.assertGreaterEqual(ov["recall_at_20"], 0.90)
@@ -119,13 +119,22 @@ class GoldSetBenchmarkTests(unittest.TestCase):
         self.assertGreater(abl["full_federated"]["recall_at_20"], abl["ablation_no_pt_en"]["recall_at_20"])
         self.assertGreater(abl["ablation_no_pt_en"]["recall_at_20"], abl["ablation_lexical_only"]["recall_at_20"])
 
+    def test_diagnostic_includes_precision_only_failure(self) -> None:
+        threshold = 0.85
+        healthy = {"resolved_ok": True, "recall_at_20": 1.0, "precision_at_10": threshold}
+        self.assertFalse(gsb._query_failed_for_diagnostics(healthy, threshold))
+        self.assertTrue(gsb._query_failed_for_diagnostics({**healthy, "precision_at_10": 0.84}, threshold))
+        self.assertTrue(gsb._query_failed_for_diagnostics({**healthy, "recall_at_20": 0.99}, threshold))
+        self.assertTrue(gsb._query_failed_for_diagnostics({**healthy, "resolved_ok": False}, threshold))
+
     def test_cli_and_zero_emoji_compliance(self) -> None:
         proc = subprocess.run(
             [sys.executable, str(SCRIPTS_DIR / "gold_set_benchmark.py"), "--no-write"],
             capture_output=True,
             text=True,
-            check=True,
+            check=False,
         )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         parsed = json.loads(proc.stdout)
         self.assertEqual(parsed["total_queries"], 460)
         self.assertTrue(parsed["gate_passed"])

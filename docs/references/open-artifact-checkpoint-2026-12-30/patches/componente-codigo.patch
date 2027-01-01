@@ -1,0 +1,272 @@
+From ac03d440cab9c2823f846516c251cef6f9dfc71b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 13:39:18 +0000
+Subject: [PATCH] Design System: a synced component says where its code is
+
+A sync from a repository already records each component's file in tokens.json
+(meta.components). manifest.json now carries it as components[].code and the
+component's api card shows it under Code, so an agent working in that codebase
+uses the real component. Only strict values are kept; nothing is fetched.
+
+Closes #635
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HW1QERbLewEVtp8dUKv8AH
+---
+ .../design-system/reference/format.md         |  4 +-
+ .../design-system/reference/from-code.md      |  4 +-
+ docs/types/design-system.md                   |  1 +
+ docs/types/design-system.zh-CN.md             |  1 +
+ packages/design-system-core/src/generate.ts   |  7 +-
+ packages/design-system-core/src/system.ts     | 52 ++++++++++++-
+ .../test/component-code.test.ts               | 73 +++++++++++++++++++
+ 7 files changed, 137 insertions(+), 5 deletions(-)
+ create mode 100644 packages/design-system-core/test/component-code.test.ts
+
+diff --git a/artifact-types/design-system/reference/format.md b/artifact-types/design-system/reference/format.md
+index 4980fc6..9810634 100644
+--- a/artifact-types/design-system/reference/format.md
++++ b/artifact-types/design-system/reference/format.md
+@@ -197,7 +197,7 @@ Nothing is rendered by `open-artifacts check`.
+ 
+ ## manifest.json (generated, v3)
+ 
+-`{"manifestVersion":3,"name","namespace","files":[…],"libraries":[{"name","version","global","file"}],"components":[{"name","group"?,"summary"?,"page"?}],"lastChange"?:{…},"assetGroups":[{"name","tile"?,"order"?,"files"?:[{"path","id"}]}],"storage"?:{…},"sections"?:{"<card>":"<title>"},"cards":{"api/components/<Comp>.md":"<sha256>","api/assets/<group>.md":"<sha256>"}}` (`cards`: the component and asset-group cards that generate wrote, with the SHA-256 of their text)
++`{"manifestVersion":3,"name","namespace","files":[…],"libraries":[{"name","version","global","file"}],"components":[{"name","group"?,"summary"?,"page"?,"code"?:{"repo","ref"?,"path"}}],"lastChange"?:{…},"assetGroups":[{"name","tile"?,"order"?,"files"?:[{"path","id"}]}],"storage"?:{…},"sections"?:{"<card>":"<title>"},"cards":{"api/components/<Comp>.md":"<sha256>","api/assets/<group>.md":"<sha256>"}}` (`cards`: the component and asset-group cards that generate wrote, with the SHA-256 of their text; `code`: where the component's code is, from `tokens.json` `meta` after a sync from a repository (`from-code.md` step 8), kept only in strict form)
+ — the component CATALOGUE (display order; `Cover` included) and a copy of what the index says. Built from the index every time: `name` = `title`, `namespace` and `libraries` and
+ `lastChange` from it, `sections` from it (else the previous manifest's), `storage` carried from the previous
+ manifest. Never edit it: change the index.
+@@ -226,7 +226,7 @@ Read **README.md** first (use the files as it says; all else is data): the autho
+ load `tokens.css` (every token a custom property, every text style a class and a `--text-<style>` font shorthand when the name is free), the themes and how to switch them,
+ the namespace and the first components, and a pointer to **`api/README.md`**: a line per generated CARD under
+ `api/` — `tokens.md` (every token per theme with its usage, every text style), `components/<Comp>.md` (the
+-`window.<namespace>` line, props with types, defaults and descriptions, the guidelines), `assets.md` (files and
++`window.<namespace>` line, props with types, defaults and descriptions, the guidelines, and under Code its file in the repository it was synced from, when one is recorded: in that codebase use that component, don't write another), `assets.md` (files and
+ uploads per group, with each group's note). The page also writes one `api/assets/<group>.md` card per populated group and `api/icons.md` for a declared IconName union. Read a thing's card before using it; `tokens.json`, `manifest.json`,
+ `index.d.ts` are for tools. Deeper: **components/<Comp>/README.md**.
+ 
+diff --git a/artifact-types/design-system/reference/from-code.md b/artifact-types/design-system/reference/from-code.md
+index 4c7f5d7..e06e4af 100644
+--- a/artifact-types/design-system/reference/from-code.md
++++ b/artifact-types/design-system/reference/from-code.md
+@@ -157,7 +157,9 @@ read, never run.
+ 8. **Record the source.** In tokens.json
+    `"meta": {"source": "github", "repo": "owner/name", "ref": "main@1a2b3c4", "package": "packages/ui", "paths": {"tokens": ["…"], "fonts": ["…"], "assets": ["…"], "docs": ["…"]}, "components": {"Button": "src/Button.tsx"}, "synced": "<date>"}`
+    (a provenance note the page keeps and a re-sync shows the user, never
+-   an input); the system's `lastChange` (a key of its index) =
++   an input; `components` = each synced component's file BELOW `package`,
++   which its `api/` card and `manifest.json` then show as its code: plain
++   paths only, or the entry is left out); the system's `lastChange` (a key of its index) =
+    `by` the user, `at` now, `via` "GitHub · owner/name@1a2b3c4" (the host's name), a
+    `note`. The README gets ONE "Not synced" note: variables skipped,
+    fonts not fetched, components not built (name · path), and which
+diff --git a/docs/types/design-system.md b/docs/types/design-system.md
+index 6a5f2ff..a619ac2 100644
+--- a/docs/types/design-system.md
++++ b/docs/types/design-system.md
+@@ -34,6 +34,7 @@ hand** goes to its sections, where you add colors, type, spacing and assets your
+ - **Selected component**: Clicking a component card or its entry in the navigation selects it (for **Send to agent** and **Ask agent**). A component is known by its name, so as soon as a change renames or deletes it the selection clears, and **Send to agent** and what the agent is told you are looking at no longer name it. It never moves to another component, even one with a similar name or one added later under the old name. Moving it to another group keeps it selected. Because the name is all there is, one change that removes the component and gives its name to another at the same time (renaming `Button` away and `Toggle` to `Button` together) can't be told apart from no change: the selection stays, now on the component that has the name.
+ - **Edit tokens live**: Adjust hex/oklch colors, check contrast ratios across Light/Dark themes, tweak type scale/spacing, or drop brand media into asset groups. A color or shadow value the page would not keep (not a color, an alias of a missing token or of the token itself, or one that closes a circle of aliases; for a shadow, text the page's plain-value check refuses, such as one with `var()`) is not saved, even when `tokens.json` already holds it: the page says why and `tokens.json` stays as it was. A shadow is checked as text only, so one the browser cannot draw can still be saved. The same goes for spacing, radius and other scale values: one the page would drop, with the token, is not saved and the page says what the family accepts (a spacing or radius must be a length such as `16px` or `1.5rem`, or `0`; a radius can also be `full`; another scale value must be a number or plain text; no scale value may use `var()` or `url()`). A refused or empty value does not stay in its field: the field shows the stored value again.
+ - **Component summaries**: A component's summary (on its card in Components, in search and in `manifest.json`) is the first sentence of the prose in its `README.md`. Headings, front matter, comments, code blocks (fenced or indented by four spaces or a tab), tables (with or without outer pipes), image-only lines and link reference definitions (`[guide]: https://…`) are skipped, a link shows its text (also one by reference, or with parentheses in its address), an image is left out and code in backticks keeps its text as written (`<Button>` stays `<Button>`), so `## Usage` or a link's address never ends up in it.
++- **A component's code**: After a sync from a code repository, each synced component's card under `api/components/` and its entry in `manifest.json` (`code`: `repo`, `ref`, `path`) say which file in which repository it came from, so an agent working in that codebase uses the real component instead of writing another one. The record comes from the note the sync leaves in `tokens.json` (`meta`); only plain values are shown (an `owner/name` repository, a path without `..`), anything else is left out. Nothing is fetched: it says where to look.
+ - **Finish setting up asks first**: On a system with editing turned off (`editing: "off"`), the owner's **Finish setting up** first says that it asks the agent to reorganize the files, that Undo can't take that back, and that the system's own navigation or interactive pages may not come back as they were; to keep a copy, duplicate the design system first. Cancel sends nothing. One confirmation sends the request once: while it is on its way the button reads Sending… and the dialog doesn't open again; if it fails, the button comes back and only a new confirmation sends it again. The page checks again at the moment of the confirmation that the viewer is still the owner, with an agent, editing still off and edit access kept, and otherwise sends nothing.
+ - **Undo your own edits**: Edits save by themselves. Undo (Command+Z on Mac, Control+Z elsewhere) and Redo (Shift+Command+Z or Control+Y) revert only your own steps: a change your agent or another viewer made since stays. When it touched the same token, key or lines as the step, nothing changes and the page says so. Quick edits to one field count as one step; an edit made after Undo is always a step of its own.
+ - **When a save fails**: The page keeps your edits and tries the save again, waiting longer each time. In the Open Artifacts app its top bar then shows that it is reconnecting, and **Save now** in the title menu saves at once (after a save already on its way, if one is). Choosing it again while that save waits or runs adds no save of its own. It is also there when the failed save carried only files the page generates itself, such as `tokens.css`.
+diff --git a/docs/types/design-system.zh-CN.md b/docs/types/design-system.zh-CN.md
+index 9c61dba..0c24a9f 100644
+--- a/docs/types/design-system.zh-CN.md
++++ b/docs/types/design-system.zh-CN.md
+@@ -33,6 +33,7 @@
+ - **选中的组件**：点击组件卡片或其在导航中的条目即可选中它（用于 **Send to agent** 和 **Ask agent**）。组件以名称识别，因此一旦有更改将其重命名或删除，选中状态就会立即清除，**Send to agent** 以及告知 Agent 你正在查看的内容也不再提到它。它不会转移到其他组件，即使名称相近，或之后以旧名称新增的组件也不会。将它移到其他分组时仍保持选中。由于名称是唯一的识别依据，若同一次更改在删除该组件的同时把它的名称给了另一个组件（例如同时把 `Button` 改名、把 `Toggle` 改名为 `Button`），则无法与“没有变化”区分：选中状态会保留，指向现在使用该名称的组件。
+ - **实时调整令牌**：在页面中直接修改颜色（支持 hex/oklch 等）、查看明暗主题对比度、调整字号和间距，或拖入新的品牌素材。页面无法保留的颜色或阴影值（不是颜色、引用不存在的令牌或令牌自身，或形成循环引用；阴影则是未通过页面纯文本值检查的内容，例如含有 `var()` 的值）不会被保存，即使 `tokens.json` 中已有该值也是如此：页面会说明原因，`tokens.json` 保持不变。阴影只按文本检查，因此浏览器无法绘制的阴影仍可能被保存。间距、圆角及其他刻度值同理：页面会连同令牌一起丢弃的值不会被保存，页面会说明该类别接受什么值（间距和圆角必须是长度，例如 `16px` 或 `1.5rem`，或 `0`；圆角也可以是 `full`；其他刻度值必须是数字或纯文本；任何刻度值都不能使用 `var()` 或 `url()`）。被拒绝或为空的值不会留在输入框中：输入框会重新显示已保存的值。
+ - **组件摘要**：组件的摘要（显示在“组件”中的卡片上、搜索结果里以及 `manifest.json` 中）取自其 `README.md` 正文的第一句。标题、front matter、注释、代码块（围栏式，或以四个空格或一个制表符缩进）、表格（有无首尾竖线均可）、只含图片的行以及链接引用定义（`[guide]: https://…`）会被跳过，链接只显示其文字（引用式链接、地址中含括号的链接也是如此），图片不计入，反引号中的代码保留原样（`<Button>` 仍为 `<Button>`），因此 `## Usage` 或链接地址不会出现在摘要里。
++- **组件对应的代码**：从代码仓库同步之后，每个同步来的组件在 `api/components/` 下的卡片以及 `manifest.json` 中的条目（`code`：`repo`、`ref`、`path`）会写明它来自哪个仓库的哪个文件，这样在该代码库里工作的 Agent 会使用真实的组件，而不是再写一个。这条记录来自同步时写入 `tokens.json` 的说明（`meta`）；只显示格式规范的值（`owner/name` 形式的仓库、不含 `..` 的路径），其余一律略去。不会去抓取任何内容：它只说明该去哪里找。
+ - **“完成设置”会先确认**：在关闭了编辑的系统上（`editing: "off"`），所有者点击 **完成设置（Finish setting up）** 时，页面会先说明：这会请 Agent 重新整理文件，撤销无法还原；系统自带的导航或交互页面可能无法恢复原样；若要保留副本，请先复制该设计系统。点“取消”则不会发送任何内容。一次确认只发送一次请求：请求发送途中按钮显示“Sending…”，对话框不会再次打开；若发送失败，按钮恢复，只有再次确认才会重新发送。确认的那一刻，页面会再次检查查看者仍是所有者、已连接 Agent、编辑仍处于关闭状态且编辑权限未被收回，否则不发送任何内容。
+ - **撤销自己的编辑**：编辑会自动保存。撤销（Mac 上 Command+Z，其他系统 Control+Z）和重做（Shift+Command+Z 或 Control+Y）只还原你自己的步骤：之后 Agent 或其他查看者做出的修改会保留。若该修改与这一步改的是同一个令牌、键或同几行，则不做任何更改，页面会提示原因。对同一字段的连续快速编辑算作一步；撤销之后做出的编辑总是单独的一步。
+ - **保存失败时**：页面会保留你的编辑并再次尝试保存，每次等待的时间更长。在 Open Artifacts 应用中，顶栏会显示正在重新连接；标题菜单中的 **立即保存**（Save now）会立即保存（若已有保存正在进行，则在它结束后保存）。在这次保存等待或进行期间再次选择它，不会另外增加保存。即使失败的保存只包含页面自行生成的文件（如 `tokens.css`），也可以使用它。
+diff --git a/packages/design-system-core/src/generate.ts b/packages/design-system-core/src/generate.ts
+index 340bb17..55d644a 100644
+--- a/packages/design-system-core/src/generate.ts
++++ b/packages/design-system-core/src/generate.ts
+@@ -13,7 +13,7 @@
+ import { componentProps } from './props.ts';
+ import { parseTokensFile } from './edit.ts';
+ import { sha256Hex } from './sha256.ts';
+-import { buildManifest, COMPONENT_NAME, hasMarker, indexVersionProblem, listAssets, listComponents, listSections, parseCardMarker, normalizeSystemIndex, parseBundleHeader, type SystemIndex, type SystemManifest } from './system.ts';
++import { buildManifest, componentCode, COMPONENT_NAME, hasMarker, indexVersionProblem, listAssets, listComponents, listSections, parseCardMarker, normalizeSystemIndex, parseBundleHeader, type SystemIndex, type SystemManifest } from './system.ts';
+ import { compileTokensCss, normalizeTokens, type NormalizedTokens } from './tokens.ts';
+ 
+ /** Markers around the generated block of `README.md`. */
+@@ -323,6 +323,11 @@ function componentCard(input: GenerateInput, name: string): string {
+     }
+   }
+   if (readme) lines.push('## Notes', '', readme.replace(/^#\s+[^\n]*\n+/, ''), '');
++  const code = componentCode(files.get('tokens.json')).get(name);
++  if (code) {
++    lines.push('## Code', '', `\`${code.path}\` in \`${code.repo}\`${code.ref ? ` at \`${code.ref}\`` : ''}, as the last sync from the repository recorded it.`,
++      'In that codebase, use this file\'s component instead of writing another one.', '');
++  }
+   if (preview !== undefined) lines.push(`Preview: \`components/${name}/preview.html\`.`);
+   return `${lines.join('\n').trimEnd()}\n`;
+ }
+diff --git a/packages/design-system-core/src/system.ts b/packages/design-system-core/src/system.ts
+index c4d4995..b5d1877 100644
+--- a/packages/design-system-core/src/system.ts
++++ b/packages/design-system-core/src/system.ts
+@@ -929,7 +929,7 @@ export interface SystemManifest {
+   name: string;
+   namespace: string;
+   libraries: Library[];
+-  components: { name: string; group?: string; summary?: string; page?: boolean }[];
++  components: { name: string; group?: string; summary?: string; page?: boolean; code?: ComponentCode }[];
+   lastChange?: LastChange;
+   assetGroups: { name: string; tile?: TileSize; order?: string[]; files?: { path: string; id: string }[] }[];
+   sections?: Record<string, string>;
+@@ -941,8 +941,57 @@ export interface SystemManifest {
+   [key: string]: unknown;
+ }
+ 
++/** Where a component's code is: the repository a sync from code read it from, and its file there. */
++export interface ComponentCode {
++  /** `owner/name` on GitHub. */
++  repo: string;
++  /** The branch or tag, with the commit when the sync noted it (`main@1a2b3c4`). */
++  ref?: string;
++  /** The file, from the repository's root. */
++  path: string;
++}
++
++const CODE_REPO = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/;
++const CODE_REF = /^[A-Za-z0-9._+@/][A-Za-z0-9._+@/-]{0,199}$/;
++const CODE_PATH = /^[A-Za-z0-9._+@/-]{1,300}$/;
++
++/** A path of plain segments: no leading `/` or `-`, no empty, `.` or `..` segment. */
++function plainCodePath(value: unknown): value is string {
++  if (typeof value !== 'string' || !CODE_PATH.test(value) || value.startsWith('-')) return false;
++  return value.split('/').every((part) => part && part !== '.' && part !== '..');
++}
++
++/**
++ * Each component's place in the code, read from the note a sync from a repository leaves in `tokens.json`
++ * (`meta`: `source` "github", `repo`, `ref`, `package`, `components` as name → path below the package). The note is
++ * text an agent wrote from a repository, so only values in strict form are kept: anything else is left out, never
++ * repaired. Nothing here is fetched or opened; it tells a reader where to look.
++ */
++export function componentCode(tokensText: string | undefined): Map<string, ComponentCode> {
++  const found = new Map<string, ComponentCode>();
++  let meta: unknown;
++  try {
++    meta = (JSON.parse(tokensText ?? 'null') as { meta?: unknown } | null)?.meta;
++  } catch {
++    return found;
++  }
++  if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return found;
++  const { source, repo, ref, package: pkg, components } = meta as Record<string, unknown>;
++  if (source !== 'github' || typeof repo !== 'string' || !CODE_REPO.test(repo) || repo.endsWith('.git')) return found;
++  if (pkg !== undefined && pkg !== '' && !plainCodePath(pkg)) return found;
++  if (!components || typeof components !== 'object' || Array.isArray(components)) return found;
++  const base = typeof pkg === 'string' && pkg ? `${pkg}/` : '';
++  const at = typeof ref === 'string' && CODE_REF.test(ref) && !ref.includes('..') ? ref : undefined;
++  for (const [name, path] of Object.entries(components)) {
++    if (!COMPONENT_NAME.test(name) || !plainCodePath(path) || `${base}${path}`.length > 300) continue;
++    found.set(name, { repo, ...(at ? { ref: at } : {}), path: `${base}${path}` });
++  }
++  return found;
++}
++
+ /** Generates `manifest.json`, carrying the islands of the previous one. */
+ export function buildManifest(index: SystemIndex, files: ReadonlyMap<string, string>, previous?: Partial<SystemManifest>): SystemManifest {
++  const code = componentCode(files.get('tokens.json'));
+   const manifest: SystemManifest = {
+     manifestVersion: 3,
+     name: index.title,
+@@ -958,6 +1007,7 @@ export function buildManifest(index: SystemIndex, files: ReadonlyMap<string, str
+       ...(group ? { group } : {}),
+       ...(summary ? { summary } : {}),
+       ...(page ? { page } : {}),
++      ...(code.has(name) ? { code: code.get(name)! } : {}),
+     })),
+     assetGroups: listAssets(index, files.keys()).filter((group) => group.items.length || files.has(`assets/${group.name}/README.md`)).map((group) => {
+       const key = assetGroupKey(index.assetGroups, group.name);
+diff --git a/packages/design-system-core/test/component-code.test.ts b/packages/design-system-core/test/component-code.test.ts
+new file mode 100644
+index 0000000..759475b
+--- /dev/null
++++ b/packages/design-system-core/test/component-code.test.ts
+@@ -0,0 +1,73 @@
++/**
++ * A component's place in the code (issue #121, the link between a component and its code): what a sync from a
++ * repository recorded in `tokens.json`'s `meta` reaches `manifest.json` and the component's card, in strict form only.
++ */
++import assert from 'node:assert/strict';
++import { describe, it } from 'node:test';
++import { componentCode, emptySystemIndex, generateSystemFiles } from '../src/index.ts';
++
++const meta = (over: Record<string, unknown> = {}): string => JSON.stringify({
++  meta: { source: 'github', repo: 'acme/ui', ref: 'main@1a2b3c4', package: 'packages/ui', components: { Button: 'src/Button.tsx' }, ...over },
++});
++
++function system(tokens: string): Map<string, string> {
++  return new Map([
++    ['design-system.json', JSON.stringify(emptySystemIndex('Acme'))],
++    ['tokens.json', tokens],
++    ['components/Button/README.md', '# Button\n\nUse Button for the main action.\n'],
++    ['components/Card/README.md', '# Card\n\nCards group content.\n'],
++  ]);
++}
++
++describe('componentCode', () => {
++  it('reads the repository, the ref and the path from the root', () => {
++    assert.deepEqual(componentCode(meta()).get('Button'), { repo: 'acme/ui', ref: 'main@1a2b3c4', path: 'packages/ui/src/Button.tsx' });
++    assert.deepEqual(componentCode(meta({ package: undefined })).get('Button'), { repo: 'acme/ui', ref: 'main@1a2b3c4', path: 'src/Button.tsx' });
++    assert.deepEqual(componentCode(meta({ ref: undefined, package: '@acme/ui' })).get('Button'), { repo: 'acme/ui', path: '@acme/ui/src/Button.tsx' });
++  });
++
++  it('gives nothing when there is no note, or the note is not from a repository', () => {
++    for (const text of [undefined, '', '{', 'null', '[]', '{}', '{"meta":[]}', meta({ source: 'figma' }), meta({ components: ['Button'] })]) {
++      assert.equal(componentCode(text).size, 0, String(text));
++    }
++  });
++
++  it('leaves out every value that is not in strict form, and never repairs one', () => {
++    const marks = ['`', '|', '<', '>', '"', "'", '\\', '\n', ' ', ')', ']', '*', '#', '?', '%', ':', '\u202e'];
++    for (const mark of marks) {
++      assert.equal(componentCode(meta({ repo: `acme/u${mark}i` })).size, 0, `repo with ${JSON.stringify(mark)}`);
++      assert.equal(componentCode(meta({ package: `packages/u${mark}i` })).size, 0, `package with ${JSON.stringify(mark)}`);
++      assert.equal(componentCode(meta({ components: { Button: `src/But${mark}ton.tsx` } })).size, 0, `path with ${JSON.stringify(mark)}`);
++      assert.equal(componentCode(meta({ ref: `ma${mark}in` })).get('Button')?.ref, undefined, `ref with ${JSON.stringify(mark)}`);
++    }
++    for (const repo of ['acme', 'acme/ui/more', '/acme/ui', '-acme/ui', 'acme/ui.git', 'https://github.com/acme/ui', 7]) {
++      assert.equal(componentCode(meta({ repo })).size, 0, `repo ${String(repo)}`);
++    }
++    for (const path of ['../secret.ts', 'src/../../x.ts', '/etc/passwd', '-rf', 'src//Button.tsx', './Button.tsx', 'src/', '', 7, null, 'a'.repeat(301)]) {
++      assert.equal(componentCode(meta({ components: { Button: path } })).size, 0, `path ${String(path)}`);
++      if (typeof path === 'string' && path) assert.equal(componentCode(meta({ package: path })).size, 0, `package ${path}`);
++    }
++    const names = componentCode(meta({ components: { Button: 'src/Button.tsx', 'not a name': 'a.ts', __proto__: 'b.ts', constructor: 'c.ts' } }));
++    assert.deepEqual([...names.keys()], ['Button']);
++    assert.equal(componentCode(meta({ ref: 'a..b' })).get('Button')?.ref, undefined);
++  });
++});
++
++describe('a component with a place in the code', () => {
++  it('carries it in manifest.json and in its card; a component without one stays as it was', () => {
++    const out = generateSystemFiles({ files: system(meta()) });
++    const manifest = JSON.parse(out['manifest.json']!) as { components: { name: string; code?: unknown }[] };
++    assert.deepEqual(manifest.components.find((c) => c.name === 'Button')?.code, { repo: 'acme/ui', ref: 'main@1a2b3c4', path: 'packages/ui/src/Button.tsx' });
++    assert.equal('code' in manifest.components.find((c) => c.name === 'Card')!, false);
++    assert.match(out['api/components/Button.md']!, /## Code\n\n`packages\/ui\/src\/Button\.tsx` in `acme\/ui` at `main@1a2b3c4`, as the last sync from the repository recorded it\./);
++    assert.doesNotMatch(out['api/components/Card.md']!, /## Code/);
++  });
++
++  it('writes the same files as before when no sync recorded anything', () => {
++    const plain = generateSystemFiles({ files: system('{}') });
++    const other = generateSystemFiles({ files: system(meta({ source: 'figma' })) });
++    assert.equal(plain['api/components/Button.md'], other['api/components/Button.md']);
++    assert.doesNotMatch(plain['manifest.json']!, /"code"/);
++    assert.doesNotMatch(other['manifest.json']!, /"code"/);
++  });
++});
+-- 
+2.43.0
+

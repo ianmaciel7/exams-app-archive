@@ -1,0 +1,13 @@
+Independent sensitive-change review, read only. You did not write this change. Repository ianmaciel7/open-artifact, current directory is a checkout of commit 62a9ea562df20ac5416a06489ce9ddea9f660327 (pull request 781). The change is `git diff origin/main...HEAD`.
+
+Read these four files IN FULL, not only the diff: deploy/cloudflare/deploy-existing.mjs, deploy/cloudflare/uploaded-version.mjs, deploy/cloudflare/uploaded-version.test.mjs, deploy/cloudflare/RELEASE-VALIDATION.md. Also read the "Sensitive changes" section of AGENTS.md.
+
+Answer precisely, with file and line for each claim:
+1. What can this change now repeat that could not be repeated before? List every network call or command that can run more than once because of it.
+2. Is there any path on which the upload (wrangler versions upload) or the activation (wrangler versions deploy) is repeated?
+3. Does it weaken any check, gate or test (the GitHub checks gate, binding comparison, routing assertions, the active-version comparison, error handling of other API calls now that errors carry a status)?
+4. Can the retry hide a real failure, delay a failure unreasonably, or change the error message a person sees?
+5. Do the tests really prove the behavior, and would they fail without the change? You may run: node --test deploy/cloudflare/uploaded-version.test.mjs
+6. Anything else risky: secrets in logs, timing, an unbounded loop.
+
+Do not edit any file. Do not use GitHub or any remote service. Output: findings first, most severe first (say "No findings" if none), then a short "Checked" list of what you read and ran. English, concise.

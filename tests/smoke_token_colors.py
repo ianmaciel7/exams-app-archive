@@ -24,6 +24,44 @@ JS_RATIO = """([a,b])=>{
 def ratio(page, a,b):
     return page.evaluate(JS_RATIO,[a,b])
 
+# A separate source-over check for synthetic sRGB colors. Measure the actual
+# opaque composite, not the foreground's uncomposited RGB or alpha channel.
+# Do not use this canvas sample as proof for gradients, image backgrounds,
+# CSS group opacity, wide-gamut hardware or the live app.
+JS_COMPOSITE_RATIO = """([foreground,background])=>{
+ const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+ function read(){const v=Array.from(ctx.getImageData(0,0,1,1).data);
+ if(v[3]!==255)throw Error('Expected opaque backdrop/composite');return v.slice(0,3);}
+ function l(v){const k=v.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;});
+ return .2126*k[0]+.7152*k[1]+.0722*k[2];}
+ ctx.fillStyle=background;ctx.fillRect(0,0,1,1);const base=read();
+ ctx.fillStyle=foreground;ctx.fillRect(0,0,1,1);const composite=read();
+ const x=l(base),y=l(composite);
+ return {base,composite,ratio:(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+}"""
+
+def check_alpha_fixture(page):
+    # Deliberately include failing pairs. Neither color nor passing contrast
+    # alone establishes that a selected/error/correct state is understandable.
+    cases = (
+        ("transparent", "rgba(0,0,0,0)", "#ffffff", False),
+        ("opaque", "rgba(0,0,0,1)", "#ffffff", True),
+        ("light-fail", "rgba(0,0,0,0.5)", "#ffffff", False),
+        ("light-pass", "rgba(0,0,0,0.6)", "#ffffff", True),
+        ("dark-fail", "rgba(255,255,255,0.4)", "#000000", False),
+        ("dark-pass", "rgba(255,255,255,0.6)", "#000000", True),
+    )
+    rows=[]
+    for name,fg,bg,expected in cases:
+        measured=page.evaluate(JS_COMPOSITE_RATIO,[fg,bg])
+        assert (measured["ratio"]>=4.5)==expected,(name,measured)
+        rows.append({"case":name,"foreground":fg,"background":bg,"min":4.5,
+                     "expected_pass":expected,**measured})
+    assert rows[0]["base"]==rows[0]["composite"] and rows[0]["ratio"]==1
+    assert rows[1]["composite"]==[0,0,0] and rows[1]["ratio"]==21
+    assert rows[2]["composite"]!=rows[1]["composite"],"raw foreground must not substitute for the alpha composite"
+    return rows
+
 def check(page, theme):
     measured=[]
     for section in page.locator("[data-surface]").all():
@@ -53,6 +91,7 @@ def main(output):
         browser=p.chromium.launch()
         page=browser.new_page(viewport={"width":1024,"height":900},reduced_motion="reduce")
         page.set_content(html)
+        alpha_fixture=check_alpha_fixture(page)
         page.keyboard.press("Tab")
         expect(page.locator("#theme")).to_be_focused()
         rows=check(page,"light")
@@ -83,6 +122,7 @@ def main(output):
         browser.close()
     result={"scope":"original demo only, not active app or full WCAG certification",
             "opaque_rendered_and_composited_pairs":len(rows),
+            "synthetic_alpha_source_over_pairs":alpha_fixture,
             "failed_pairs":[x for x in rows if x["ratio"]<x["min"]],
             "min_text":min(x["ratio"] for x in rows if x["min"]==4.5),
             "min_focus":min(x["ratio"] for x in rows if x["min"]==3),
