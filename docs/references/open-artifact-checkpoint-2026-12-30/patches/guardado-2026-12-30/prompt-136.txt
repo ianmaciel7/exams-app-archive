@@ -1,0 +1,11 @@
+You are working in the public repository ianmaciel7/open-artifact. Current directory: a git worktree at the tip of main with node_modules installed (npm ci --ignore-scripts). Read AGENTS.md first and follow it.
+
+Task (a small slice of issue 136, scenario T136-5): prove with tests that an agent write is refused, with no mutation, when the caller's access changes between its read and its write on the hosted server (packages/host). Cover at least: (1) the role is lowered from editor to viewer after the read, then a write tool call with the correct if_match is refused and the artifact's files and version are unchanged; (2) the connection or grant is revoked after the read, then the write is refused and nothing changes. Use the existing test helpers and style in packages/host/test (look at the MCP access matrix tests and the concurrency tests that use if_match).
+
+Rules:
+- First write the tests and run them. If they pass on main as is, that is a valid result: keep them as regression tests and say so clearly. If one fails, that is a real bug: fix it with the smallest change in packages/host and say exactly what was wrong. Do not weaken or skip any existing test.
+- Do not touch packages/host/src/core/auth/, authz/, crypto.ts, page-token.ts, app/security.ts or the schema migrations unless a failing test proves a bug there; if so, stop and report instead of editing.
+- Run the narrowest tests (node --import ./scripts/test-env.mjs --test <files>) and npm run typecheck; report the exact commands and counts.
+- No documentation change is needed for tests only; if you change behavior, update the docs AGENTS.md requires (English and zh-CN).
+- Do not commit, push, or use GitHub or any remote service. No personal data or local paths in files.
+Finish with: changed files, tests run with results, whether any test failed before a fix, and anything left undone.

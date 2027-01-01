@@ -1,6 +1,13 @@
 import importlib.util
+import contextlib
+import hashlib
+import io
+import json
 import sqlite3
+import sys
+import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location("research_index", Path(__file__).resolve().parents[1] / "scripts/research_index.py")
@@ -70,6 +77,110 @@ class ResearchIndexTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mod.build(db, [b, b])
             self.assertEqual(db.execute("SELECT count(*) FROM research").fetchone()[0], 1)
+
+    def test_index_membership_detects_and_repairs_drift(self):
+        records = [{"id": i, "kind": "pattern", "catalog": "fixture", "title": title}
+                   for i, title in (("a", "alpha"), ("b", "beta"), ("c", "gamma"))]
+        with sqlite3.connect(":memory:") as db:
+            mod.build(db, records)
+            self.assertEqual(mod.index_membership(db, records)["membership_percent"], 100)
+            db.execute("DELETE FROM research_fts WHERE id='a'")
+            db.execute("INSERT INTO research_fts SELECT id,title,body FROM research_fts WHERE id='b'")
+            db.execute("UPDATE research SET kind='wrong' WHERE id='c'")
+            db.execute("INSERT INTO research_fts VALUES ('orphan','orphan','orphan')")
+            failed = mod.index_membership(db, records)
+            self.assertFalse(failed["integrity_passed"])
+            self.assertEqual(failed["matched_records"], 0)
+            self.assertEqual(failed["missing_fts_ids"], ["a"])
+            self.assertEqual(failed["duplicate_fts_ids"], ["b"])
+            self.assertEqual(failed["stale_metadata_ids"], ["c"])
+            self.assertEqual(failed["unexpected_fts_ids"], ["orphan"])
+            mod.build(db, records)
+            repaired = mod.index_membership(db, records)
+            self.assertTrue(repaired["integrity_passed"])
+            self.assertEqual(repaired["matched_records"], 3)
+            self.assertEqual(repaired["by_catalog"]["fixture"], {"eligible": 3, "matched": 3})
+            self.assertEqual(mod.search(db, "alpha")[0]["id"], "a")
+            self.assertFalse(mod.search(db, "orphan"))
+            self.assertEqual(len(mod.search(db, "beta")), 1)
+
+    def test_index_membership_repairs_malformed_extras_and_is_idempotent(self):
+        records = [{"id": i, "kind": "pattern", "catalog": "fixture", "title": i}
+                   for i in ("stable", "stale", "missing")]
+        with sqlite3.connect(":memory:") as db:
+            mod.build(db, records)
+            stable = db.execute("SELECT rowid FROM research_fts WHERE id='stable'").fetchone()
+            db.execute("UPDATE research_fts SET title='wrong', body='wrong' WHERE id='stale'")
+            db.execute("DELETE FROM research WHERE id='missing'")
+            db.execute("INSERT INTO research VALUES (NULL,'pattern','fixture','null')")
+            db.execute("INSERT INTO research VALUES ('extra','pattern','fixture','extra')")
+            db.execute("INSERT INTO research_fts VALUES (NULL,'null','null')")
+            db.execute("INSERT INTO research_fts VALUES ('orphan','orphan','orphan')")
+            before = mod.index_membership(db, records)
+            self.assertFalse(before["integrity_passed"])
+            self.assertEqual(before["matched_records"], 1)
+            self.assertEqual(before["missing_metadata_ids"], ["missing"])
+            self.assertEqual(before["stale_fts_ids"], ["stale"])
+            self.assertEqual(before["unexpected_metadata_ids"], [None, "extra"])
+            self.assertEqual(before["unexpected_fts_ids"], [None, "orphan"])
+            self.assertEqual(mod.build(db, records),
+                             {"added": 1, "updated": 1, "removed": 2, "unchanged": 1})
+            self.assertTrue(mod.index_membership(db, records)["integrity_passed"])
+            self.assertEqual(db.execute("SELECT rowid FROM research_fts WHERE id='stable'").fetchone(), stable)
+            self.assertEqual(mod.build(db, records),
+                             {"added": 0, "updated": 0, "removed": 0, "unchanged": 3})
+            empty = mod.index_membership(db, [])
+            self.assertIsNone(empty["membership_percent"])
+            self.assertFalse(empty["integrity_passed"])
+
+    def test_index_membership_rejects_invalid_projection_without_writes(self):
+        record = {"id": "valid", "kind": "pattern", "catalog": "fixture", "title": "valid"}
+        with sqlite3.connect(":memory:") as db:
+            mod.build(db, [record])
+            before = list(db.execute("SELECT * FROM research"))
+            for rows in ([record, record], [{**record, "id": None}], [{**record, "id": ""}]):
+                with self.subTest(rows=rows):
+                    with self.assertRaises(ValueError):
+                        mod.build(db, rows)
+                    with self.assertRaises(ValueError):
+                        mod.index_membership(db, rows)
+                    self.assertEqual(list(db.execute("SELECT * FROM research")), before)
+                    self.assertTrue(mod.index_membership(db, [record])["integrity_passed"])
+
+    def test_verify_index_cli_is_read_only_and_reports_drift(self):
+        records = [{"id": "a", "kind": "pattern", "catalog": "fixture", "title": "alpha"}]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.sqlite"
+            with contextlib.closing(sqlite3.connect(path)) as db:
+                mod.build(db, records)
+                db.execute("DELETE FROM research_fts WHERE id='a'")
+                db.commit()
+            def verify(expected_code):
+                before = hashlib.sha256(path.read_bytes()).hexdigest()
+                out = io.StringIO()
+                with mock.patch.object(mod, "load_records", return_value=records), \
+                        mock.patch.object(sys, "argv", ["research_index.py", "--verify-index", "--db", str(path)]), \
+                        contextlib.redirect_stdout(out):
+                    with self.assertRaises(SystemExit) as raised:
+                        mod.main()
+                self.assertEqual(raised.exception.code, expected_code)
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), before)
+                return json.loads(out.getvalue())
+            self.assertEqual(verify(1)["missing_fts_ids"], ["a"])
+            with contextlib.closing(sqlite3.connect(path)) as db:
+                mod.build(db, records)
+            self.assertTrue(verify(0)["integrity_passed"])
+
+    def test_real_public_catalog_membership(self):
+        records = mod.load_records()
+        with sqlite3.connect(":memory:") as db:
+            mod.build(db, records)
+            measured = mod.coverage(records, db)["index_membership"]
+            self.assertTrue(measured["integrity_passed"])
+            self.assertEqual(measured["matched_records"], len(records))
+            self.assertEqual(sum(c["eligible"] for c in measured["by_catalog"].values()), len(records))
+            self.assertEqual(measured["membership_percent"], 100)
+            print("PUBLIC_CATALOG_MEMBERSHIP", measured["matched_records"], "/", measured["eligible_records"])
 
     def test_filters_graph_and_audit(self):
         records = mod.load_records()

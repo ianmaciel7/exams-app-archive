@@ -1,0 +1,65 @@
+diff --git a/e2e/design.test.mjs b/e2e/design.test.mjs
+index c5cb26603..c3dfdf84e 100644
+--- a/e2e/design.test.mjs
++++ b/e2e/design.test.mjs
+@@ -6146,5 +6146,60 @@ renderVals() { return { count: this.state.count, bump: () => this.setState({ cou
+         assert.deepEqual(page.problems, []);
+       } finally { await page.close(); }
+     });
++
++    it('one-file HTML preserves the preview’s local font and text metrics offline', T, async () => {
++      const browser = await ctx.browser();
++      fs.mkdirSync(ctx.downloads, { recursive: true });
++      const file = path.join(ctx.downloads, 'Main.html');
++      fs.rmSync(file, { force: true });
++      const { url } = await ctx.openNew('font-html', (_ctx, root) => {
++        copyFixture('design', root);
++        fs.writeFileSync(path.join(root, 'project/Bloco.ttf'), blockFont('Bloco'));
++        const file = path.join(root, BOARD);
++        const template = `<x-dc><helmet><style>
++          @font-face{font-family:Bloco;src:url("Bloco.ttf")}
++          #amostra{font:32px/44px Bloco,serif;color:#325497;display:inline-block}
++        </style></helmet><div style="width:880px;height:560px"><span id="amostra">Cores da vila</span></div></x-dc>`;
++        fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('lang="en"', 'lang="pt-BR"').replace('Smoke canvas', 'Cores da vila').replace(/<x-dc>[\s\S]*?<\/x-dc>/, template));
++      });
++      const measure = async (page, doc) => {
++        assert.ok(await page.waitFor(`${doc}?.querySelector('#amostra')`));
++        return page.evaluate(`(async doc => {
++          const el = doc.querySelector('#amostra');
++          await doc.fonts.ready;
++          const style = doc.defaultView.getComputedStyle(el);
++          const face = [...doc.fonts].find(f => f.family === 'Bloco' && f.status === 'loaded');
++          return { text: el.textContent, face: face?.family, family: style.fontFamily, size: style.fontSize,
++            weight: style.fontWeight, color: style.color, width: el.offsetWidth, height: el.offsetHeight };
++        })(${doc})`);
++      };
++      await browser.downloadsTo(ctx.downloads);
++      const page = await browser.load(new URL('index.html', url).href, { ready: titleAction('Main.dc.html', 'expand') });
++      try {
++        const preview = await measure(page, `document.querySelector('iframe[data-board="Main.dc.html"]')?.contentDocument`);
++        // Block draws every ASCII glyph one em wide, including spaces. A serif fallback cannot match.
++        assert.deepEqual(preview, { text: 'Cores da vila', face: 'Bloco', family: 'Bloco, serif', size: '32px',
++          weight: '400', color: 'rgb(50, 84, 151)', width: 13 * 32, height: 44 });
++        await clickOn(page, titleAction('Main.dc.html', 'expand'), 'Open full window');
++        assert.ok(await page.waitFor(buttonNamed('Back to canvas')));
++        await clickOn(page, buttonNamed('Export'));
++        const item = `[...document.querySelectorAll('[role=menuitem]')].find(el => el.textContent.includes('Selected artboard as one file that works offline'))`;
++        assert.ok(await page.waitFor(item));
++        await page.evaluate(`(${item}).scrollIntoView({ block: 'center' })`);
++        await clickOn(page, item, 'HTML');
++        assert.ok(await until(() => fs.existsSync(file) && fs.statSync(file).size > 0, 30000), 'HTML download did not finish');
++        const offline = await browser.load('about:blank');
++        try {
++          await offline.cdp('Network.setCacheDisabled', { cacheDisabled: true });
++          await offline.cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
++          // Open the downloaded bytes without a base directory that could resolve missing assets.
++          const html = fs.readFileSync(file, 'utf8');
++          const address = await offline.evaluate(`URL.createObjectURL(new Blob([${JSON.stringify(html)}], {type: 'text/html'}))`);
++          await offline.cdp('Page.navigate', { url: address });
++          assert.deepEqual(await measure(offline, 'document'), preview);
++          assert.equal(await offline.evaluate("navigator.onLine"), false);
++        } finally { await offline.close(); }
++      } finally { await page.close(); }
++    });
+   },
+ });

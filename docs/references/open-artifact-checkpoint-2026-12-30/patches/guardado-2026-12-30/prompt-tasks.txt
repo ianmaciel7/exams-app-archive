@@ -1,0 +1,15 @@
+You are working in the public repository ianmaciel7/open-artifact. Current directory: a git worktree of branch claude/project-thread-47mivl (pull request 513, the Tasks tab) with node_modules installed (npm ci --ignore-scripts). Read AGENTS.md first and follow it.
+
+Build, in the List view of the Tasks tab:
+(1) A column header row above the groups, with the names of the visible marks (task, due date, folder, when it changed, assignee), aligned with the columns of the rows, hidden below 900px wide and with aria-hidden. A column disappears from the header when its mark is hidden in the Display panel (display.hide).
+(2) At the end of each group, a "+ New task" button that moves focus to the ask box (data-testid task-ask).
+Change nothing else on the screen.
+
+Files: packages/library-page/src/components/TasksView.tsx (the list near `oa-task-group`), packages/library-page/src/styles.ts (classes `oa-task-*`; CSS in a string, no Tailwind), packages/library-page/src/i18n.ts (new keys in English and Chinese, in both blocks). Docs in the same change: docs/hosting.md and docs/hosting.zh-CN.md (the Tasks tab paragraph), e2e/README.md (the host-tasks test line).
+
+Design reference only: the list view of the MIT project goshops-com/open-clickup (a column header row and a "+ Add Task" row). Write it fresh: no third-party React, no Tailwind, do not fetch or copy its code. The NOTICE already credits Open ClickUp for TasksView.tsx.
+
+Prove it: `npx tsc --noEmit -p tsconfig.json` with no error; `node --import ./scripts/test-env.mjs --test packages/library-page/test/*.test.ts` passing; in e2e/host-tasks.test.mjs add checks that the header exists at 1440px and that the end-of-group button focuses the ask box. The e2e needs `npm run build` and E2E_CHROME (/opt/pw-browsers/chromium may serve; pass --trace off); if it cannot run here, say it did not run.
+Nothing personal, no local paths, no model ids in any file. Do not commit, push, or use GitHub or any remote service. Stop any server you start.
+When done, write the whole change as a patch with: git add -N . && git diff > /mnt/project-files/tarefas/patches/task-list-header.patch && git reset -q
+Finish with: changed files, each command run with its result, and what did not run.

@@ -1,0 +1,5 @@
+# Só leitura: o que mudou no GitHub desde $1 (ISO UTC) nos itens passados ao Duet.
+R=repos/ianmaciel7/open-artifact; T=${1:-2026-12-30T22:40:00Z}
+echo "== pedidos abertos criados/atualizados desde $T"; gh api "$R/pulls?state=open&sort=updated&direction=desc&per_page=40" --jq ".[]|select(.updated_at>\"$T\")|\"\(.number) \(.head.ref) | \(.title[0:70]) | criado \(.created_at) upd \(.updated_at)\""
+for n in 513 375 374 376 377; do echo "== $n: $(gh api $R/pulls/$n --jq '.state+" merged="+(.merged|tostring)+" head="+.head.sha[0:7]')"; gh api "$R/pulls/$n/reviews?per_page=100" --jq ".[]|select(.submitted_at>\"$T\")|\"  review \(.submitted_at) \(.state) \(.commit_id[0:7]) \(.body|gsub(\"\n\";\" \")|.[0:200])\""; gh api "$R/issues/$n/comments?since=$T&per_page=50" --jq '.[]|select(.body|test("cloudflare-bot-data")|not)|"  coment \(.created_at) \(.body|gsub("\n";" ")|.[0:200])"'; done
+echo "== issue 502"; gh api "$R/issues/502/comments?since=$T&per_page=50" --jq '.[]|"  coment \(.created_at) \(.body|gsub("\n";" ")|.[0:300])"'

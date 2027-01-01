@@ -1,0 +1,1707 @@
+diff --git a/artifact-types/page/SKILL.md b/artifact-types/page/SKILL.md
+index 93f9b205..986f9e33 100644
+--- a/artifact-types/page/SKILL.md
++++ b/artifact-types/page/SKILL.md
+@@ -127,7 +127,7 @@ Capabilities are never written in the page. You declare them with the `capabilit
+ | `{}` | Declare none: the page keeps only `artifact` and `permissions`. People can still comment on it. |
+ | `{"db": true, "assets": true}` | This is the whole set from now on (it replaces the previous one). |
+ 
+-People can comment on every page: the Comments button is there without declaring anything. Declare `"comments": true`
++People can comment on every page: the Comments button and the floating bottom bar's **Comment** action are there without declaring anything. On this computer, the owner also gets **Edit element** in the bottom bar to open the isolated local element draft preview (same limits: unique `data-oa-edit-id` leaf text and hex color, never written to disk), and anyone can collapse the bar for the session into a small corner button if it overlaps a page's footer or fixed bottom controls. Declare `"comments": true`
+ only when the page's own script uses the threads, and `"comments": false` only when the person wants no comments.
+ 
+ A value is `true` or an object of options. Open views reload with the new set. The declaration lives in the
+diff --git a/docs/types/page.md b/docs/types/page.md
+index 50f094f0..2623c6fa 100644
+--- a/docs/types/page.md
++++ b/docs/types/page.md
+@@ -13,7 +13,8 @@
+ - **Live**: every open view reloads when `index.html` or the declaration changes; database writes show in every view at once.
+ - **Versions of the page's files, on this computer**: each `Artifact publish` to a page keeps a version of its files in `<root>/history/` (first what changed on disk since the last version, such as the agent's own edits, then what the publish wrote; one publish, one version). `open-artifacts history <root>` lists them newest first, `open-artifacts history <root> show <n> <path>` prints a file as version `n` left it, and `open-artifacts history <root> restore <n> [path…]` brings it back as a new version, so a restore can be undone too. Only the page's own files are kept: what people wrote through the page under `db/`, its comments and the folder's bookkeeping are never rewound. If a restore cannot finish, it says so and leaves the files as they were; if it finished but its hidden staging folder could not be removed afterwards, it says so as a warning and names that folder. A file of the page that cannot be read (no permission, a disk error) is never recorded as deleted: that version is skipped, the publish still goes through, and a restore is refused until the files can be read. The versions stay on this computer: the page's zip (its download, and what a publish sends) leaves `history/` out. There is no history view on the page yet, what the page itself writes in the browser is not recorded, and a hosted site keeps no versions of a page.
+ - **Comments**: on by default, as in every other type: whoever may comment has the Comments button, and threads are kept beside the page and answered by the agent. Declaring `comments: false` takes the button away; declaring `comments: true` also gives the page's own script the threads (`use("comments")`). In comment mode (the Comments button or Alt+C; Esc leaves it) on a page that places no anchors itself, the element under the pointer is outlined with what it is called and its size (`button "Save" · 120×32`); a click comments on it, and the agent gets that name with the element's selector, size, the point clicked within it and the viewport. Outside comment mode the page's own clicks are untouched.
+-- **Inspect mode**: Alt+I, pressed while the page has focus, turns it on and off for any page (Esc leaves it). The element under the pointer is outlined in blue with its name, its size and its distances to its parent's edges (`button "Save" · 120×32 · ↑16 ←24 →24 ↓8 to parent`), drawn as red guides with the parent's outline dashed. While inspecting, G shows or hides a layout grid over the viewport: 12 columns with 24 px gutters and margins from 1024 px wide, 8 columns (16 px) from 600 px, 4 below, and an 8 px baseline; a note in the corner says which. Alt+I is reserved on every page, whether or not anyone inspects it: outside a text field the page never receives it, so give a shortcut of your own another key (Alt+C is reserved the same way for whoever may comment, unless the page declares `comments: false`, and for the owner on pages with the Dev panel). While inspecting, the page also gives up G and Esc, except in a text field; an Esc the page handles itself (`preventDefault()`) does not end inspecting. Its clicks stay its own, nothing is stored, and a page reloaded while inspecting comes back to it.
++- **Bottom bar**: a floating bar centered at the bottom of a built-in page with **Comment** (shown to whoever may comment; opens normal Comments in pick-a-place mode), **Edit element** (shown to the owner on this computer, on an unrestricted non-snapshot page; starts the isolated local element draft preview with the same limits and dialog, without modifying the page), and a button to collapse the bar into a small bottom-left handle (remembered for the browser session) when a page has its own footer or fixed bottom controls.
++- **Inspect mode**: Alt+I, pressed while the page has focus, turns it on and off for any page (Esc leaves it). The element under the pointer is outlined in blue with its name, its size and its distances to its parent's edges (`button "Save" · 120×32 · ↑16 ←24 →24 ↓8 to parent`), drawn as red guides with the parent's outline dashed. While inspecting, G shows or hides a layout grid over the viewport: 12 columns with 24 px gutters and margins from 1024 px wide, 8 columns (16 px) from 600 px, 4 below, and an 8 px baseline; a note in the corner says which. Alt+I is reserved on every page, whether or not anyone inspects it: outside a text field the page never receives it, so give a shortcut of your own another key (Alt+C is reserved the same way for whoever may comment, unless the page declares `comments: false`). While inspecting, the page also gives up G and Esc, except in a text field; an Esc the page handles itself (`preventDefault()`) does not end inspecting. Its clicks stay its own, nothing is stored, and a page reloaded while inspecting comes back to it.
+ - **Dev panel**: removed. No page shows a **Dev** button or a Dev panel, on this computer or on a site. A declaration that still has `dev` (`capabilities: {"dev": true}`) is accepted and ignored, so older artifacts keep opening as before. What the panel kept is still in the page's database and nothing was deleted: the agent's questions and the owner's answers (`duvidas`), the owner's notes (`dev_notes`) and the agent's work (`andamento`); an agent reads them with `ArtifactData`, and `Artifact {action: "waiting"}` still lists a question without an answer and a note nobody picked up. To tell the agent what is wrong with a page, use **Comments**; to talk with it, use **Chat**.
+ - **On a site too**: a page published to a site (self-hosted Node, or Cloudflare) runs there for everyone it is shared with, each person on a page host of their own; the database, comments and uploads sync both ways with this computer.
+ 
+@@ -207,4 +208,4 @@ Check `ref.available` before using synchronous members such as `db.collection()`
+ 
+ ### Experimental localized draft preview
+ 
+-The development-only static draft host (#389) accepts an inert body fragment with explicit unique target IDs. It previews leaf text and hex colors in a separate script-disabled, network-denied iframe, without saving or reloading the live artifact. Unsupported markup and external dependencies are refused. The normal publish, snapshot, permission and revision contracts remain unchanged; no user-facing or MCP draft action is exposed yet.
++The development-only static draft host (#389) accepts an inert body fragment with explicit unique target IDs. It previews leaf text and hex colors in a separate script-disabled, network-denied iframe, without saving or reloading the live artifact. On a local built-in page, the owner can open it from **Edit element** in the bottom bar. Unsupported markup and external dependencies are refused. The normal publish, snapshot, permission and revision contracts remain unchanged; no MCP draft action is exposed.
+diff --git a/docs/types/page.zh-CN.md b/docs/types/page.zh-CN.md
+index 2a821076..0a477212 100644
+--- a/docs/types/page.zh-CN.md
++++ b/docs/types/page.zh-CN.md
+@@ -13,7 +13,8 @@
+ - **实时**：`index.html` 或能力声明变化时，所有打开的视图都会重新加载；数据库写入会立即出现在每个视图里。
+ - **页面文件的版本（在本机）**：每次对页面执行 `Artifact publish`，都会在 `<root>/history/` 里保存一份页面文件的版本（先记下自上个版本以来磁盘上的变化，例如 Agent 自己的修改，再记下这次发布写入的内容；一次发布就是一个版本）。`open-artifacts history <root>` 从新到旧列出这些版本，`open-artifacts history <root> show <n> <path>` 打印某个文件在版本 `n` 时的内容，`open-artifacts history <root> restore <n> [path…]` 把它恢复成一个新版本，因此恢复本身也可以撤销。只保存页面自己的文件：大家通过页面写在 `db/` 下的数据、评论以及文件夹的内部记录都不会被回退。如果恢复无法完成，它会说明原因，并让文件保持原样；如果恢复已经完成，但之后无法删除它的隐藏暂存文件夹，它会以警告说明，并给出该文件夹的位置。页面中无法读取的文件（没有权限、磁盘错误）绝不会被记成已删除：这一版本会被跳过，发布照常完成，在文件能被读取之前恢复会被拒绝。这些版本只留在本机：页面的 zip（下载的和发布时发送的）不包含 `history/`。页面上暂时还没有历史视图，页面自己在浏览器里写入的内容不会被记录，托管站点也不保存页面的版本。
+ - **评论**：与其他类型一样默认开启：可以评论的人都会看到评论按钮，评论线程保存在页面旁边，由 Agent 回复。声明 `comments: false` 会去掉这个按钮；声明 `comments: true` 还会让页面自己的脚本使用这些线程（`use("comments")`）。在评论模式下（评论按钮或 Alt+C；按 Esc 退出），如果页面没有自己放置锚点，指针下的元素会被框出，旁边显示它的名称和尺寸（`button "Save" · 120×32`）；点击即对它评论，Agent 会收到这个名称，以及元素的选择器、尺寸、点击位置在元素内的比例和视口大小。不在评论模式时，页面自己的点击不受影响。
+-- **检查模式**：页面获得焦点时按 Alt+I 即可开关，任何页面都可用（按 Esc 退出）。指针下的元素会以蓝框标出，旁边显示它的名称、尺寸以及到父元素各边的距离（`button "Save" · 120×32 · ↑16 ←24 →24 ↓8 to parent`），距离以红色参考线画出，父元素以虚线框出。检查时按 G 可显示或隐藏覆盖视口的布局网格：宽度 1024 px 起为 12 列、24 px 间距和边距，600 px 起为 8 列（16 px），更窄时为 4 列，另有 8 px 基线；角落的说明会写出当前规格。Alt+I 在所有页面上都被保留，无论是否有人在检查：焦点不在文本框内时，页面收不到这个组合键，所以页面自己的快捷键请改用其他键（对可以评论的人，Alt+C 同样被保留，除非页面声明 `comments: false`；对所有者，带 Dev 面板的页面上也是如此）。检查时，页面还会让出 G 和 Esc（在文本框内除外）；页面自行处理的 Esc（调用了 `preventDefault()`）不会结束检查。页面的点击仍归页面自己，不保存任何内容；检查时重新加载的页面会回到检查模式。
++- **底部工具栏**：内置页面底部居中浮动一条工具栏，提供**评论**（对可以评论的人显示，进入正常评论的选点模式）、**编辑元素**（仅对本机所有者在未受限的非快照页面上显示，以同样的限制和对话框打开隔离的局部元素草稿预览，不修改或重新加载页面），以及一个收起按钮——当页面自身有页脚或底部固定控件时，可将工具栏收起为左下角的小按钮（在同一浏览器会话内记住状态）。
++- **检查模式**：页面获得焦点时按 Alt+I 即可开关，任何页面都可用（按 Esc 退出）。指针下的元素会以蓝框标出，旁边显示它的名称、尺寸以及到父元素各边的距离（`button "Save" · 120×32 · ↑16 ←24 →24 ↓8 to parent`），距离以红色参考线画出，父元素以虚线框出。检查时按 G 可显示或隐藏覆盖视口的布局网格：宽度 1024 px 起为 12 列、24 px 间距和边距，600 px 起为 8 列（16 px），更窄时为 4 列，另有 8 px 基线；角落的说明会写出当前规格。Alt+I 在所有页面上都被保留，无论是否有人在检查：焦点不在文本框内时，页面收不到这个组合键，所以页面自己的快捷键请改用其他键（对可以评论的人，Alt+C 同样被保留，除非页面声明 `comments: false`）。检查时，页面还会让出 G 和 Esc（在文本框内除外）；页面自行处理的 Esc（调用了 `preventDefault()`）不会结束检查。页面的点击仍归页面自己，不保存任何内容；检查时重新加载的页面会回到检查模式。
+ - **Dev 面板**：已移除。无论在本机还是在站点上，任何页面都不再显示 **Dev** 按钮或 Dev 面板。声明中仍带有 `dev`（`capabilities: {"dev": true}`）会被接受并忽略，因此旧制品照常打开。面板保存过的内容仍在页面的数据库中，没有任何删除：agent 的问题和所有者的回答（`duvidas`）、所有者的笔记（`dev_notes`）以及 agent 的工作（`andamento`）；agent 用 `ArtifactData` 读取它们，`Artifact {action: "waiting"}` 仍会列出没有答案的问题和无人接手的便笺。要告诉 agent 页面哪里有问题，请用**评论**；要与它交谈，请用**聊天**。
+ - **也能放到站点上**：发布到站点（自建 Node 站点或 Cloudflare）的页面，对分享到的每个人都能运行，每人各有一个自己的页面主机；数据库、评论和上传的文件与这台电脑双向同步。
+ 
+@@ -194,4 +195,4 @@ TypeScript 页面可以从 `@openartifactsai/server-sdk/frame/imports` 导入 `a
+ 
+ ### 实验性的局部草稿预览
+ 
+-开发中的静态草稿宿主（#389）仅接受具有显式唯一目标 ID 的惰性 body 片段。它在禁用脚本和网络的独立 iframe 中预览叶子文本和十六进制颜色，不保存或重新加载正式作品。不支持的标记和外部依赖将被拒绝。正常发布、截图、权限及版本契约不变；目前尚未向用户或 MCP 开放草稿动作。
++开发中的静态草稿宿主（#389）仅接受具有显式唯一目标 ID 的惰性 body 片段。它在禁用脚本和网络的独立 iframe 中预览叶子文本和十六进制颜色，不保存或重新加载正式作品。在本机内置页面上，所有者可以从底部工具栏的**编辑元素**打开它。不支持的标记和外部依赖将被拒绝。正常发布、截图、权限及版本契约不变；目前未向 MCP 开放草稿动作。
+diff --git a/e2e/README.md b/e2e/README.md
+index 5a7e5cfd..2551c528 100644
+--- a/e2e/README.md
++++ b/e2e/README.md
+@@ -1098,6 +1098,12 @@ suite becomes a source and the first dialog has none.
+ - With a `Host` header: the page host answers no API, a page host made up for the other artifact is refused, and the page cannot reach the shell's API.
+ - Shared by link as viewer, then commenter, then editor: each role can do what it may and no more, on the same page host while it keeps access. Once the guest is removed, their page host is refused and the owner's still answers.
+ 
++**Page bottom bar and local element draft preview** (`page-bottom-bar.test.mjs`, Chrome only)
++
++- A daemon in the test's process with a built-in `page` artifact (`capabilities: { db: true }`) opens the page's frame in Chrome. Pressing **Edit element** in the bottom bar picks an element with a unique `data-oa-edit-id`, shows the temporary outline before the modal opens, edits leaf text and hex color only inside the sandboxed (`allow-same-origin`) draft preview without modifying or reloading the live page or writing disk bytes, cleans the outline and returns focus to **Edit element** on discard, cancels on Escape, refuses unsupported elements, and closes the open preview when a real publish arrives.
++- On a page with a centered fixed bottom button, collapsing the bottom bar tucks it into a bottom-left handle, moves focus to the expand handle, lets clicks reach the fixed bottom button, persists across a reload in the same browser session, and restores focus to the toolbar when expanded.
++- Against synthetic sessions for the five denied contexts (`hosted`, `hosted-origin`, `snapshot`, `viewer`, `restricted`) with the real shell and built bottom-bar bundle, **Edit element** is never exposed (while **Comment** still renders where comments are available) and no draft dialog opens. `packages/server-sdk/test/draft-shell-e2e.test.ts` runs those six named cases in CI.
++
+ **A remote agent looks at a page** (`page-snapshot.test.mjs`, Chrome only)
+ 
+ - On a Node host from source and on the product Worker under `wrangler dev`, no daemon: an MCP client (OAuth, approved by the owner in Chrome) makes the synthetic poll `page` and asks for its `snapshot` address. A browser signed in nowhere opens it at 1366×800 and 390×800: the page draws with its votes and logo, as an anonymous viewer.
+diff --git a/e2e/page-bottom-bar.test.mjs b/e2e/page-bottom-bar.test.mjs
+new file mode 100644
+index 00000000..eab3a765
+--- /dev/null
++++ b/e2e/page-bottom-bar.test.mjs
+@@ -0,0 +1,307 @@
++// End-to-end tests, in Chrome, of the built-in Page bottom bar (Comment, Edit element, and the session-remembered
++// collapse handle) and the isolated local element draft preview it opens.
++//
++// Suite 1 starts a real daemon (from source, in a temporary home) with a built-in `page` artifact and drives:
++// - picking a real element from Edit element in the bottom bar, editing only its isolated sandboxed draft preview,
++//   discarding cleanly, cancelling with Escape, refusing unsupported inputs, and invalidating on a real publish;
++// - collapsing the bar when a page has a centered fixed bottom button so the page button can be clicked, persisting
++//   the collapsed state across a reload in the same session, and expanding back with keyboard focus preserved.
++//
++// Suite 2 serves the real frame shell and real built comments/bar bundle with synthetic session responses for the five
++// denied contexts (`hosted`, `hosted-origin`, `snapshot`, `viewer`, `restricted`) to verify the draft action is never
++// exposed outside a trusted local owner Page.
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import http from 'node:http';
++import net from 'node:net';
++import path from 'node:path';
++import { after, before, describe, it } from 'node:test';
++import { build } from 'esbuild';
++import { findChrome, launch } from './lib/browser.mjs';
++import { browserOff, removeTmp, repoRoot, tmpDir } from './lib/target.mjs';
++
++const T = { timeout: 60000 };
++const WAIT = 10000;
++/** In the page's own frame. */
++const IN_PAGE = "location.hostname.endsWith('.frame.localhost')";
++/** Both frames loaded: the shell's top document and the page's own frame. */
++const READY = `${IN_PAGE} && document.readyState === 'complete'`;
++
++const CLIENT_DIR = path.join(repoRoot, 'dist', 'daemon', 'frame-host', 'client');
++
++function skip() {
++  if (browserOff || !findChrome()) return 'no browser (E2E_BROWSER=0 or no Chrome)';
++  for (const file of ['comments.js', 'comments.css']) {
++    if (!fs.existsSync(path.join(CLIENT_DIR, file))) return `frame client is not built (npm run build -- --only frame; missing ${file})`;
++  }
++  return false;
++}
++
++function freePort() {
++  return new Promise((resolve, reject) => {
++    const server = net.createServer();
++    server.once('error', reject);
++    server.listen(0, '127.0.0.1', () => {
++      const { port } = server.address();
++      server.close(() => resolve(port));
++    });
++  });
++}
++
++/** Serves `files` (path: [type, body]), and `api` under /api/, on 127.0.0.1. */
++async function serve(files, api) {
++  const server = http.createServer(async (req, res) => {
++    const { pathname } = new URL(req.url, 'http://localhost');
++    if (api && pathname.includes('/api/')) {
++      let body = '';
++      for await (const part of req) body += part;
++      const { status = 200, json } = await api(pathname, JSON.parse(body || '{}'));
++      return res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(json ?? {}));
++    }
++    const file = files[pathname];
++    if (!file) return res.writeHead(404).end();
++    res.writeHead(200, { 'content-type': file[0] }).end(file[1]);
++  });
++  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
++  return {
++    origin: `http://127.0.0.1:${server.address().port}`,
++    close: () => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }),
++  };
++}
++
++describe('the built-in Page bottom bar and local element draft preview', { skip: skip() }, () => {
++  const ctx = {};
++  let tmp;
++
++  before(async () => {
++    tmp = tmpDir('page-bottom-bar');
++    const workspace = path.join(tmp, 'workspace');
++    fs.mkdirSync(workspace, { recursive: true });
++    for (const name of ['OPEN_ARTIFACTS_EXTRA_TYPES', 'OPEN_ARTIFACTS_REMOTE', 'OPEN_ARTIFACTS_REMOTE_TOKEN', 'OPEN_ARTIFACTS_HARNESS', 'OPEN_ARTIFACTS_SESSION']) delete process.env[name];
++    Object.assign(process.env, {
++      OPEN_ARTIFACTS_HOME: path.join(tmp, 'home'),
++      OPEN_ARTIFACTS_USER_TYPES: path.join(tmp, 'types'),
++      OPEN_ARTIFACTS_TYPE_SERVER_HOME: path.join(tmp, 'servers'),
++    });
++    const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
++    ctx.daemon = await startDaemon({ port: await freePort(), idleMs: 0, quiet: true, browse: null });
++    const caller = { harness: 'dsh', session: 'e2e-page-bottom-bar', workspace };
++    const tool = async (name, args) => {
++      const out = await ctx.daemon.tools.call(name, args, caller);
++      assert.equal(out.error, undefined, JSON.stringify(out.error));
++      return out;
++    };
++    ctx.draftFixture = async () => {
++      const draft = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Element draft fixture', capabilities: { db: true }, open: 'never' });
++      const html = '<!doctype html><html><head><meta charset="utf-8"><style>body{margin:40px;font:16px system-ui}button{display:block;color:#123456;margin-bottom:20px}</style></head><body><button id="save" data-oa-edit-id="title">Original</button><input id="draft-state" value="initial"></body></html>';
++      const publish = source => tool('Artifact', { action: 'publish', url: draft.url, files: { 'index.html': source } });
++      await publish(html);
++      const record = ctx.daemon.store.require(draft.url);
++      const address = (await ctx.daemon.openPage(record)).page;
++      return { address, html, publish, root: record.root };
++    };
++    ctx.fixedFooterFixture = async () => {
++      const made = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Fixed footer fixture', capabilities: {}, open: 'never' });
++      const html = [
++        '<!doctype html><html><head><meta charset="utf-8"><style>',
++        'body{margin:40px;font:16px system-ui;min-height:100vh}',
++        '#fixed-cta{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);height:40px;padding:0 20px;border-radius:8px;border:1px solid #333;background:#111;color:#fff;font:600 14px system-ui;cursor:pointer}',
++        '</style></head><body>',
++        '<h1 data-oa-edit-id="heading">Checkout</h1>',
++        '<p id="clicks">0</p>',
++        '<button id="fixed-cta" type="button">Confirm order</button>',
++        '<script>let n=0;document.getElementById("fixed-cta").addEventListener("click",()=>{document.getElementById("clicks").textContent=String(++n);});</script>',
++        '</body></html>',
++      ].join('');
++      await tool('Artifact', { action: 'publish', url: made.url, files: { 'index.html': html } });
++      const record = ctx.daemon.store.require(made.url);
++      return { address: (await ctx.daemon.openPage(record)).page };
++    };
++    ctx.browser = await launch({ width: 1280, height: 800 });
++  }, { timeout: 120000 });
++
++  after(async () => {
++    try {
++      await ctx.browser?.close();
++    } finally {
++      await ctx.daemon?.close();
++      removeTmp();
++    }
++  });
++
++  it('a local owner can pick a real Page element and edit only its isolated draft preview', T, async () => {
++    const fixture = await ctx.draftFixture();
++    const page = await ctx.browser.load(fixture.address, { ready: READY, ignore: [/favicon\.ico/] });
++    const shell = expression => page.evaluate(expression);
++    const live = async expression => (await page.evaluateAll(`${IN_PAGE} ? (${expression}) : undefined`)).find(v => v !== undefined);
++    const wait = async expression => assert.ok(await page.waitFor(`window === top && (${expression})`, 15000), `not so in the draft shell: ${expression}`);
++    const pressShell = async selector => {
++      const at = await shell(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); const r = e.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; })()`);
++      await page.click(at.x, at.y);
++    };
++    const pressLive = async selector => {
++      const offset = await shell("(() => { const r = document.querySelector('#stage iframe').getBoundingClientRect(); return {x:r.left,y:r.top}; })()");
++      const at = await live(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; })()`);
++      await page.click(offset.x + at.x, offset.y + at.y);
++    };
++    const selecting = "!document.getElementById('devPointBar')?.hidden && !!document.getElementById('devPointBar')";
++    const shown = "!!document.querySelector('dialog[open] iframe') && document.querySelector('dialog iframe').contentDocument?.querySelector('[data-oa-edit-id=title]') && !document.querySelector('dialog button[type=submit]').disabled";
++    const preview = "document.querySelector('dialog iframe').contentDocument.querySelector('[data-oa-edit-id=title]')";
++    const selection = async selector => { await pressShell('#pageBarEdit'); await wait(selecting); await pressLive(selector); };
++    try {
++      await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
++      await wait("!document.getElementById('page-bar')?.hidden && !!document.getElementById('pageBarEdit')");
++      assert.equal(await shell("!!document.getElementById('devOpen')"), false, 'no Dev button on a page');
++      const before = fs.readFileSync(path.join(fixture.root, 'index.html'));
++      // A real input and a real action on the original document, never cloned into the preview.
++      await pressLive('#draft-state');
++      await page.press('End');
++      await page.type(' unsaved');
++      assert.equal(await live("document.getElementById('draft-state').value"), 'initial unsaved');
++      await live("(window.draftOriginal=document.getElementById('save'), window.draftClicks=0, draftOriginal.addEventListener('click',()=>window.draftClicks++), true)");
++      await shell("(window.draftOriginalFrame=document.querySelector('#stage iframe'), window.draftOriginalSrc=draftOriginalFrame.src, window.draftLoads=0, draftOriginalFrame.addEventListener('load',()=>window.draftLoads++), true)");
++
++      // Observe original-frame marker before the centered modal is shown. Capture at mutation time,
++      // rather than polling a 160ms visual window across processes.
++      await page.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
++      await shell(`(window.draftModalShownAt=0, new MutationObserver(()=>{if(!draftModalShownAt&&document.querySelector('dialog[open]'))window.draftModalShownAt=Date.now()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']}), true)`);
++      await live(`(window.draftSelectionSeen=null, new MutationObserver(()=>{
++        const marker=document.querySelector('[data-open-artifacts-draft-selection]');
++        if (!marker || draftSelectionSeen) return;
++        const r=marker.getBoundingClientRect(),t=document.getElementById('save').getBoundingClientRect();
++        window.draftSelectionSeen={at:Date.now(),geometry:Math.abs(r.left-t.left)<1&&Math.abs(r.top-t.top)<1&&Math.abs(r.width-t.width)<1&&Math.abs(r.height-t.height)<1,pointer:getComputedStyle(marker).pointerEvents,hidden:marker.getAttribute('aria-hidden')};
++      }).observe(document.documentElement,{subtree:true,childList:true}), true)`);
++      // Browser helper dispatches CDP Input events (trusted); the selected button does not run its own click action.
++      await selection('#save'); await wait(shown);
++      const seen = await live('window.draftSelectionSeen');
++      assert.ok(seen?.geometry && seen.hidden === 'true' && seen.pointer === 'none', 'temporary outline matches original target without intercepting input');
++      const modalAt = await shell('window.draftModalShownAt');
++      assert.ok(modalAt && seen.at < modalAt, 'original selection feedback precedes the native modal');
++
++      assert.equal(await shell(`${preview}.textContent`), 'Original');
++      assert.equal(await live('window.draftClicks'), 0);
++      assert.equal(await shell("document.querySelector('dialog iframe').getAttribute('sandbox')"), 'allow-same-origin');
++      assert.match(await shell("document.querySelector('dialog').textContent"), /Nenhuma alteração será gravada/);
++      await pressShell('dialog textarea');
++      await page.press('a', { ctrl: true });
++      await page.type('Changed only here');
++      // Native color-picker UI is OS-specific; change the control's value, then Apply via real CDP click.
++      await shell("(document.querySelector('dialog input[type=color]').value='#2563eb',true)");
++      await pressShell('dialog button[type=submit]');
++      await wait(`${preview}.textContent === 'Changed only here' && ${preview}.style.color === 'rgb(37, 99, 235)' && ${preview}.getAttribute('data-oa-draft-changed') === 'true'`);
++      assert.equal(await live("window.draftOriginal===document.getElementById('save') && draftOriginal.textContent==='Original' && document.getElementById('draft-state').value==='initial unsaved'"), true);
++      assert.equal(await shell("window.draftOriginalFrame===document.querySelector('#stage iframe') && draftOriginalFrame.src===draftOriginalSrc && draftLoads===0"), true);
++      assert.deepEqual(fs.readFileSync(path.join(fixture.root, 'index.html')), before, 'preview writes no original bytes');
++
++      await pressShell('dialog button[type=button]');
++      await wait("!document.querySelector('dialog')");
++      assert.ok(await page.waitFor(`${IN_PAGE} && !document.querySelector('[data-open-artifacts-draft-selection]')`, 15000), 'discard cleans selection marker');
++      assert.equal(await shell('document.activeElement?.id'), 'pageBarEdit', 'focus returns to Edit element after discard');
++      // Cancel before picking, then refuse an unsupported input without opening a draft.
++      await pressShell('#pageBarEdit'); await wait(selecting); await page.press('Escape');
++      await wait("document.getElementById('devPointBar').hidden && !document.querySelector('dialog')");
++      await selection('#draft-state');
++      await wait("document.getElementById('devPointBar').hidden && !document.querySelector('dialog')");
++      assert.equal(await live("document.getElementById('draft-state').value"), 'initial unsaved');
++
++      // A real publish is intentional, and invalidates the open sample rather than leaving it editable.
++      await selection('#save'); await wait(shown);
++      await fixture.publish(fixture.html.replace('>Original<', '>New revision<'));
++      await wait("!document.querySelector('dialog')");
++      assert.ok(await page.waitFor(`${IN_PAGE} && document.getElementById('save')?.textContent==='New revision'`, 15000));
++      assert.equal(await live("document.getElementById('save').textContent"), 'New revision');
++    } finally { await page.close(); }
++  });
++
++  it('collapsing the bottom bar uncovers a page fixed bottom button and persists across reload in the same session', T, async () => {
++    const fixture = await ctx.fixedFooterFixture();
++    const page = await ctx.browser.load(fixture.address, { ready: READY, ignore: [/favicon\.ico/] });
++    const shell = expression => page.evaluate(expression);
++    const live = async expression => (await page.evaluateAll(`${IN_PAGE} ? (${expression}) : undefined`)).find(v => v !== undefined);
++    const wait = async expression => assert.ok(await page.waitFor(`window === top && (${expression})`, 15000), `not so in shell: ${expression}`);
++    const pressShell = async selector => {
++      const at = await shell(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); const r = e.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; })()`);
++      await page.click(at.x, at.y);
++    };
++    try {
++      await page.cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
++      await wait("!document.getElementById('page-bar')?.hidden && !!document.getElementById('pageBarCollapse')");
++
++      // Collapse the floating bar; focus moves to the expand handle tucked at bottom-left.
++      await pressShell('#pageBarCollapse');
++      await wait("document.getElementById('page-bar')?.dataset.collapsed === 'true' && !!document.getElementById('pageBarExpand')");
++      assert.equal(await shell('document.activeElement?.id'), 'pageBarExpand');
++      const expandRect = await shell("(() => { const r = document.getElementById('pageBarExpand').getBoundingClientRect(); return { left: r.left, right: r.right }; })()");
++      assert.ok(expandRect.right < 120, `collapsed handle sits in bottom-left corner, got ${JSON.stringify(expandRect)}`);
++
++      // Now the page's centered fixed bottom button is uncovered and clickable.
++      const offset = await shell("(() => { const r = document.querySelector('#stage iframe').getBoundingClientRect(); return { x: r.left, y: r.top }; })()");
++      const cta = await live("(() => { const r = document.getElementById('fixed-cta').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()");
++      await page.click(offset.x + cta.x, offset.y + cta.y);
++      assert.ok(await page.waitFor(`${IN_PAGE} && document.getElementById('clicks')?.textContent === '1'`, 10000), 'fixed bottom button received the click after collapsing');
++
++      // Reloading the page in the same session remembers the collapsed state.
++      await page.cdp('Page.reload', {});
++      await wait("document.getElementById('page-bar')?.dataset.collapsed === 'true' && !!document.getElementById('pageBarExpand')");
++
++      // Expanding restores the centered bar and moves focus into the toolbar.
++      await pressShell('#pageBarExpand');
++      await wait("!document.getElementById('page-bar')?.dataset.collapsed && !!document.getElementById('pageBarComment')");
++      assert.equal(await shell('document.activeElement?.id'), 'pageBarComment');
++    } finally { await page.close(); }
++  });
++});
++
++// Actual shell and real bottom-bar bundle in Chrome, with synthetic identity/session responses only.
++// This proves UI exclusion, not hosted ACL or token authorization.
++describe('the draft preview control is absent outside a trusted local owner Page', { skip: skip() }, () => {
++  let server, browser;
++  let mode = 'hosted';
++  before(async () => {
++    const { outputFiles } = await build({ entryPoints: [path.join(repoRoot, 'packages/server-sdk/src/frame/client/shell.ts')], write: false, target: 'es2022', logLevel: 'silent' });
++    const source = name => fs.readFileSync(path.join(repoRoot, 'packages/server-sdk/src/frame/client', name), 'utf8');
++    const built = name => fs.readFileSync(path.join(CLIENT_DIR, name), 'utf8');
++    const files = {
++      '/f/art_x/': ['text/html', source('shell.html')],
++      '/f/art_x/shell.css': ['text/css', source('shell.css')],
++      '/f/art_x/shell.js': ['text/javascript', outputFiles[0].text],
++      '/f/art_x/comments.css': ['text/css', built('comments.css')],
++      '/f/art_x/comments.js': ['text/javascript', built('comments.js')],
++      '/_f/v1/': ['text/html', '<!doctype html><p>Fixture</p>'],
++    };
++    server = await serve(files, async pathname => {
++      const name = pathname.split('/api/frame/')[1];
++      if (name === 'session') return { json: {
++        id: 'art_x', title: 'Fixture', key: 'page', ver: 'v1', contract: '0.2.92',
++        contentOrigin: server.origin, shellOrigin: mode === 'hosted-origin' ? 'https://site.example.invalid' : server.origin,
++        brokerGen: 1, grants: [], stubs: {}, configs: {}, capabilities: {}, flags: {}, readyTimeoutS: 600,
++        me: { id: mode === 'hosted' ? 'site-owner' : 'local', isOwner: mode !== 'viewer', canEdit: mode !== 'viewer', name: 'Fixture', avatarUrl: null, color: '#000' },
++        comments: { available: mode !== 'snapshot', count: 0 },
++        agent: { available: false, name: null },
++        ...(mode === 'snapshot' ? { snapshot: true, events: false } : {}),
++        ...(mode === 'restricted' ? { sandbox: 'allow-scripts allow-same-origin' } : {}),
++      } };
++      if (name === 'cap') return { json: { threads: [] } };
++      return { status: 404, json: { error: { code: 'not_found', message: name } } };
++    });
++    browser = await launch({ width: 1280, height: 800 });
++  });
++  after(async () => { try { await browser?.close(); } finally { await server?.close(); } });
++  for (const state of ['hosted', 'hosted-origin', 'snapshot', 'viewer', 'restricted']) {
++    it(`does not expose a draft action for ${state}`, T, async () => {
++      mode = state;
++      const page = await browser.load(`${server.origin}/f/art_x/`, { ready: "window === top && !!document.querySelector('#stage iframe')", ignore: [/favicon\.ico/, /WebSocket/, /Failed to load resource/] });
++      try {
++        if (state !== 'snapshot') {
++          // The bottom bar mounts for Comment, proving comments.js ran while omitting Edit element.
++          assert.ok(await page.waitFor("window === top && !!document.getElementById('pageBarComment')", WAIT));
++          assert.equal(await page.evaluate("!!document.getElementById('pageBarEdit')"), false);
++        } else {
++          assert.equal(await page.evaluate("document.getElementById('page-bar')?.hidden"), true);
++          assert.equal(await page.evaluate("!!document.getElementById('pageBarEdit')"), false);
++        }
++        assert.equal(await page.evaluate("!!document.querySelector('dialog')"), false);
++      } finally { await page.close(); }
++    });
++  }
++});
+diff --git a/packages/protocol/src/index.ts b/packages/protocol/src/index.ts
+index e0c40157..b97efe60 100644
+--- a/packages/protocol/src/index.ts
++++ b/packages/protocol/src/index.ts
+@@ -27,6 +27,7 @@
+  * - `network.ts`: which host names plain `http` is allowed for (this computer, a private network).
+  * - `title-from.ts`: reading a type's `titleFrom` (where an artifact's title lives in its files).
+  * - `page-capabilities.ts`: the runtime capabilities of a frame page, and a `page` artifact's declaration of them.
++ * - `page-bar-words.ts`: English and Simplified Chinese labels of the built-in Page bottom bar (shared by Shell and frame client).
+  * - `sample.ts`: the `sample` capability: the page API, its wire messages, `models.json`, `grants.json`, usage records.
+  * - `page-mcp.ts`: the `mcp` capability of a page: its declaration, page API, wire messages and Harness bodies.
+  * - `declaration.ts`: a frame type's inline `// artifact.json` declaration, read statically (never run).
+@@ -75,6 +76,7 @@ export * from './mcp-feedback.ts';
+ export * from './network.ts';
+ export * from './title-from.ts';
+ export * from './page-capabilities.ts';
++export * from './page-bar-words.ts';
+ export * from './dev-notes.ts';
+ export * from './sample.ts';
+ export * from './page-mcp.ts';
+diff --git a/packages/protocol/src/page-bar-words.ts b/packages/protocol/src/page-bar-words.ts
+new file mode 100644
+index 00000000..26b1c2af
+--- /dev/null
++++ b/packages/protocol/src/page-bar-words.ts
+@@ -0,0 +1,39 @@
++/**
++ * Words of the built-in Page bottom bar, in English and Simplified Chinese.
++ * Spread into the Shell's string catalog (`packages/shell/src/lib/i18n.ts`) and
++ * read by the frame client (`packages/server-sdk/src/frame/client/`): one source
++ * for both, matching the Shell's two languages (`en` and `zh-CN`).
++ */
++
++export const PAGE_BAR_EN = {
++  pageBarLabel: 'Page tools',
++  pageBarComment: 'Comment',
++  pageBarDoneCommenting: 'Done commenting',
++  pageBarEditElement: 'Edit element',
++  pageBarEditElementTip: 'Preview text or color changes without saving',
++  pageBarCancelEditElement: 'Cancel element selection',
++  pageBarHide: 'Hide page tools',
++  pageBarShow: 'Show page tools',
++  pageBarNotReady: 'The page is not ready yet. Try again in a moment.',
++} as const;
++
++export type PageBarWordKey = keyof typeof PAGE_BAR_EN;
++
++export const PAGE_BAR_ZH: Record<PageBarWordKey, string> = {
++  pageBarLabel: '页面工具',
++  pageBarComment: '评论',
++  pageBarDoneCommenting: '结束评论',
++  pageBarEditElement: '编辑元素',
++  pageBarEditElementTip: '在不保存的情况下预览文本或颜色修改',
++  pageBarCancelEditElement: '取消选择元素',
++  pageBarHide: '收起页面工具',
++  pageBarShow: '展开页面工具',
++  pageBarNotReady: '页面尚未就绪，请稍后再试。',
++};
++
++export type PageBarStrings = Readonly<Record<PageBarWordKey, string>>;
++
++/** Picks Chinese for `zh*` browser language tags, English otherwise — matching the Shell's `localeOf`. */
++export function pageBarStrings(language: string | undefined): PageBarStrings {
++  return language && /^zh\b/i.test(language) ? PAGE_BAR_ZH : PAGE_BAR_EN;
++}
+diff --git a/packages/server-sdk/src/frame/client/comments-ui/PageBar.tsx b/packages/server-sdk/src/frame/client/comments-ui/PageBar.tsx
+new file mode 100644
+index 00000000..dbc6d533
+--- /dev/null
++++ b/packages/server-sdk/src/frame/client/comments-ui/PageBar.tsx
+@@ -0,0 +1,286 @@
++/**
++ * Floating bottom bar for the built-in Page artifact type: Comment (normal page
++ * comments in pick-a-place mode), Edit element (owner-local visual element
++ * draft preview), and a session-remembered collapse control so the bar never
++ * blocks a page's own footer or fixed bottom controls. Built from the shared
++ * editor-kit chrome primitives like the bottom bars of the other artifact types.
++ */
++
++import { StrictMode, useLayoutEffect, useRef, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
++import { createRoot } from 'react-dom/client';
++import { getToolbarKeyTarget, isTextField } from '@openartifactsai/editor-kit';
++import { ALT, Card, ChromeButton, ChromeDivider, Tip, TipGroup } from '@openartifactsai/editor-kit/react';
++import { pageBarStrings, type PageBarStrings } from '@openartifactsai/protocol';
++import { isComposingKey } from '@openartifactsai/ui';
++
++/** State of the page bottom bar, pushed by shell.ts. */
++export interface PageBarState {
++  /** Whether Comment is available for this viewer. */
++  comment: boolean;
++  /** Whether normal Comment pick-a-place mode is currently on. */
++  commenting: boolean;
++  /** Whether Edit element (local owner draft preview) is available. */
++  edit: boolean;
++  /** Whether Edit element pick-an-element mode is currently on. */
++  editing: boolean;
++  /** Whether the bar is collapsed to a corner handle for this session. */
++  collapsed: boolean;
++}
++
++/** Callbacks the shell provides to the page bottom bar. */
++export interface PageBarBridge {
++  toggleComment(): void;
++  toggleEdit(): void;
++  setCollapsed(collapsed: boolean): void;
++}
++
++/** Options for {@link mountBar}. */
++export interface PageBarOptions {
++  /** Override the browser language tag (defaults to `navigator.language`). */
++  language?: string;
++}
++
++/** Handle returned to shell.ts to drive the mounted bottom bar. */
++export interface FramePageBarUi {
++  update(state: PageBarState): void;
++  focusEdit(): void;
++}
++
++function CommentIcon({ filled }: { filled: boolean }): ReactNode {
++  return (
++    <svg
++      viewBox="0 0 24 24"
++      className="size-4 shrink-0"
++      fill={filled ? 'currentColor' : 'none'}
++      stroke="currentColor"
++      strokeWidth={1.75}
++      strokeLinecap="round"
++      strokeLinejoin="round"
++      aria-hidden="true"
++    >
++      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
++    </svg>
++  );
++}
++
++function EditElementIcon(): ReactNode {
++  return (
++    <svg
++      viewBox="0 0 24 24"
++      className="size-4 shrink-0"
++      fill="none"
++      stroke="currentColor"
++      strokeWidth={1.75}
++      strokeLinecap="round"
++      strokeLinejoin="round"
++      aria-hidden="true"
++    >
++      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
++      <path d="m15 5 4 4" />
++    </svg>
++  );
++}
++
++function ChevronDownIcon(): ReactNode {
++  return (
++    <svg
++      viewBox="0 0 24 24"
++      className="size-4 shrink-0"
++      fill="none"
++      stroke="currentColor"
++      strokeWidth={1.75}
++      strokeLinecap="round"
++      strokeLinejoin="round"
++      aria-hidden="true"
++    >
++      <path d="m6 9 6 6 6-6" />
++    </svg>
++  );
++}
++
++function ChevronUpIcon(): ReactNode {
++  return (
++    <svg
++      viewBox="0 0 24 24"
++      className="size-4 shrink-0"
++      fill="none"
++      stroke="currentColor"
++      strokeWidth={1.75}
++      strokeLinecap="round"
++      strokeLinejoin="round"
++      aria-hidden="true"
++    >
++      <path d="m18 15-6-6-6 6" />
++    </svg>
++  );
++}
++
++const EMPTY: PageBarState = { comment: false, commenting: false, edit: false, editing: false, collapsed: false };
++
++function onToolbarKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
++  if (isComposingKey(event.nativeEvent) || event.metaKey || event.ctrlKey || event.altKey) return;
++  if (isTextField(event.target)) return;
++  if (document.querySelector('[role="menu"], [role="listbox"]')) return;
++  const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not([disabled])')];
++  const active = document.activeElement;
++  const index = active instanceof HTMLButtonElement ? buttons.indexOf(active) : -1;
++  const next = getToolbarKeyTarget(event.key, index, buttons.length);
++  if (next === null) return;
++  event.preventDefault();
++  buttons[next]?.focus();
++}
++
++/** Mounts the Page bottom bar into `host`. */
++export function mountBar(host: HTMLElement, bridge: PageBarBridge, options?: PageBarOptions): FramePageBarUi {
++  const strings: PageBarStrings = pageBarStrings(
++    options?.language ?? (typeof navigator === 'undefined' ? undefined : navigator.language),
++  );
++  let current: PageBarState = EMPTY;
++  const listeners = new Set<() => void>();
++  const subscribe = (listener: () => void): (() => void) => {
++    listeners.add(listener);
++    return () => listeners.delete(listener);
++  };
++  const snapshot = (): PageBarState => current;
++
++  function BarView(): ReactNode {
++    const state = useSyncExternalStore(subscribe, snapshot, snapshot);
++    const pendingFocus = useRef<'expand' | 'toolbar' | null>(null);
++
++    useLayoutEffect(() => {
++      const target = pendingFocus.current;
++      if (!target) return;
++      pendingFocus.current = null;
++      if (target === 'expand' && state.collapsed) {
++        host.querySelector<HTMLButtonElement>('#pageBarExpand')?.focus();
++      } else if (target === 'toolbar' && !state.collapsed) {
++        const first =
++          host.querySelector<HTMLButtonElement>('#pageBarComment') ??
++          host.querySelector<HTMLButtonElement>('#pageBarEdit') ??
++          host.querySelector<HTMLButtonElement>('#pageBarCollapse');
++        first?.focus();
++      }
++    }, [state.collapsed]);
++
++    if (!state.comment && !state.edit) return null;
++
++    if (state.collapsed) {
++      const activeMode = state.commenting || state.editing;
++      return (
++        <TipGroup>
++          <Card data-page-bar="" data-collapsed="true" className="p-1">
++            <Tip label={strings.pageBarShow} side="top">
++              <ChromeButton
++                id="pageBarExpand"
++                data-page-bar-action="expand"
++                size="lg"
++                square
++                aria-label={strings.pageBarShow}
++                aria-expanded={false}
++                className={activeMode ? 'bg-chrome-pressed text-chrome-pressed-fg hover:bg-chrome-pressed' : undefined}
++                onClick={() => {
++                  pendingFocus.current = 'toolbar';
++                  bridge.setCollapsed(false);
++                }}
++              >
++                <ChevronUpIcon />
++              </ChromeButton>
++            </Tip>
++          </Card>
++        </TipGroup>
++      );
++    }
++
++    return (
++      <TipGroup>
++        <Card
++          role="toolbar"
++          aria-label={strings.pageBarLabel}
++          data-page-bar=""
++          className="max-w-full gap-1 overflow-x-auto p-1"
++          onKeyDown={onToolbarKeyDown}
++        >
++          {state.comment ? (
++            <Tip label={state.commenting ? strings.pageBarDoneCommenting : strings.pageBarComment} shortcut={`${ALT}C`} side="top">
++              <ChromeButton
++                id="pageBarComment"
++                data-page-bar-action="comment"
++                size="lg"
++                pressed={state.commenting}
++                className="gap-1.5 px-2.5"
++                onClick={bridge.toggleComment}
++              >
++                <CommentIcon filled={state.commenting} />
++                <span>{strings.pageBarComment}</span>
++              </ChromeButton>
++            </Tip>
++          ) : null}
++          {state.comment && state.edit ? <ChromeDivider className="mx-0" /> : null}
++          {state.edit ? (
++            <Tip
++              label={state.editing ? strings.pageBarCancelEditElement : strings.pageBarEditElementTip}
++              side="top"
++            >
++              <ChromeButton
++                id="pageBarEdit"
++                data-page-bar-action="edit"
++                size="lg"
++                pressed={state.editing}
++                className="gap-1.5 px-2.5"
++                onClick={bridge.toggleEdit}
++              >
++                <EditElementIcon />
++                <span>{strings.pageBarEditElement}</span>
++              </ChromeButton>
++            </Tip>
++          ) : null}
++          <ChromeDivider className="mx-0" />
++          <Tip label={strings.pageBarHide} side="top">
++            <ChromeButton
++              id="pageBarCollapse"
++              data-page-bar-action="collapse"
++              size="lg"
++              square
++              aria-label={strings.pageBarHide}
++              aria-expanded={true}
++              onClick={() => {
++                pendingFocus.current = 'expand';
++                bridge.setCollapsed(true);
++              }}
++            >
++              <ChevronDownIcon />
++            </ChromeButton>
++          </Tip>
++        </Card>
++      </TipGroup>
++    );
++  }
++
++  createRoot(host).render(
++    <StrictMode>
++      <BarView />
++    </StrictMode>,
++  );
++
++  return {
++    update(next) {
++      if (
++        next.comment === current.comment &&
++        next.commenting === current.commenting &&
++        next.edit === current.edit &&
++        next.editing === current.editing &&
++        next.collapsed === current.collapsed
++      ) {
++        return;
++      }
++      current = { ...next };
++      for (const listener of listeners) listener();
++    },
++    focusEdit() {
++      const button =
++        host.querySelector<HTMLButtonElement>('#pageBarEdit') ??
++        host.querySelector<HTMLButtonElement>('#pageBarExpand');
++      button?.focus();
++    },
++  };
++}
+diff --git a/packages/server-sdk/src/frame/client/comments-ui/main.tsx b/packages/server-sdk/src/frame/client/comments-ui/main.tsx
+index 6fb6b02d..1b2d17be 100644
+--- a/packages/server-sdk/src/frame/client/comments-ui/main.tsx
++++ b/packages/server-sdk/src/frame/client/comments-ui/main.tsx
+@@ -23,6 +23,8 @@
+ 
+ import './styles.css';
+ import { openElementDraft } from '../draft-element-preview.ts';
++import { pageBarStrings } from '@openartifactsai/protocol';
++import { mountBar, type FramePageBarUi, type PageBarBridge, type PageBarOptions, type PageBarState } from './PageBar.tsx';
+ import { StrictMode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+ import { createRoot } from 'react-dom/client';
+ import { COMMENT_TEXT_BYTES, COMMENT_TOO_LONG, commentTextBytes, createComments, type CommentsController, type PinPlace } from '@openartifactsai/editor-kit';
+@@ -556,10 +558,17 @@ export function mount(host: HTMLElement, bridge: FrameCommentsBridge, options: F
+   };
+ }
+ 
++export type { FramePageBarUi, PageBarBridge, PageBarOptions, PageBarState };
++
+ declare global {
+   interface Window {
+-    __openArtifactsFrameComments?: { mount: typeof mount; openElementDraft: typeof openElementDraft };
++    __openArtifactsFrameComments?: {
++      mount: typeof mount;
++      mountBar: typeof mountBar;
++      openElementDraft: typeof openElementDraft;
++      pageBarStrings: typeof pageBarStrings;
++    };
+   }
+ }
+ 
+-window.__openArtifactsFrameComments = { mount, openElementDraft };
++window.__openArtifactsFrameComments = { mount, mountBar, openElementDraft, pageBarStrings };
+diff --git a/packages/server-sdk/src/frame/client/comments-ui/styles.css b/packages/server-sdk/src/frame/client/comments-ui/styles.css
+index c2960ecc..dcf09804 100644
+--- a/packages/server-sdk/src/frame/client/comments-ui/styles.css
++++ b/packages/server-sdk/src/frame/client/comments-ui/styles.css
+@@ -105,3 +105,18 @@
+   box-shadow: var(--chrome-card-shadow);
+   pointer-events: auto;
+ }
++
++@media (max-width: 560px) {
++  .frame-comments-launcher {
++    bottom: calc(16px + var(--foot-bar, 0px));
++  }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  #page-bar *,
++  #page-bar *::before,
++  #page-bar *::after {
++    transition-duration: 0.01ms !important;
++    animation-duration: 0.01ms !important;
++  }
++}
+diff --git a/packages/server-sdk/src/frame/client/shell.css b/packages/server-sdk/src/frame/client/shell.css
+index 6cb4b1fd..b614b93b 100644
+--- a/packages/server-sdk/src/frame/client/shell.css
++++ b/packages/server-sdk/src/frame/client/shell.css
+@@ -2,6 +2,8 @@
+   color-scheme: light dark;
+   /* The room the Dev panel takes from the page, at its right (shell.ts, layoutDev). */
+   --dock-right: 0px;
++  /* The room the Page bottom bar takes at the foot of the page (shell.ts, syncPageBar). */
++  --foot-bar: 0px;
+   --bg: #faf9f5;
+   --fg: #1f1e1b;
+   --muted: #6b6860;
+@@ -13,7 +15,7 @@
+   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+ }
+ @media (prefers-color-scheme: dark) {
+-  :root {
++  :root:not([data-theme="light"]) {
+     --bg: #1f1e1b;
+     --fg: #f0eee6;
+     --muted: #a8a59c;
+@@ -21,6 +23,13 @@
+     --line: rgba(240, 238, 230, 0.16);
+   }
+ }
++:root[data-theme="dark"] {
++  --bg: #1f1e1b;
++  --fg: #f0eee6;
++  --muted: #a8a59c;
++  --card: #2a2925;
++  --line: rgba(240, 238, 230, 0.16);
++}
+ * { box-sizing: border-box; }
+ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); }
+ #stage { position: fixed; inset: 0 var(--dock-right) 0 0; }
+@@ -30,6 +39,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+    at the window's. Only the cards and the list take the pointer (they say so). */
+ #comments-ui, #notes-ui { position: fixed; inset: 0 var(--dock-right) 0 0; z-index: 10; contain: layout; overflow: clip; pointer-events: none; }
+ #comments-ui[hidden] { display: none; }
++/* Floating bottom bar for the built-in page type: centred in the page area, below open comment cards and lists.
++   When collapsed, tucked into the bottom-left corner so centered and right-aligned fixed page controls stay uncovered. */
++#page-bar {
++  position: fixed; inset: auto var(--dock-right) 12px 0; z-index: 9;
++  display: flex; justify-content: center; padding: 0 12px; pointer-events: none;
++}
++#page-bar[data-collapsed="true"] { justify-content: flex-start; }
++#page-bar[hidden] { display: none; }
+ #stage iframe[data-page-ring] { outline: 2px solid var(--accent); outline-offset: -2px; }
+ .problem-card .row { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
+ .problem-card button {
+@@ -47,7 +64,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+ .problem-card p { margin: 0 0 12px; color: var(--muted); }
+ .note { font-size: 12px; }
+ .toast {
+-  position: fixed; left: calc((100% - var(--dock-right)) / 2); bottom: 16px; transform: translateX(-50%); z-index: 40;
++  position: fixed; left: calc((100% - var(--dock-right)) / 2); bottom: calc(16px + var(--foot-bar)); transform: translateX(-50%); z-index: 40;
+   background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 10px; box-shadow: var(--shadow);
+   max-width: calc(100vw - var(--dock-right) - 32px);
+ }
+@@ -195,7 +212,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+ /* Where on the page a note is about; and, while the person points at it, what says so at the foot of the page. */
+ .dev-place { margin: 6px 0 0; overflow-wrap: anywhere; }
+ .dev-point {
+-  position: fixed; left: calc((100% - var(--dock-right)) / 2); bottom: 14px; z-index: 20; transform: translateX(-50%);
++  position: fixed; left: calc((100% - var(--dock-right)) / 2); bottom: calc(14px + var(--foot-bar)); z-index: 20; transform: translateX(-50%);
+   width: max-content; max-width: calc(100vw - var(--dock-right) - 24px);
+   box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 12px;
+   background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+@@ -326,6 +343,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+ /* Said to a screen reader only. */
+ .dev-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+ @media print {
+-  .dev-open, .dev-panel, .dev-point { display: none; }
+-  :root { --dock-right: 0px !important; }
++  .dev-open, .dev-panel, .dev-point, #page-bar { display: none; }
++  :root { --dock-right: 0px !important; --foot-bar: 0px !important; }
+ }
+diff --git a/packages/server-sdk/src/frame/client/shell.html b/packages/server-sdk/src/frame/client/shell.html
+index 88c41aa2..a234bec4 100644
+--- a/packages/server-sdk/src/frame/client/shell.html
++++ b/packages/server-sdk/src/frame/client/shell.html
+@@ -27,6 +27,7 @@ html[data-open-artifacts-shell] #page-loading { display: none; }
+ <main id="stage" aria-live="polite"></main>
+ <div id="page-loading" role="status">Loading the page…</div>
+ <div id="comments-ui"></div>
++<div id="page-bar" hidden></div>
+ <div id="problem" class="problem" hidden role="alert">
+   <div class="problem-card">
+     <h2 id="problemTitle">This page did not start</h2>
+diff --git a/packages/server-sdk/src/frame/client/shell.ts b/packages/server-sdk/src/frame/client/shell.ts
+index 83f973c2..1b620cde 100644
+--- a/packages/server-sdk/src/frame/client/shell.ts
++++ b/packages/server-sdk/src/frame/client/shell.ts
+@@ -25,7 +25,7 @@
+ 
+ import type { ChromeAction, ChromeCommand, ChromeExportItem, ChromeFormat, ChromeReport, ChromeWhy, PageToShell, ShellToPage, TranslateStatus } from '@openartifactsai/protocol';
+ import type { CapErrorBody, DevAndamento, DevCard, DevCardStatus, DevDuvida, DevDuvidasPage, DevNote, DevNotePlace, DevNotes, DevNoteStatus, DevPlanNode, DevPlano, DevPlanState, FrameEvent, FrameInit, FrameSession } from '../wire.ts';
+-import type { FrameCommentsUi, PageThread } from './comments-ui/main.tsx';
++import type { FrameCommentsUi, FramePageBarUi, PageThread } from './comments-ui/main.tsx';
+ import type { McpShellHost, McpShellModule } from './mcp-shell.ts';
+ 
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+@@ -429,7 +429,11 @@ type Any = any;
+     toPage({ __frame_size_poke: true });
+   }
+ 
+-  const theme = (): 'light' | 'dark' => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
++  const theme = (): 'light' | 'dark' => {
++    const pinned = document.documentElement.dataset.theme;
++    if (pinned === 'light' || pinned === 'dark') return pinned;
++    return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
++  };
+   const hostVisible = (): boolean => document.visibilityState !== 'hidden';
+ 
+   function initMessage(): { __frame_init: FrameInit } {
+@@ -1615,6 +1619,11 @@ type Any = any;
+ 
+   function fromOuter(m: ShellToPage): void {
+     if (m.openArtifacts === 'chrome_hello') {
++      const scheme = m.theme?.scheme;
++      if (scheme === 'light' || scheme === 'dark') {
++        document.documentElement.dataset.theme = scheme;
++        toPage({ __frame_theme: { theme: theme() } });
++      }
+       const draws = new Set(Array.isArray(m.draws) ? m.draws.filter((d): d is NonNullable<typeof d> => typeof d === 'string') : []);
+       const before = hostDrawsSave();
+       chrome.outerDraws = draws;
+@@ -1732,7 +1741,7 @@ type Any = any;
+   function ui(): FrameCommentsUi | null {
+     if (views !== undefined) return views;
+     const bundle = window.__openArtifactsFrameComments;
+-    if (!bundle) return null;
++    if (!bundle?.mount) return null;
+     views = bundle.mount(
+       $('comments-ui'),
+       {
+@@ -1816,6 +1825,7 @@ type Any = any;
+     else if (available && !outer) ui();
+     sendCommentsState();
+     sendReport();
++    syncPageBar();
+     if (available) void refreshThreads();
+   }
+ 
+@@ -1826,6 +1836,7 @@ type Any = any;
+     if (on === comments.on) return;
+     // One of the two takes the page's clicks at a time.
+     if (on) {
++      closeElementDraft();
+       setNoting(false);
+       notes.views?.close();
+     }
+@@ -1839,6 +1850,71 @@ type Any = any;
+     layoutDev();
+     sendCommentsState();
+     sendReport();
++    syncPageBar();
++  }
++
++  /** Floating bottom bar for the built-in `page` type: Comment, Edit element, and a session-remembered collapse toggle. */
++  const PAGE_BAR_COLLAPSED_KEY = 'open-artifacts:page-bar-collapsed';
++  let pageBar: FramePageBarUi | null | undefined;
++  let pageBarCollapsed: boolean | undefined;
++  let pageBarSessionId: string | null = null;
++  function readPageBarCollapsed(): boolean {
++    const id = session?.id ?? '';
++    if (pageBarCollapsed !== undefined && pageBarSessionId === id) return pageBarCollapsed;
++    pageBarSessionId = id;
++    try {
++      pageBarCollapsed = sessionStorage.getItem(`${PAGE_BAR_COLLAPSED_KEY}:${id}`) === '1';
++    } catch {
++      pageBarCollapsed = false;
++    }
++    return pageBarCollapsed;
++  }
++  function setPageBarCollapsed(collapsed: boolean): void {
++    const id = session?.id ?? '';
++    pageBarSessionId = id;
++    pageBarCollapsed = collapsed;
++    try {
++      const key = `${PAGE_BAR_COLLAPSED_KEY}:${id}`;
++      if (collapsed) sessionStorage.setItem(key, '1');
++      else sessionStorage.removeItem(key);
++    } catch {}
++    syncPageBar();
++  }
++  function syncPageBar(): void {
++    const host = $('page-bar');
++    if (!host) return;
++    const isPage = session?.key === 'page' && !session.snapshot;
++    const comment = isPage && !!session?.comments?.available;
++    const edit = isPage && localElementDraft();
++    const shown = comment || edit;
++    host.hidden = !shown;
++    if (!shown) {
++      delete host.dataset.collapsed;
++      document.documentElement.style.setProperty('--foot-bar', '0px');
++      pageBar?.update({ comment: false, commenting: false, edit: false, editing: false, collapsed: false });
++      return;
++    }
++    const collapsed = readPageBarCollapsed();
++    if (collapsed) host.dataset.collapsed = 'true';
++    else delete host.dataset.collapsed;
++    document.documentElement.style.setProperty('--foot-bar', collapsed ? '0px' : '48px');
++    if (pageBar === undefined) {
++      const bundle = window.__openArtifactsFrameComments;
++      pageBar = bundle?.mountBar
++        ? bundle.mountBar(host, {
++            toggleComment: () => setMode(!comments.on),
++            toggleEdit: () => beginElementDraft(),
++            setCollapsed: setPageBarCollapsed,
++          })
++        : null;
++    }
++    pageBar?.update({
++      comment,
++      commenting: comment && comments.on,
++      edit,
++      editing: edit && notes.on && !!draftPick,
++      collapsed,
++    });
+   }
+ 
+   function setList(open: boolean): void {
+@@ -2581,13 +2657,7 @@ type Any = any;
+     comment.title = 'Clique no lugar da página e escreva ali';
+     comment.addEventListener('click', () => (notes.on ? escapeNotes() : setNoting(true)));
+     dev.comment = comment;
+-    const draft = devEl('button', 'dev-comment', 'Prévia de edição') as HTMLButtonElement;
+-    draft.id = 'devDraft';
+-    draft.type = 'button';
+-    draft.title = 'Selecione um elemento para experimentar texto e cor sem gravar a página';
+-    draft.hidden = !localElementDraft();
+-    draft.addEventListener('click', beginElementDraft);
+-    head.append(title, comment, draft, away, close);
++    head.append(title, comment, away, close);
+     const tabs = devEl('div', 'dev-tabs');
+     tabs.setAttribute('role', 'tablist');
+     tabs.setAttribute('aria-label', 'Partes do painel Dev');
+@@ -2772,8 +2842,7 @@ type Any = any;
+   /** Shows or hides the button as the session says; a panel left open closes when the session takes it away. */
+   function syncDev(): void {
+     if (!localElementDraft()) closeElementDraft();
+-    const draft = document.getElementById('devDraft') ?? dev.win?.document.getElementById('devDraft');
+-    if (draft) draft.hidden = !localElementDraft();
++    syncPageBar();
+     if (!devShown()) {
+       for (const id of [...dev.waiting.keys()]) dropDevWait(id);
+       dev.kept.clear();
+@@ -2850,7 +2919,6 @@ type Any = any;
+    * Shell is asked to take the focus (`dev_refocus`).
+    */
+   function closeDev(refocus: boolean): void {
+-    closeElementDraft();
+     if (!dev.open || !dev.panel || !dev.button) return;
+     if (dev.tick !== null) clearInterval(dev.tick);
+     dev.tick = null;
+@@ -2941,7 +3009,6 @@ type Any = any;
+    * beside the page. Closed by the person, the panel comes back where it was ({@link dockDev}).
+    */
+   function openDevWindow(pointer: boolean): void {
+-    closeElementDraft();
+     if (!dev.open || !dev.panel || !devShown()) return;
+     if (dev.win) return frontDev();
+     let win: Window | null = null;
+@@ -3935,7 +4002,7 @@ type Any = any;
+   function noteViews(): FrameCommentsUi | null {
+     if (notes.views) return notes.views;
+     const bundle = window.__openArtifactsFrameComments;
+-    if (!bundle) return null;
++    if (!bundle?.mount) return null;
+     const host = devEl('div', '');
+     host.id = 'notes-ui';
+     host.lang = 'pt-BR';
+@@ -4034,7 +4101,7 @@ type Any = any;
+ 
+   /** Local owner-only visual sample. No hosted ACL, no persist, no source read. */
+   function localElementDraft(): boolean {
+-    return !!session?.dev && session.key === 'page' && session.me.id === 'local' &&
++    return !!session && session.key === 'page' && session.me.id === 'local' &&
+       session.me.isOwner && !session.snapshot && !session.sandbox &&
+       LOCAL_ORIGIN.test(location.origin) && LOCAL_ORIGIN.test(session.shellOrigin);
+   }
+@@ -4048,8 +4115,17 @@ type Any = any;
+     open?.dispose();
+   }
+   function beginElementDraft(): void {
+-    if (!localElementDraft() || !frame || !ready || !dev.open || dev.win)
+-      return toast('A prévia está disponível no painel Dev local, junto da página.');
++    if (draftPick && notes.on) {
++      closeElementDraft();
++      (document.getElementById('pageBarEdit') ?? document.getElementById('pageBarExpand'))?.focus();
++      return;
++    }
++    if (!localElementDraft() || !frame || !ready) {
++      const notReady = window.__openArtifactsFrameComments?.pageBarStrings?.(
++        typeof navigator === 'undefined' ? undefined : navigator.language,
++      )?.pageBarNotReady ?? 'The page is not ready yet. Try again in a moment.';
++      return toast(notReady);
++    }
+     if (notes.on || notes.views?.open() || writingNote())
+       return toast('Termine o comentário atual antes de selecionar.');
+     closeElementDraft();
+@@ -4058,7 +4134,7 @@ type Any = any;
+     if (!notes.on) draftPick = null;
+   }
+   function showElementDraft(raw: unknown, pick: NonNullable<typeof draftPick>, nonce: string): void {
+-    const current = () => localElementDraft() && dev.open && !dev.win &&
++    const current = () => localElementDraft() &&
+       frame === pick.frame && ver === pick.base && gen === pick.broker && ready;
+     const open = window.__openArtifactsFrameComments?.openElementDraft;
+     if (!open || !current()) return;
+@@ -4068,7 +4144,10 @@ type Any = any;
+         draftPreview = open(raw, pick.base, randomId(20), current, () => {
+           const wasOpen = draftPreview !== null;
+           draftPreview = null;
+-          if (current()) { if (wasOpen) tellNotes('', true); document.getElementById('devDraft')?.focus(); }
++          if (current()) {
++            if (wasOpen) tellNotes('', true);
++            (document.getElementById('pageBarEdit') ?? document.getElementById('pageBarExpand'))?.focus();
++          }
+         });
+       } catch {
+         if (current()) tellNotes('', true);
+@@ -4101,8 +4180,8 @@ type Any = any;
+   function setNoting(on: boolean): void {
+     if (on === notes.on) return;
+     if (on) {
+-      if (!devShown() || !frame) return;
+-      if (notes.last && notes.last.write !== 'yes') return toast('Aqui não dá para escrever comentários.');
++      if ((!draftPick && !devShown()) || !frame) return;
++      if (!draftPick && notes.last && notes.last.write !== 'yes') return toast('Aqui não dá para escrever comentários.');
+       if (!ready) return toast('A página ainda não abriu. Espere e tente de novo.');
+       setMode(false);
+       notes.from = '';
+@@ -4114,12 +4193,13 @@ type Any = any;
+     notes.on = on;
+     if (!on) draftPick = null;
+     if (!on && notes.views && notes.views.draftText() !== null) notes.views.close();
+-    dev.comment?.setAttribute('aria-pressed', String(on));
++    dev.comment?.setAttribute('aria-pressed', String(on && !draftPick));
+     // What to do next is said at the foot of the page, which may be on another screen.
+-    if (dev.win) tellDev(on ? 'Agora vá à janela da página e clique onde está o problema.' : '');
++    if (dev.win && !draftPick) tellDev(on ? 'Agora vá à janela da página e clique onde está o problema.' : '');
+     layoutDev();
+     tellNotes();
+     drawNoteBar();
++    syncPageBar();
+     if (on) frame?.focus();
+   }
+ 
+@@ -4151,8 +4231,10 @@ type Any = any;
+     // The box says it closed ({@link noteViews}), which ends the asking too.
+     if (notes.views?.open()) return notes.views.close();
+     if (!notes.on) return;
++    const fromDraft = !!draftPick;
+     setNoting(false);
+-    refocusNotes();
++    if (fromDraft) (document.getElementById('pageBarEdit') ?? document.getElementById('pageBarExpand'))?.focus();
++    else refocusNotes();
+   }
+ 
+   function refocusNotes(): void {
+@@ -4172,7 +4254,10 @@ type Any = any;
+       const pick = draftPick;
+       setNoting(false);
+       if (m.draft !== null && m.draft !== undefined) showElementDraft(m.draft, pick, notes.nonce);
+-      else { if (!m.cancelled) toast('Este elemento não tem uma prévia disponível. Escolha um texto com identificador estável.'); refocusNotes(); }
++      else {
++        if (!m.cancelled) toast('Este elemento não tem uma prévia disponível. Escolha um texto com identificador estável.');
++        (document.getElementById('pageBarEdit') ?? document.getElementById('pageBarExpand'))?.focus();
++      }
+       return;
+     }
+     if (m.place === null) return escapeNotes();
+diff --git a/packages/server-sdk/test/draft-shell-e2e.test.ts b/packages/server-sdk/test/draft-shell-e2e.test.ts
+new file mode 100644
+index 00000000..b02e6b00
+--- /dev/null
++++ b/packages/server-sdk/test/draft-shell-e2e.test.ts
+@@ -0,0 +1,112 @@
++/**
++ * Narrow CI bridge for the real Page shell draft interaction, not the full E2E suite.
++ * GitHub Linux/Windows runners have Chrome; a missing binary/build or skipped target
++ * is a failure there. Workers Builds has no browser. Local opt-in: OA_DRAFT_SHELL_E2E=1.
++ */
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join, resolve, win32 } from 'node:path';
++import { pathToFileURL } from 'node:url';
++import { test } from 'node:test';
++import { findChrome } from '../src/snapshot.ts';
++
++const names = [
++  'a local owner can pick a real Page element and edit only its isolated draft preview',
++  ...['hosted', 'hosted-origin', 'snapshot', 'viewer', 'restricted'].map(state => `does not expose a draft action for ${state}`),
++];
++const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
++// Node matches the test name (including ancestors); only the six exact leaves end with these names.
++const pattern = `(?:^|\\s)(?:${names.map(escape).join('|')})$`;
++function exactPasses(tap: string, wanted = names): boolean {
++  const lines = tap.split(/\r?\n/);
++  if (!wanted.every(name => lines.filter(line => new RegExp(`^\\s*ok \\d+ - ${escape(name)}$`).test(line.trimEnd())).length === 1)) return false;
++  // A filtered-out suite is not a success; no extra leaves, skips, todos or failures.
++  const count = (key: string) => Number(lines.find(line => line.startsWith('# ' + key + ' '))?.slice(key.length + 3));
++  return count('tests') === wanted.length && count('pass') === wanted.length &&
++    count('fail') === 0 && count('skipped') === 0 && count('cancelled') === 0 && count('todo') === 0;
++}
++test('draft shell CI bridge refuses missing, skipped, duplicate or extra test results', () => {
++  const lines = names.map((name, i) => `    ok ${i + 1} - ${name}`);
++  const summary = '# tests 6\n# pass 6\n# fail 0\n# skipped 0\n# cancelled 0\n# todo 0';
++  const tap = lines.join('\n') + '\n' + summary;
++  assert.ok(exactPasses(tap));
++  assert.ok(!exactPasses(tap.replace(lines[0]!, lines[0] + ' # SKIP no Chrome')));
++  assert.ok(!exactPasses(tap.replace(lines[0]!, '')));
++  assert.ok(!exactPasses(tap + '\n' + lines[0]));
++  assert.ok(!exactPasses(tap.replace('# tests 6', '# tests 7')));
++  assert.ok(!exactPasses('1..0\n# tests 0\n# pass 0\n# fail 0\n# skipped 0\n# cancelled 0\n# todo 0'));
++  assert.ok(names.every(name => new RegExp(pattern).test('parent ' + name)));
++  assert.ok(!new RegExp(pattern).test(names[0] + ' extra'));
++});
++
++function isolatedHomeEnv(home: string, make: (name: string) => string, platform = process.platform): NodeJS.ProcessEnv {
++  if (platform !== 'win32') return { HOME: home, USERPROFILE: home, APPDATA: home, LOCALAPPDATA: home };
++  // Windows Known Folders need a coherent, existing temporary profile; never fall back to the runner's profile.
++  const root = win32.parse(home).root;
++  return { HOME: home, USERPROFILE: home,
++    ...(/^[a-z]:\\$/i.test(root) ? { HOMEDRIVE: root.slice(0, 2), HOMEPATH: home.slice(2) } : {}),
++    APPDATA: make('home/AppData/Roaming'), LOCALAPPDATA: make('home/AppData/Local') };
++}
++test('draft shell fixture gives Windows a coherent empty profile and preserves the Linux home', () => {
++  const home = 'C:\\Users\\runneradmin\\AppData\\Local\\Temp\\oa-fixture\\home';
++  const made: string[] = [];
++  const make = (name: string) => { made.push(name); return win32.join(home, '..', name); };
++  const windows = isolatedHomeEnv(home, make, 'win32');
++  assert.equal(windows.APPDATA, win32.join(home, 'AppData', 'Roaming'));
++  assert.equal(windows.LOCALAPPDATA, win32.join(home, 'AppData', 'Local'));
++  assert.equal(windows.USERPROFILE, home);
++  assert.equal(windows.HOME, home);
++  assert.equal(windows.HOMEDRIVE! + windows.HOMEPATH!, home);
++  assert.deepEqual(made, ['home/AppData/Roaming', 'home/AppData/Local']);
++  assert.deepEqual(isolatedHomeEnv('/tmp/home', make, 'linux'), {
++    HOME: '/tmp/home', USERPROFILE: '/tmp/home', APPDATA: '/tmp/home', LOCALAPPDATA: '/tmp/home',
++  });
++  assert.equal(made.length, 2);
++});
++
++const github = process.env.GITHUB_ACTIONS === 'true' && !process.env.WORKERS_CI;
++const requested = process.env.OA_DRAFT_SHELL_E2E === '1';
++const run = !process.env.WORKERS_CI && (github || requested);
++test('real draft shell selection and denied contexts (six named E2E tests)', {
++  skip: run ? false : 'requires GitHub Chrome runner or OA_DRAFT_SHELL_E2E=1; not on Workers Builds',
++  timeout: 300_000,
++}, () => {
++  const root = resolve(import.meta.dirname, '../../..');
++  const chrome = findChrome();
++  assert.ok(chrome, 'Chrome/Chromium/Edge is required for the draft shell E2E');
++  for (const file of ['comments.js', 'comments.css'])
++    assert.ok(existsSync(join(root, 'dist/daemon/frame-host/client', file)), `Build the frame client before draft shell E2E: missing ${file}`);
++
++  const temp = mkdtempSync(join(tmpdir(), 'oa-draft-shell-ci-'));
++  try {
++    // Do not let the daemon discover existing personal apps, credentials, remotes, sessions or projects.
++    const make = (name: string) => { const p = join(temp, name); mkdirSync(p, { recursive: true, mode: 0o700 }); return p; };
++    const home = make('home'), tmp = make('tmp'), appHome = make('app-home'), workspace = make('workspace');
++    const keep = new Set(['PATH','PATHEXT','SYSTEMROOT','SYSTEMDRIVE','WINDIR','COMSPEC','PROGRAMFILES','PROGRAMFILES(X86)','PROGRAMW6432','LANG','LC_ALL','CI','GITHUB_ACTIONS','RUNNER_OS']);
++    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => keep.has(key.toUpperCase()))) as NodeJS.ProcessEnv;
++    Object.assign(env, {
++      ...isolatedHomeEnv(home, make),
++      XDG_CONFIG_HOME: home, XDG_DATA_HOME: home, XDG_CACHE_HOME: home, XDG_RUNTIME_DIR: make('runtime'),
++      TMPDIR: tmp, TMP: tmp, TEMP: tmp,
++      OPEN_ARTIFACTS_HOME: make('oa-home'), OPEN_ARTIFACTS_APP_HOME: appHome,
++      OPEN_ARTIFACTS_HOME_WORKSPACE: workspace, OPEN_ARTIFACTS_USER_TYPES: make('types'),
++      OPEN_ARTIFACTS_TYPE_SERVER_HOME: make('servers'),
++      OPEN_ARTIFACTS_PASEO: 'off', OPEN_ARTIFACTS_ORCA: 'off', OPEN_ARTIFACTS_RELEASE_NOTES: 'off',
++      OPEN_ARTIFACTS_DOWNLOADS: 'folder',
++      E2E_CHROME: chrome, E2E_BROWSER: '1', E2E_KEEP: '0',
++    });
++    const child = spawnSync(process.execPath, [
++      '--import', pathToFileURL(join(root, 'scripts/test-env.mjs')).href, '--test', '--test-concurrency=1',
++      '--test-reporter=tap', '--test-name-pattern=' + pattern,
++      join(root, 'e2e/page-bottom-bar.test.mjs'),
++    ], { cwd: root, env, encoding: 'utf8', timeout: 240_000, maxBuffer: 8 * 1024 * 1024, windowsHide: true });
++    const log = child.stdout ?? '';
++    assert.ifError(child.error);
++    assert.equal(child.status, 0, `draft shell child failed: ${child.signal ?? ''}\n${log}\n${child.stderr ?? ''}`);
++    assert.ok(exactPasses(log), `Expected exactly six named, unskipped E2E leaves.\n${log}\n${child.stderr ?? ''}`);
++  } finally {
++    rmSync(temp, { recursive: true, force: true, maxRetries: 3 });
++  }
++});
+diff --git a/packages/server-sdk/test/frame-draft-selection.test.ts b/packages/server-sdk/test/frame-draft-selection.test.ts
+index 0c833f6f..1cba4deb 100644
+--- a/packages/server-sdk/test/frame-draft-selection.test.ts
++++ b/packages/server-sdk/test/frame-draft-selection.test.ts
+@@ -1,5 +1,5 @@
+ /** Source-real unit regressions for local Page selection feedback. DOM/time are deterministic fixtures;
+- * the real-browser bridge (draft-shell-e2e) went with the Dev panel (#518) and returns with the bottom bar (#775). */
++ * the draft-shell-e2e CI bridge owns real-browser integration (driving Edit element from the bottom bar). */
+ import assert from 'node:assert/strict';
+ import {readFileSync} from 'node:fs';
+ import {stripTypeScriptTypes} from 'node:module';
+@@ -12,11 +12,11 @@ const runtime=read('runtime.ts'), shell=read('shell.ts');
+ const runtimeSource=slice(runtime,'  function pickedDraft(','  function onCommentsEvent(')+slice(runtime,'  function onNotes(','  /** What a press is made of');
+ const shellSource=slice(shell,'  function closeElementDraft(','  /** The person puts a comment')+slice(shell,'  function onNoteAt(','  function setNotesPlaced(')+slice(shell,'  function tellNotes(','  /** The notes were read');
+ const runtimeStub="\nlet clock=0,tid=0,tasks=new Map(),frames=new Map(),listeners=new Map(),root,target,docActive,observer,shadow,animations=0,cancelled=0,posts=[],noting='n1',pickingDraft=true,notePins=[],notesTold='',reduced=false,css={value:'author'};\nconst window={innerWidth:800,innerHeight:600,matchMedia:()=>media,addEventListener:(k,f)=>listeners.set('w:'+k,f),removeEventListener:(k)=>listeners.delete('w:'+k)};\nconst media={get matches(){return reduced},addEventListener(k,f){listeners.set('m:'+k,f)},removeEventListener(k){listeners.delete('m:'+k)}};\nfunction setTimeout(f,t){tasks.set(++tid,f);return tid}function clearTimeout(id){tasks.delete(id)}\nfunction requestAnimationFrame(f){frames.set(++tid,f);return tid}function cancelAnimationFrame(id){frames.delete(id)}\nfunction expire(){for(const [id,f] of [...tasks]){tasks.delete(id);f()}}function tick(){for(const [id,f] of [...frames]){frames.delete(id);f()}}\nclass HTMLElement{constructor(tag){this.tagName=tag.toUpperCase();this.attrs={};this.style={setProperty:(k,v)=>{this.style[k]=v}};this.isConnected=true;this.rect={left:10,top:20,right:110,bottom:50,width:100,height:30};this.firstChild={nodeType:3,nodeValue:'A'};this.childNodes=[this.firstChild]}\n getAttribute(k){return this.attrs[k]??null}setAttribute(k,v){this.attrs[k]=v}\n closest(q){if(q==='[data-oa-edit-id]')return this.attrs['data-oa-edit-id']?this:null;return this.blocked?this:null}\n getRootNode(){return document}getBoundingClientRect(){return this.rect}\n attachShadow(){shadow={append(n){this.child=n}};return shadow}\n animate(){animations++;return {cancel(){cancelled++}}}\n remove(){this.isConnected=false;root.children=root.children.filter(n=>n!==this)}\n}\nroot={children:[],append(n){n.isConnected=true;this.children.push(n)}};\ntarget=new HTMLElement('span');target.setAttribute('data-oa-edit-id','a');target.authorStyle=css;\nlet targets=[target];\nconst document={documentElement:root,body:{},activeElement:target,createElement:t=>new HTMLElement(t),querySelectorAll:()=>targets,\n addEventListener:(k,f)=>listeners.set('d:'+k,f),removeEventListener:k=>listeners.delete('d:'+k)};\nclass MutationObserver{constructor(f){observer=this;this.f=f;this.active=true}observe(){}disconnect(){this.active=false}}\nconst getComputedStyle=()=>({color:'rgb(1, 2, 3)'});\nfunction post(m){posts.push(m)}function setNoting(n){noting=n}function fallbackTarget(e){return e.target}function fallbackLeave(){}function anchorFor(){return null}function detailFor(){return null}function labelFor(){return ''}function fallbackPoint(){return null}\nfunction watchLayout(){}function revealAnchor(){}function sendNotesPlaced(){}function isRecord(x){return !!x&&typeof x==='object'}\nfunction event(trusted=true,key='Enter'){return {isTrusted:trusted,target,key,isComposing:false,keyCode:13,preventDefault(){},stopImmediatePropagation(){}}}\nfunction marker(){return root.children.find(n=>n.attrs['data-open-artifacts-draft-selection']!==undefined)}\n";
+-const shellStub="let notes={on:false,nonce:'n1',told:'',views:null,last:null},dev={open:true,win:null},frame={},ver='v1',gen=1,ready=true,draftPick=null,draftPreview=null,draftPending=null,authorized=true,reduced=false,posts=[],opened=0,disposed=0,focused=0,clock=0,tid=0,queue=new Map(),listeners=new Map();\nconst pick={frame,base:ver,broker:gen};\nfunction setTimeout(f,t){queue.set(++tid,f);return tid} function clearTimeout(id){queue.delete(id)}\nfunction flush(){for(const [id,f] of [...queue]){queue.delete(id);f()}}\nconst window={matchMedia:()=>({matches:reduced}),__openArtifactsFrameComments:{openElementDraft(raw,base,session,current,done){opened++;if(!current())throw Error('stale');return{dispose(){disposed++;done()}}}}};\nconst document={visibilityState:'visible',getElementById:()=>({focus(){focused++}}),addEventListener:(k,f)=>listeners.set(k,f),removeEventListener:k=>listeners.delete(k)};\nfunction localElementDraft(){return authorized}function notePins(){return []}function toPage(m){posts.push(m)}function randomId(){return 'fixture'}function toast(){}function setNoting(on){notes.on=on;if(!on)draftPick=null}function refocusNotes(){}\n";
++const shellStub="let notes={on:false,nonce:'n1',told:'',views:null,last:null},frame={},ver='v1',gen=1,ready=true,draftPick=null,draftPreview=null,draftPending=null,authorized=true,reduced=false,posts=[],opened=0,disposed=0,focusedIds=[],clock=0,tid=0,queue=new Map(),listeners=new Map();\nconst pick={frame,base:ver,broker:gen};\nfunction setTimeout(f,t){queue.set(++tid,f);return tid} function clearTimeout(id){queue.delete(id)}\nfunction flush(){for(const [id,f] of [...queue]){queue.delete(id);f()}}\nconst window={matchMedia:()=>({matches:reduced}),__openArtifactsFrameComments:{openElementDraft(raw,base,session,current,done){opened++;if(!current())throw Error('stale');return{dispose(){disposed++;done()}}}}};\nconst document={visibilityState:'visible',getElementById:(id)=>id==='pageBarEdit'?{focus(){focusedIds.push(id)}}:null,addEventListener:(k,f)=>listeners.set(k,f),removeEventListener:k=>listeners.delete(k)};\nfunction localElementDraft(){return authorized}function notePins(){return []}function toPage(m){posts.push(m)}function randomId(){return 'fixture'}function toast(){}function setNoting(on){notes.on=on;if(!on)draftPick=null}function refocusNotes(){}\n";
+ for(const [name,body] of [["trusted click marker, source untouched","noteClick(event());return marker()&&posts.length===1&&target.firstChild.nodeValue==='A'&&target.authorStyle===css&&Object.keys(target.attrs).length===1&&animations===1"],["trusted Enter","noteKey(event(true));return marker()&&posts.length===1"],["untrusted click","noteClick(event(false));return !marker()&&posts.length===0"],["untrusted Enter","noteKey(event(false));return !marker()&&posts.length===0"],["Escape","noteKey(event(true,'Escape'));return !marker()&&posts[0].cancelled"],["ambiguous target","targets.push(new HTMLElement('span'));targets[1].setAttribute('data-oa-edit-id','a');noteClick(event());return !marker()&&posts[0].draft===null"],["invalid target","target.blocked=true;noteClick(event());return !marker()&&posts[0].draft===null"],["normal receipt retains","noteClick(event());onNotes({on:false,pins:[]});return !!marker()"],["explicit clear","noteClick(event());onNotes({on:false,pins:[],clearDraftHighlight:true});return !marker()&&cancelled===1&&listeners.size===0"],["new nonce clear","noteClick(event());onNotes({on:true,draft:true,nonce:'n2',pins:[]});return !marker()"],["timeout cleanup","noteClick(event());expire();return !marker()&&cancelled===1&&frames.size===0&&tasks.size===0"],["reduced static","reduced=true;noteClick(event());const m=marker();expire();return !!m&&!marker()&&animations===0"],["scroll cleanup","noteClick(event());listeners.get('d:scroll')();return !marker()"],["resize cleanup","noteClick(event());listeners.get('w:resize')();return !marker()"],["pagehide cleanup","noteClick(event());listeners.get('w:pagehide')();return !marker()"],["pref change cleanup","noteClick(event());listeners.get('m:change')();return !marker()"],["target changed text","noteClick(event());target.firstChild.nodeValue='B';observer.f();return !marker()"],["duplicate after selection","noteClick(event());const d=new HTMLElement('span');d.setAttribute('data-oa-edit-id','a');targets.push(d);observer.f();return !marker()"],["geometry movement","noteClick(event());target.rect={...target.rect,left:11};tick();return !marker()"],["offscreen","target.rect={left:900,right:1000,top:20,bottom:50,width:100,height:30};noteClick(event());return !marker()&&posts.length===1"],["clipping","target.rect={left:-10,right:50,top:20,bottom:50,width:60,height:30};noteClick(event());return marker()?.style.left==='0px'&&marker()?.style.width==='50px'"],["no pointer, no AX","noteClick(event());return marker()?.style['pointer-events']==='none'&&marker()?.attrs['aria-hidden']==='true'"],["trusted new action cancels matching pending sample","noteClick(event());listeners.get('d:pointerdown')(event());return !marker()&&posts.length===2&&posts[1].nonce==='n1'&&posts[1].cancelled&&posts[1].draft===null"],["untrusted interruption ignored","noteClick(event());listeners.get('d:keydown')(event(false));return !!marker()&&posts.length===1"]]){
+  test('Page selection runtime: '+name,()=>assert.ok(vm.runInNewContext(runtimeStub+runtimeSource+'\n(()=>{'+body+'})()',{}, {timeout:1000})));
+ }
+-for(const [name,body] of [["normal feedback yields once then opens","showElementDraft({},pick,'n1');const queued=opened===0&&queue.size===1&&listeners.size===2;flush();return queued&&opened===1&&listeners.size===0&&draftPending===null"],["reduced motion opens without delay","reduced=true;showElementDraft({},pick,'n1');return opened===1&&queue.size===0&&listeners.size===0"],["explicit close cancels pending and clears marker","showElementDraft({},pick,'n1');closeElementDraft();flush();return opened===0&&queue.size===0&&listeners.size===0&&posts.some(m=>m.clearDraftHighlight)"],["author action in original frame cancels nonce","showElementDraft({},pick,'n1');onNoteAt({nonce:'n1',cancelled:true,draft:null});flush();return opened===0&&posts.some(m=>m.clearDraftHighlight)"],["wrong nonce cannot cancel","showElementDraft({},pick,'n1');onNoteAt({nonce:'stale',cancelled:true,draft:null});flush();return opened===1"],["trusted shell action cancels pending","showElementDraft({},pick,'n1');listeners.get('pointerdown')({isTrusted:true});flush();return opened===0&&listeners.size===0"],["untrusted shell action cannot cancel","showElementDraft({},pick,'n1');listeners.get('keydown')({isTrusted:false});flush();return opened===1"],["stale version prevents opening","showElementDraft({},pick,'n1');ver='v2';flush();return opened===0&&listeners.size===0"],["stale frame prevents opening","showElementDraft({},pick,'n1');frame={};flush();return opened===0"],["revoked owner prevents opening","showElementDraft({},pick,'n1');authorized=false;flush();return opened===0"],["new notes mode cannot be interrupted","showElementDraft({},pick,'n1');notes.on=true;flush();return opened===0"],["hidden document does not open modal","showElementDraft({},pick,'n1');document.visibilityState='hidden';flush();return opened===0"],["explicit clear bypasses tell dedup","tellNotes();tellNotes('',true);tellNotes('',true);return posts.length===2&&posts.every(m=>m.clearDraftHighlight===true)"]]){
++for(const [name,body] of [["normal feedback yields once then opens","showElementDraft({},pick,'n1');const queued=opened===0&&queue.size===1&&listeners.size===2;flush();return queued&&opened===1&&listeners.size===0&&draftPending===null"],["reduced motion opens without delay","reduced=true;showElementDraft({},pick,'n1');return opened===1&&queue.size===0&&listeners.size===0"],["closing preview refocuses pageBarEdit","reduced=true;showElementDraft({},pick,'n1');draftPreview.dispose();return opened===1&&focusedIds.at(-1)==='pageBarEdit'"],["explicit close cancels pending and clears marker","showElementDraft({},pick,'n1');closeElementDraft();flush();return opened===0&&queue.size===0&&listeners.size===0&&posts.some(m=>m.clearDraftHighlight)"],["author action in original frame cancels nonce","showElementDraft({},pick,'n1');onNoteAt({nonce:'n1',cancelled:true,draft:null});flush();return opened===0&&posts.some(m=>m.clearDraftHighlight)"],["wrong nonce cannot cancel","showElementDraft({},pick,'n1');onNoteAt({nonce:'stale',cancelled:true,draft:null});flush();return opened===1"],["trusted shell action cancels pending","showElementDraft({},pick,'n1');listeners.get('pointerdown')({isTrusted:true});flush();return opened===0&&listeners.size===0"],["untrusted shell action cannot cancel","showElementDraft({},pick,'n1');listeners.get('keydown')({isTrusted:false});flush();return opened===1"],["stale version prevents opening","showElementDraft({},pick,'n1');ver='v2';flush();return opened===0&&listeners.size===0"],["stale frame prevents opening","showElementDraft({},pick,'n1');frame={};flush();return opened===0"],["revoked owner prevents opening","showElementDraft({},pick,'n1');authorized=false;flush();return opened===0"],["new notes mode cannot be interrupted","showElementDraft({},pick,'n1');notes.on=true;flush();return opened===0"],["hidden document does not open modal","showElementDraft({},pick,'n1');document.visibilityState='hidden';flush();return opened===0"],["explicit clear bypasses tell dedup","tellNotes();tellNotes('',true);tellNotes('',true);return posts.length===2&&posts.every(m=>m.clearDraftHighlight===true)"]]){
+  test('Page selection shell: '+name,()=>assert.ok(vm.runInNewContext(shellStub+shellSource+'\n(()=>{'+body+'})()',{}, {timeout:1000})));
+ }
+ 
+diff --git a/packages/server-sdk/test/frame-inner-shell-dev.test.ts b/packages/server-sdk/test/frame-inner-shell-dev.test.ts
+index b69c2075..01ec6116 100644
+--- a/packages/server-sdk/test/frame-inner-shell-dev.test.ts
++++ b/packages/server-sdk/test/frame-inner-shell-dev.test.ts
+@@ -35,6 +35,7 @@ import { stripTypeScriptTypes } from 'node:module';
+ import { join } from 'node:path';
+ import { describe, it } from 'node:test';
+ import vm from 'node:vm';
++import { pageBarStrings } from '@openartifactsai/protocol';
+ 
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+ type Any = any;
+@@ -266,6 +267,20 @@ const OUTER = 'http://127.0.0.1:5000';
+ interface ShellOptions {
+   /** The comment views' bundle (comments.js); none: it did not load. */
+   views?: Views;
++  /** The page bottom bar stand-in (`mountBar` on `__openArtifactsFrameComments`). */
++  bar?: FakePageBar;
++  /** Stand-in for `openElementDraft` on `__openArtifactsFrameComments`. */
++  openElementDraft?: (raw: unknown, base: string, session: string, current: () => boolean, done: () => void) => { dispose(): void };
++  /** Built-in `page` or another type key (`null` by default). */
++  key?: string | null;
++  /** Viewer identity overrides (`id: 'u'` by default). */
++  me?: { id: string; isOwner?: boolean; name?: string; avatarUrl?: string | null; color?: string };
++  /** Optional iframe sandbox attribute (restricted type). */
++  sandbox?: string;
++  /** Optional `session.shellOrigin` override (`HERE` by default). */
++  shellOrigin?: string;
++  /** Optional shared in-memory `sessionStorage` map (to verify persistence across reloads). */
++  sessionKept?: Map<string, string>;
+   dev?: { duvidas: boolean };
+   /** The viewer may comment (`session.comments.available`), and the capabilities the page declares. */
+   comments?: boolean;
+@@ -409,11 +424,11 @@ async function innerShell(opts: ShellOptions = {}): Promise<Shell> {
+   const session: Record<string, unknown> = {
+     id: 'art_x',
+     title: 'Notes',
+-    key: null,
++    key: opts.key ?? null,
+     ver: 'v1',
+     contract: '0.2.92',
+     contentOrigin: CONTENT,
+-    shellOrigin: HERE,
++    shellOrigin: opts.shellOrigin ?? HERE,
+     brokerGen: 3,
+     grants: opts.grants ?? [],
+     stubs: {},
+@@ -421,9 +436,10 @@ async function innerShell(opts: ShellOptions = {}): Promise<Shell> {
+     capabilities: {},
+     flags: {},
+     readyTimeoutS: 60,
+-    me: { id: 'u', name: 'Me', avatarUrl: null, color: '#000' },
++    me: { id: 'u', name: 'Me', avatarUrl: null, color: '#000', ...opts.me },
+     comments: { available: opts.comments ?? false, count: 0 },
+     agent: { available: false, name: null },
++    ...(opts.sandbox ? { sandbox: opts.sandbox } : {}),
+     ...(opts.dev ? { dev: opts.dev } : {}),
+     ...(opts.snapshot ? { snapshot: true } : {}),
+   };
+@@ -493,7 +509,14 @@ async function innerShell(opts: ShellOptions = {}): Promise<Shell> {
+       popups.push(popup);
+       return popup.win;
+     },
+-    sessionStorage: { getItem: () => null, setItem: () => undefined },
++    sessionStorage: (() => {
++      const store = opts.sessionKept ?? new Map<string, string>();
++      return {
++        getItem: (k: string) => store.get(k) ?? null,
++        setItem: (k: string, v: string) => void store.set(k, v),
++        removeItem: (k: string) => void store.delete(k),
++      };
++    })(),
+     URL,
+     URLSearchParams,
+     TextEncoder,
+@@ -513,7 +536,13 @@ async function innerShell(opts: ShellOptions = {}): Promise<Shell> {
+       return { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) };
+     },
+   });
+-  if (opts.views) win.__openArtifactsFrameComments = { mount: opts.views.mount };
++  if (opts.views || opts.bar || opts.openElementDraft) {
++    win.__openArtifactsFrameComments = {
++      ...(opts.views ? { mount: opts.views.mount } : {}),
++      ...(opts.bar ? { mountBar: opts.bar.mountBar } : {}),
++      ...(opts.openElementDraft ? { openElementDraft: opts.openElementDraft } : {}),
++    };
++  }
+   win.window = win;
+   win.self = win;
+   win.top = win;
+@@ -583,6 +612,40 @@ async function innerShell(opts: ShellOptions = {}): Promise<Shell> {
+   };
+ }
+ 
++/** Stands in for the Page bottom bar (`comments-ui/PageBar.tsx`). */
++interface FakePageBar {
++  mountBar: (host: El, bridge: { toggleComment(): void; toggleEdit(): void; setCollapsed(collapsed: boolean): void }) => { update(state: Any): void; focusEdit(): void };
++  host: El | null;
++  bridge: { toggleComment(): void; toggleEdit(): void; setCollapsed(collapsed: boolean): void } | null;
++  state: { comment: boolean; commenting: boolean; edit: boolean; editing: boolean; collapsed: boolean } | null;
++  updates: { comment: boolean; commenting: boolean; edit: boolean; editing: boolean; collapsed: boolean }[];
++  focused: number;
++}
++function fakePageBar(): FakePageBar {
++  const bar: FakePageBar = {
++    host: null,
++    bridge: null,
++    state: null,
++    updates: [],
++    focused: 0,
++    mountBar(host, bridge) {
++      assert.equal(bar.host, null, 'mounted once');
++      bar.host = host;
++      bar.bridge = bridge;
++      return {
++        update(state: Any) {
++          bar.state = { ...state };
++          bar.updates.push({ ...state });
++        },
++        focusEdit() {
++          bar.focused++;
++        },
++      };
++    },
++  };
++  return bar;
++}
++
+ /** Stands in for the comment views (comments-ui/main.tsx): what the shell gave them, and the person's part. */
+ interface Views {
+   mount: (host: El, bridge: Any, options: Any) => Any;
+@@ -3768,3 +3831,209 @@ describe('the Dev panel in a browser window of its own', () => {
+     assert.equal(dock(shell), '0px');
+   });
+ });
++
++describe('Page bottom bar (Comment and Edit element)', () => {
++  const LOCAL_OWNER = { id: 'local', isOwner: true, name: 'Owner' };
++  const foot = (shell: Shell): string => shell.root.style['--foot-bar'] ?? '';
++
++  it('shows Comment and Edit element on a built-in local page and toggles normal comment mode', async () => {
++    const views = fakeViews();
++    const bar = fakePageBar();
++    const shell = await innerShell({
++      key: 'page',
++      me: LOCAL_OWNER,
++      comments: true,
++      views,
++      bar,
++      outer: { draws: ['comments'] },
++      cap: () => ({ threads: [] }),
++    });
++    shell.fromPage({ __frame_connect: true });
++    shell.fromPage({ __frame_ready: true });
++
++    assert.equal(bar.host?.hidden, false);
++    assert.equal(foot(shell), '48px');
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: false, collapsed: false });
++    assert.equal(shell.button(), undefined, 'no Dev button on a page');
++
++    // Pressing Comment opens the page's normal Comments in pick-a-place mode.
++    bar.bridge!.toggleComment();
++    assert.deepEqual(bar.state, { comment: true, commenting: true, edit: true, editing: false, collapsed: false });
++    assert.equal(views.mode, true);
++    assert.equal(shell.toPage.filter((m) => m.__open_artifacts_comments && m.op === 'mode').at(-1)?.on, true);
++    assert.equal(shell.toOuter.filter((m) => m.openArtifacts === 'chrome_report').at(-1)?.report?.comments?.on, true);
++
++    // Pressing Comment again leaves comment mode.
++    bar.bridge!.toggleComment();
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: false, collapsed: false });
++    assert.equal(views.mode, false);
++    assert.equal(shell.toPage.filter((m) => m.__open_artifacts_comments && m.op === 'mode').at(-1)?.on, false);
++  });
++
++  it('Edit element picks an element, opens the isolated draft preview, and leaves comment mode cleanly', async () => {
++    const views = fakeViews();
++    const bar = fakePageBar();
++    let opened: { raw: unknown; base: string; current: () => boolean; done: () => void } | null = null;
++    const shell = await innerShell({
++      key: 'page',
++      me: LOCAL_OWNER,
++      comments: true,
++      views,
++      bar,
++      outer: { draws: ['comments'] },
++      cap: () => ({ threads: [] }),
++      openElementDraft: (raw, base, _session, current, done) => {
++        opened = { raw, base, current, done };
++        return { dispose: () => done() };
++      },
++    });
++    shell.fromPage({ __frame_connect: true });
++    shell.fromPage({ __frame_ready: true });
++
++    // Turning on Comment mode then clicking Edit element cleanly leaves Comment mode and starts element picking.
++    bar.bridge!.toggleComment();
++    assert.equal(bar.state?.commenting, true);
++    bar.bridge!.toggleEdit();
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: true, collapsed: false });
++    assert.equal(views.mode, false);
++    const noteMsg = shell.toPage.filter((m) => m.__open_artifacts_notes).at(-1);
++    assert.equal(noteMsg?.on, true);
++    assert.equal(noteMsg?.draft, true);
++    assert.ok(typeof noteMsg?.nonce === 'string' && noteMsg.nonce.length > 0);
++
++    // Clicking Edit element a second time cancels picking.
++    bar.bridge!.toggleEdit();
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: false, collapsed: false });
++    assert.equal(shell.toPage.filter((m) => m.__open_artifacts_notes).at(-1)?.on, false);
++
++    // Picking an element sends the draft payload and opens the existing preview dialog.
++    bar.bridge!.toggleEdit();
++    const pickMsg = shell.toPage.filter((m) => m.__open_artifacts_notes).at(-1);
++    const draft = { id: 'headline', tag: 'H1', text: 'Hello', color: '#112233' };
++    shell.fromPage({ __open_artifacts_note_at: true, nonce: pickMsg.nonce, draft, cancelled: false });
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: false, collapsed: false });
++    await shell.until(() => opened !== null, 'draft preview to open');
++    assert.deepEqual(opened!.raw, draft);
++    assert.equal(opened!.base, 'v1');
++    assert.equal(opened!.current(), true);
++    opened!.done();
++  });
++
++  it('collapses to a corner handle, releases --foot-bar room, and remembers the state for the session', async () => {
++    const sessionKept = new Map<string, string>();
++    const bar1 = fakePageBar();
++    const shell1 = await innerShell({
++      key: 'page',
++      me: LOCAL_OWNER,
++      comments: true,
++      views: fakeViews(),
++      bar: bar1,
++      sessionKept,
++      cap: () => ({ threads: [] }),
++    });
++    assert.equal(bar1.state?.collapsed, false);
++    assert.equal(bar1.host?.dataset.collapsed, undefined);
++    assert.equal(foot(shell1), '48px');
++
++    bar1.bridge!.setCollapsed(true);
++    assert.equal(bar1.state?.collapsed, true);
++    assert.equal(bar1.host?.dataset.collapsed, 'true');
++    assert.equal(foot(shell1), '0px');
++
++    // A reload in the same browser session remembers the collapsed state.
++    const bar2 = fakePageBar();
++    const shell2 = await innerShell({
++      key: 'page',
++      me: LOCAL_OWNER,
++      comments: true,
++      views: fakeViews(),
++      bar: bar2,
++      sessionKept,
++      cap: () => ({ threads: [] }),
++    });
++    assert.equal(bar2.state?.collapsed, true);
++    assert.equal(bar2.host?.dataset.collapsed, 'true');
++    assert.equal(foot(shell2), '0px');
++
++    // Expanding restores the centered bar and clears the session flag.
++    bar2.bridge!.setCollapsed(false);
++    assert.equal(bar2.state?.collapsed, false);
++    assert.equal(bar2.host?.dataset.collapsed, undefined);
++    assert.equal(foot(shell2), '48px');
++    assert.equal(sessionKept.get('open-artifacts:page-bar-collapsed:art_x'), undefined);
++  });
++
++  it('provides localized English and Simplified Chinese labels for the bottom bar', () => {
++    const en = pageBarStrings('en-US');
++    const zh = pageBarStrings('zh-CN');
++    assert.equal(en.pageBarComment, 'Comment');
++    assert.equal(en.pageBarEditElement, 'Edit element');
++    assert.equal(en.pageBarHide, 'Hide page tools');
++    assert.equal(en.pageBarShow, 'Show page tools');
++    assert.equal(zh.pageBarComment, '评论');
++    assert.equal(zh.pageBarEditElement, '编辑元素');
++    assert.equal(zh.pageBarHide, '收起页面工具');
++    assert.equal(zh.pageBarShow, '展开页面工具');
++    assert.equal(pageBarStrings('zh-TW').pageBarEditElement, '编辑元素');
++    assert.equal(pageBarStrings(undefined).pageBarComment, 'Comment');
++  });
++
++  it('hides Edit element for hosted, non-owner, hosted-origin, restricted, and snapshot sessions; hides bar when neither applies', async () => {
++    const cases: { name: string; opts: ShellOptions; expectShown: boolean; expectState?: { comment: boolean; edit: boolean } }[] = [
++      { name: 'hosted commenter', opts: { key: 'page', me: { id: 'site-user', isOwner: false }, comments: true }, expectShown: true, expectState: { comment: true, edit: false } },
++      { name: 'hosted owner', opts: { key: 'page', me: { id: 'site-owner', isOwner: true }, comments: true }, expectShown: true, expectState: { comment: true, edit: false } },
++      { name: 'local non-owner', opts: { key: 'page', me: { id: 'local', isOwner: false }, comments: true }, expectShown: true, expectState: { comment: true, edit: false } },
++      { name: 'hosted origin', opts: { key: 'page', me: LOCAL_OWNER, shellOrigin: 'https://site.example.invalid', comments: true }, expectShown: true, expectState: { comment: true, edit: false } },
++      { name: 'sandboxed page', opts: { key: 'page', me: LOCAL_OWNER, sandbox: 'allow-scripts allow-same-origin', comments: true }, expectShown: true, expectState: { comment: true, edit: false } },
++      { name: 'local owner with comments off', opts: { key: 'page', me: LOCAL_OWNER, comments: false }, expectShown: true, expectState: { comment: false, edit: true } },
++      { name: 'hosted read-only viewer', opts: { key: 'page', me: { id: 'site-user', isOwner: false }, comments: false }, expectShown: false },
++      { name: 'snapshot view', opts: { key: 'page', me: LOCAL_OWNER, comments: false, snapshot: true }, expectShown: false },
++      { name: 'non-page custom type', opts: { key: 'custom-type', me: LOCAL_OWNER, comments: true }, expectShown: false },
++    ];
++    for (const c of cases) {
++      const bar = fakePageBar();
++      const shell = await innerShell({ ...c.opts, views: fakeViews(), bar, cap: () => ({ threads: [] }) });
++      if (c.expectShown) {
++        assert.equal(bar.host?.hidden, false, `${c.name}: bar visible`);
++        assert.equal(foot(shell), '48px', `${c.name}: foot room set`);
++        assert.equal(bar.state?.comment, c.expectState!.comment, `${c.name}: comment`);
++        assert.equal(bar.state?.edit, c.expectState!.edit, `${c.name}: edit`);
++      } else {
++        assert.equal(bar.host, null, `${c.name}: bar not mounted`);
++        assert.equal(foot(shell), '0px', `${c.name}: no foot room`);
++      }
++    }
++  });
++
++  it('keeps Edit element when comments are turned off by rewire and restores Comment when turned back on', async () => {
++    const bar = fakePageBar();
++    const shell = await innerShell({
++      key: 'page',
++      me: LOCAL_OWNER,
++      comments: true,
++      views: fakeViews(),
++      bar,
++      cap: () => ({ threads: [] }),
++    });
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: false, collapsed: false });
++    shell.session.comments = { available: false, count: 0 };
++    shell.event({ t: 'rewired', brokerGen: 4, caps: [], reason: 'files' });
++    await shell.until(() => bar.state?.comment === false, 'Comment hidden after rewire');
++    assert.deepEqual(bar.state, { comment: false, commenting: false, edit: true, editing: false, collapsed: false });
++    assert.equal(bar.host?.hidden, false);
++    shell.session.comments = { available: true, count: 0 };
++    shell.event({ t: 'rewired', brokerGen: 5, caps: [], reason: 'files' });
++    await shell.until(() => bar.state?.comment === true, 'Comment restored after rewire');
++    assert.deepEqual(bar.state, { comment: true, commenting: false, edit: true, editing: false, collapsed: false });
++  });
++
++  it('follows host theme scheme sent in chrome_hello', async () => {
++    const shell = await innerShell({ key: 'page', me: LOCAL_OWNER, comments: true, outer: { draws: ['comments'] }, cap: () => ({ threads: [] }) });
++    shell.fromOuter({ openArtifacts: 'chrome_hello', draws: ['comments'], theme: { scheme: 'dark' } });
++    assert.equal(shell.root.dataset.theme, 'dark');
++    assert.equal(shell.toPage.filter((m) => m.__frame_theme).at(-1)?.__frame_theme?.theme, 'dark');
++    shell.fromOuter({ openArtifacts: 'chrome_hello', draws: ['comments'], theme: { scheme: 'light' } });
++    assert.equal(shell.root.dataset.theme, 'light');
++    assert.equal(shell.toPage.filter((m) => m.__frame_theme).at(-1)?.__frame_theme?.theme, 'light');
++  });
++});
+diff --git a/packages/shell/src/lib/i18n.ts b/packages/shell/src/lib/i18n.ts
+index 150a87b6..147225d3 100644
+--- a/packages/shell/src/lib/i18n.ts
++++ b/packages/shell/src/lib/i18n.ts
+@@ -1,12 +1,15 @@
+ /**
+  * The pages' words: English, plus Simplified Chinese when the browser
+  * prefers Chinese. `t('key', { name: value })` fills `{name}` placeholders.
+- * The settings view's words are the library page's (`SETTINGS_EN` / `SETTINGS_ZH`), taken in here so both say the same.
++ * The settings view's words are the library page's (`SETTINGS_EN` / `SETTINGS_ZH`), taken in here so both say the same;
++ * the built-in Page bottom bar's words (`PAGE_BAR_EN` / `PAGE_BAR_ZH`) come from `@openartifactsai/protocol` the same way.
+  */
+ import { SETTINGS_EN, SETTINGS_ZH } from '@openartifactsai/library-page/words';
++import { PAGE_BAR_EN, PAGE_BAR_ZH } from '@openartifactsai/protocol';
+ 
+ const EN = {
+   ...SETTINGS_EN,
++  ...PAGE_BAR_EN,
+   // ---- shared
+   cancel: 'Cancel',
+   close: 'Close',
+@@ -1003,6 +1006,7 @@ export type MessageKey = keyof typeof EN;
+ 
+ const ZH: Partial<Record<MessageKey, string>> = {
+   ...SETTINGS_ZH,
++  ...PAGE_BAR_ZH,
+   cancel: '取消',
+   close: '关闭',
+   copyLink: '复制链接',
+diff --git a/packages/shell/test/format.test.ts b/packages/shell/test/format.test.ts
+index 1752802b..d110306b 100644
+--- a/packages/shell/test/format.test.ts
++++ b/packages/shell/test/format.test.ts
+@@ -57,6 +57,17 @@ describe('i18n', () => {
+     assert.equal(translate('en', 'sendToAgent', { agent: 'Helper' }), 'Send to Helper');
+     assert.equal(translate('zh-CN', 'sendToAgent', { agent: 'Helper' }), '发给 Helper');
+   });
++
++  it('includes Page bottom bar labels in English and Chinese', () => {
++    assert.equal(translate('en', 'pageBarComment'), 'Comment');
++    assert.equal(translate('zh-CN', 'pageBarComment'), '评论');
++    assert.equal(translate('en', 'pageBarEditElement'), 'Edit element');
++    assert.equal(translate('zh-CN', 'pageBarEditElement'), '编辑元素');
++    assert.equal(translate('en', 'pageBarHide'), 'Hide page tools');
++    assert.equal(translate('zh-CN', 'pageBarHide'), '收起页面工具');
++    assert.equal(translate('en', 'pageBarShow'), 'Show page tools');
++    assert.equal(translate('zh-CN', 'pageBarShow'), '展开页面工具');
++  });
+ });
+ 
+ describe('fileNameOf', () => {

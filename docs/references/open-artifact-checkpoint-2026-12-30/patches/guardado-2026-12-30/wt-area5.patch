@@ -1,0 +1,17 @@
+diff --git a/.task/PROMPT.txt b/.task/PROMPT.txt
+new file mode 100644
+index 00000000..f84807b6
+--- /dev/null
++++ b/.task/PROMPT.txt
+@@ -0,0 +1,11 @@
++Read-only verification. You are in a git worktree of ianmaciel7/open-artifact at the tip of main (git log, git show, git grep work). Read and write files ONLY inside the current directory. Do not use the network or GitHub. Do not change any tracked file. Do not run builds; you may read tests but there is no node_modules.
++
++.task/issue-<number>.md holds every open issue (and a few open pull requests, marked [PULL REQUEST]) of the area "Design System, fonts, typography and editors", each with its comments. Skip the pull requests.
++
++For each issue: take its acceptance criteria (or, if it has none, each concrete thing it asks) one by one and check it against the code AND the tests on main. A criterion counts as done only with a file:line that implements it and, when the issue asks for one, a test that covers it (file and test name). Read the code; never trust a commit subject or a comment that says "done". Be strict: when unsure, mark it missing.
++
++Write .task/area5.md in Brazilian Portuguese, simple words:
++1. A summary table: issue | title (short) | criteria done / total | verdict: FECHAR (all proven), QUASE (1 or 2 small things missing), ABERTA (real work left), DONO (needs the owner's decision or a screen acceptance).
++2. One section per issue: a table criterion | where on main (file:line) | test | ok / falta; then, for FECHAR, a short closing comment in English ready to post (evidence first, no names of people, no local paths); for QUASE and ABERTA, the missing work as small tasks (one line each: what, which files, how to test).
++3. A final list "Tarefas pequenas" joining all missing small tasks, grouped by the files they touch, so two agents never edit the same file.
++Write the file as you go (issue by issue) so nothing is lost if time runs out.

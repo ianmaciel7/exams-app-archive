@@ -1,0 +1,712 @@
+diff --git a/packages/host-cloudflare/src/room-calls.ts b/packages/host-cloudflare/src/room-calls.ts
+index 33871ba4..0956550b 100644
+--- a/packages/host-cloudflare/src/room-calls.ts
++++ b/packages/host-cloudflare/src/room-calls.ts
+@@ -21,7 +21,7 @@
+  * | `POST destroy` | deletes everything the object stored (permanent deletion) |
+  */
+ 
+-import { ARTIFACT_ID, OpenArtifactsError, type LinkFile, type LinkWrite, type LinkWriteResult, type OpenArtifactsErrorCode } from '@openartifactsai/protocol';
++import { ARTIFACT_ID, OpenArtifactsError, errorBody, type LinkFile, type LinkWrite, type LinkWriteResult, type OpenArtifactsErrorCode } from '@openartifactsai/protocol';
+ import { PAGE_SOURCE_MAX_BYTES, type PageSourceRead, type PrincipalRef } from '@openartifactsai/host';
+ import { createHash } from 'node:crypto';
+ import type { ImportLimits } from '@openartifactsai/type-server';
+@@ -169,8 +169,17 @@ export async function handleRoomCall(room: ArtifactRoom, host: RoomCallHost, req
+         return Response.json({ code: 'not_found', message: `No room call ${call}.` }, { status: 404 });
+     }
+   } catch (error) {
+-    const code = typeof (error as { code?: unknown }).code === 'string' ? (error as { code: string }).code : 'server_failed';
+-    return Response.json({ code, message: error instanceof Error ? error.message : String(error) }, { status: statusOfError(error), headers: { 'cache-control': 'no-store' } });
++    const body = errorBody(error);
++    const code = typeof (error as { code?: unknown })?.code === 'string' ? body.code : 'server_failed';
++    return Response.json(
++      {
++        code,
++        message: error instanceof Error ? error.message : String(error),
++        ...(body.fix !== undefined ? { fix: body.fix } : {}),
++        ...(body.current !== undefined ? { current: body.current } : {}),
++      },
++      { status: statusOfError(error), headers: { 'cache-control': 'no-store' } },
++    );
+   }
+ }
+ 
+@@ -197,10 +206,14 @@ export class RoomClient {
+     }
+     const response = await this.#stub.fetch(new Request(url, { method: init.method ?? (body !== undefined ? 'POST' : 'GET'), headers, ...(body !== undefined ? { body } : {}) }));
+     if (response.ok) return response;
+-    const error = (await response.json().catch(() => null)) as { code?: unknown; message?: unknown } | null;
++    const error = (await response.json().catch(() => null)) as { code?: unknown; message?: unknown; fix?: unknown; current?: unknown } | null;
+     const code = (typeof error?.code === 'string' ? error.code : 'server_failed') as OpenArtifactsErrorCode;
+     const message = typeof error?.message === 'string' ? error.message : `The artifact's object answered HTTP ${response.status}.`;
+-    throw new OpenArtifactsError(code, message, { status: response.status });
++    throw new OpenArtifactsError(code, message, {
++      status: response.status,
++      ...(typeof error?.fix === 'string' ? { fix: error.fix } : {}),
++      ...(error?.current !== undefined ? { current: error.current } : {}),
++    });
+   }
+ 
+   async copyPage(source: string, title: string, type?: string): Promise<{ files: number; bytes: number }> {
+diff --git a/packages/host-cloudflare/src/room.ts b/packages/host-cloudflare/src/room.ts
+index 0d8ad53c..a7fa7163 100644
+--- a/packages/host-cloudflare/src/room.ts
++++ b/packages/host-cloudflare/src/room.ts
+@@ -220,8 +220,18 @@ const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
+  * Runs `fn` with the error a caller can act on: an `HttpError`-like `{ status, code, message }` as an `Error` with
+  * those fields, which survives RPC as its message.
+  */
+-function roomError(code: OpenArtifactsErrorCode | string, message: string, status = 400): Error & { code: string; status: number } {
+-  return Object.assign(new Error(message), { code, status });
++function roomError(
++  code: OpenArtifactsErrorCode | string,
++  message: string,
++  status = 400,
++  extra: { fix?: string; current?: unknown } = {},
++): Error & { code: string; status: number; fix?: string; current?: unknown } {
++  return Object.assign(new Error(message), {
++    code,
++    status,
++    ...(extra.fix !== undefined ? { fix: extra.fix } : {}),
++    ...(extra.current !== undefined ? { current: extra.current } : {}),
++  });
+ }
+ 
+ export class ArtifactRoom {
+@@ -594,11 +604,14 @@ export class ArtifactRoom {
+     const { req, res, response } = bridgeRequest(request);
+     server.internal(req, res);
+     const answer = await response;
+-    const body = (await answer.json().catch(() => null)) as { code?: unknown; message?: unknown } | null;
++    const body = (await answer.json().catch(() => null)) as { code?: unknown; message?: unknown; fix?: unknown; current?: unknown } | null;
+     if (!answer.ok) {
+       const code = typeof body?.code === 'string' ? body.code : 'server_failed';
+       const message = typeof body?.message === 'string' ? body.message : `The action ${name} failed (HTTP ${answer.status}).`;
+-      throw roomError(code, message, answer.status);
++      throw roomError(code, message, answer.status, {
++        ...(typeof body?.fix === 'string' ? { fix: body.fix } : {}),
++        ...(body?.current !== undefined ? { current: body.current } : {}),
++      });
+     }
+     return body;
+   }
+diff --git a/packages/host-cloudflare/test/room-node.test.ts b/packages/host-cloudflare/test/room-node.test.ts
+index 4ca41f5c..af2d454c 100644
+--- a/packages/host-cloudflare/test/room-node.test.ts
++++ b/packages/host-cloudflare/test/room-node.test.ts
+@@ -403,6 +403,52 @@ describe('the room in Node, on the SQLite file system', { skip: POSIX_ROOM }, ()
+     await assert.rejects(room.create({ id: 'newbad', type: 'nope', title: 'x' }), (error: { code?: string }) => error.code === 'invalid_argument');
+   });
+ 
++  test('repeated db.write action through RoomClient preserves fix and current on conflict and unguarded retry', async () => {
++    const made = makeRoom(testStorage(), 'wb-idem');
++    live.push(made);
++    const { room } = made;
++    await room.create({ id: 'wb-idem', type: 'whiteboard', title: 'Idempotent board' });
++    const calls = await import('../src/room-calls.ts');
++    const client = new calls.RoomClient({ fetch: (request) => calls.handleRoomCall(room, { refresh: async () => ({ dropped: 0 }) }, request) }, 'wb-idem');
++
++    const v1 = { type: 'note', x: 1, y: 2, text: 'First', color: 'yellow' };
++    const created = (await client.action('open-artifacts.db.write', {
++      writes: [{ op: 'set', path: 'elements/n1', data: v1, if_match: null }],
++      require_if_match: true,
++    })) as { writes: Array<{ sha256: string }> };
++    const sha1 = created.writes[0]!.sha256;
++
++    // 1. Repeating the same guarded set returns conflict with fix and current.
++    await assert.rejects(
++      client.action('open-artifacts.db.write', {
++        writes: [{ op: 'set', path: 'elements/n1', data: v1, if_match: null }],
++        require_if_match: true,
++      }),
++      (error: { code?: string; status?: number; fix?: string; current?: Record<string, { sha256?: string; data?: unknown }> }) =>
++        error.code === 'conflict' &&
++        error.status === 409 &&
++        typeof error.fix === 'string' &&
++        error.fix.length > 0 &&
++        error.current?.['elements/n1']?.sha256 === sha1 &&
++        JSON.stringify(error.current?.['elements/n1']?.data) === JSON.stringify(v1),
++    );
++
++    // 2. Repeating an unguarded set also returns fix and current so the caller can see its first call landed.
++    await assert.rejects(
++      client.action('open-artifacts.db.write', {
++        writes: [{ op: 'set', path: 'elements/n1', data: v1 }],
++        require_if_match: true,
++      }),
++      (error: { code?: string; status?: number; fix?: string; current?: Record<string, { sha256?: string; data?: unknown }> }) =>
++        (error.code === 'invalid' || error.code === 'invalid_argument') &&
++        error.status === 400 &&
++        typeof error.fix === 'string' &&
++        error.fix.length > 0 &&
++        error.current?.['elements/n1']?.sha256 === sha1 &&
++        JSON.stringify(error.current?.['elements/n1']?.data) === JSON.stringify(v1),
++    );
++  });
++
+   test('a new instance of the same object takes over its folder; destroy drops the storage', async () => {
+     const storage = testStorage();
+     const one = makeRoom(storage, 'slides5');
+diff --git a/packages/host/src/node/frames.ts b/packages/host/src/node/frames.ts
+index 42a48487..cdbd87c8 100644
+--- a/packages/host/src/node/frames.ts
++++ b/packages/host/src/node/frames.ts
+@@ -720,7 +720,13 @@ export function createFrameEngine(options: FrameEngineOptions): FrameEngine {
+       try {
+         return await action.run({ id, root: room.core.root, title: room.artifact.title, site: room.core as never }, args);
+       } catch (error) {
+-        if (error instanceof FrameError) throw httpError(error.code as never, error.message, { status: error.status });
++        if (error instanceof FrameError) {
++          throw httpError(error.code as never, error.message, {
++            status: error.status,
++            ...(typeof error.extra?.fix === 'string' ? { fix: error.extra.fix } : {}),
++            ...(error.extra?.current !== undefined ? { current: error.extra.current } : {}),
++          });
++        }
+         throw error;
+       }
+     },
+diff --git a/packages/host/src/node/rooms.ts b/packages/host/src/node/rooms.ts
+index 8aef13ca..08b20da7 100644
+--- a/packages/host/src/node/rooms.ts
++++ b/packages/host/src/node/rooms.ts
+@@ -521,11 +521,15 @@ export async function createRooms(options: RoomsOptions): Promise<HostRooms> {
+       if (frames?.runs(artifact.type)) return frames.action(id, name, args);
+       await rememberOwner(artifact);
+       const answer = await internal(`actions/${encodeURIComponent(name)}`, { method: 'POST', body: { id, root: rootOf(id), args } });
+-      const body = (await answer.json().catch(() => null)) as { code?: unknown; message?: unknown } | null;
++      const body = (await answer.json().catch(() => null)) as { code?: unknown; message?: unknown; fix?: unknown; current?: unknown } | null;
+       if (!answer.ok) {
+         const code = typeof body?.code === 'string' ? body.code : 'server_failed';
+         const message = typeof body?.message === 'string' ? body.message : `The action ${name} failed (HTTP ${answer.status}).`;
+-        throw httpError(code as OpenArtifactsErrorCode, message, { status: answer.status });
++        throw httpError(code as OpenArtifactsErrorCode, message, {
++          status: answer.status,
++          ...(typeof body?.fix === 'string' ? { fix: body.fix } : {}),
++          ...(body?.current !== undefined ? { current: body.current } : {}),
++        });
+       }
+       return body;
+     },
+diff --git a/packages/host/test/mcp-idempotency.test.ts b/packages/host/test/mcp-idempotency.test.ts
+new file mode 100644
+index 00000000..d25bdb55
+--- /dev/null
++++ b/packages/host/test/mcp-idempotency.test.ts
+@@ -0,0 +1,484 @@
++/**
++ * Hosted MCP write idempotency after timeout or reconnect (issue #136, scenario T136-2):
++ * repeating the same `Artifact publish` (with the same `if_match`, or creation with `idempotency_key`)
++ * or the same `ArtifactData set` (with or without `if_match`, on both type-server db artifacts and
++ * frame-backed `page` artifacts) produces at most one logical effect and, when refused on retry,
++ * returns a structured error carrying `current` (the current version) so the agent can verify its
++ * first call landed.
++ */
++
++import assert from 'node:assert/strict';
++import { createHash, randomBytes } from 'node:crypto';
++import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
++import { createServer } from 'node:net';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { after, before, describe, it } from 'node:test';
++import { HttpMcpClient } from '@openartifactsai/type-server';
++import { parseConfig } from '../src/core/config.ts';
++import { parseMcpConfig } from '../src/core/mcp/config.ts';
++import { startHost, type RunningHost } from '../src/node/host.ts';
++
++const REDIRECT = 'http://127.0.0.1:9/callback';
++
++const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
++const textOf = (result: { content: unknown[] }): Record<string, unknown> => JSON.parse((result.content[0] as { text: string }).text) as Record<string, unknown>;
++
++async function freePort(): Promise<number> {
++  const server = createServer();
++  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
++  const port = (server.address() as { port: number }).port;
++  await new Promise<void>((done) => server.close(() => done()));
++  return port;
++}
++
++interface DocCurrent {
++  path: string;
++  exists: boolean;
++  sha256: string | null;
++  data?: Record<string, unknown>;
++}
++
++interface FileCurrent {
++  path?: string;
++  bytes?: number;
++  sha256: string | null;
++  content?: string;
++  note?: string;
++}
++
++describe('hosted MCP idempotency on repeated writes after timeout or reconnect (T136-2)', () => {
++  let dir: string;
++  let host: RunningHost;
++  let app: string;
++  let cookie: string;
++  let tokenEndpoint: string;
++  let accessToken: string;
++  let refreshToken: string;
++
++  /** Opens a fresh MCP client (simulating a reconnect after a dropped response or timeout). */
++  const connectClient = (token = accessToken): HttpMcpClient =>
++    new HttpMcpClient('open-artifacts', { url: `${app}/mcp`, headers: { authorization: `Bearer ${token}` } });
++
++  /** Exchanges the refresh token for a new access token (simulating a reconnect with a refreshed session). */
++  async function refreshAccessToken(): Promise<string> {
++    const res = await fetch(tokenEndpoint, {
++      method: 'POST',
++      headers: { 'content-type': 'application/x-www-form-urlencoded' },
++      body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken, client_id: 'e2e' }),
++    });
++    assert.equal(res.status, 200);
++    const body = (await res.json()) as { access_token: string; refresh_token?: string };
++    accessToken = body.access_token;
++    if (body.refresh_token) refreshToken = body.refresh_token;
++    return accessToken;
++  }
++
++  before(async () => {
++    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-host-mcp-idempotency-'));
++    const assets = join(dir, 'assets');
++    for (const type of ['whiteboard']) {
++      await mkdir(join(assets, 'editors', type), { recursive: true });
++      await writeFile(join(assets, 'editors', type, 'index.html'), '<!doctype html><html><head></head><body></body></html>');
++    }
++    await mkdir(join(assets, 'shell'), { recursive: true });
++    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><script>window.boot=/*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
++    await writeFile(join(assets, 'support.js'), '/* runtime */');
++    const uiDir = join(dir, 'ui');
++    await mkdir(join(uiDir, 'shell'), { recursive: true });
++    await mkdir(join(uiDir, 'home'), { recursive: true });
++    const port = await freePort();
++    app = `http://127.0.0.1:${port}`;
++    const config = parseConfig({
++      OA_APP_ORIGIN: app,
++      OA_CONTENT_ORIGIN: `http://{id}.content.localhost:${port}`,
++      OA_SIGNING_KEYS: 'i'.repeat(40),
++      OA_OWNER_KEY: 'owner-key-for-idempotency-test-0123456789',
++    });
++    host = await startHost({
++      config,
++      env: { dataDir: join(dir, 'data'), port, bind: '127.0.0.1', assetsDir: assets },
++      uiDir,
++      log: () => undefined,
++      mcp: { config: parseMcpConfig({ OA_OAUTH_CLIENTS: JSON.stringify([{ client_id: 'e2e', client_name: 'E2E client', redirect_uris: [REDIRECT] }]) }, config) },
++    });
++    const ada = await host.catalog.createUser({ name: 'Ada', email: 'ada@example.com', emailVerified: true });
++    cookie = `oa_session=${(await host.catalog.createSession({ userId: ada.id, ttlMs: 3600_000 })).token}`;
++
++    // Full OAuth PKCE code flow to obtain access + refresh tokens.
++    const refused = await fetch(`${app}/mcp`, {
++      method: 'POST',
++      headers: { 'content-type': 'application/json' },
++      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }),
++    });
++    assert.equal(refused.status, 401);
++    const metadataUrl = /resource_metadata="([^"]+)"/.exec(refused.headers.get('www-authenticate') ?? '')![1]!;
++    const local = (u: string): string => u.replace('localhost', '127.0.0.1');
++    const resource = (await (await fetch(local(metadataUrl))).json()) as { authorization_servers: string[]; resource: string };
++    const server = (await (await fetch(`${local(resource.authorization_servers[0]!)}/.well-known/oauth-authorization-server`)).json()) as {
++      authorization_endpoint: string;
++      token_endpoint: string;
++    };
++    tokenEndpoint = local(server.token_endpoint);
++    const verifier = randomBytes(32).toString('base64url');
++    const challenge = createHash('sha256').update(verifier).digest('base64url');
++    const params = {
++      response_type: 'code',
++      client_id: 'e2e',
++      redirect_uri: REDIRECT,
++      code_challenge: challenge,
++      code_challenge_method: 'S256',
++      state: 'idem-1',
++      resource: resource.resource,
++    };
++    const approved = await fetch(local(server.authorization_endpoint), {
++      method: 'POST',
++      headers: { cookie, origin: resource.authorization_servers[0]!, 'content-type': 'application/x-www-form-urlencoded' },
++      body: new URLSearchParams({ ...params, decision: 'approve' }),
++      redirect: 'manual',
++    });
++    const code = new URL(approved.headers.get('location')!).searchParams.get('code')!;
++    const tokRes = await fetch(tokenEndpoint, {
++      method: 'POST',
++      headers: { 'content-type': 'application/x-www-form-urlencoded' },
++      body: new URLSearchParams({ grant_type: 'authorization_code', code, client_id: 'e2e', redirect_uri: REDIRECT, code_verifier: verifier }),
++    });
++    assert.equal(tokRes.status, 200);
++    const tokens = (await tokRes.json()) as { access_token: string; refresh_token: string };
++    accessToken = tokens.access_token;
++    refreshToken = tokens.refresh_token;
++  });
++
++  after(async () => {
++    await host?.stop();
++    await rm(dir, { recursive: true, force: true });
++  });
++
++  it('Artifact publish with the same if_match sent twice after reconnect refuses cleanly with current version and no second effect', async () => {
++    let client = connectClient();
++    try {
++      const created = textOf(await client.callTool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Publish Retry' }));
++      assert.ok(!created.error, JSON.stringify(created));
++      const url = String(created.url);
++      const id = url.replace('open-artifacts://artifact/', '');
++
++      // Seed initial file so we can test update, create, delete, and atomic multi-file batch retries.
++      const seed = textOf(await client.callTool('Artifact', { action: 'publish', url, files: { 'notes.md': 'v1', 'a.md': 'a1', 'gone.md': 'bye' } }));
++      assert.ok(!seed.error, JSON.stringify(seed));
++
++      const touches: Array<{ id: string; paths: string[] }> = [];
++      const off = host.events.on('artifact-touched', (ev) => {
++        if (ev.id === id) touches.push({ id: ev.id, paths: ev.paths });
++      });
++
++      try {
++        // 1. Update with explicit if_match, repeated after closing client & refreshing token.
++        const updateArgs = { action: 'publish', url, files: { 'notes.md': 'v2' }, if_match: { 'notes.md': sha256('v1') } };
++        const firstUpdate = textOf(await client.callTool('Artifact', updateArgs));
++        assert.ok(!firstUpdate.error, JSON.stringify(firstUpdate));
++        assert.equal(touches.length, 1);
++
++        await client.close();
++        const refreshed = await refreshAccessToken();
++        client = connectClient(refreshed);
++
++        const retryUpdate = textOf(await client.callTool('Artifact', updateArgs));
++        const updateErr = retryUpdate.error as { code?: string; message?: string; fix?: string } | undefined;
++        assert.equal(updateErr?.code, 'conflict', JSON.stringify(retryUpdate));
++        assert.ok(typeof updateErr?.fix === 'string' && updateErr.fix.length > 0, JSON.stringify(retryUpdate));
++        const updateCurrent = retryUpdate.current as Record<string, FileCurrent> | undefined;
++        assert.equal(updateCurrent?.['notes.md']?.sha256, sha256('v2'), JSON.stringify(retryUpdate));
++        assert.equal(updateCurrent?.['notes.md']?.content, 'v2', JSON.stringify(retryUpdate));
++        assert.equal(touches.length, 1, 'second call must not emit a second artifact-touched event');
++        assert.equal(await readFile(join(host.rooms.rootOf(id), 'notes.md'), 'utf8'), 'v2');
++
++        // 2. Create with if_match: null, repeated after reconnect.
++        const createArgs = { action: 'publish', url, files: { 'new.md': 'hello' }, if_match: { 'new.md': null } };
++        const firstCreate = textOf(await client.callTool('Artifact', createArgs));
++        assert.ok(!firstCreate.error, JSON.stringify(firstCreate));
++        assert.equal(touches.length, 2);
++
++        await client.close();
++        client = connectClient();
++
++        const retryCreate = textOf(await client.callTool('Artifact', createArgs));
++        assert.equal((retryCreate.error as { code?: string } | undefined)?.code, 'conflict', JSON.stringify(retryCreate));
++        const createCurrent = retryCreate.current as Record<string, FileCurrent> | undefined;
++        assert.equal(createCurrent?.['new.md']?.sha256, sha256('hello'), JSON.stringify(retryCreate));
++        assert.equal(createCurrent?.['new.md']?.content, 'hello', JSON.stringify(retryCreate));
++        assert.equal(touches.length, 2);
++
++        // 3. Delete with if_match: sha, repeated after reconnect.
++        const deleteArgs = { action: 'publish', url, files: { 'gone.md': null }, if_match: { 'gone.md': sha256('bye') } };
++        const firstDelete = textOf(await client.callTool('Artifact', deleteArgs));
++        assert.ok(!firstDelete.error, JSON.stringify(firstDelete));
++        assert.equal(touches.length, 3);
++
++        await client.close();
++        client = connectClient();
++
++        const retryDelete = textOf(await client.callTool('Artifact', deleteArgs));
++        assert.equal((retryDelete.error as { code?: string } | undefined)?.code, 'conflict', JSON.stringify(retryDelete));
++        const deleteCurrent = retryDelete.current as Record<string, FileCurrent> | undefined;
++        assert.equal(deleteCurrent?.['gone.md']?.sha256, null, JSON.stringify(retryDelete));
++        assert.equal(touches.length, 3);
++
++        // 4. Multi-file atomic batch with if_match, repeated after reconnect.
++        const batchArgs = {
++          action: 'publish',
++          url,
++          files: { 'a.md': 'a2', 'b.md': 'b1' },
++          if_match: { 'a.md': sha256('a1'), 'b.md': null },
++        };
++        const firstBatch = textOf(await client.callTool('Artifact', batchArgs));
++        assert.ok(!firstBatch.error, JSON.stringify(firstBatch));
++        assert.equal(touches.length, 4);
++
++        await client.close();
++        client = connectClient();
++
++        const retryBatch = textOf(await client.callTool('Artifact', batchArgs));
++        assert.equal((retryBatch.error as { code?: string } | undefined)?.code, 'conflict', JSON.stringify(retryBatch));
++        const batchCurrent = retryBatch.current as Record<string, FileCurrent> | undefined;
++        assert.equal(batchCurrent?.['a.md']?.sha256, sha256('a2'), JSON.stringify(retryBatch));
++        assert.equal(batchCurrent?.['b.md']?.sha256, sha256('b1'), JSON.stringify(retryBatch));
++        assert.equal(touches.length, 4);
++
++        // 5. Simultaneous duplicate retry in flight with the same if_match.
++        const clientB = connectClient();
++        try {
++          const raceArgs = { action: 'publish', url, files: { 'notes.md': 'v3' }, if_match: { 'notes.md': sha256('v2') } };
++          const [r1, r2] = (await Promise.all([client.callTool('Artifact', raceArgs), clientB.callTool('Artifact', raceArgs)])).map(textOf);
++          const ok = [r1, r2].filter((r) => !r.error);
++          const refused = [r1, r2].filter((r) => !!r.error);
++          assert.equal(ok.length, 1, JSON.stringify([r1, r2]));
++          assert.equal(refused.length, 1, JSON.stringify([r1, r2]));
++          assert.equal((refused[0]!.error as { code?: string }).code, 'conflict', JSON.stringify(refused[0]));
++          assert.equal((refused[0]!.current as Record<string, FileCurrent>)['notes.md']?.sha256, sha256('v3'), JSON.stringify(refused[0]));
++          assert.equal(touches.length, 5);
++        } finally {
++          await clientB.close();
++        }
++      } finally {
++        off();
++      }
++    } finally {
++      await client.close();
++    }
++  });
++
++  it('Artifact publish creation with idempotency_key sent twice after reconnect replays one artifact', async () => {
++    let client = connectClient();
++    try {
++      const args = {
++        action: 'publish',
++        type_url: 'open-artifacts://type/whiteboard',
++        title: 'Idempotent Board',
++        idempotency_key: 'idem-create-board-0001',
++      };
++      const first = textOf(await client.callTool('Artifact', args));
++      assert.ok(!first.error, JSON.stringify(first));
++      const url = String(first.url);
++
++      await client.close();
++      client = connectClient();
++
++      const second = textOf(await client.callTool('Artifact', args));
++      assert.ok(!second.error, JSON.stringify(second));
++      assert.equal(second.url, url);
++      assert.equal(second.replayed, true);
++    } finally {
++      await client.close();
++    }
++  });
++
++  it('ArtifactData set sent twice after reconnect on a db-backed type-server artifact carries current version on refusal', async () => {
++    let client = connectClient();
++    try {
++      const created = textOf(await client.callTool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/whiteboard', title: 'Data Retry Board' }));
++      assert.ok(!created.error, JSON.stringify(created));
++      const url = String(created.url);
++
++      // Seed one document for update testing.
++      const v1 = { type: 'note', x: 10, y: 20, text: 'Initial', color: 'yellow' };
++      const v2 = { type: 'note', x: 10, y: 20, text: 'Updated', color: 'blue' };
++      const seeded = textOf(await client.callTool('ArtifactData', { action: 'set', url, path: 'elements/n1', data: v1, if_match: null }));
++      assert.ok(!seeded.error, JSON.stringify(seeded));
++      const sha1 = ((seeded.writes as Array<{ sha256: string }>)[0]!).sha256;
++      assert.match(sha1, /^[0-9a-f]{64}$/);
++
++      // 1. Update with explicit if_match sent twice across reconnect.
++      const updateArgs = { action: 'set', url, path: 'elements/n1', data: v2, if_match: sha1 };
++      const firstUpdate = textOf(await client.callTool('ArtifactData', updateArgs));
++      assert.ok(!firstUpdate.error, JSON.stringify(firstUpdate));
++      const sha2 = ((firstUpdate.writes as Array<{ sha256: string }>)[0]!).sha256;
++      assert.notEqual(sha2, sha1);
++
++      await client.close();
++      client = connectClient();
++
++      const retryUpdate = textOf(await client.callTool('ArtifactData', updateArgs));
++      const updateErr = retryUpdate.error as { code?: string; message?: string; fix?: string } | undefined;
++      assert.equal(updateErr?.code, 'conflict', JSON.stringify(retryUpdate));
++      assert.ok(typeof updateErr?.fix === 'string' && updateErr.fix.length > 0, JSON.stringify(retryUpdate));
++      const updateCurrent = retryUpdate.current as Record<string, DocCurrent> | undefined;
++      assert.equal(updateCurrent?.['elements/n1']?.exists, true, JSON.stringify(retryUpdate));
++      assert.equal(updateCurrent?.['elements/n1']?.sha256, sha2, JSON.stringify(retryUpdate));
++      assert.deepEqual(updateCurrent?.['elements/n1']?.data, v2, JSON.stringify(retryUpdate));
++
++      // 2. Create with if_match: null sent twice across reconnect.
++      const createdDoc = { type: 'note', x: 30, y: 40, text: 'Created guarded', color: 'green' };
++      const guardedCreateArgs = { action: 'set', url, path: 'elements/n2', data: createdDoc, if_match: null };
++      const firstCreate = textOf(await client.callTool('ArtifactData', guardedCreateArgs));
++      assert.ok(!firstCreate.error, JSON.stringify(firstCreate));
++      const shaCreated = ((firstCreate.writes as Array<{ sha256: string }>)[0]!).sha256;
++
++      await client.close();
++      client = connectClient();
++
++      const retryCreate = textOf(await client.callTool('ArtifactData', guardedCreateArgs));
++      const createErr = retryCreate.error as { code?: string; fix?: string } | undefined;
++      assert.equal(createErr?.code, 'conflict', JSON.stringify(retryCreate));
++      assert.ok(typeof createErr?.fix === 'string' && createErr.fix.length > 0, JSON.stringify(retryCreate));
++      const createCurrent = retryCreate.current as Record<string, DocCurrent> | undefined;
++      assert.equal(createCurrent?.['elements/n2']?.exists, true, JSON.stringify(retryCreate));
++      assert.equal(createCurrent?.['elements/n2']?.sha256, shaCreated, JSON.stringify(retryCreate));
++      assert.deepEqual(createCurrent?.['elements/n2']?.data, createdDoc, JSON.stringify(retryCreate));
++
++      // 3. Create without if_match sent twice across reconnect.
++      const unguardedDoc = { type: 'note', x: 50, y: 60, text: 'Created unguarded', color: 'pink' };
++      const unguardedArgs = { action: 'set', url, path: 'elements/n3', data: unguardedDoc };
++      const firstUnguarded = textOf(await client.callTool('ArtifactData', unguardedArgs));
++      assert.ok(!firstUnguarded.error, JSON.stringify(firstUnguarded));
++      const shaUnguarded = ((firstUnguarded.writes as Array<{ sha256: string }>)[0]!).sha256;
++
++      await client.close();
++      client = connectClient();
++
++      const retryUnguarded = textOf(await client.callTool('ArtifactData', unguardedArgs));
++      const unguardedErr = retryUnguarded.error as { code?: string; fix?: string } | undefined;
++      assert.ok(unguardedErr?.code === 'invalid' || unguardedErr?.code === 'invalid_argument', JSON.stringify(retryUnguarded));
++      assert.ok(typeof unguardedErr?.fix === 'string' && unguardedErr.fix.length > 0, JSON.stringify(retryUnguarded));
++      const unguardedCurrent = retryUnguarded.current as Record<string, DocCurrent> | undefined;
++      assert.equal(unguardedCurrent?.['elements/n3']?.exists, true, JSON.stringify(retryUnguarded));
++      assert.equal(unguardedCurrent?.['elements/n3']?.sha256, shaUnguarded, JSON.stringify(retryUnguarded));
++      assert.deepEqual(unguardedCurrent?.['elements/n3']?.data, unguardedDoc, JSON.stringify(retryUnguarded));
++
++      // 4. Simultaneous duplicate retry in flight with the same if_match on a type-server db artifact.
++      const v3 = { type: 'note', x: 10, y: 20, text: 'Concurrent', color: 'purple' };
++      const clientB = connectClient();
++      try {
++        const raceArgs = { action: 'set', url, path: 'elements/n1', data: v3, if_match: sha2 };
++        const [r1, r2] = (await Promise.all([client.callTool('ArtifactData', raceArgs), clientB.callTool('ArtifactData', raceArgs)])).map(textOf);
++        const ok = [r1, r2].filter((r) => !r.error);
++        const refused = [r1, r2].filter((r) => !!r.error);
++        assert.equal(ok.length, 1, JSON.stringify([r1, r2]));
++        assert.equal(refused.length, 1, JSON.stringify([r1, r2]));
++        const sha3 = ((ok[0]!.writes as Array<{ sha256: string }>)[0]!).sha256;
++        assert.equal((refused[0]!.error as { code?: string }).code, 'conflict', JSON.stringify(refused[0]));
++        assert.equal((refused[0]!.current as Record<string, DocCurrent> | undefined)?.['elements/n1']?.sha256, sha3, JSON.stringify(refused[0]));
++
++        // Stored state matches the winning write.
++        const stored = textOf(await client.callTool('ArtifactData', { action: 'get', url, path: 'elements/n1' }));
++        assert.equal(stored.sha256, sha3);
++        assert.deepEqual(stored.data, v3);
++      } finally {
++        await clientB.close();
++      }
++    } finally {
++      await client.close();
++    }
++  });
++
++  it('ArtifactData set sent twice after reconnect on a page artifact carries current version on refusal', async () => {
++    let client = connectClient();
++    try {
++      const made = textOf(await client.callTool('Artifact', {
++        action: 'publish',
++        type_url: 'open-artifacts://type/page',
++        title: 'Data Retry Page',
++        capabilities: { db: true },
++      }));
++      assert.ok(!made.error, JSON.stringify(made));
++      const url = String(made.url);
++
++      // 1. Update with explicit if_match sent twice across reconnect.
++      const v1 = { title: 'Draft 1' };
++      const v2 = { title: 'Draft 2' };
++      const seeded = textOf(await client.callTool('ArtifactData', { action: 'set', url, path: 'notes/p1', data: v1, if_match: null }));
++      assert.ok(!seeded.error, JSON.stringify(seeded));
++      const sha1 = ((seeded.writes as Array<{ sha256: string }>)[0]!).sha256;
++
++      const updateArgs = { action: 'set', url, path: 'notes/p1', data: v2, if_match: sha1 };
++      const firstUpdate = textOf(await client.callTool('ArtifactData', updateArgs));
++      assert.ok(!firstUpdate.error, JSON.stringify(firstUpdate));
++      const sha2 = ((firstUpdate.writes as Array<{ sha256: string }>)[0]!).sha256;
++
++      await client.close();
++      client = connectClient();
++
++      const retryUpdate = textOf(await client.callTool('ArtifactData', updateArgs));
++      const updateErr = retryUpdate.error as { code?: string; fix?: string } | undefined;
++      assert.equal(updateErr?.code, 'conflict', JSON.stringify(retryUpdate));
++      assert.ok(typeof updateErr?.fix === 'string' && updateErr.fix.length > 0, JSON.stringify(retryUpdate));
++      const updateCurrent = retryUpdate.current as Record<string, DocCurrent> | undefined;
++      assert.equal(updateCurrent?.['notes/p1']?.exists, true, JSON.stringify(retryUpdate));
++      assert.equal(updateCurrent?.['notes/p1']?.sha256, sha2, JSON.stringify(retryUpdate));
++      assert.deepEqual(updateCurrent?.['notes/p1']?.data, v2, JSON.stringify(retryUpdate));
++
++      // 2. Create with if_match: null sent twice across reconnect.
++      const guardedDoc = { title: 'Guarded create' };
++      const guardedArgs = { action: 'set', url, path: 'notes/p2', data: guardedDoc, if_match: null };
++      const firstGuarded = textOf(await client.callTool('ArtifactData', guardedArgs));
++      assert.ok(!firstGuarded.error, JSON.stringify(firstGuarded));
++      const shaGuarded = ((firstGuarded.writes as Array<{ sha256: string }>)[0]!).sha256;
++
++      await client.close();
++      client = connectClient();
++
++      const retryGuarded = textOf(await client.callTool('ArtifactData', guardedArgs));
++      assert.equal((retryGuarded.error as { code?: string } | undefined)?.code, 'conflict', JSON.stringify(retryGuarded));
++      assert.ok(typeof (retryGuarded.error as { fix?: string } | undefined)?.fix === 'string', JSON.stringify(retryGuarded));
++      assert.equal((retryGuarded.current as Record<string, DocCurrent> | undefined)?.['notes/p2']?.sha256, shaGuarded, JSON.stringify(retryGuarded));
++      assert.deepEqual((retryGuarded.current as Record<string, DocCurrent> | undefined)?.['notes/p2']?.data, guardedDoc, JSON.stringify(retryGuarded));
++
++      // 3. Create without if_match sent twice across reconnect.
++      const unguardedDoc = { title: 'Unguarded create' };
++      const unguardedArgs = { action: 'set', url, path: 'notes/p3', data: unguardedDoc };
++      const firstUnguarded = textOf(await client.callTool('ArtifactData', unguardedArgs));
++      assert.ok(!firstUnguarded.error, JSON.stringify(firstUnguarded));
++      const shaUnguarded = ((firstUnguarded.writes as Array<{ sha256: string }>)[0]!).sha256;
++
++      await client.close();
++      client = connectClient();
++
++      const retryUnguarded = textOf(await client.callTool('ArtifactData', unguardedArgs));
++      const unguardedErr = retryUnguarded.error as { code?: string; fix?: string } | undefined;
++      assert.equal(unguardedErr?.code, 'invalid_argument', JSON.stringify(retryUnguarded));
++      assert.ok(typeof unguardedErr?.fix === 'string' && unguardedErr.fix.length > 0, JSON.stringify(retryUnguarded));
++      const unguardedCurrent = retryUnguarded.current as Record<string, DocCurrent> | undefined;
++      assert.equal(unguardedCurrent?.['notes/p3']?.exists, true, JSON.stringify(retryUnguarded));
++      assert.equal(unguardedCurrent?.['notes/p3']?.sha256, shaUnguarded, JSON.stringify(retryUnguarded));
++      assert.deepEqual(unguardedCurrent?.['notes/p3']?.data, unguardedDoc, JSON.stringify(retryUnguarded));
++
++      // 4. Simultaneous duplicate retry in flight with the same if_match.
++      const v3 = { title: 'Draft 3' };
++      const clientB = connectClient();
++      try {
++        const raceArgs = { action: 'set', url, path: 'notes/p1', data: v3, if_match: sha2 };
++        const [r1, r2] = (await Promise.all([client.callTool('ArtifactData', raceArgs), clientB.callTool('ArtifactData', raceArgs)])).map(textOf);
++        const ok = [r1, r2].filter((r) => !r.error);
++        const refused = [r1, r2].filter((r) => !!r.error);
++        assert.equal(ok.length, 1, JSON.stringify([r1, r2]));
++        assert.equal(refused.length, 1, JSON.stringify([r1, r2]));
++        const sha3 = ((ok[0]!.writes as Array<{ sha256: string }>)[0]!).sha256;
++        assert.equal((refused[0]!.error as { code?: string }).code, 'conflict', JSON.stringify(refused[0]));
++        assert.equal((refused[0]!.current as Record<string, DocCurrent> | undefined)?.['notes/p1']?.sha256, sha3, JSON.stringify(refused[0]));
++      } finally {
++        await clientB.close();
++      }
++    } finally {
++      await client.close();
++    }
++  });
++});
+diff --git a/packages/server-sdk/src/frame/db.ts b/packages/server-sdk/src/frame/db.ts
+index 05fbaa90..0f394696 100644
+--- a/packages/server-sdk/src/frame/db.ts
++++ b/packages/server-sdk/src/frame/db.ts
+@@ -509,6 +509,7 @@ export class DbStore extends EventEmitter {
+     const seen = new Set<string>();
+     const conflicts: Record<string, unknown> = {};
+     const unguarded: string[] = [];
++    const unguardedCurrent: Record<string, unknown> = {};
+     const plan = (writes as DbWrite[]).map((w) => {
+       const op = w?.op;
+       if (op !== 'set' && op !== 'update' && op !== 'delete' && op !== 'str_replace') throw dbError('invalid_argument', `Unknown op ${String(op)}.`);
+@@ -526,7 +527,10 @@ export class DbStore extends EventEmitter {
+       if (ifMatch !== undefined && ifMatch !== '*' && ifMatch !== haveSha) {
+         conflicts[p] = have ? { path: p, exists: true, sha256: haveSha, data: have } : { path: p, exists: false, sha256: null };
+       }
+-      if (opts.requireIfMatch && (op === 'set' || op === 'delete') && have && ifMatch === undefined) unguarded.push(`${op} ${p}`);
++      if (opts.requireIfMatch && (op === 'set' || op === 'delete') && have && ifMatch === undefined) {
++        unguarded.push(`${op} ${p}`);
++        unguardedCurrent[p] = { path: p, exists: true, sha256: haveSha, data: have };
++      }
+       if (op === 'delete') return { op, path: p, data: undefined as unknown };
+       if (op === 'str_replace') {
+         if (typeof w.field !== 'string' || !w.field) throw dbError('invalid_argument', `str_replace ${p}: field (a dot path) is required.`);
+@@ -576,6 +580,7 @@ export class DbStore extends EventEmitter {
+       throw dbError('invalid_argument', `${unguarded.join(', ')}: the document exists, so the write needs if_match. Nothing was written.`, {
+         fix: IF_MATCH_FIX,
+         need_if_match: unguarded.map((u) => u.slice(u.indexOf(' ') + 1)),
++        current: unguardedCurrent,
+       });
+     }
+     const out: Record<string, unknown>[] = [];

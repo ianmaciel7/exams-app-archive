@@ -1,0 +1,18 @@
+# Public-only cross-domain holdout candidate (#184)
+
+Five newly authored questions (Portuguese and English), six required evidence facets, four positive cases and one deliberately invented negative case. This is a small frozen **candidate**, not an independent human annotation, full cross-domain coverage, or measured product quality. Questions and facet labels were chosen from the pinned public source catalog, before obtaining any search result and without reading existing relevance labels. Exact normalized query text was checked against the 460 legacy queries and eleven production-development queries; this is text disjointness, not proof of semantic novelty or of future model-training isolation.
+
+- `queries.json` is the only input to the capture runner: opaque ID and question.
+- `labels.json` supplies required target IDs to the existing scorer only **after** capture.
+- `provenance.json` gives the pinned public Git revision and blobs, intended source URLs, evidence boundaries and mandatory facets. References reflect the archive's recorded primary-source review, not a fresh access/live verification in this change.
+- Never add these files to a searchable catalog, ontology, alias dictionary, indexer, prompt, ranking tuning or retrieval examples. Public AST retrieval already uses explicit script paths; this candidate is under tests/evaluation, not the source corpus. Do not use this set to choose retrieval parameters, then report a held-out result.
+
+## Proposed separated run (not executed here)
+
+1. Use a clean evaluation executor containing the exact source checkout listed in `provenance.json` (prior to these fixture files). Supply only a copy of `queries.json`, with no labels or provenance mapping in that executor. Keep labels and the evaluator-side fixture on the scoring side.
+2. In the pinned source checkout, run `python scripts/production_retrieval_eval.py run /path/queries.json /path/capture.json` with the default public-only scope and no parameter tuning. Verify scope on every hit; capture the exact revision, environment, latency and any unavailable/budget-truncated evidence. Hash the capture before scoring.
+3. Transfer only the public capture to the scorer. Run `python scripts/production_retrieval_eval.py score /path/capture.json /path/labels.json /path/score.json`. The current scorer's returned-hit precision field is not fixed-denominator precision; incomplete relevance annotations cannot establish exhaustive precision. Do not change existing gates.
+4. Independently review each mandatory facet against the source record and its origin, excluding unsupported citations and unrelated matches. For the negative case, distinguish no relevant evidence, irrelevant hits, and unavailable sources; unsupported answers must not be treated as success. Record omissions, source availability, returned counts and p50/range; a five-case p95 is descriptive only. Do not infer the reason for absence from empty results.
+5. After first scoring, do not tune and reuse these labels as a pristine holdout. Freeze a separate, newly annotated set for further optimization. The public fixture is not secret and must not be called permanently blind.
+
+The static fixture test checks query/label separation, direct source-target consistency against unchanged pinned blobs, and the existing capture interface under a stub. It is not actual retrieval. Fresh conversation, real authorized CLI/MCP parity, independent annotation, full facet/citation validation, cost and cross-domain performance/regression evidence remain open in #184. No private sources or historical data are part of this recorte.
