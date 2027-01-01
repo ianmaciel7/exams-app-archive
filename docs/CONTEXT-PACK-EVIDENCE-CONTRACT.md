@@ -7,7 +7,7 @@ Status: proposed acceptance contract, not implemented functionality or measured 
 - [Federated search](../scripts/federated_retrieval.py) deduplicates eligible evidence before ranking; identical blobs or exact public source pointers can retain multiple occurrences under one result. Different claims that cite the same source are not necessarily duplicates.
 - `available_by_type` is the count of deduplicated, relevance-filtered candidates; it is not inventory coverage. `returned_by_type` counts actual delivered results.
 - `missing_evidence_types` is calculated on the diversified, limit-selected candidates before the budget is applied, so it cannot alone establish which evidence was delivered.
-- `omitted_for_budget` and `budget_truncated` describe selected results excluded by the budget. Candidates outside the limit need separate accounting; the existing response does not expose a continuation cursor or a complete facet ledger.
+- `omitted_for_budget` and the `budget_truncated:<count>` entry in `gaps` describe selected results excluded by the budget. Candidates outside the limit need separate accounting; the existing response does not expose a continuation cursor or a complete facet ledger.
 - `sources_consulted`, `sources_omitted` and `sources_unavailable` describe channel disposition, not source/fact recall. A consulted channel with no matching result differs from an unavailable channel, and a result does not by itself validate a fact.
 
 ## Bounded synthetic packet
