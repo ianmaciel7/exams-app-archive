@@ -1,0 +1,18 @@
+You are an independent reviewer. You did not write this change. Current directory: a git worktree of ianmaciel7/open-artifact checked out at the head of pull request 513 (the Tasks tab). Compare with `git diff origin/main...HEAD`. Read AGENTS.md, section "Sensitive changes".
+
+Do a sensitive review. Read IN FULL, not only the diff hunks:
+- packages/host/src/core/catalog/schema.ts (migration 30, tables tasks and task_events) and packages/host-cloudflare/src/d1.ts if changed
+- packages/host/src/core/tasks/tasks.ts, packages/host/src/core/app/tasks.ts, packages/host/src/core/mcp/tasks-tool.ts
+- every other changed file that matches the sensitive list in .github/workflows/pr-sensitive-review.yml (list the changed files with `git diff --name-only origin/main...HEAD`)
+
+Check and answer each with file:line evidence:
+1. Migration: number unique and in order against main, idempotent, safe on an existing database with data, same on SQLite and D1, indexes, foreign keys and deletes, nothing dropped or rewritten.
+2. Who can do what: owner routes work only with a browser session (not with an agent token); an agent acts only through the ArtifactTasks tool, with the scope and artifact/folder access it has; a revoked or downgraded agent is refused; no route lets one account read or change another account's tasks (IDOR); CSRF/origin handling matches the other owner routes.
+3. Input: size limits, SQL built only with bound parameters, text shown later is escaped, no unbounded list.
+4. Does the change weaken any check, test, workflow or the rule itself?
+5. Which tests cover points 1 to 3; run the narrowest ones (node --import ./scripts/test-env.mjs --test <files>) if node_modules is present, else say not run.
+
+Do not change any file in the repository. Do not commit, push or use GitHub. No personal data.
+Write the final review as Markdown to the file /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/review-513.md: findings first, ordered by severity (Blocker, High, Medium, Low), each with file:line, what can go wrong and the smallest fix; then "Checked and fine"; then "Not checked". Start the file with the exact line:
+Sensitive review by Antigravity: <one sentence on what you checked>
+Read files only inside the current directory and the directory of the review file. There is no node_modules: do not run tests, say not run.

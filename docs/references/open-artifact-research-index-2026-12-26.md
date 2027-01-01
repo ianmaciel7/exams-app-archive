@@ -7,6 +7,13 @@ the owner's Open Artifact library and points back here.
 Rules for adding a note: say the source and the date, say what was seen first hand and what was only read, store no
 vendor image and nothing personal, then add a line here.
 
+## Backup before the restart (2026-12-30)
+
+| Subject | Note |
+| --- | --- |
+| Everything about the state of Open Artifact on 2026-12-30: code pin, open pull requests, patches, screens, decisions, what went wrong | [open-artifact-checkpoint-2026-12-30/README.md](open-artifact-checkpoint-2026-12-30/README.md) |
+| Database and artifact storage: shape only, how to export and restore | [open-artifact-checkpoint-2026-12-30/banco.md](open-artifact-checkpoint-2026-12-30/banco.md) |
+
 ## Agent tools and parity
 
 | Subject | Note |
@@ -25,7 +32,6 @@ vendor image and nothing personal, then add a line here.
 | ClickUp and Linear connectors: MCP tools, skills and capability discovery | [clickup-linear-mcp-skills-2026-12-26.md](ui-ux-research-sources/clickup-linear-mcp-skills-2026-12-26.md) |
 | ClickUp and Linear: complete connector catalogue and documentary images (link only) | [clickup-linear-catalog-visuals-2026-12-26.md](ui-ux-research-sources/clickup-linear-catalog-visuals-2026-12-26.md) |
 | ClickUp inventory: components, flows, properties, review behaviours | [clickup/README.md](ui-ux-research-sources/clickup/README.md) |
-
 | Claude, ClickUp and Linear: third-party public references (Projects, Artifacts, tasks, component UX) | [claude-clickup-linear-public-references-2026-12-30.md](ui-ux-research-sources/claude-clickup-linear-public-references-2026-12-30.md) |
 
 ## Related notes that were already in the archive

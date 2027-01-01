@@ -1,0 +1,1857 @@
+diff --git a/artifact-types/page/artifact-type/reference/capabilities.md b/artifact-types/page/artifact-type/reference/capabilities.md
+index 6301f8205..33bcec984 100644
+--- a/artifact-types/page/artifact-type/reference/capabilities.md
++++ b/artifact-types/page/artifact-type/reference/capabilities.md
+@@ -312,8 +312,10 @@ one it counts as 0). The other fields of a question:
+ 
+ An `answer` is text that is not blank, `true` or `false`, or a
+ number (`0` included); a missing, `null`, blank, object or list `answer` leaves the question open. With `db` declared too, and where its rules
+-let the owner write the document, the owner answers in the panel: a ready answer or their own words (up to 4000
+-characters) are written as `answer`, with `answeredAt` (the server's clock, milliseconds), and nothing else changes; a
++let the owner write the document, the owner answers in the panel: a ready answer or their own words (up to 40,000
++characters) are written as `answer`, with `answeredAt` (the server's clock, milliseconds), and nothing else changes.
++With `assets` declared, an answer may bring pictures: `answerPhotos` is then the list of their ids, among the
++artifact's assets (the file is `_blobs/<id>`). Look at them before you act on the answer. A
+ question that changed since it was read is not written over. For something the owner only has to acknowledge, write the
+ same document with `kind: "recado"` (`q` what you have to say, `why` its details, no `options`): the panel shows it as a
+ message with three quick answers, and `answer` becomes `Pode seguir`, `Não` or `Depois`. Use it only when there is
+diff --git a/docs/types/page.md b/docs/types/page.md
+index a824815db..12268d106 100644
+--- a/docs/types/page.md
++++ b/docs/types/page.md
+@@ -14,7 +14,7 @@
+ - **Versions of the page's files, on this computer**: each `Artifact publish` to a page keeps a version of its files in `<root>/history/` (first what changed on disk since the last version, such as the agent's own edits, then what the publish wrote; one publish, one version). `open-artifacts history <root>` lists them newest first, `open-artifacts history <root> show <n> <path>` prints a file as version `n` left it, and `open-artifacts history <root> restore <n> [path…]` brings it back as a new version, so a restore can be undone too. Only the page's own files are kept: what people wrote through the page under `db/`, its comments and the folder's bookkeeping are never rewound. If a restore cannot finish, it says so and leaves the files as they were; if it finished but its hidden staging folder could not be removed afterwards, it says so as a warning and names that folder. A file of the page that cannot be read (no permission, a disk error) is never recorded as deleted: that version is skipped, the publish still goes through, and a restore is refused until the files can be read. The versions stay on this computer: the page's zip (its download, and what a publish sends) leaves `history/` out. There is no history view on the page yet, what the page itself writes in the browser is not recorded, and a hosted site keeps no versions of a page.
+ - **Comments**: on by default, as in every other type: whoever may comment has the Comments button, and threads are kept beside the page and answered by the agent. Declaring `comments: false` takes the button away; declaring `comments: true` also gives the page's own script the threads (`use("comments")`). In comment mode (the Comments button or Alt+C; Esc leaves it) on a page that places no anchors itself, the element under the pointer is outlined with what it is called and its size (`button "Save" · 120×32`); a click comments on it, and the agent gets that name with the element's selector, size, the point clicked within it and the viewport. Outside comment mode the page's own clicks are untouched.
+ - **Inspect mode**: Alt+I, pressed while the page has focus, turns it on and off for any page (Esc leaves it). The element under the pointer is outlined in blue with its name, its size and its distances to its parent's edges (`button "Save" · 120×32 · ↑16 ←24 →24 ↓8 to parent`), drawn as red guides with the parent's outline dashed. While inspecting, G shows or hides a layout grid over the viewport: 12 columns with 24 px gutters and margins from 1024 px wide, 8 columns (16 px) from 600 px, 4 below, and an 8 px baseline; a note in the corner says which. Alt+I is reserved on every page, whether or not anyone inspects it: outside a text field the page never receives it, so give a shortcut of your own another key (Alt+C is reserved the same way for whoever may comment, unless the page declares `comments: false`, and for the owner on pages with the Dev panel). While inspecting, the page also gives up G and Esc, except in a text field; an Esc the page handles itself (`preventDefault()`) does not end inspecting. Its clicks stay its own, nothing is stored, and a page reloaded while inspecting comes back to it.
+-- **Dev panel (open questions, the owner's answers and notes)**: off unless the artifact turns it on by declaring `dev` (`capabilities: {"dev": true}` on `Artifact` publish; it is no capability of the page, which gets nothing from it). The artifact's owner then sees a **Dev** button in the top bar, beside **Share** and **Chat** (where no such bar is drawn, the button sits in the corner of the page's frame). It opens a panel docked beside the page, which gets narrower and is never covered (on the right, 420 px to begin with). Its edge is dragged, or moved with the arrow keys, Home and End, from 320 to 1200 px and never past 60% of the window (a double click goes back to 420). There are no buttons to set how it looks: its text and its lists follow its width by themselves (13 px up to the usual width, 15 px at the most). The width, tab and whether it is open are kept for each artifact in that browser, so the page loads again as it was left. On a window narrower than 760 px it takes the whole width, over the page, until **Ver o app** or Esc closes it, and there it does not come back by itself when the page loads again. **Abrir em outra janela**, in the panel's head, moves the whole panel into a browser window of its own, to keep on a second screen: every tab works there, with the same live data, and the page has its full width back. The **Dev** button then shows another icon and brings that window to the front, and **Comentar na página** still works: press it there, then click the place in the page's window. Closing the window, or **Voltar para o lado da página** in it, puts the panel back beside the page. The window belongs to the page that opened it: it closes when the page is left or loaded again, and the panel is then beside the page. Its address is `about:blank`. Where no window can be opened (a browser that blocks pop-ups, and Open Artifacts Desktop, which opens none), the panel says so and stays where it is. The Dev panel and the Chat pane are open one at a time: opening one closes the other, and a message being written in Chat is still there when it opens again (one already sent is not). The panel lists the open questions of the page's database (documents of its `duvidas` collection with a question `q` and no `answer`; an answer is text that is not blank, `true`/`false` or a number, `0` included), in the order of their `order`. Each is a card: the question, how sure the agent is (`conf`: `certo`, `provavel` or `chute`), its reason (`why`) folded behind **Ver explicação**, and its `options` side by side, the recommended one (`rec`) marked with the word *recomendo*. A document whose `kind` is `recado` is a message rather than a question: its card has three quick answers instead, **Pode seguir**, **Não** and **Depois**, and no field. Under the questions, **Esperando você** lists the agent's work that waits for the owner, read only. How many both are is beside **Para você** and on the **Dev** button, with the panel closed too; a number that could not be read is left out. Opening it writes nothing. Where the artifact also declares `db` and its rules let the owner write the question, each of its `options` is a button and a field takes another answer (**Enviar**, or Ctrl/⌘+Enter; at most 4000 characters): either writes `answer` and `answeredAt` (the server's clock, in milliseconds) into that document, and nothing else, and the list is read again. A ready answer waits four seconds before it is sent, since nothing reopens an answered question: **Desfazer** takes it back, choosing another replaces it, and writing one stops it. The four seconds do not run while the keyboard's focus is in the card, which then also has **Enviar agora**. It goes by itself only while its **Desfazer** is in view: when the panel is closed, another tab is shown, the list cannot be read again, the card is scrolled away or the window is hidden, it is not sent, and stays chosen in its card with **Enviar**. Leaving the page sends nothing that was still waiting. An answer that could not be written is said in its card, also when the panel was closed meanwhile, with **Tentar de novo** where another try may help. What is typed is sent only by its button or the shortcut. With the focus in a card, the keys 1 to 9 choose a ready answer. A question that changed or was answered meanwhile is not written over: the panel says so and reads the list again. Any other question is shown only, and is answered in the page's own panel. The panel has four tabs and opens on the first, **Para você** (those questions), or on the one it was closed on. **Comentários** is where the owner sees what they found wrong with the page, and can write more: each comment (text, at most 4000 characters; **Enviar comentário**, or Ctrl/⌘+Enter) becomes one new document of a `dev_notes` collection, `{text, photos, status: "new", createdAt}`. Where the artifact also declares `assets`, a comment takes up to 10 pictures (PNG, JPEG, GIF or WebP, 20 MB each) from **Adicionar foto**, pasted or dropped on the panel or on the box on the page: they go up when the comment is sent and `photos` holds their asset ids; without `assets` the panel says so and the text still goes. **Comentar na página**, at the top of the panel on every tab (Alt+C too, unless the page declares `comments: true`), writes one on the page as on a whiteboard: the next click (or Enter on the focused element; Esc cancels) opens a box right there, Enter sends it (Shift+Enter starts a line), and a pin stays at the place while the panel is open. Links and buttons of the page do nothing until it is sent or given up. A pin opens the comment's card, with its pictures and where it stands; a comment pressed in the list scrolls the page to its place and opens the same card, which says so when the place is no longer there. On a narrow window the panel steps aside meanwhile. It needs no `comments` in the declaration, and these are not the page's Comments: only the owner has them. `place` holds the element's selector `path`, the point in it (`x`, `y`, from 0 to 1), a short `label` and a `detail` for the agent. The owner sees where each one stands without reloading: *Nova*, *Vista*, *Em conserto* or *Consertada*, with the agent's short reading of it (**Entendi assim**) and what was done (**O que foi feito**). The agent says so by writing `status` (`seen`, `fixing` or `fixed`), `understood`, `done` and `statusAt` into the document with its usual data tool; a `fixed` note moves to a folded history. Without `db`, or where its rules do not let the owner write `dev_notes`, the tab shows the notes and says why there is no field. The notes are the owner's whatever the `db` rules say: through the page's own database calls nobody below the owner's level reads, makes, changes or removes one, and on a site an editor's agent does not write one either. What that does not stop: a site admin, who holds the owner's level, and a script of the page itself while the owner has it open, which acts as the owner. **Andamento** shows the agent's work, read only: the documents of an `andamento` collection that have a `title` and a `status` of `voce`, `fazendo`, `fila` or `feito`, each with its `who` and `updatedAt`, and its `detail` once the card is pressed. With the panel made wide (drag its edge; it needs a window of about 1340 px or more) it is a board of four columns: **Na fila**, **Fazendo**, **Esperando você**, **Feito**. Narrower, the ones that have something are stacked and **Feito** starts folded. Each shows five first (the last five done), then **Ver mais**. Nothing is dragged: the agent moves its own cards. The tab also says when an agent last read the owner's words (the `meta/leitura` document, `{at, by}`). The server gives it to the same viewer only and under the same `db` rules, and the tab writes nothing. **Plano** shows that same work and those questions as one path, from what is done to what is planned. Each card is a point with a mark and its state in words: *Feito* (`feito`, work status only; not a verified test or owner approval), *Dúvida* (`voce`), *Em execução* (`fazendo`) or *Planejado* (`fila`). The questions are all in one point, **Perguntas**, since no document says which card a question is about; it is *Dúvida* while one is open and *Sem perguntas pendentes* otherwise. On top, *Atenção · N pontos em aberto* counts the open questions and the cards in `voce`, and is not there for none. Pressing a point goes into it, in the same place: **Dúvida do agente** (its open questions, answered with the same card and limits as in **Para você**), **Respostas registradas** (the last 50 answers; not proof of approval) and **Rascunho do que o agente entendeu** (the card's `detail`). **Voltar** or Esc comes back to the path, in the panel's own window too. The line between two points is their order, not a dependency. A plan shows at most 200 cards: past that it keeps every finished one and every one that waits for the owner (with at least the newest finished one when those that wait fill it), cuts what is in progress or planned first, and says how many it left out. The button is there with or without questions. The focus moves to the panel when it opens; Esc there closes it and gives the focus back to the button. Only the owner gets it, and only while the artifact is private: editors, viewers, commenters, a site admin who does not own the artifact, share-link guests and anonymous visitors never get the button, and nobody does, the owner included, while the artifact is public or shared by a link (its own, or one of a folder it is in). The server refuses the list and the answer in each of those cases, and taking `dev` out of the declaration turns the panel off again without touching the page. This computer's own view is its owner's, so it shows the panel there; a snapshot of the page never does. If the questions change while the panel reads them page by page, it reads the list again from the top, so none shows twice or is passed over. When the panel is taken away while open, what it showed is cleared and the focus goes back to the page. The panel's labels are in Portuguese for now.
++- **Dev panel (open questions, the owner's answers and notes)**: off unless the artifact turns it on by declaring `dev` (`capabilities: {"dev": true}` on `Artifact` publish; it is no capability of the page, which gets nothing from it). The artifact's owner then sees a **Dev** button in the top bar, beside **Share** and **Chat** (where no such bar is drawn, the button sits in the corner of the page's frame). It opens a panel docked beside the page, which gets narrower and is never covered (on the right, 420 px to begin with). Its edge is dragged, or moved with the arrow keys, Home and End, from 320 to 1200 px and never past 60% of the window (a double click goes back to 420). There are no buttons to set how it looks: its text and its lists follow its width by themselves (13 px up to the usual width, 15 px at the most). The width, tab and whether it is open are kept for each artifact in that browser, so the page loads again as it was left. On a window narrower than 760 px it takes the whole width, over the page, until **Ver o app** or Esc closes it, and there it does not come back by itself when the page loads again. **Abrir em outra janela**, in the panel's head, moves the whole panel into a browser window of its own, to keep on a second screen: every tab works there, with the same live data, and the page has its full width back. The **Dev** button then shows another icon and brings that window to the front, and **Comentar na página** still works: press it there, then click the place in the page's window. Closing the window, or **Voltar para o lado da página** in it, puts the panel back beside the page. The window belongs to the page that opened it: it closes when the page is left or loaded again, and the panel is then beside the page. Its address is `about:blank`. Where no window can be opened (a browser that blocks pop-ups, and Open Artifacts Desktop, which opens none), the panel says so and stays where it is. The Dev panel and the Chat pane are open one at a time: opening one closes the other, and a message being written in Chat is still there when it opens again (one already sent is not). The panel lists the open questions of the page's database (documents of its `duvidas` collection with a question `q` and no `answer`; an answer is text that is not blank, `true`/`false` or a number, `0` included), in the order of their `order`. Each is a card: the question, how sure the agent is (`conf`: `certo`, `provavel` or `chute`), its reason (`why`) folded behind **Ver explicação**, and its `options` side by side, the recommended one (`rec`) marked with the word *recomendo*. A document whose `kind` is `recado` is a message rather than a question: its card has three quick answers instead, **Pode seguir**, **Não** and **Depois**, and no field. Under the questions, **Esperando você** lists the agent's work that waits for the owner, read only. How many both are is beside **Para você** and on the **Dev** button, with the panel closed too; a number that could not be read is left out. Opening it writes nothing. Where the artifact also declares `db` and its rules let the owner write the question, each of its `options` is a button and a field takes another answer (**Enviar**, or Ctrl/⌘+Enter; at most 40,000 characters): either writes `answer` and `answeredAt` (the server's clock, in milliseconds) into that document, and nothing else but the answer's pictures, and the list is read again. Where the artifact also declares `assets`, an answer takes pictures as a comment does (below): **Adicionar foto** on the question's card, a paste in its field or a drop on it. They go up when the answer is sent, and `answerPhotos` holds their asset ids; unlike a comment's, they are part of the question's document, so a shared copy of the artifact has them. A longer text is never cut: the field keeps all of it, the panel says how many characters to take out, and nothing is sent until it fits (a comment does the same). What was written for a question that leaves the list stays in the panel, marked **Não enviado**, until **Descartar**. A ready answer waits four seconds before it is sent, since nothing reopens an answered question: **Desfazer** takes it back, choosing another replaces it, and writing one stops it. The four seconds do not run while the keyboard's focus is in the card, which then also has **Enviar agora**. It goes by itself only while its **Desfazer** is in view: when the panel is closed, another tab is shown, the list cannot be read again, the card is scrolled away or the window is hidden, it is not sent, and stays chosen in its card with **Enviar**. Leaving the page sends nothing that was still waiting. An answer that could not be written is said in its card, also when the panel was closed meanwhile, with **Tentar de novo** where another try may help. What is typed is sent only by its button or the shortcut. With the focus in a card, the keys 1 to 9 choose a ready answer. A question that changed or was answered meanwhile is not written over: the panel says so and reads the list again. Any other question is shown only, and is answered in the page's own panel. The panel has four tabs and opens on the first, **Para você** (those questions), or on the one it was closed on. **Comentários** is where the owner sees what they found wrong with the page, and can write more: each comment (text, at most 40,000 characters; **Enviar comentário**, or Ctrl/⌘+Enter) becomes one new document of a `dev_notes` collection, `{text, photos, status: "new", createdAt}`. Where the artifact also declares `assets`, a comment takes up to 10 pictures (PNG, JPEG, GIF or WebP, 20 MB each) from **Adicionar foto**, pasted or dropped on the panel or on the box on the page: they go up when the comment is sent and `photos` holds their asset ids; without `assets` the panel says so and the text still goes. **Comentar na página**, at the top of the panel on every tab (Alt+C too, unless the page declares `comments: true`), writes one on the page as on a whiteboard: the next click (or Enter on the focused element; Esc cancels) opens a box right there, Enter sends it (Shift+Enter starts a line), and a pin stays at the place while the panel is open. Links and buttons of the page do nothing until it is sent or given up. A pin opens the comment's card, with its pictures and where it stands; a comment pressed in the list scrolls the page to its place and opens the same card, which says so when the place is no longer there. On a narrow window the panel steps aside meanwhile. It needs no `comments` in the declaration, and these are not the page's comments: only the owner has them. `place` holds the element's selector `path`, the point in it (`x`, `y`, from 0 to 1), a short `label` and a `detail` for the agent. The owner sees where each one stands without reloading: *Nova*, *Vista*, *Em conserto* or *Consertada*, with the agent's short reading of it (**Entendi assim**) and what was done (**O que foi feito**). The agent says so by writing `status` (`seen`, `fixing` or `fixed`), `understood`, `done` and `statusAt` into the document with its usual data tool; a `fixed` note moves to a folded history. Without `db`, or where its rules do not let the owner write `dev_notes`, the tab shows the notes and says why there is no field. The notes are the owner's whatever the `db` rules say: through the page's own database calls nobody below the owner's level reads, makes, changes or removes one, and on a site an editor's agent does not write one either. What that does not stop: a site admin, who holds the owner's level, and a script of the page itself while the owner has it open, which acts as the owner. **Andamento** shows the agent's work, read only: the documents of an `andamento` collection that have a `title` and a `status` of `voce`, `fazendo`, `fila` or `feito`, each with its `who` and `updatedAt`, and its `detail` once the card is pressed. With the panel made wide (drag its edge; it needs a window of about 1340 px or more) it is a board of four columns: **Na fila**, **Fazendo**, **Esperando você**, **Feito**. Narrower, the ones that have something are stacked and **Feito** starts folded. Each shows five first (the last five done), then **Ver mais**. Nothing is dragged: the agent moves its own cards. The tab also says when an agent last read the owner's words (the `meta/leitura` document, `{at, by}`). The server gives it to the same viewer only and under the same `db` rules, and the tab writes nothing. **Plano** shows that same work and those questions as one path, from what is done to what is planned. Each card is a point with a mark and its state in words: *Feito* (`feito`, work status only; not a verified test or owner approval), *Dúvida* (`voce`), *Em execução* (`fazendo`) or *Planejado* (`fila`). The questions are all in one point, **Perguntas**, since no document says which card a question is about; it is *Dúvida* while one is open and *Sem perguntas pendentes* otherwise. On top, *Atenção · N pontos em aberto* counts the open questions and the cards in `voce`, and is not there for none. Pressing a point goes into it, in the same place: **Dúvida do agente** (its open questions, answered with the same card and limits as in **Para você**), **Respostas registradas** (the last 50 answers; not proof of approval) and **Rascunho do que o agente entendeu** (the card's `detail`). **Voltar** or Esc comes back to the path, in the panel's own window too. The line between two points is their order, not a dependency. A plan shows at most 200 cards: past that it keeps every finished one and every one that waits for the owner (with at least the newest finished one when those that wait fill it), cuts what is in progress or planned first, and says how many it left out. The button is there with or without questions. The focus moves to the panel when it opens; Esc there closes it and gives the focus back to the button. Only the owner gets it, and only while the artifact is private: editors, viewers, commenters, a site admin who does not own the artifact, share-link guests and anonymous visitors never get the button, and nobody does, the owner included, while the artifact is public or shared by a link (its own, or one of a folder it is in). The server refuses the list and the answer in each of those cases, and taking `dev` out of the declaration turns the panel off again without touching the page. This computer's own view is its owner's, so it shows the panel there; a snapshot of the page never does. If the questions change while the panel reads them page by page, it reads the list again from the top, so none shows twice or is passed over. When the panel is taken away while open, what it showed is cleared and the focus goes back to the page. The panel's labels are in Portuguese for now.
+ - **On a site too**: a page published to a site (self-hosted Node, or Cloudflare) runs there for everyone it is shared with, each person on a page host of their own; the database, comments and uploads sync both ways with this computer.
+ 
+ ## How to use (for users)
+diff --git a/docs/types/page.zh-CN.md b/docs/types/page.zh-CN.md
+index 75dc37230..34c9b37dd 100644
+--- a/docs/types/page.zh-CN.md
++++ b/docs/types/page.zh-CN.md
+@@ -14,7 +14,7 @@
+ - **页面文件的版本（在本机）**：每次对页面执行 `Artifact publish`，都会在 `<root>/history/` 里保存一份页面文件的版本（先记下自上个版本以来磁盘上的变化，例如 Agent 自己的修改，再记下这次发布写入的内容；一次发布就是一个版本）。`open-artifacts history <root>` 从新到旧列出这些版本，`open-artifacts history <root> show <n> <path>` 打印某个文件在版本 `n` 时的内容，`open-artifacts history <root> restore <n> [path…]` 把它恢复成一个新版本，因此恢复本身也可以撤销。只保存页面自己的文件：大家通过页面写在 `db/` 下的数据、评论以及文件夹的内部记录都不会被回退。如果恢复无法完成，它会说明原因，并让文件保持原样；如果恢复已经完成，但之后无法删除它的隐藏暂存文件夹，它会以警告说明，并给出该文件夹的位置。页面中无法读取的文件（没有权限、磁盘错误）绝不会被记成已删除：这一版本会被跳过，发布照常完成，在文件能被读取之前恢复会被拒绝。这些版本只留在本机：页面的 zip（下载的和发布时发送的）不包含 `history/`。页面上暂时还没有历史视图，页面自己在浏览器里写入的内容不会被记录，托管站点也不保存页面的版本。
+ - **评论**：与其他类型一样默认开启：可以评论的人都会看到评论按钮，评论线程保存在页面旁边，由 Agent 回复。声明 `comments: false` 会去掉这个按钮；声明 `comments: true` 还会让页面自己的脚本使用这些线程（`use("comments")`）。在评论模式下（评论按钮或 Alt+C；按 Esc 退出），如果页面没有自己放置锚点，指针下的元素会被框出，旁边显示它的名称和尺寸（`button "Save" · 120×32`）；点击即对它评论，Agent 会收到这个名称，以及元素的选择器、尺寸、点击位置在元素内的比例和视口大小。不在评论模式时，页面自己的点击不受影响。
+ - **检查模式**：页面获得焦点时按 Alt+I 即可开关，任何页面都可用（按 Esc 退出）。指针下的元素会以蓝框标出，旁边显示它的名称、尺寸以及到父元素各边的距离（`button "Save" · 120×32 · ↑16 ←24 →24 ↓8 to parent`），距离以红色参考线画出，父元素以虚线框出。检查时按 G 可显示或隐藏覆盖视口的布局网格：宽度 1024 px 起为 12 列、24 px 间距和边距，600 px 起为 8 列（16 px），更窄时为 4 列，另有 8 px 基线；角落的说明会写出当前规格。Alt+I 在所有页面上都被保留，无论是否有人在检查：焦点不在文本框内时，页面收不到这个组合键，所以页面自己的快捷键请改用其他键（对可以评论的人，Alt+C 同样被保留，除非页面声明 `comments: false`；对所有者，带 Dev 面板的页面上也是如此）。检查时，页面还会让出 G 和 Esc（在文本框内除外）；页面自行处理的 Esc（调用了 `preventDefault()`）不会结束检查。页面的点击仍归页面自己，不保存任何内容；检查时重新加载的页面会回到检查模式。
+-- **Dev 面板（未回答的问题，以及所有者的回答和笔记）**：默认关闭，只有制品通过声明 `dev` 才会开启（在 `Artifact` publish 时传 `capabilities: {"dev": true}`；它不是页面的能力，页面本身得不到任何东西）。开启后，制品的所有者会在顶栏中 **Share** 和**聊天**旁边看到 **Dev** 按钮（没有这条顶栏时，按钮在页面外框的角落）。点击后打开停靠在页面旁边的面板：页面会变窄，但不会被遮住（位于右侧，初始宽 420 px）。面板边缘可以拖动，也可以用方向键、Home 和 End 调整，范围为 320 到 1200 px，且不超过窗口宽度的 60%（双击恢复为 420）；面板没有调整外观的按钮：文字和列表会随面板宽度自动调整（常用宽度及以下为 13 px，最大宽度时为 15 px）。宽度、标签页以及是否打开，都会在该浏览器中按制品保存，重新加载页面时保持原样。窗口窄于 760 px 时，面板占满整个宽度并覆盖页面，直到按下 **Ver o app** 或 Esc 关闭；此时重新加载页面，面板不会自动打开。面板顶部的 **Abrir em outra janela** 会把整个面板移到单独的浏览器窗口，方便放在第二块屏幕上：所有标签页都能在那里使用，数据同样实时更新，页面则恢复完整宽度。此时 **Dev** 按钮会换成另一个图标，点击后把该窗口切换到最前面；**Comentar na página** 仍然可用：在该窗口中按下它，再到页面窗口中点击要评论的位置。关闭该窗口，或点击其中的 **Voltar para o lado da página**，面板就会回到页面旁边。该窗口属于打开它的页面：离开或重新加载页面时它会关闭，面板随之回到页面旁边。它的地址是 `about:blank`。无法打开窗口时（浏览器拦截了弹出窗口，或在不打开新窗口的 Open Artifacts Desktop 中），面板会说明情况并留在原处。Dev 面板和聊天窗格一次只打开一个：打开其中一个会关闭另一个，聊天中正在输入的内容在再次打开时仍然保留（已发送的不会保留）。面板列出页面数据库里未回答的问题（`duvidas` 集合中有问题 `q` 且没有 `answer` 的文档；回答指非空白的文本、`true`/`false` 或数字，包括 `0`），按 `order` 排序。每条是一张卡片：问题、代理的把握程度（`conf`：`certo`、`provavel` 或 `chute`）、折叠在 **Ver explicação** 后面的提问原因（`why`），以及并排的选项（`options`），推荐的选项（`rec`）用 *recomendo* 一词标出。`kind` 为 `recado` 的文档是一条消息而不是问题：它的卡片改为三个快捷回答 **Pode seguir**、**Não** 和 **Depois**，没有输入框。问题下方的 **Esperando você** 只读地列出代理等待所有者处理的工作。两者的总数显示在 **Para você** 旁边和 **Dev** 按钮上（面板关闭时也显示）；无法读取的数字不计入。打开它不会写入任何内容。如果制品还声明了 `db`，并且它的规则允许所有者写这个问题，那么每个 `options` 选项都是一个按钮，另有一个输入框用于填写其他回答（**Enviar**，或 Ctrl/⌘+Enter；最多 4000 个字符）：两种方式都只把 `answer` 和 `answeredAt`（服务器时间，毫秒）写入该文档，随后重新读取列表。选中现成的回答后会等待四秒才发送，因为已回答的问题无法重新打开：**Desfazer** 可以撤回，选择另一个会取代它，开始填写其他回答会让它停止。键盘焦点在卡片内时，这四秒不计时，卡片上还会有 **Enviar agora**，可以立即发送。只有当它的 **Desfazer** 仍在视野内时才会自动发送：如果面板被关闭、切换到其他标签页、列表重新读取失败、卡片被滚动出视野，或窗口被隐藏，它就不会发送，而是在卡片中保持选中，并提供 **Enviar**。离开页面不会发送仍在等待的回答。未能写入的回答会在其卡片中说明（即使期间面板已关闭），在重试可能有用时提供 **Tentar de novo**。输入的内容只会通过按钮或快捷键发送。焦点在卡片内时，按 1 到 9 可选择现成的回答。期间已被修改或回答的问题不会被覆盖：面板会说明情况并重新读取列表。其他问题只能查看，需在页面自己的面板里回答。面板有四个标签页，首次打开时显示第一个 **Para você**（上述问题），之后显示上次关闭时所在的标签页。**Comentários** 供所有者查看自己指出的页面问题，也可以继续写：每条评论（文本，最多 4000 个字符；**Enviar comentário**，或 Ctrl/⌘+Enter）成为 `dev_notes` 集合中的一个新文档 `{text, photos, status: "new", createdAt}`。如果制品还声明了 `assets`，每条评论最多可附 10 张图片（PNG、JPEG、GIF 或 WebP，每张不超过 20 MB），可通过 **Adicionar foto**、粘贴或拖放到面板或页面上的输入框添加：发送评论时才上传，`photos` 保存它们的资源 id；没有 `assets` 时面板会说明，文字仍可发送。面板顶部的 **Comentar na página** 在每个标签页都可用（页面没有声明 `comments: true` 时也可按 Alt+C），像在白板上一样直接在页面上写评论：下一次点击（或在获得焦点的元素上按 Enter；Esc 取消）会在该处打开输入框，Enter 发送（Shift+Enter 换行），面板打开期间该处会留有图钉。在发送或放弃之前，页面的链接和按钮不起作用。点击图钉会打开该评论的卡片，显示图片和进展；点击列表中的评论会把页面滚动到对应位置并打开同一张卡片，如果该位置已不存在，卡片会说明。窗口较窄时面板会暂时让开。声明中无需 `comments`，这些也不是页面的评论：只有所有者能看到。`place` 保存元素的选择器 `path`、元素内的点（`x`、`y`，0 到 1）、简短的 `label` 和供代理阅读的 `detail`。所有者无需刷新即可看到每条的进展：*Nova*（新）、*Vista*（已看到）、*Em conserto*（修复中）或 *Consertada*（已修复），以及代理对它的简短理解（**Entendi assim**）和所做的处理（**O que foi feito**）。代理用平常的数据工具把 `status`（`seen`、`fixing` 或 `fixed`）、`understood`、`done` 和 `statusAt` 写入该文档；`fixed` 的笔记会移到折叠的历史记录中。没有声明 `db`，或其规则不允许所有者写 `dev_notes` 时，标签页只显示笔记，并说明为什么没有输入框。无论 `db` 规则怎么写，笔记都只属于所有者：低于所有者级别的人无法通过页面自己的数据库调用读取、新建、修改或删除笔记，在站点上编辑者的代理也不能写入。这不能阻止两种情况：拥有所有者级别的站点管理员，以及所有者打开页面时页面自身的脚本（它以所有者身份运行）。**Andamento** 只读地显示代理的工作：`andamento` 集合中带有 `title` 且 `status` 为 `voce`、`fazendo`、`fila` 或 `feito` 的文档，每条显示 `who` 和 `updatedAt`，点开卡片后显示 `detail`。把面板拉宽后（拖动其边缘；窗口约需 1340 px 或更宽），它是四列看板：**Na fila**、**Fazendo**、**Esperando você**、**Feito**。较窄时，有内容的各组上下排列，**Feito** 默认收起。每组先显示五条（**Feito** 为最近完成的五条），其余点 **Ver mais**。不能拖动卡片：由代理更新自己的工作。标签页还显示代理上次读取所有者留言的时间（`meta/leitura` 文档，`{at, by}`）。服务器只把它给同一位查看者，并遵守同样的 `db` 规则；这个标签页不写入任何内容。**Plano** 把同样的工作和问题显示为一条路径，从已完成到计划中。每张卡片是一个点，带有图标和文字状态：*Feito*（`feito`，仅代表工作状态，并不意味着测试已验证或所有者已批准）、*Dúvida*（`voce`）、*Em execução*（`fazendo`）或 *Planejado*（`fila`）。所有问题都在同一个点 **Perguntas** 中，因为没有文档说明某个问题属于哪张卡片；只要还有未回答的问题，它就是 *Dúvida*；否则显示 *Sem perguntas pendentes*。顶部的 *Atenção · N pontos em aberto* 统计未回答的问题和 `voce` 状态的卡片，为零时不显示。点按一个点会在原处进入它：**Dúvida do agente**（它的未回答问题，用与 **Para você** 相同的卡片和限制回答）、**Respostas registradas**（最近 50 条回答，不代表批准）和 **Rascunho do que o agente entendeu**（卡片的 `detail`）。按 **Voltar** 或 Esc 返回路径，在面板的单独窗口中也一样。两点之间的连线表示顺序，不是依赖关系。一条路径最多显示 200 张卡片：超过时会保留所有已完成的卡片和所有等待所有者的卡片（等待所有者的卡片占满时，至少保留最近完成的一张），优先省去进行中和计划中的卡片，并说明省去了多少张。无论有没有问题，按钮都会出现。打开时焦点移到面板；在面板内按 Esc 关闭，焦点回到按钮。只有所有者能看到它，而且只在制品是私有的时候：编辑者、查看者、评论者、不是该制品所有者的站点管理员、通过分享链接进入的访客和匿名访问者都不会看到这个按钮；只要制品是公开的或通过链接分享（制品自己的链接，或它所在文件夹的链接），任何人都看不到，包括所有者。在这些情况下服务器都会拒绝读取这份列表和写入回答；从声明中去掉 `dev` 会再次关闭面板，页面本身不受影响。本机自己的视图属于所有者，所以会显示面板；页面的快照永远不会显示。如果面板逐页读取时问题发生了变化，它会从头重新读取整个列表，因此不会有问题重复出现或被跳过。面板在打开时被收回，它显示过的内容会被清除，焦点回到页面。面板的文字目前是葡萄牙语。
++- **Dev 面板（未回答的问题，以及所有者的回答和笔记）**：默认关闭，只有制品通过声明 `dev` 才会开启（在 `Artifact` publish 时传 `capabilities: {"dev": true}`；它不是页面的能力，页面本身得不到任何东西）。开启后，制品的所有者会在顶栏中 **Share** 和**聊天**旁边看到 **Dev** 按钮（没有这条顶栏时，按钮在页面外框的角落）。点击后打开停靠在页面旁边的面板：页面会变窄，但不会被遮住（位于右侧，初始宽 420 px）。面板边缘可以拖动，也可以用方向键、Home 和 End 调整，范围为 320 到 1200 px，且不超过窗口宽度的 60%（双击恢复为 420）；面板没有调整外观的按钮：文字和列表会随面板宽度自动调整（常用宽度及以下为 13 px，最大宽度时为 15 px）。宽度、标签页以及是否打开，都会在该浏览器中按制品保存，重新加载页面时保持原样。窗口窄于 760 px 时，面板占满整个宽度并覆盖页面，直到按下 **Ver o app** 或 Esc 关闭；此时重新加载页面，面板不会自动打开。面板顶部的 **Abrir em outra janela** 会把整个面板移到单独的浏览器窗口，方便放在第二块屏幕上：所有标签页都能在那里使用，数据同样实时更新，页面则恢复完整宽度。此时 **Dev** 按钮会换成另一个图标，点击后把该窗口切换到最前面；**Comentar na página** 仍然可用：在该窗口中按下它，再到页面窗口中点击要评论的位置。关闭该窗口，或点击其中的 **Voltar para o lado da página**，面板就会回到页面旁边。该窗口属于打开它的页面：离开或重新加载页面时它会关闭，面板随之回到页面旁边。它的地址是 `about:blank`。无法打开窗口时（浏览器拦截了弹出窗口，或在不打开新窗口的 Open Artifacts Desktop 中），面板会说明情况并留在原处。Dev 面板和聊天窗格一次只打开一个：打开其中一个会关闭另一个，聊天中正在输入的内容在再次打开时仍然保留（已发送的不会保留）。面板列出页面数据库里未回答的问题（`duvidas` 集合中有问题 `q` 且没有 `answer` 的文档；回答指非空白的文本、`true`/`false` 或数字，包括 `0`），按 `order` 排序。每条是一张卡片：问题、代理的把握程度（`conf`：`certo`、`provavel` 或 `chute`）、折叠在 **Ver explicação** 后面的提问原因（`why`），以及并排的选项（`options`），推荐的选项（`rec`）用 *recomendo* 一词标出。`kind` 为 `recado` 的文档是一条消息而不是问题：它的卡片改为三个快捷回答 **Pode seguir**、**Não** 和 **Depois**，没有输入框。问题下方的 **Esperando você** 只读地列出代理等待所有者处理的工作。两者的总数显示在 **Para você** 旁边和 **Dev** 按钮上（面板关闭时也显示）；无法读取的数字不计入。打开它不会写入任何内容。如果制品还声明了 `db`，并且它的规则允许所有者写这个问题，那么每个 `options` 选项都是一个按钮，另有一个输入框用于填写其他回答（**Enviar**，或 Ctrl/⌘+Enter；最多 40,000 个字符）：两种方式都只把 `answer` 和 `answeredAt`（服务器时间，毫秒）以及回答所附的图片写入该文档，随后重新读取列表。如果制品还声明了 `assets`，回答也可以像评论一样附上图片（见下文）：使用问题卡片上的 **Adicionar foto**，或在输入框中粘贴、拖放到卡片上。图片在发送回答时才上传，`answerPhotos` 保存它们的资源 id；与评论的图片不同，它们属于问题文档，因此分享出去的制品副本会包含它们。过长的文字绝不会被截断：输入框保留全部内容，面板会说明需要删去多少个字符，在符合限制之前不会发送（评论也是如此）。如果问题从列表中消失，已写好但未发送的内容会留在面板中，标为 **Não enviado**，直到按下 **Descartar**。选中现成的回答后会等待四秒才发送，因为已回答的问题无法重新打开：**Desfazer** 可以撤回，选择另一个会取代它，开始填写其他回答会让它停止。键盘焦点在卡片内时，这四秒不计时，卡片上还会有 **Enviar agora**，可以立即发送。只有当它的 **Desfazer** 仍在视野内时才会自动发送：如果面板被关闭、切换到其他标签页、列表重新读取失败、卡片被滚动出视野，或窗口被隐藏，它就不会发送，而是在卡片中保持选中，并提供 **Enviar**。离开页面不会发送仍在等待的回答。未能写入的回答会在其卡片中说明（即使期间面板已关闭），在重试可能有用时提供 **Tentar de novo**。输入的内容只会通过按钮或快捷键发送。焦点在卡片内时，按 1 到 9 可选择现成的回答。期间已被修改或回答的问题不会被覆盖：面板会说明情况并重新读取列表。其他问题只能查看，需在页面自己的面板里回答。面板有四个标签页，首次打开时显示第一个 **Para você**（上述问题），之后显示上次关闭时所在的标签页。**Comentários** 供所有者查看自己指出的页面问题，也可以继续写：每条评论（文本，最多 40,000 个字符；**Enviar comentário**，或 Ctrl/⌘+Enter）成为 `dev_notes` 集合中的一个新文档 `{text, photos, status: "new", createdAt}`。如果制品还声明了 `assets`，每条评论最多可附 10 张图片（PNG、JPEG、GIF 或 WebP，每张不超过 20 MB），可通过 **Adicionar foto**、粘贴或拖放到面板或页面上的输入框添加：发送评论时才上传，`photos` 保存它们的资源 id；没有 `assets` 时面板会说明，文字仍可发送。面板顶部的 **Comentar na página** 在每个标签页都可用（页面没有声明 `comments: true` 时也可按 Alt+C），像在白板上一样直接在页面上写评论：下一次点击（或在获得焦点的元素上按 Enter；Esc 取消）会在该处打开输入框，Enter 发送（Shift+Enter 换行），面板打开期间该处会留有图钉。在发送或放弃之前，页面的链接和按钮不起作用。点击图钉会打开该评论的卡片，显示图片和进展；点击列表中的评论会把页面滚动到对应位置并打开同一张卡片，如果该位置已不存在，卡片会说明。窗口较窄时面板会暂时让开。声明中无需 `comments`，这些也不是页面的评论：只有所有者能看到。`place` 保存元素的选择器 `path`、元素内的点（`x`、`y`，0 到 1）、简短的 `label` 和供代理阅读的 `detail`。所有者无需刷新即可看到每条的进展：*Nova*（新）、*Vista*（已看到）、*Em conserto*（修复中）或 *Consertada*（已修复），以及代理对它的简短理解（**Entendi assim**）和所做的处理（**O que foi feito**）。代理用平常的数据工具把 `status`（`seen`、`fixing` 或 `fixed`）、`understood`、`done` 和 `statusAt` 写入该文档；`fixed` 的笔记会移到折叠的历史记录中。没有声明 `db`，或其规则不允许所有者写 `dev_notes` 时，标签页只显示笔记，并说明为什么没有输入框。无论 `db` 规则怎么写，笔记都只属于所有者：低于所有者级别的人无法通过页面自己的数据库调用读取、新建、修改或删除笔记，在站点上编辑者的代理也不能写入。这不能阻止两种情况：拥有所有者级别的站点管理员，以及所有者打开页面时页面自身的脚本（它以所有者身份运行）。**Andamento** 只读地显示代理的工作：`andamento` 集合中带有 `title` 且 `status` 为 `voce`、`fazendo`、`fila` 或 `feito` 的文档，每条显示 `who` 和 `updatedAt`，点开卡片后显示 `detail`。把面板拉宽后（拖动其边缘；窗口约需 1340 px 或更宽），它是四列看板：**Na fila**、**Fazendo**、**Esperando você**、**Feito**。较窄时，有内容的各组上下排列，**Feito** 默认收起。每组先显示五条（**Feito** 为最近完成的五条），其余点 **Ver mais**。不能拖动卡片：由代理更新自己的工作。标签页还显示代理上次读取所有者留言的时间（`meta/leitura` 文档，`{at, by}`）。服务器只把它给同一位查看者，并遵守同样的 `db` 规则；这个标签页不写入任何内容。**Plano** 把同样的工作和问题显示为一条路径，从已完成到计划中。每张卡片是一个点，带有图标和文字状态：*Feito*（`feito`，仅代表工作状态，并不意味着测试已验证或所有者已批准）、*Dúvida*（`voce`）、*Em execução*（`fazendo`）或 *Planejado*（`fila`）。所有问题都在同一个点 **Perguntas** 中，因为没有文档说明某个问题属于哪张卡片；只要还有未回答的问题，它就是 *Dúvida*；否则显示 *Sem perguntas pendentes*。顶部的 *Atenção · N pontos em aberto* 统计未回答的问题和 `voce` 状态的卡片，为零时不显示。点按一个点会在原处进入它：**Dúvida do agente**（它的未回答问题，用与 **Para você** 相同的卡片和限制回答）、**Respostas registradas**（最近 50 条回答，不代表批准）和 **Rascunho do que o agente entendeu**（卡片的 `detail`）。按 **Voltar** 或 Esc 返回路径，在面板的单独窗口中也一样。两点之间的连线表示顺序，不是依赖关系。一条路径最多显示 200 张卡片：超过时会保留所有已完成的卡片和所有等待所有者的卡片（等待所有者的卡片占满时，至少保留最近完成的一张），优先省去进行中和计划中的卡片，并说明省去了多少张。无论有没有问题，按钮都会出现。打开时焦点移到面板；在面板内按 Esc 关闭，焦点回到按钮。只有所有者能看到它，而且只在制品是私有的时候：编辑者、查看者、评论者、不是该制品所有者的站点管理员、通过分享链接进入的访客和匿名访问者都不会看到这个按钮；只要制品是公开的或通过链接分享（制品自己的链接，或它所在文件夹的链接），任何人都看不到，包括所有者。在这些情况下服务器都会拒绝读取这份列表和写入回答；从声明中去掉 `dev` 会再次关闭面板，页面本身不受影响。本机自己的视图属于所有者，所以会显示面板；页面的快照永远不会显示。如果面板逐页读取时问题发生了变化，它会从头重新读取整个列表，因此不会有问题重复出现或被跳过。面板在打开时被收回，它显示过的内容会被清除，焦点回到页面。面板的文字目前是葡萄牙语。
+ - **也能放到站点上**：发布到站点（自建 Node 站点或 Cloudflare）的页面，对分享到的每个人都能运行，每人各有一个自己的页面主机；数据库、评论和上传的文件与这台电脑双向同步。
+ 
+ ## 使用方法（用户）
+diff --git a/e2e/beside-dev-panel.test.mjs b/e2e/beside-dev-panel.test.mjs
+index 68620a713..be096bc8b 100644
+--- a/e2e/beside-dev-panel.test.mjs
++++ b/e2e/beside-dev-panel.test.mjs
+@@ -393,7 +393,8 @@ describe('the cards of the Dev panel', { skip }, () => {
+     assert.equal(await focus(), 'cancel:q1');
+     await new Promise(resolve => setTimeout(resolve, 4600));
+     assert.deepEqual(ctx.answers, [], 'four seconds passed with the focus on Desfazer');
+-    for (let i = 0; i < 4; i++) await ctx.page.press('Tab');
++    // Enviar agora, the field, Enviar, Adicionar foto, and out.
++    for (let i = 0; i < 5; i++) await ctx.page.press('Tab');
+     assert.equal(await run("document.querySelector('.dev-ask').contains(document.activeElement)"), false);
+     const left = Date.now();
+     await until("document.querySelectorAll('.dev-ask').length === 3");
+diff --git a/e2e/page-dev-panel.test.mjs b/e2e/page-dev-panel.test.mjs
+index 98f01e5cd..f0246d31c 100644
+--- a/e2e/page-dev-panel.test.mjs
++++ b/e2e/page-dev-panel.test.mjs
+@@ -404,6 +404,8 @@ describe('the Dev panel docked beside the page, in the frame alone', { skip: bro
+     const made = await tool('Artifact', { action: 'publish', type_url: 'open-artifacts://type/page', title: 'Docked', capabilities: { db: true, dev: true, assets: true }, open: 'never' });
+     await tool('Artifact', { action: 'publish', url: made.url, files: { 'index.html': PAGE.replace('margin: 40px 40px 40px 460px; width: 560px;', 'margin: 40px;') } });
+     ctx.write = (path, data) => tool('ArtifactData', { action: 'update', url: made.url, path, data });
++    ctx.read = path => tool('ArtifactData', { action: 'get', url: made.url, path });
++    ctx.root = made.root;
+     ctx.batch = writes => tool('ArtifactData', { action: 'batch', url: made.url, writes });
+     ctx.republish = html => tool('Artifact', { action: 'publish', url: made.url, files: { 'index.html': html } });
+     ctx.notes = async () => (await tool('ArtifactData', { action: 'list', url: made.url, path: 'dev_notes' }));
+@@ -676,7 +678,7 @@ describe('the Dev panel docked beside the page, in the frame alone', { skip: bro
+     await waitShell(deep("return !deep('[data-cds=CommentCard]');"));
+   });
+ 
+-  it('a comment that cannot be written keeps its words and says why, whole up to 4000 characters; closed while it goes, its words do not come back', T, async () => {
++  it('a comment that cannot be written keeps its words and says why, whole however long, and refused while it is too long; closed while it goes, its words do not come back', T, async () => {
+     const box = '[data-cds=CommentComposer] textarea';
+     const start = async () => {
+       await press(await middle('#devComment'));
+@@ -695,12 +697,23 @@ describe('the Dev panel docked beside the page, in the frame alone', { skip: bro
+       return real(url, init);
+     }; window.noteFails = true; })()`);
+     await start();
+-    // 3000 letters, 6000 bytes: more than a page's own comment holds, and what the form in the panel takes.
+-    await inShell(deep(`const el = deep('${box}'); el.focus(); document.execCommand('insertText', false, 'ç'.repeat(3000));`));
++    // Over the limit it is all there, with what to take out, and it does not go.
++    await inShell(deep(`deep('${box}').focus();`));
++    await ctx.page.cdp('Input.insertText', { text: 'ç'.repeat(41000) });
++    await waitDeep('[data-shell-part]', "/São 41\\.000 caracteres, e cabem 40\\.000: tire 1\\.000\\./.test(el.shadowRoot.textContent)");
++    assert.equal(await inShell(deep(`return deep('${box}').value.length;`)), 41000);
++    await shots(ctx.page, 'dev-panel-12-comment-too-long.png');
+     const ctrlEnter = async () => { for (const type of ['keyDown', 'keyUp']) await ctx.page.cdp('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, modifiers: 2 }); };
+     await ctrlEnter();
++    await waitDeep('[data-shell-part]', "/Nada foi enviado\\. Tire 1\\.000 caracteres/.test(el.shadowRoot.textContent)");
++    assert.equal(await inShell(deep(`return deep('${box}').value.length;`)), 41000);
++    assert.equal(await inShell('window.noteFails'), true, 'no request was made');
++    // 39000 letters, 78000 bytes: far more than a page's own comment holds.
++    await inShell(deep(`const el = deep('${box}'); el.focus(); el.select();`));
++    await ctx.page.cdp('Input.insertText', { text: 'ç'.repeat(39000) });
++    await ctrlEnter();
+     await waitDeep('[data-shell-part]', "/Não foi possível enviar o comentário/.test(el.shadowRoot.textContent)");
+-    assert.equal(await inShell(deep(`return deep('${box}').value.length;`)), 3000);
++    assert.equal(await inShell(deep(`return deep('${box}').value.length;`)), 39000);
+     assert.equal(await inShell("/could not be saved|too long/.test(document.body.innerText)"), false);
+     assert.equal(await sent(), had);
+     await shots(ctx.page, 'dev-panel-12-comment-failed.png');
+@@ -908,6 +921,63 @@ describe('the Dev panel docked beside the page, in the frame alone', { skip: bro
+     await sideBySide(320);
+   });
+ 
++  /** Pastes a small picture in the panel's `selector`, as the clipboard gives it. */
++  const pastePicture = selector => `(async () => {
++    const canvas = Object.assign(document.createElement('canvas'), { width: 40, height: 30 });
++    canvas.getContext('2d').fillRect(0, 0, 40, 30);
++    const blob = await new Promise(r => canvas.toBlob(r));
++    const data = new DataTransfer();
++    data.items.add(new File([blob], 'shot.png', { type: 'image/png' }));
++    const el = document.querySelector(${JSON.stringify(selector)});
++    el.focus();
++    return el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, composed: true, cancelable: true }));
++  })()`;
++  /** What an agent reads of an answer, its picture being a file of the artifact. */
++  const answered = async id => {
++    const { data } = await ctx.read(`duvidas/${id}`);
++    for (const photo of data.answerPhotos ?? []) assert.ok(fs.statSync(path.join(ctx.root, '_blobs', photo)).size > 0);
++    return data;
++  };
++
++  it('an answer takes a pasted picture and a long text whole, says when it is too long, and loses neither when the list changes', T, async () => {
++    await windowIs(1280, 800);
++    await press(await middle('#devTab-voce'));
++    await ctx.write('duvidas/p1', { order: 1, q: 'What do you see?', why: 'I cannot tell.', options: ['This', 'That'], rec: 0, conf: 'talvez' });
++    const card = "[...document.querySelectorAll('.dev-ask')].find(el => el.querySelector('h3').textContent === 'What do you see?')";
++    await waitShell(`!!${card}?.querySelector('textarea')`);
++    const area = '.dev-ask .dev-answer textarea';
++    assert.equal(await inShell(pastePicture(area)), false, 'the picture is taken, not left to the field');
++    await waitShell("document.querySelector('.dev-ask .dev-photo img')?.naturalWidth === 40");
++    await inShell(`document.querySelector('${area}').focus()`);
++    await ctx.page.cdp('Input.insertText', { text: 'ç'.repeat(41234) });
++    assert.equal(await inShell(`document.querySelector('${area}').value.length`), 41234);
++    await waitShell("/São 41\\.234 caracteres, e cabem 40\\.000: tire 1\\.234\\./.test(document.querySelector('.dev-limit').textContent)");
++    const scrolled = await inShell(`(() => { const el = document.querySelector('${area}'); el.scrollTop = 300; return [el.scrollHeight > el.clientHeight, el.scrollTop, el.clientHeight < innerHeight / 2]; })()`);
++    assert.deepEqual(scrolled, [true, 300, true], 'it scrolls inside the panel');
++    await shots(ctx.page, 'dev-panel-18-answer-too-long.png');
++    await press(await middle('.dev-ask .dev-send'));
++    await waitShell("/Nada foi enviado\\. Tire 1\\.234 caracteres/.test(document.querySelector('.dev-ask .dev-said').textContent)");
++    assert.equal((await answered('p1')).answer, undefined);
++    // The agent asks something else meanwhile.
++    await inShell(`document.querySelector('${area}').scrollTop = 300`);
++    await ctx.write('duvidas/p2', { order: 2, q: 'And then?', options: ['Go on'] });
++    await waitShell("document.querySelectorAll('.dev-ask').length === 2");
++    assert.deepEqual(await inShell(`(() => { const el = document.querySelector('${area}'); return [el.value.length, el.scrollTop, document.activeElement === el, document.querySelector('.dev-ask .dev-photo img').naturalWidth]; })()`), [41234, 300, true, 40]);
++    // Long, and over the 64 KiB a request that outlives its page may have.
++    await inShell(`document.querySelector('${area}').select()`);
++    await ctx.page.cdp('Input.insertText', { text: 'ç'.repeat(39000) });
++    await waitShell("!document.querySelector('.dev-limit').textContent");
++    assert.equal(await inShell("document.querySelector('.dev-limit').offsetHeight"), 0, 'it takes no room');
++    await press(await middle('.dev-ask .dev-send'));
++    await waitShell("document.querySelectorAll('.dev-ask').length === 1");
++    const said = await answered('p1');
++    assert.equal(said.answer, 'ç'.repeat(39000));
++    assert.equal(said.answerPhotos.length, 1);
++    await press(await middle('.dev-ask .dev-pick'));
++    await waitShell("document.querySelectorAll('.dev-ask').length === 0");
++    assert.equal('answerPhotos' in await answered('p2'), false);
++  });
++
+   it('Plano: a point is gone into from the keyboard and left with Esc, a question is answered there, and it all stays inside the panel', T, async () => {
+     await windowIs(1280, 800);
+     for (const [name, data] of Object.entries({
+@@ -952,7 +1022,7 @@ describe('the Dev panel docked beside the page, in the frame alone', { skip: bro
+   it('in a window of its own: the page whole, the panel live there, and beside the page again when that window goes', T, async () => {
+     const until = async (window, expression) => {
+       for (let tries = 0; !(await window.evaluate(`!!(${expression})`).catch(() => false)); tries++) {
+-        assert.ok(tries < 80, `not so in the panel's window: ${expression}`);
++        assert.ok(tries < 200, `not so in the panel's window: ${expression}`);
+         await sleep(100);
+       }
+     };
+@@ -986,6 +1056,21 @@ describe('the Dev panel docked beside the page, in the frame alone', { skip: bro
+     if (shots.dir) await own.screenshot(path.join(shots.dir, 'dev-panel-16-own-window.png'));
+     await pressIn(own, '.dev-ask .dev-pick');
+     await until(own, "document.querySelectorAll('.dev-ask').length === 0 && /Resposta gravada/.test(document.body.textContent)");
++    // An answer takes a picture and a long text there too.
++    await ctx.write('duvidas/w2', { order: 1, q: 'What is on your screen?' });
++    await until(own, "!!document.querySelector('.dev-ask textarea')");
++    assert.equal(await own.evaluate(pastePicture('.dev-ask textarea')), false);
++    await until(own, "document.querySelector('.dev-ask .dev-photo img')?.naturalWidth === 40");
++    await own.evaluate("document.querySelector('.dev-ask textarea').focus()");
++    await own.cdp('Input.insertText', { text: 'a'.repeat(40001) });
++    await until(own, "/tire 1\\./.test(document.querySelector('.dev-limit').textContent)");
++    if (shots.dir) await own.screenshot(path.join(shots.dir, 'dev-panel-17-own-window-answer.png'));
++    await own.evaluate("document.querySelector('.dev-ask textarea').select()");
++    await own.cdp('Input.insertText', { text: 'b'.repeat(40000) });
++    await pressIn(own, '.dev-ask .dev-send');
++    await until(own, "document.querySelectorAll('.dev-ask').length === 0");
++    const there = await answered('w2');
++    assert.deepEqual([there.answer.length, there.answerPhotos.length], [40000, 1]);
+     // A new version of the page loads in it and leaves the window alone.
+     await ctx.republish(PAGE.replace('Prototype', 'Second version'));
+     assert.ok(await ctx.page.waitFor(`${IN_PAGE} && document.body.textContent.includes('Second version')`, 10000));
+@@ -1031,7 +1116,7 @@ describe('the Dev panel docked beside the page, in the frame alone', { skip: bro
+     const own = await ctx.browser.popup();
+     const until = async expression => {
+       for (let tries = 0; !(await own.evaluate(`!!(${expression})`).catch(() => false)); tries++) {
+-        assert.ok(tries < 80, `not so in the panel's window: ${expression}`);
++        assert.ok(tries < 200, `not so in the panel's window: ${expression}`);
+         await sleep(100);
+       }
+     };
+@@ -1085,6 +1170,11 @@ describe('the Dev panel docked beside the page, in the frame alone', { skip: bro
+     await waitShell("document.querySelectorAll('#devPanel .dev-ask').length === 202");
+     assert.equal(await inShell(typed), 'Half an answer');
+     await inParts([...many, 'duvidas/x1', 'duvidas/x2'].map(path => ({ op: 'delete', path, if_match: '*' })));
++    // The question is gone, and what was written for it is there until it is let go.
++    await waitShell("document.querySelectorAll('#devPanel .dev-ask').length === 1 && !!document.querySelector('#devPanel .dev-left')");
++    assert.equal(await inShell("document.querySelector('#devPanel .dev-left textarea').value"), 'Half an answer');
++    await shots(ctx.page, 'dev-panel-19-not-sent.png');
++    await press(await middle('#devPanel .dev-left button'));
+     await waitShell("document.querySelectorAll('#devPanel .dev-ask').length === 0");
+   });
+ 
+diff --git a/packages/editor-kit/src/collab/CommentViews.tsx b/packages/editor-kit/src/collab/CommentViews.tsx
+index 046e26e4c..2f602ef60 100644
+--- a/packages/editor-kit/src/collab/CommentViews.tsx
++++ b/packages/editor-kit/src/collab/CommentViews.tsx
+@@ -61,6 +61,8 @@ export interface CommentSlots {
+   card?(thread: CommentThread): ReactNode;
+   /** Under the field of a new comment, inside its box. */
+   composer?: ReactNode;
++  /** The field of a new comment takes text of any length, and the host says what is too long (else it stops at the usual limit). */
++  anyLength?: boolean;
+   /** Around that box (to take what is pasted or dropped on it). */
+   wrapComposer?(box: ReactNode): ReactNode;
+   /** How a comment's time is said. */
+@@ -1062,6 +1064,7 @@ function ComposerBody<A>({ comments, agent, anchor, onCancel, slots }: CommentCo
+       {...(prompt ? { placeholder: prompt, label: prompt } : {})}
+       submitLabel={slots?.words?.send}
+       extra={slots?.composer}
++      maxLength={slots?.anyLength ? null : undefined}
+       value={text}
+       onChange={(next) => comments.store.getState().setDraftText(next)}
+       sendBox={sendable ? { label: `Send to ${agent.name}`, checked: send, onCheckedChange: (on) => comments.store.getState().setSendNew(on) } : undefined}
+diff --git a/packages/editor-kit/src/collab/cds/comment-composer.tsx b/packages/editor-kit/src/collab/cds/comment-composer.tsx
+index eff279d1d..78beff124 100644
+--- a/packages/editor-kit/src/collab/cds/comment-composer.tsx
++++ b/packages/editor-kit/src/collab/cds/comment-composer.tsx
+@@ -52,6 +52,8 @@ export interface CommentComposerProps {
+   submitLabel?: string;
+   /** A host's own part, under the field and inside the box. */
+   extra?: ReactNode;
++  /** Where the field stops taking text; null: nowhere, the host checks it. */
++  maxLength?: number | null;
+   textareaRef?: Ref<HTMLTextAreaElement>;
+   /** Who `@` can name; without it `@` is plain text. */
+   mentions?: MentionsSpec;
+@@ -70,6 +72,7 @@ export function CommentComposer({
+   label = 'Comment',
+   submitLabel = 'Send',
+   extra,
++  maxLength = COMMENT_TEXT_BYTES,
+   textareaRef,
+   mentions,
+ }: CommentComposerProps) {
+@@ -197,7 +200,7 @@ export function CommentComposer({
+           {...(mentions ? field.aria : {})}
+           placeholder={tagged ? undefined : placeholder}
+           aria-label={label}
+-          maxLength={COMMENT_TEXT_BYTES}
++          maxLength={maxLength ?? undefined}
+           readOnly={busy}
+           aria-disabled={busy || undefined}
+           className={cn(
+diff --git a/packages/protocol/src/dev-notes.ts b/packages/protocol/src/dev-notes.ts
+index eedd969e7..837476126 100644
+--- a/packages/protocol/src/dev-notes.ts
++++ b/packages/protocol/src/dev-notes.ts
+@@ -10,6 +10,15 @@ export const DEV_NOTES_COLLECTION = 'dev_notes';
+ /** The collection of the Dev panel's questions for the person. */
+ export const DEV_QUESTIONS_COLLECTION = 'duvidas';
+ 
++/**
++ * The longest text the owner sends from the Dev panel, an answer or a note, in characters (UTF-16 units): about fifteen
++ * pages. A document of the store is at most 256 KiB of JSON (server-sdk `frame/db.ts`), where one character takes six
++ * bytes at the worst, so a text of this length always fits, whatever it is made of, with room for the rest of its
++ * document. The panel's script imports types only: it repeats the number under this constant's type (`client/shell.ts`),
++ * so the two cannot differ and still compile.
++ */
++export const DEV_TEXT_MAX = 40_000;
++
+ /**
+  * Whether the first step of a db path names the notes' collection, as a disk may read it: a folder on macOS or Windows
+  * ignores case, and Windows drops dots at the end of a name and may give it a short one (`DEV_NO~1`).
+diff --git a/packages/server-sdk/src/frame/client/comments-ui/main.tsx b/packages/server-sdk/src/frame/client/comments-ui/main.tsx
+index 6fb6b02d4..eb68f82f5 100644
+--- a/packages/server-sdk/src/frame/client/comments-ui/main.tsx
++++ b/packages/server-sdk/src/frame/client/comments-ui/main.tsx
+@@ -76,6 +76,8 @@ export interface FrameNoteViews {
+   composer(): HTMLElement;
+   /** Pictures pasted or dropped on the composer. */
+   files(files: File[]): void;
++  /** The composer's text, as it changes. */
++  typed(text: string): void;
+   /** How a time is said. */
+   time(iso: string): string;
+   words: { prompt: string; send: string; close: string; draft: string; pin: string; missing: string; edge: { more: string; jump(count: number, side: 'above' | 'below' | 'left' | 'right'): string } };
+@@ -202,14 +204,21 @@ function NoteCardPart({ thread, notes }: { thread: CommentThread; notes: FrameNo
+   return <ShellPart node={node} />;
+ }
+ 
++/** The start of a text, enough to know it by. */
++const shortened = (text: string): string => (text.length > 200 ? `${text.slice(0, 200)}…` : text);
++
+ /** The parts and words the Dev panel's comments have in the views. */
+ function noteSlots(notes: FrameNoteViews): CommentSlots {
+   const pictures = (data: DataTransfer | null): File[] => [...(data?.files ?? [])];
+   return {
+     card: (thread) => <NoteCardPart thread={thread} notes={notes} />,
+     composer: <ShellPart node={notes.composer()} />,
++    anyLength: true,
+     wrapComposer: (box) => (
+       <div
++        onInput={(ev) => {
++          if (ev.target instanceof HTMLTextAreaElement) notes.typed(ev.target.value);
++        }}
+         onPasteCapture={(ev) => {
+           // Text pastes as ever, also when it comes with a picture of itself (copied from a document or a sheet).
+           const files = pictures(ev.clipboardData);
+@@ -230,7 +239,7 @@ function noteSlots(notes: FrameNoteViews): CommentSlots {
+       </div>
+     ),
+     time: notes.time,
+-    words: { prompt: notes.words.prompt, send: notes.words.send, close: notes.words.close, draft: notes.words.draft, pin: (thread) => `${notes.words.pin}: ${thread.messages[0]?.text ?? ''}`, edge: notes.words.edge },
++    words: { prompt: notes.words.prompt, send: notes.words.send, close: notes.words.close, draft: notes.words.draft, pin: (thread) => `${notes.words.pin}: ${shortened(thread.messages[0]?.text ?? '')}`, edge: notes.words.edge },
+   };
+ }
+ 
+@@ -307,7 +316,7 @@ export function mount(host: HTMLElement, bridge: FrameCommentsBridge, options: F
+     label: (anchor) => anchor.label || 'Comment',
+     detail: (anchor) => anchor.detail,
+     canComment: () => !notes,
+-    // A note's length is the server's to refuse (4,000 characters, not the threads' bytes): the box says so and keeps the words.
++    // A note's length is the server's to refuse (`DEV_TEXT_MAX`, not the threads' bytes): the box says so and keeps the words.
+     ...(notes ? { maxThreads: Infinity, viewerName: () => 'Você', checkText: (text: string) => text.trim() || undefined } : {}),
+     canSendToAgent: () => bridge.agent().available,
+     agentName: () => bridge.agent().name,
+diff --git a/packages/server-sdk/src/frame/client/shell.css b/packages/server-sdk/src/frame/client/shell.css
+index 6cb4b1fd6..375027e20 100644
+--- a/packages/server-sdk/src/frame/client/shell.css
++++ b/packages/server-sdk/src/frame/client/shell.css
+@@ -261,6 +261,20 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
+ }
+ .dev-compose textarea:disabled { opacity: 0.55; }
+ .dev-compose-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
++/* The pictures of an answer, and the button that adds one, under its field. */
++.dev-answer-more { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
++.dev-panel .dev-answer-more button { font-size: 0.9231em; }
++.dev-answer-more > button { margin-top: 6px; }
++/* A long pasted text with no space in it (an address, code) breaks inside the field, and does not make the card as wide as itself. */
++.dev-panel textarea { overflow-wrap: anywhere; }
++/* A text over the limit: whole in its field, with what there is to take out under it. */
++.dev-limit { margin: 0; font-size: 0.9231em; color: var(--danger); }
++.dev-limit:has(:not(:empty)) { margin-top: 6px; }
++.dev-panel textarea[aria-invalid="true"] { border-color: var(--danger); }
++/* A long comment, or an answer already given, scrolls inside its card, so the next ones are still at hand. */
++.dev-words { max-height: 40vh; overflow-y: auto; }
++/* What was written for a question that is no longer in the list. */
++.dev-left { margin: 0 0 10px; border-style: dashed; }
+ .dev-locked { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; }
+ .dev-status { color: var(--fg); }
+ .dev-reply { padding-left: 8px; border-left: 2px solid var(--line); }
+diff --git a/packages/server-sdk/src/frame/client/shell.ts b/packages/server-sdk/src/frame/client/shell.ts
+index 995922a19..ec38350c1 100644
+--- a/packages/server-sdk/src/frame/client/shell.ts
++++ b/packages/server-sdk/src/frame/client/shell.ts
+@@ -23,7 +23,7 @@
+ 
+ 
+ 
+-import type { ChromeAction, ChromeCommand, ChromeExportItem, ChromeFormat, ChromeReport, ChromeWhy, PageToShell, ShellToPage, TranslateStatus } from '@openartifactsai/protocol';
++import type { ChromeAction, ChromeCommand, ChromeExportItem, ChromeFormat, ChromeReport, ChromeWhy, DEV_TEXT_MAX, PageToShell, ShellToPage, TranslateStatus } from '@openartifactsai/protocol';
+ import type { CapErrorBody, DevAndamento, DevCard, DevCardStatus, DevDuvida, DevDuvidasPage, DevNote, DevNotePlace, DevNotes, DevNoteStatus, DevPlanNode, DevPlano, DevPlanState, FrameEvent, FrameInit, FrameSession } from '../wire.ts';
+ import type { FrameCommentsUi, PageThread } from './comments-ui/main.tsx';
+ import type { McpShellHost, McpShellModule } from './mcp-shell.ts';
+@@ -2090,8 +2090,8 @@ type Any = any;
+    * `stale_cursor`): past this many, the list says it could not be read.
+    */
+   const DEV_RESTARTS = 3;
+-  /** The longest answer the field takes (the server's limit, dev.ts). */
+-  const DEV_ANSWER_MAX = 4000;
++  /** The longest answer or comment that is sent: the server's limit, under its own type, so another number does not compile. */
++  const DEV_TEXT_MOST: typeof DEV_TEXT_MAX = 40_000;
+   /** How long what an answer got (written, or why not) is said above the list, however often it is drawn again. */
+   const DEV_NOTICE_MS = 8000;
+   /** While the panel is closed, how long changes are gathered before the button's number is read again: the agent may write many. */
+@@ -2118,14 +2118,15 @@ type Any = any;
+   const DEV_ANDAMENTO = 'andamento' as const;
+   const DEV_LEITURA = 'meta/leitura';
+   const DEV_NOTES = 'dev_notes';
+-  /** The longest note the field takes (the server's limit, dev-notes.ts). */
+-  const DEV_NOTE_MAX = 4000;
+-  /** The pictures a note takes: how many, of what kinds and how big (the server's limits, dev-notes.ts and files.ts). */
++  /** The pictures a note or an answer takes: how many, of what kinds and how big (the server's limits, dev-notes.ts and files.ts). */
+   const DEV_PHOTOS_MAX = 10;
+   const DEV_PHOTO_TYPES: readonly string[] = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+   const DEV_PHOTO_BYTES = 20 * 1024 * 1024;
+-  /** Said when a picture is put where none can be kept. */
+-  const DEV_NO_PHOTOS = 'Aqui ainda não dá para juntar fotos. O comentário vai só com o texto.';
++  /** What is said of the pictures of a comment, and of an answer (`none`: put where none can be kept). */
++  const DEV_PICTURE_WORDS = {
++    comment: { none: 'Aqui ainda não dá para juntar fotos. O comentário vai só com o texto.', list: 'Fotos do comentário', most: `Um comentário leva no máximo ${DEV_PHOTOS_MAX} fotos.`, unsent: 'O comentário ainda não foi gravado' },
++    answer: { none: 'Aqui ainda não dá para juntar fotos. A resposta vai só com o texto.', list: 'Fotos da resposta', most: `Uma resposta leva no máximo ${DEV_PHOTOS_MAX} fotos.`, unsent: 'A resposta ainda não foi gravada' },
++  };
+   /** The longest of each of a place's texts (the server's limits, dev-notes.ts). */
+   const DEV_PLACE_MAX = { path: 1000, label: 200, detail: 1500 };
+   const DEV_FAILED: Record<DevTab, string> = {
+@@ -2252,6 +2253,9 @@ type Any = any;
+     reported: '',
+     /** What was typed and not sent yet, by question: kept while the list is drawn again, never in the document once closed. */
+     drafts: new Map<string, string>(),
++    /** The pictures chosen for an answer and not sent yet, by question, kept the same way; and the questions themselves. */
++    pictures: new Map<string, DevPictures>(),
++    asked: new Map<string, string>(),
+     /** The questions whose explanation is open, while the panel is. */
+     whys: new Set<string>(),
+     /** The cards drawn now, by question, in order; and what can take the focus in the list, by name ({@link devKeep}). */
+@@ -2612,8 +2616,11 @@ type Any = any;
+     panel.addEventListener('drop', (ev) => {
+       if (!holdsFiles(ev)) return;
+       ev.preventDefault();
++      const files = [...((ev as DragEvent).dataTransfer?.files ?? [])];
+       const made = dev.compose;
+-      if (dev.tab === 'notas' && made && dev.body?.contains(made.form)) addDevPhotos(made, [...((ev as DragEvent).dataTransfer?.files ?? [])]);
++      if (dev.tab === 'notas' && made && dev.body?.contains(made.form)) addDevPhotos(made, files);
++      // On a question's card, its answer's.
++      for (const [id, { row, field }] of dev.rows) if (field && row.contains(ev.target as Node | null)) addDevPhotos(dev.pictures.get(id)!, files);
+     });
+ 
+     document.body.append(button, panel);
+@@ -3091,6 +3098,8 @@ type Any = any;
+     const busy = dev.sending === item.id;
+     const said = devEl('p', 'dev-said');
+     said.setAttribute('role', 'alert');
++    // Drawn again while its pictures go up: it goes on saying so.
++    if (busy) said.textContent = 'Gravando…';
+     const wait = devEl('span', '');
+     wait.setAttribute('role', 'status');
+     const cancel = devKeep(devEl('button', '', 'Desfazer') as HTMLButtonElement, `cancel:${item.id}`);
+@@ -3183,7 +3192,7 @@ type Any = any;
+       const form = devEl('div', 'dev-answer');
+       const field = devKeep(devEl('textarea', '') as HTMLTextAreaElement, `field:${item.id}`);
+       field.rows = 1;
+-      field.maxLength = DEV_ANSWER_MAX;
++      dev.asked.set(item.id, item.q);
+       field.value = dev.drafts.get(item.id) ?? '';
+       field.disabled = busy;
+       field.placeholder = item.options.length ? 'Outra resposta (se quiser)' : 'Sua resposta';
+@@ -3193,7 +3202,8 @@ type Any = any;
+       submit.disabled = busy;
+       submit.title = 'Enviar (Ctrl+Enter)';
+       // Looks off while there is nothing to send, and still says why when pressed.
+-      const written = (): void => submit.setAttribute('aria-disabled', String(!field.value.trim()));
++      const limit = makeDevLimit(field, `devLimit-${at}`);
++      const written = (): void => submit.setAttribute('aria-disabled', String(limit.over(field.value) > 0 || !field.value.trim()));
+       written();
+       const send = (): void => void answerDev(item, field.value, out);
+       field.addEventListener('input', () => {
+@@ -3216,10 +3226,15 @@ type Any = any;
+         }
+       });
+       submit.addEventListener('click', send);
++      const pictures = devAnswerPictures(item.id, said);
++      pictures.add.disabled = busy || pictures.sending;
++      hearDevPaste(form, pictures);
+       out.field = field;
+-      out.controls.push(field, submit);
++      out.controls.push(field, submit, pictures.add);
+       form.append(field, submit);
+-      row.append(form);
++      const extra = devEl('div', 'dev-answer-more');
++      extra.append(pictures.strip, pictures.add, pictures.file);
++      row.append(form, limit.line, extra);
+     }
+     if (canAnswer) row.append(said);
+     drawDevWait(item.id, out);
+@@ -3290,7 +3305,8 @@ type Any = any;
+     if (made) made.said.textContent = '';
+     const stays = dev.keyboard && !!made?.row.contains(devActive());
+     // Said in words that stay true: they change once at most, when the keyboard comes to the card.
+-    const instead = dev.drafts.get(item.id)?.trim() ? ' no lugar do que você escreveu' : '';
++    const pictures = dev.pictures.get(item.id)?.photos.length ?? 0;
++    const instead = `${pictures ? ` com ${pictures === 1 ? '1 foto' : `${pictures} fotos`}` : ''}${dev.drafts.get(item.id)?.trim() ? ' no lugar do que você escreveu' : ''}`;
+     dev.waiting.set(item.id, { item, at, text, instead, how: devHow(text, instead, stays), byKey: stays, timer: null });
+     drawDevWait(item.id);
+     if (!devCancelSeen(item.id)) made?.cancel.scrollIntoView({ block: 'nearest' });
+@@ -3346,6 +3362,57 @@ type Any = any;
+     return !messages ? questions : !asked ? said : `${questions} e ${said}`;
+   }
+ 
++  /**
++   * What was written for questions that are no longer in the list (answered elsewhere, or taken back by the agent) and
++   * not sent: it is there to be copied until the person lets it go.
++   */
++  function makeDevLeft(items: readonly DevDuvida[]): HTMLElement[] {
++    const ids = new Set([...dev.drafts].filter(([, text]) => text.trim()).map(([id]) => id));
++    for (const [id, { photos }] of dev.pictures) if (photos.length) ids.add(id);
++    return [...ids]
++      .filter((id) => !items.some((item) => item.id === id))
++      .map((id) => {
++        const card = devEl('section', 'dev-ask dev-left');
++        const asked = dev.asked.get(id) ?? '';
++        const field = devKeep(devEl('textarea', '') as HTMLTextAreaElement, `field:${id}`);
++        field.value = dev.drafts.get(id) ?? '';
++        field.readOnly = true;
++        field.setAttribute('aria-label', `O que você escreveu para: ${asked}`);
++        const busy = dev.sending === id;
++        const drop = devKeep(devEl('button', '', 'Descartar') as HTMLButtonElement, `left:${id}`);
++        drop.type = 'button';
++        drop.disabled = busy;
++        drop.setAttribute('aria-label', `Descartar o que você escreveu para: ${asked}`);
++        drop.addEventListener('click', () => {
++          if (dev.sending === id) return;
++          forgetDevAnswer(id);
++          card.remove();
++          dev.panel?.focus();
++        });
++        const form = devEl('div', 'dev-answer');
++        form.append(field, drop);
++        const title = devEl('h3', '', asked);
++        card.append(devEl('p', 'dev-kind', 'Não enviado'), title, devEl('p', 'dev-why', 'Esta pergunta saiu da lista: já foi respondida ou retirada. O que você escreveu continua aqui, para copiar.'), form);
++        if (busy) {
++          const said = devEl('p', 'dev-said', 'Gravando…');
++          said.setAttribute('role', 'alert');
++          card.append(said);
++        }
++        const pictures = dev.pictures.get(id);
++        if (pictures?.photos.length) card.append(pictures.strip);
++        return card;
++      });
++  }
++
++  /** What was written for a question, and its pictures, went or are not wanted any more. */
++  function forgetDevAnswer(id: string): void {
++    if (dev.sending === id) return;
++    dev.drafts.delete(id);
++    const pictures = dev.pictures.get(id);
++    if (pictures) dropDevPhotos(pictures);
++    dev.pictures.delete(id);
++  }
++
+   /** Draws the questions (`more`: there are others, not in `items`); `place` puts the line that says how many, and their list (none: no question), in the panel. */
+   function drawDev(
+     items: DevDuvida[],
+@@ -3377,12 +3444,12 @@ type Any = any;
+     dev.next = [];
+     // Only what the list does not show by itself: that none of these can be answered here.
+     if (dev.note) dev.note.textContent = items.length && !items.some((item) => !!item.sha256) ? DEV_NOTE_READ : '';
+-    // A list that is cut does not say that a question is gone: what was written for it is kept.
+-    if (!more) for (const id of [...dev.drafts.keys()]) if (!items.some((item) => item.id === id)) dev.drafts.delete(id);
++    // A long answer being written stays as tall, and scrolled, as it was.
++    const fields = [...dev.rows].flatMap(([id, { field }]) => (field ? [{ id, top: field.scrollTop, height: field.style.height }] : []));
+     dev.keys.clear();
+     dev.rows.clear();
+     if (!items.length) {
+-      place(devState(`${said}Nenhuma pergunta agora.`));
++      place(devState(`${said}Nenhuma pergunta agora.`), ...makeDevLeft(items));
+       devRefocus(was);
+       return;
+     }
+@@ -3392,10 +3459,13 @@ type Any = any;
+       dev.rows.set(item.id, made);
+       list.append(made.row);
+     });
+-    place(devState(said + devWaiting(items, total, more)), list);
++    for (const { id, height } of fields) if (height && dev.rows.get(id)?.field) dev.rows.get(id)!.field!.style.height = height;
++    // Of a list that is cut, one that is not here may only be further on.
++    place(devState(said + devWaiting(items, total, more)), ...(more ? [] : makeDevLeft(items)), list);
+     // The list stays where it is: the next card came up to the place of the one answered.
+     if (next) dev.rows.get(next)?.row.focus({ preventScroll: true });
+     else devRefocus(was);
++    for (const { id, top } of fields) if (top && dev.rows.get(id)?.field) dev.rows.get(id)!.field!.scrollTop = top;
+     for (const [id, { timer }] of dev.waiting) {
+       // The list moved under the person, not they over it: the way to take the answer back stays in view.
+       if (seen.includes(id) && !devCancelSeen(id)) dev.rows.get(id)?.cancel.scrollIntoView({ block: 'nearest' });
+@@ -3748,7 +3818,7 @@ type Any = any;
+       const list = devEl('ul', 'dev-cards');
+       for (const { q, answer, answeredAt } of node.decided) {
+         const row = devEl('li', 'dev-card');
+-        row.append(devEl('h4', '', q), devEl('p', 'dev-detail', answer), ...(answeredAt ? [devFacts(devTime(answeredAt))] : []));
++        row.append(devEl('h4', '', q), devEl('p', 'dev-detail dev-words', answer), ...(answeredAt ? [devFacts(devTime(answeredAt))] : []));
+         list.append(row);
+       }
+       const cut = node.answered - node.decided.length;
+@@ -3805,31 +3875,148 @@ type Any = any;
+ 
+   // ---- the owner's notes ----
+ 
++  /** The pictures that go with a comment or an answer being written: those chosen so far, their list, and the button that adds one (with the file field it opens). */
++  interface DevPictures {
++    photos: DevPhoto[];
++    strip: HTMLElement;
++    add: HTMLButtonElement;
++    file: HTMLInputElement;
++    /** Where it is said what became of them. */
++    said: HTMLElement;
++    words: (typeof DEV_PICTURE_WORDS)['comment'];
++    /** The server's word on whether pictures are taken here. */
++    photosOn: boolean;
++    /** What they go with is on its way: none is added or taken out meanwhile. */
++    sending: boolean;
++    /** The person began to add one (the button, a paste, a drop); true: something was said of it in `said`. */
++    began?: () => boolean;
++    /** The person removed one with its button. */
++    removed?: () => void;
++  }
++
++  function makeDevPictures(said: HTMLElement, words: DevPictures['words']): DevPictures {
++    const strip = devEl('ul', 'dev-photos');
++    strip.setAttribute('aria-label', words.list);
++    strip.hidden = true;
++    const add = devEl('button', '', 'Adicionar foto') as HTMLButtonElement;
++    add.type = 'button';
++    const file = devEl('input', '') as HTMLInputElement;
++    file.type = 'file';
++    file.accept = DEV_PHOTO_TYPES.join(',');
++    file.multiple = true;
++    // Opened by the button, which is what the keyboard and a screen reader reach.
++    file.hidden = true;
++    const out: DevPictures = { photos: [], strip, add, file, said, words, photosOn: notes.last?.photos === true, sending: false };
++    add.hidden = !out.photosOn;
++    add.addEventListener('click', () => {
++      if (out.sending) return;
++      out.began?.();
++      file.click();
++    });
++    file.addEventListener('change', () => {
++      addDevPhotos(out, [...(file.files ?? [])]);
++      // The same file can be chosen again after it is removed.
++      file.value = '';
++    });
++    return out;
++  }
++
++  /** The pictures of a question's answer: the same ones, and the same elements, each time its card is drawn. */
++  function devAnswerPictures(id: string, said: HTMLElement): DevPictures {
++    let made = dev.pictures.get(id);
++    if (!made) {
++      made = makeDevPictures(said, DEV_PICTURE_WORDS.answer);
++      dev.pictures.set(id, made);
++      const pictures = made;
++      made.began = () => {
++        // As when one is written: the ready answer chosen before does not go while its picture is being found.
++        if (dropDevWait(id)) {
++          pictures.said.textContent = 'A resposta pronta ainda não foi enviada. Depois de juntar a foto, escolha a resposta de novo.';
++          return true;
++        }
++        if (dev.kept.delete(id)) {
++          pictures.said.textContent = '';
++          drawDevWait(id);
++        }
++        return false;
++      };
++      made.removed = () => {
++        // As when one is added: the ready answer chosen before was promised with the photos that were here.
++        if (dropDevWait(id)) pictures.said.textContent = 'A resposta pronta não foi enviada, porque você removeu uma foto. Escolha a resposta de novo.';
++      };
++    }
++    made.said = said;
++    devKeep(made.add, `photo:${id}`).setAttribute('aria-label', `Adicionar foto à resposta para: ${dev.asked.get(id) ?? ''}`);
++    return made;
++  }
++
++  /** Pictures pasted in `form` join what is written there. */
++  function hearDevPaste(form: HTMLElement, made: DevPictures): void {
++    form.addEventListener('paste', (ev) => {
++      // Text pastes as ever, also when it comes with a picture of itself (copied from a document or a sheet).
++      const data = (ev as ClipboardEvent).clipboardData;
++      const files = [...(data?.files ?? [])];
++      if (!files.length || [...(data?.types ?? [])].includes('text/plain')) return;
++      ev.preventDefault();
++      addDevPhotos(made, files);
++    });
++  }
++
++  /**
++   * What is said under a field while its text is over the limit. The field takes all of it (cut without a word, the end
++   * of a pasted document would be lost), and it is not sent until it fits.
++   */
++  interface DevLimit {
++    line: HTMLElement;
++    /** How many characters of `text` are too many, as the server counts them (0: it fits); the line says so. */
++    over(text: string): number;
++  }
++  function makeDevLimit(field: HTMLElement | null, id = ''): DevLimit {
++    const line = devEl('p', 'dev-limit');
++    // Always there, empty while the text fits: a line that came with its words in it would not be read out. It is read
++    // once, when the limit is passed; the numbers, which change with each key, are the field's description.
++    const what = devEl('span', '');
++    what.setAttribute('role', 'status');
++    const count = devEl('span', '');
++    line.append(what, count);
++    if (field) {
++      count.id = id;
++      field.setAttribute('aria-describedby', id);
++    }
++    return {
++      line,
++      over: (text) => {
++        const length = text.trim().length;
++        const over = Math.max(0, length - DEV_TEXT_MOST);
++        const says = over ? 'O texto está longo demais para enviar. Ele está inteiro aqui: nada foi cortado.' : '';
++        if (what.textContent !== says) what.textContent = says;
++        count.textContent = over ? ` São ${devNumber(length)} caracteres, e cabem ${devNumber(DEV_TEXT_MOST)}: tire ${devNumber(over)}.` : '';
++        if (over) field?.setAttribute('aria-invalid', 'true');
++        else field?.removeAttribute('aria-invalid');
++        return over;
++      },
++    };
++  }
++  const devNumber = (n: number): string => n.toLocaleString('pt-BR');
++  /** Said when a text over the limit was to be sent. */
++  const devTooLong = (over: number): string => `Nada foi enviado. Tire ${over === 1 ? '1 caractere' : `${devNumber(over)} caracteres`} do texto e envie de novo.`;
++
+   /**
+    * The new comment's form, in the panel (on no place in particular); and, for one put on the page, what its box there
+    * has under its field (`spot`: the field is then the box's own, and this one only carries its words). Its field, its button and the line that says what became of it. */
+-  interface DevCompose {
++  interface DevCompose extends DevPictures {
+     form: HTMLElement;
+     field: HTMLTextAreaElement;
+     submit: HTMLButtonElement;
+-    said: HTMLElement;
+-    /** The pictures chosen so far, their list, and the button that adds one (with the file field it opens). */
+-    photos: DevPhoto[];
+-    strip: HTMLElement;
+-    add: HTMLButtonElement;
+-    file: HTMLInputElement;
++    limit: DevLimit;
+     /** The place on the page the comment is about; none for one written in the panel. */
+     place: DevNotePlace | null;
+-    /** The server's word on whether a note may hold pictures here. */
+-    photosOn: boolean;
+-    /** A note is on its way: no other is sent meanwhile. */
+-    sending: boolean;
+     /** The last try and its key: the same note sent again keeps it, so the server writes it once. */
+     tried: { note: string; key: string } | null;
+   }
+ 
+   /**
+-   * A picture chosen for the note being written, uploaded only when the note is sent. One removed after a try that
++   * A picture chosen for the note or the answer being written, uploaded only when that is sent. One removed after a try that
+    * uploaded it stays among the artifact's assets: the panel deletes no file.
+    */
+   interface DevPhoto {
+@@ -3846,42 +4033,22 @@ type Any = any;
+     const field = devEl('textarea', '') as HTMLTextAreaElement;
+     field.id = 'devNoteText';
+     field.rows = 3;
+-    field.maxLength = DEV_NOTE_MAX;
+     field.placeholder = 'O que está errado?';
+     field.setAttribute('aria-label', 'O que está errado?');
+     const submit = devEl('button', 'dev-send', 'Enviar comentário') as HTMLButtonElement;
+     submit.type = 'button';
+     const said = devEl('p', 'dev-said');
+     said.setAttribute('role', 'alert');
+-    const strip = devEl('ul', 'dev-photos');
+-    strip.setAttribute('aria-label', 'Fotos do comentário');
+-    strip.hidden = true;
+-    const add = devEl('button', '', 'Adicionar foto') as HTMLButtonElement;
+-    add.type = 'button';
++    const pictures = makeDevPictures(said, DEV_PICTURE_WORDS.comment);
++    const { strip, add, file } = pictures;
+     if (!spot) add.id = 'devPhotoAdd';
+-    const file = devEl('input', '') as HTMLInputElement;
+-    file.type = 'file';
+-    file.accept = DEV_PHOTO_TYPES.join(',');
+-    file.multiple = true;
+-    // Opened by the button, which is what the keyboard and a screen reader reach.
+-    file.hidden = true;
+-    const out: DevCompose = { form, field, submit, said, photos: [], strip, add, file, place: null, photosOn: false, sending: false, tried: null };
+-    add.addEventListener('click', () => file.click());
+-    file.addEventListener('change', () => {
+-      addDevPhotos(out, [...(file.files ?? [])]);
+-      // The same file can be chosen again after it is removed.
+-      file.value = '';
+-    });
+-    form.addEventListener('paste', (ev) => {
+-      // Text pastes as ever, also when it comes with a picture of itself (copied from a document or a sheet).
+-      const data = (ev as ClipboardEvent).clipboardData;
+-      const files = [...(data?.files ?? [])];
+-      if (!files.length || [...(data?.types ?? [])].includes('text/plain')) return;
+-      ev.preventDefault();
+-      addDevPhotos(out, files);
+-    });
++    // The box on the page has a field of its own ({@link noteViews}).
++    const limit = makeDevLimit(spot ? null : field, 'devNoteLimit');
++    const out: DevCompose = Object.assign(pictures, { form, field, submit, limit, place: null, tried: null });
++    hearDevPaste(form, out);
+     field.addEventListener('input', () => {
+       said.textContent = '';
++      limit.over(field.value);
+     });
+     field.addEventListener('keydown', (ev) => {
+       // As an answer's field: Enter alone is a new line; with Ctrl or ⌘ it sends.
+@@ -3896,12 +4063,11 @@ type Any = any;
+     if (spot) {
+       row.append(add);
+       form.lang = 'pt-BR';
+-      form.append(strip, row, file, said);
++      form.append(limit.line, strip, row, file, said);
+     } else {
+       row.append(add, submit);
+-      form.append(field, strip, row, file, said);
++      form.append(field, limit.line, strip, row, file, said);
+     }
+-    out.photosOn = notes.last?.photos === true;
+     syncDevCompose(out);
+     return out;
+   }
+@@ -3970,6 +4136,10 @@ type Any = any;
+           card: devNoteCard,
+           composer: () => noteSpot().form,
+           files: (files) => addDevPhotos(noteSpot(), files),
++          typed: (text) => {
++            noteSpot().said.textContent = '';
++            noteSpot().limit.over(text);
++          },
+           time: (iso) => (Number.isFinite(Date.parse(iso)) ? devWhen(Date.parse(iso)) : ''),
+           words: { prompt: 'O que está errado?', send: 'Enviar comentário', close: 'Fechar', draft: 'Novo comentário', pin: 'Comentário', missing: 'O lugar deste comentário não aparece na página agora.', edge: { more: 'Mais comentários', jump: (count, side) => `Mais comentários: ir para ${count === 1 ? '1 comentário' : `${count} comentários`} ${{ above: 'acima', below: 'abaixo', left: 'à esquerda', right: 'à direita' }[side]}` } },
+         },
+@@ -4234,6 +4404,7 @@ type Any = any;
+       made.photosOn = !made.photosOn;
+       syncDevCompose(made);
+     }
++    for (const made of dev.pictures.values()) made.add.hidden = !(made.photosOn = out.photos === true);
+     const all = [...out.open, ...out.history].filter((note) => note.place);
+     if (all.length || notes.views) {
+       noteViews()?.setThreads(
+@@ -4310,25 +4481,26 @@ type Any = any;
+     if (!noteViews()?.reveal(id)) toast('Não foi possível mostrar o comentário na página.');
+   }
+ 
+-  /** Adds pictures to the note being written. One that cannot be taken is left out, and it is said why. */
+-  function addDevPhotos(made: DevCompose, files: readonly File[]): void {
++  /** Adds pictures to the note or the answer being written. One that cannot be taken is left out, and it is said why. */
++  function addDevPhotos(made: DevPictures, files: readonly File[]): void {
+     if (made.sending || !files.length) return;
+     if (!made.photosOn) {
+-      made.said.textContent = DEV_NO_PHOTOS;
++      made.said.textContent = made.words.none;
+       return;
+     }
++    const told = made.began?.();
+     let why = '';
+     for (const file of files) {
+       if (!DEV_PHOTO_TYPES.includes(file.type)) why = 'Só entram fotos PNG, JPEG, GIF ou WebP.';
+       else if (file.size > DEV_PHOTO_BYTES) why = 'Uma foto pode ter no máximo 20 MB.';
+-      else if (made.photos.length >= DEV_PHOTOS_MAX) why = `Um comentário leva no máximo ${DEV_PHOTOS_MAX} fotos.`;
++      else if (made.photos.length >= DEV_PHOTOS_MAX) why = made.words.most;
+       else made.photos.push({ file, url: URL.createObjectURL(file), id: '', state: '' });
+     }
+-    made.said.textContent = why;
++    if (why || !told) made.said.textContent = why;
+     drawDevPhotos(made);
+   }
+ 
+-  function drawDevPhotos(made: DevCompose): void {
++  function drawDevPhotos(made: DevPictures): void {
+     made.strip.hidden = !made.photos.length;
+     made.strip.replaceChildren(
+       ...made.photos.map((photo, i) => {
+@@ -4345,8 +4517,10 @@ type Any = any;
+           URL.revokeObjectURL(photo.url);
+           made.photos.splice(made.photos.indexOf(photo), 1);
+           drawDevPhotos(made);
+-          // The button pressed is gone: the focus stays in the form.
+-          made.add.focus();
++          made.removed?.();
++          // The button pressed is gone: the focus stays in the form (or the panel, when a left-over card has no add button).
++          if (dev.panel?.contains(made.add) || notes.spot?.form.contains(made.add)) made.add.focus();
++          else dev.panel?.focus();
+         });
+         item.append(img, photo.state ? devEl('span', 'dev-meta', photo.state) : remove);
+         return item;
+@@ -4355,14 +4529,14 @@ type Any = any;
+   }
+ 
+   /** Empties the form's pictures. */
+-  function dropDevPhotos(made: DevCompose): void {
++  function dropDevPhotos(made: DevPictures): void {
+     for (const photo of made.photos) URL.revokeObjectURL(photo.url);
+     made.photos = [];
+     drawDevPhotos(made);
+   }
+ 
+-  /** Uploads the pictures not uploaded yet, one after the other. False when one failed: which one is said. */
+-  async function uploadDevPhotos(made: DevCompose): Promise<boolean> {
++  /** Uploads the pictures not uploaded yet, one after the other. What to say when one failed, or ''. */
++  async function uploadDevPhotos(made: DevPictures): Promise<string> {
+     for (const [i, photo] of made.photos.entries()) {
+       if (photo.id) continue;
+       photo.state = 'Enviando…';
+@@ -4379,10 +4553,18 @@ type Any = any;
+       }
+       photo.state = photo.id ? 'Enviada' : '';
+       if (photo.id) continue;
+-      made.said.textContent = `Não foi possível enviar a foto ${i + 1}. O comentário ainda não foi gravado: tente de novo ou remova a foto.`;
+-      return false;
++      return `Não foi possível enviar a foto ${i + 1}. ${made.words.unsent}: tente de novo ou remova a foto.`;
++    }
++    return '';
++  }
++
++  /** What the pictures went with was answered. `refused`: the server no longer has one of them (it does not say which), so the next try uploads them again. */
++  function settleDevPhotos(made: DevPictures, refused: boolean): void {
++    made.sending = false;
++    for (const photo of made.photos) {
++      photo.state = '';
++      if (refused) photo.id = '';
+     }
+-    return true;
+   }
+ 
+   /** Writes the comment; its id, or null. What the server refuses is said below the field, and nothing typed is lost. */
+@@ -4394,6 +4576,12 @@ type Any = any;
+       made.field.focus();
+       return null;
+     }
++    const over = made.limit.over(made.field.value);
++    if (over) {
++      made.said.textContent = devTooLong(over);
++      made.field.focus();
++      return null;
++    }
+     // The box on the page is not in the panel, whatever has the focus in the panel's own window.
+     const hadFocus = made !== notes.spot && devHasFocus();
+     let id = '';
+@@ -4403,10 +4591,11 @@ type Any = any;
+     // A disabled control keeps no focus: it stays in the panel, where Esc still closes it.
+     if (hadFocus) dev.panel?.focus();
+     made.said.textContent = 'Enviando…';
+-    const uploaded = await uploadDevPhotos(made);
++    const failed = await uploadDevPhotos(made);
+     let status = 0;
+     let code = '';
+-    if (uploaded) {
++    if (failed) made.said.textContent = failed;
++    else {
+       const photos = made.photos.map((photo) => photo.id);
+       const words = { text, ...(photos.length ? { photos } : {}), ...(made.place ? { place: made.place } : {}) };
+       const note = JSON.stringify(words);
+@@ -4420,12 +4609,7 @@ type Any = any;
+         status = 0;
+       }
+     }
+-    made.sending = false;
+-    for (const photo of made.photos) {
+-      photo.state = '';
+-      // The server no longer has one of them (it does not say which): the next try uploads them again.
+-      if (code === 'photo_refused') photo.id = '';
+-    }
++    settleDevPhotos(made, code === 'photo_refused');
+     if (status === 200) made.place = null;
+     if (status === 200 || status === 409) made.tried = null;
+     syncDevCompose(made);
+@@ -4437,9 +4621,10 @@ type Any = any;
+     }
+     if (status === 200) {
+       made.field.value = '';
++      made.limit.over('');
+       dropDevPhotos(made);
+     } else drawDevPhotos(made);
+-    if (!uploaded) {
++    if (failed) {
+       if (hadFocus && devActive() === dev.panel) made.field.focus();
+       return null;
+     }
+@@ -4450,7 +4635,7 @@ type Any = any;
+           ? 'Você não pode escrever comentários aqui.'
+           : code === 'photo_refused'
+             ? 'Uma foto não foi aceita, e o comentário ainda não foi gravado. Tente de novo (as fotos sobem outra vez) ou remova a foto.'
+-          : status === 400 || status === 413
++          : status === 400 || status === 413 || code === 'too_large'
+             ? 'Esse comentário não pôde ser gravado: está vazio ou é longo demais.'
+             : 'Não foi possível enviar o comentário. Tente de novo.';
+     // The box on the page reads them again itself.
+@@ -4467,7 +4652,7 @@ type Any = any;
+     // One time: the last that something happened to it.
+     const at = note.statusAt || note.createdAt;
+     const head = devFacts(devEl('b', `dev-status dev-status-${note.status}`, DEV_NOTE_STATUS[note.status] ?? DEV_NOTE_STATUS.new), at ? devTime(at) : null);
+-    row.append(head, devEl('p', 'dev-detail', note.text));
++    row.append(head, devEl('p', 'dev-detail dev-words', note.text));
+     if (note.place) {
+       row.append(devWhere(note.id, note.place.label, () => showNote(note.id), row));
+     }
+@@ -4629,7 +4814,13 @@ type Any = any;
+     const say = (what: string): void => {
+       if (made) made.said.textContent = what;
+     };
+-    if (!answer) return say('Escreva a resposta antes de enviar.');
++    const pictures = dev.pictures.get(item.id);
++    if (!answer) return say(pictures?.photos.length ? 'Escreva também a resposta: a foto vai junto com ela.' : 'Escreva a resposta antes de enviar.');
++    // Before anything is sent, a picture included.
++    if (answer.length > DEV_TEXT_MOST) {
++      say(devTooLong(answer.length - DEV_TEXT_MOST));
++      return void made?.field?.focus();
++    }
+     // The text is what the person sends: a ready answer chosen before does not go in its place.
+     if (at < 0) {
+       dropDevWait(item.id);
+@@ -4652,31 +4843,51 @@ type Any = any;
+     say('Gravando…');
+     let status = 0;
+     let code = '';
+-    try {
+-      const r = await fetch(api('dev/duvidas/answer'), {
+-        method: 'POST',
+-        headers: { 'Content-Type': 'application/json' },
+-        credentials: 'same-origin',
+-        // Sent already: the page being left does not stop it.
+-        keepalive: true,
+-        body: JSON.stringify({ id: item.id, answer, if_match: item.sha256 }),
+-      });
+-      status = r.status;
+-      if (!r.ok) code = String(((await r.json().catch(() => null)) as { error?: { code?: unknown } } | null)?.error?.code ?? '');
+-    } catch {
+-      status = 0;
++    let failed = '';
++    if (pictures) {
++      pictures.sending = pictures.add.disabled = true;
++      drawDevPhotos(pictures);
++      if (pictures.photos.length) failed = await uploadDevPhotos(pictures);
++    }
++    if (!failed) {
++      const photos = pictures?.photos.map((photo) => photo.id) ?? [];
++      const body = JSON.stringify({ id: item.id, answer, if_match: item.sha256, ...(photos.length ? { photos } : {}) });
++      try {
++        const r = await fetch(api('dev/duvidas/answer'), {
++          method: 'POST',
++          headers: { 'Content-Type': 'application/json' },
++          credentials: 'same-origin',
++          // Sent already: the page being left does not stop it. A browser refuses to do that for a body over 64 KiB
++          // (a character takes three bytes at the most): a long one goes as any other request.
++          keepalive: body.length * 3 < 60_000,
++          body,
++        });
++        status = r.status;
++        if (!r.ok) code = String(((await r.json().catch(() => null)) as { error?: { code?: unknown } } | null)?.error?.code ?? '');
++      } catch {
++        status = 0;
++      }
+     }
+     dev.sending = null;
++    if (pictures) {
++      settleDevPhotos(pictures, code === 'photo_refused');
++      pictures.add.disabled = false;
++      drawDevPhotos(pictures);
++    }
+     if (status === 403 && code !== 'not_granted') return devRefused();
+-    if (status === 200) dev.drafts.delete(item.id);
+-    const why =
+-      status === 403
++    if (status === 200) forgetDevAnswer(item.id);
++    const refused = status === 403 || status === 413 || code === 'too_large' || (status === 400 && code !== 'photo_refused');
++    const why = failed
++      ? failed
++      : code === 'photo_refused'
++        ? 'Uma foto não foi aceita, e a resposta ainda não foi gravada. Tente de novo (as fotos sobem outra vez) ou remova a foto.'
++      : status === 403
+         ? 'Você não pode responder por aqui. Responda no painel da página.'
+-        : status === 400
++        : refused
+           ? 'Essa resposta não pôde ser gravada: está vazia ou é longa demais.'
+           : 'Não foi possível gravar a resposta. Tente de novo.';
+     // Kept with the choice, so its card says it whenever it is drawn, and offers another try where one may help.
+-    if (status !== 200) dev.kept.set(item.id, { item, at: status === 403 || status === 400 ? -1 : at, text: answer, why, failed: true });
++    if (status !== 200) dev.kept.set(item.id, { item, at: refused ? -1 : at, text: answer, why, failed: true });
+     // Its list is not shown now (the panel closed, or another tab): a failure is there when it is.
+     if (!dev.open || !(dev.tab === 'voce' || dev.point === DEV_PLAN_ASKS)) return;
+     if (status === 200) {
+@@ -4684,7 +4895,7 @@ type Any = any;
+       devSay('Resposta gravada.');
+       return void loadDev();
+     }
+-    if (status === 409 || status === 404) {
++    if ((status === 409 && !refused) || status === 404) {
+       // Someone else answered or changed it meanwhile: nothing was written over it.
+       dev.kept.delete(item.id);
+       devSay('Uma pergunta mudou antes de a resposta chegar, e nada foi gravado. Confira a lista.');
+diff --git a/packages/server-sdk/src/frame/core.ts b/packages/server-sdk/src/frame/core.ts
+index 579646b30..4e9c96305 100644
+--- a/packages/server-sdk/src/frame/core.ts
++++ b/packages/server-sdk/src/frame/core.ts
+@@ -703,7 +703,7 @@ export class FrameCore {
+         try {
+           body = JSON.parse(raw.toString('utf8') || '{}');
+         } catch {
+-          throw new FrameError('invalid_argument', 'An answer is a JSON object: {id, answer, if_match}.');
++          throw new FrameError('invalid_argument', 'An answer is a JSON object: {id, answer, if_match, photos?}.');
+         }
+         return json(200, this.devAnswer(viewer, body));
+       }
+@@ -975,12 +975,14 @@ export class FrameCore {
+   }
+ 
+   /**
+-   * `POST /api/frame/dev/duvidas/answer` `{id, answer, if_match}`: the owner's answer to one open question, written
+-   * into its document as `answer` and `answeredAt` (this server's clock, milliseconds) and nothing else.
++   * `POST /api/frame/dev/duvidas/answer` `{id, answer, if_match, photos?}`: the owner's answer to one open question,
++   * written into its document as `answer` and `answeredAt` (this server's clock, milliseconds), its pictures' asset ids
++   * as `answerPhotos`, and nothing else.
+    *
+    * - `forbidden` (403) for anyone but the viewer whose panel it is ({@link mustDev}, checked by the route before the
+    *   body is read, and here again);
+-   * - `invalid_argument` (400) for a body that is not exactly `{id, answer, if_match}` (`answerAsk`);
++   * - `invalid_argument` (400) for a body that is not exactly `{id, answer, if_match, photos?}` (`answerAsk`), and
++   *   `photo_refused` (400) or `not_granted` (403) for its photos, as a note's ({@link mustDevPhotos});
+    * - `not_granted` (403) where the `db` capability would not let this viewer write the document ({@link mayDevWrite});
+    * - `not_found` (404) for a question that is not in `duvidas` (or that the db rules keep from this viewer);
+    * - `conflict` (409) when the document is no longer the one that was read (`if_match`), or is answered already.
+@@ -997,17 +999,28 @@ export class FrameCore {
+     if (!have) throw new FrameError('not_found', 'No such question.', 404);
+     // Nothing awaits between this read and the write: no other request of this core comes between them.
+     if (docSha256(have) !== ask.ifMatch || !isOpen(have)) throw new FrameError('conflict', 'The question changed since it was read: nothing was written.', 409);
++    this.mustDevPhotos(viewer, ask.photos);
+     const answeredAt = Date.now();
+-    this.db.update(path, { answer: ask.answer, answeredAt });
++    // Those of an earlier answer (the agent asked again) do not stay with this one.
++    const photos = ask.photos.length || 'answerPhotos' in have ? { answerPhotos: ask.photos } : {};
++    this.db.update(path, { answer: ask.answer, answeredAt, ...photos });
+     this.touched([`db/${path}`], viewer);
+     return { id: ask.id, answeredAt };
+   }
+ 
+-  /** Whether a note of the panel may carry pictures: the `assets` capability is this viewer's here. */
++  /** Whether a note or an answer of the panel may carry pictures: the `assets` capability is this viewer's here. */
+   private mayDevPhotos(viewer: FrameViewer): boolean {
+     return !this.stubs.assets && this.grantsFor(viewer).includes('assets');
+   }
+ 
++  /** Refuses photos where none may be sent (`not_granted`, 403), or that are not pictures this artifact holds (`photo_refused`, 400). */
++  private mustDevPhotos(viewer: FrameViewer, photos: readonly string[]): void {
++    if (photos.length && !this.mayDevPhotos(viewer)) throw new FrameError('not_granted', `assets: ${UNDECLARED_MESSAGE}`, 403);
++    if (photos.some((photo) => !DEV_NOTE_PHOTO_TYPES.has(this.blobs.meta(photo)?.contentType ?? ''))) {
++      throw new FrameError('photo_refused', 'Each photo is a picture uploaded to this artifact (PNG, JPEG, GIF or WebP).');
++    }
++  }
++
+   /**
+    * `GET /api/frame/dev/notes`: the owner's notes (`dev_notes`), open and handled, and whether this viewer may write
+    * one here, with pictures or not. `forbidden` (403) for anyone but the viewer whose panel it is ({@link mustDev});
+@@ -1041,10 +1054,7 @@ export class FrameCore {
+       if (have.text !== ask.text || typeof have.createdAt !== 'number') throw new FrameError('conflict', 'Another note has this key: nothing was written.', 409);
+       return { id, createdAt: have.createdAt };
+     }
+-    if (ask.photos.length && !this.mayDevPhotos(viewer)) throw new FrameError('not_granted', `assets: ${UNDECLARED_MESSAGE}`, 403);
+-    if (ask.photos.some((photo) => !DEV_NOTE_PHOTO_TYPES.has(this.blobs.meta(photo)?.contentType ?? ''))) {
+-      throw new FrameError('photo_refused', 'Each photo is a picture uploaded to this artifact (PNG, JPEG, GIF or WebP).');
+-    }
++    this.mustDevPhotos(viewer, ask.photos);
+     const createdAt = Date.now();
+     const { path } = this.db.add(DEV_NOTES, newNote(ask, createdAt), id);
+     this.touched([`db/${path}`], viewer);
+diff --git a/packages/server-sdk/src/frame/dev-notes.ts b/packages/server-sdk/src/frame/dev-notes.ts
+index 8300026b6..542547784 100644
+--- a/packages/server-sdk/src/frame/dev-notes.ts
++++ b/packages/server-sdk/src/frame/dev-notes.ts
+@@ -14,17 +14,17 @@
+  * nor a site admin, who holds the owner's level. Pure functions, as dev.ts: nothing here reads or writes a store.
+  */
+ 
+-import { DEV_NOTES_COLLECTION } from '@openartifactsai/protocol';
++import { DEV_NOTES_COLLECTION, DEV_TEXT_MAX } from '@openartifactsai/protocol';
+ import { FrameError } from './files.ts';
+ import type { DevNote, DevNotePlace, DevNotes, DevNoteStatus } from './wire.ts';
+ 
+ /** The collection the notes are kept in. */
+ export const DEV_NOTES = DEV_NOTES_COLLECTION;
+ /** The longest note, in characters, and the most pictures one holds. */
+-export const DEV_NOTE_MAX = 4000;
++export const DEV_NOTE_MAX = DEV_TEXT_MAX;
+ export const DEV_NOTE_PHOTOS_MAX = 10;
+ /** The largest body of a note's request, in bytes: a note at every limit fits, whatever its characters are. */
+-export const DEV_NOTE_BODY_MAX = 48 * 1024;
++export const DEV_NOTE_BODY_MAX = 6 * DEV_TEXT_MAX + 24 * 1024;
+ /** The most notes one read gives of each list (the totals still count them all). */
+ export const DEV_NOTES_MAX = 200;
+ /** The kinds of picture a note takes: what a browser draws, and nothing that can hold a script. */
+@@ -47,6 +47,13 @@ const isShare = (v: unknown): v is number => typeof v === 'number' && v >= 0 &&
+ const textOf = (v: unknown, max: number): string => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+ const timeOf = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
+ 
++/** The pictures of a note or of an answer, as sent: asset ids, each once. `bad` makes the refusal. */
++export function photosAsk(photos: unknown, bad: (what: string) => FrameError): string[] {
++  if (!Array.isArray(photos) || photos.length > DEV_NOTE_PHOTOS_MAX) throw bad(`photos is a list of at most ${DEV_NOTE_PHOTOS_MAX}`);
++  if (photos.some((id) => typeof id !== 'string' || !PHOTO_ID.test(id))) throw bad('each photo is an asset’s id');
++  return [...new Set(photos as string[])];
++}
++
+ /** A note as the panel sends it, checked. */
+ export interface DevNoteAsk {
+   /** The panel's name for this note, the same when it is sent again: the document's id, so it is written once. */
+@@ -80,9 +87,7 @@ export function noteAsk(body: unknown): DevNoteAsk {
+   const said = text.trim();
+   if (!said) throw bad('text is not blank');
+   if (said.length > DEV_NOTE_MAX) throw bad(`text is at most ${DEV_NOTE_MAX} characters`);
+-  if (!Array.isArray(photos) || photos.length > DEV_NOTE_PHOTOS_MAX) throw bad(`photos is a list of at most ${DEV_NOTE_PHOTOS_MAX}`);
+-  if (photos.some((id) => typeof id !== 'string' || !PHOTO_ID.test(id))) throw bad('each photo is an asset’s id');
+-  return { key, text: said, photos: [...new Set(photos as string[])], place: place === undefined || place === null ? null : placeAsk(place, bad) };
++  return { key, text: said, photos: photosAsk(photos, bad), place: place === undefined || place === null ? null : placeAsk(place, bad) };
+ }
+ 
+ /** The document of a new note: only what the owner wrote, and the server's time. */
+diff --git a/packages/server-sdk/src/frame/dev.ts b/packages/server-sdk/src/frame/dev.ts
+index 07dd3eac8..50cc3a3b5 100644
+--- a/packages/server-sdk/src/frame/dev.ts
++++ b/packages/server-sdk/src/frame/dev.ts
+@@ -25,8 +25,9 @@
+  *   revision of the open list it was cut from (a digest of what the viewer is shown). A read whose list is no longer
+  *   that revision (a question answered, added, edited or moved between two reads) is refused with `stale_cursor`
+  *   (409) instead of a page that could repeat a question or pass one over, and the reader starts again from the top;
+- * - an answer ({@link answerAsk}): `{id, answer, if_match}` and no other field. `answer` is text that is not blank,
+- *   at most {@link DEV_ANSWER_MAX} characters; `if_match` is the sha256 the question was read with (never `"*"`), so
++ * - an answer ({@link answerAsk}): `{id, answer, if_match, photos?}` and no other field. `answer` is text that is not
++ *   blank, at most {@link DEV_ANSWER_MAX} characters; `photos` the ids of pictures uploaded to the artifact, as a note's
++ *   (dev-notes.ts), written as `answerPhotos` when there are any; `if_match` is the sha256 the question was read with (never `"*"`), so
+  *   an answer never lands on a question that changed since. The core writes `answer` and `answeredAt` (its own clock,
+  *   milliseconds) into the document and nothing else, for the same viewer {@link mayUseDev} names, and only where the
+  *   declaration's `db` capability would let that viewer write the document.
+@@ -44,7 +45,8 @@
+  */
+ 
+ import { createHash } from 'node:crypto';
+-import { FRAME_DEV_CAPABILITY, isDevAnswer as isAnswer, isOpenDevQuestion as isOpen } from '@openartifactsai/protocol';
++import { DEV_TEXT_MAX, FRAME_DEV_CAPABILITY, isDevAnswer as isAnswer, isOpenDevQuestion as isOpen } from '@openartifactsai/protocol';
++import { photosAsk } from './dev-notes.ts';
+ import type { FrameViewer } from './env.ts';
+ import { FrameError } from './files.ts';
+ import type { DevAndamento, DevCard, DevCardStatus, DevDecided, DevDuvida, DevDuvidasPage, DevPlanNode, DevPlano, DevPlanState } from './wire.ts';
+@@ -88,13 +90,13 @@ const orderOf = (data: Record<string, unknown>): number => (typeof data.order ==
+ export { isAnswer, isOpen };
+ 
+ /** The longest answer the panel records, in characters. */
+-export const DEV_ANSWER_MAX = 4000;
++export const DEV_ANSWER_MAX = DEV_TEXT_MAX;
+ /** The largest body of an answer's request, in bytes: an answer of {@link DEV_ANSWER_MAX} characters fits, whatever they are. */
+-export const DEV_ANSWER_BODY_MAX = 32 * 1024;
++export const DEV_ANSWER_BODY_MAX = 6 * DEV_TEXT_MAX + 24 * 1024;
+ /** A document id, as the db capability's grammar has one segment. */
+ const DOC_ID = /^[A-Za-z0-9_\-.~:@+]{1,200}$/;
+ const SHA256 = /^[0-9a-f]{64}$/;
+-const ANSWER_FIELDS: readonly string[] = ['id', 'answer', 'if_match'];
++const ANSWER_FIELDS: readonly string[] = ['id', 'answer', 'if_match', 'photos'];
+ 
+ /** An answer as the panel sends it, checked. */
+ export interface DevAnswerAsk {
+@@ -104,24 +106,26 @@ export interface DevAnswerAsk {
+   answer: string;
+   /** The sha256 the question was read with. */
+   ifMatch: string;
++  /** The pictures that go with it: asset ids. */
++  photos: string[];
+ }
+ 
+ /**
+- * The body of `POST /api/frame/dev/duvidas/answer`, checked (see the file's note): `{id, answer, if_match}` and no
++ * The body of `POST /api/frame/dev/duvidas/answer`, checked (see the file's note): `{id, answer, if_match, photos?}` and no
+  * other field, each of its kind. Throws `invalid_argument` (400) for anything else; it never repeats what the body held.
+  */
+ export function answerAsk(body: unknown): DevAnswerAsk {
+-  const bad = (what: string): FrameError => new FrameError('invalid_argument', `An answer is {id, answer, if_match}: ${what}.`);
++  const bad = (what: string): FrameError => new FrameError('invalid_argument', `An answer is {id, answer, if_match, photos?}: ${what}.`);
+   if (!isObject(body)) throw bad('the body is a JSON object');
+   if (Object.keys(body).some((key) => !ANSWER_FIELDS.includes(key))) throw bad('no other field is taken');
+-  const { id, answer, if_match: ifMatch } = body;
++  const { id, answer, if_match: ifMatch, photos = [] } = body;
+   if (typeof id !== 'string' || !DOC_ID.test(id) || id === '.' || id === '..') throw bad('id is the question’s id');
+   if (typeof answer !== 'string') throw bad('answer is text');
+   const text = answer.trim();
+   if (!text) throw bad('answer is not blank');
+   if (text.length > DEV_ANSWER_MAX) throw bad(`answer is at most ${DEV_ANSWER_MAX} characters`);
+   if (typeof ifMatch !== 'string' || !SHA256.test(ifMatch)) throw bad('if_match is the sha256 the question was read with');
+-  return { id, answer: text, ifMatch };
++  return { id, answer: text, ifMatch, photos: photosAsk(photos, bad) };
+ }
+ 
+ /** `(order, id)` of a before `(order, id)` of b. */
+diff --git a/packages/server-sdk/src/frame/wire.ts b/packages/server-sdk/src/frame/wire.ts
+index c8ed9f872..34def7596 100644
+--- a/packages/server-sdk/src/frame/wire.ts
++++ b/packages/server-sdk/src/frame/wire.ts
+@@ -122,6 +122,8 @@ export interface DevAnswer {
+   answer: string;
+   /** The question's `sha256` as it was read: the answer is written only while the document still has it (else 409). */
+   if_match: string;
++  /** Pictures that go with it: asset ids, written as the document's `answerPhotos`. */
++  photos?: string[];
+ }
+ 
+ /** What `POST /api/frame/dev/duvidas/answer` answers once the answer is written. */
+@@ -262,7 +264,7 @@ export interface DevNotes {
+   total: { open: number; history: number };
+   /** Whether this viewer may write one: `no_db`, the artifact does not declare `db`; `no_rule`, its db rules refuse it. */
+   write: 'yes' | 'no_db' | 'no_rule';
+-  /** Whether a note may carry pictures (the artifact declares `assets`, for this viewer). */
++  /** Whether a note, or an answer, may carry pictures (the artifact declares `assets`, for this viewer). */
+   photos: boolean;
+ }
+ 
+diff --git a/packages/server-sdk/test/frame-dev.test.ts b/packages/server-sdk/test/frame-dev.test.ts
+index c5982222d..5f3538de7 100644
+--- a/packages/server-sdk/test/frame-dev.test.ts
++++ b/packages/server-sdk/test/frame-dev.test.ts
+@@ -761,8 +761,8 @@ function watch(m: Mounted, who: string[] = ['owner', 'viewer']): { heard: Record
+ describe('dev.ts: the body of an answer', () => {
+   const ok = { id: 'q09', answer: 'Yes', if_match: SHA_OF_NOTHING };
+ 
+-  it('takes {id, answer, if_match}, trims the answer, and takes no other field', () => {
+-    assert.deepEqual(answerAsk(ok), { id: 'q09', answer: 'Yes', ifMatch: SHA_OF_NOTHING });
++  it('takes {id, answer, if_match, photos?}, trims the answer, and takes no other field', () => {
++    assert.deepEqual(answerAsk(ok), { id: 'q09', answer: 'Yes', ifMatch: SHA_OF_NOTHING, photos: [] });
+     assert.deepEqual(answerAsk({ ...ok, answer: '  Free text,\nin two lines  ' }).answer, 'Free text,\nin two lines');
+     assert.equal(answerAsk({ ...ok, answer: 'x'.repeat(DEV_ANSWER_MAX) }).answer.length, DEV_ANSWER_MAX);
+     for (const extra of ['answeredAt', 'seenAt', 'result', 'mentions', 'history', 'q', 'options', 'order', 'data', 'path', 'collection', 'ifMatch']) {
+@@ -786,7 +786,10 @@ describe('dev.ts: the body of an answer', () => {
+   });
+ 
+   it('an answer of the longest length fits the body the route reads', () => {
+-    assert.ok(Buffer.byteLength(JSON.stringify({ id: 'x'.repeat(200), answer: '\u{1F600}'.repeat(DEV_ANSWER_MAX / 2), if_match: SHA_OF_NOTHING })) < DEV_ANSWER_BODY_MAX);
++    const photos = Array.from({ length: DEV_NOTE_PHOTOS_MAX }, () => 'a'.repeat(32));
++    for (const answer of ['\u{1F600}'.repeat(DEV_ANSWER_MAX / 2), '\u0001'.repeat(DEV_ANSWER_MAX)]) {
++      assert.ok(Buffer.byteLength(JSON.stringify({ id: 'x'.repeat(200), answer, if_match: SHA_OF_NOTHING, photos })) < DEV_ANSWER_BODY_MAX);
++    }
+   });
+ });
+ 
+@@ -873,6 +876,65 @@ describe('POST /api/frame/dev/duvidas/answer: the owner answers an open question
+     }
+   });
+ 
++  it('a text at the limit fits the store whatever its characters are; one the document has no room for is refused as too large, and nothing is written', async () => {
++    assert.deepEqual([DEV_ANSWER_MAX, DEV_NOTE_MAX], [40_000, 40_000], 'one limit for both');
++    const { core, root } = mount();
++    try {
++      seed(root, 'duvidas', { ...FIXTURE, full: { order: 1, q: 'Full?', why: 'w'.repeat(250_000) } });
++      const worst = '\u0001'.repeat(DEV_ANSWER_MAX);
++      const r = await send(core, 'owner', { id: 'q05', answer: worst, if_match: await shaOf(core, 'q05') });
++      assert.equal(r.status, 200, r.text);
++      assert.equal(core.db.readDoc('duvidas/q05')!.answer, worst);
++      const no = await send(core, 'owner', { id: 'full', answer: 'x'.repeat(DEV_ANSWER_MAX), if_match: await shaOf(core, 'full') });
++      assert.deepEqual([no.status, no.body.error?.code], [409, 'too_large']);
++      assert.equal('answer' in core.db.readDoc('duvidas/full')!, false);
++    } finally {
++      core.close();
++    }
++  });
++
++  it('with `assets`: an answer holds the pictures uploaded here, which the next answer does not inherit; without, they are refused', async () => {
++    const m = mount({ db: {}, assets: {} });
++    try {
++      seed(m.root, 'duvidas', FIXTURE);
++      const upload = async (type: string): Promise<string> => {
++        const r = await answer(m.core, post('owner', `${type} bytes`, { url: `/api/frame/upload?type=${encodeURIComponent(type)}`, headers: { 'content-type': 'application/octet-stream' } }));
++        assert.equal(r.status, 200, r.text);
++        return r.body.result.id as string;
++      };
++      const photo = await upload('image/png');
++      const words = await upload('text/plain');
++      const before = m.core.db.readDoc('duvidas/q05');
++      for (const photos of [[words], ['f'.repeat(32)]]) {
++        const no = await send(m.core, 'owner', { id: 'q05', answer: 'See', if_match: await shaOf(m.core, 'q05'), photos });
++        assert.deepEqual([no.status, no.body.error?.code], [400, 'photo_refused']);
++      }
++      for (const photos of ['x', ['../x'], Array.from({ length: DEV_NOTE_PHOTOS_MAX + 1 }, (_, i) => String(i).padStart(32, '0'))]) {
++        assert.equal((await send(m.core, 'owner', { id: 'q05', answer: 'See', if_match: await shaOf(m.core, 'q05'), photos })).body.error?.code, 'invalid_argument');
++      }
++      assert.deepEqual(m.core.db.readDoc('duvidas/q05'), before, 'nothing written');
++      const r = await send(m.core, 'owner', { id: 'q05', answer: 'See the picture', if_match: await shaOf(m.core, 'q05'), photos: [photo, photo] });
++      assert.equal(r.status, 200, r.text);
++      assert.deepEqual(m.core.db.readDoc('duvidas/q05'), { ...before, answer: 'See the picture', answeredAt: r.body.answeredAt, answerPhotos: [photo] });
++      assert.equal((await answer(m.core, get('owner', `/_blob/${photo}`))).status, 200);
++      // The agent asks again.
++      m.core.db.update('duvidas/q05', { answer: null });
++      const again = await send(m.core, 'owner', { id: 'q05', answer: 'Only words', if_match: await shaOf(m.core, 'q05') });
++      assert.equal(again.status, 200, again.text);
++      assert.deepEqual(m.core.db.readDoc('duvidas/q05')!.answerPhotos, []);
++      // Where the artifact keeps no files.
++      const plain = mount({ root: m.root });
++      try {
++        const no = await send(plain.core, 'owner', { id: 'q09', answer: 'See', if_match: await shaOf(plain.core, 'q09'), photos: [photo] });
++        assert.deepEqual([no.status, no.body.error?.code], [403, 'not_granted']);
++      } finally {
++        plain.core.close();
++      }
++    } finally {
++      m.core.close();
++    }
++  });
++
+   it('db rules that keep `duvidas` to the owner change nothing for the owner', async () => {
+     const { core, root } = mount({ db: { rules: [{ path: 'duvidas', read: 'owner', write: 'owner' }] } });
+     try {
+diff --git a/packages/server-sdk/test/frame-inner-shell-dev.test.ts b/packages/server-sdk/test/frame-inner-shell-dev.test.ts
+index da2b470ba..b2034e2e0 100644
+--- a/packages/server-sdk/test/frame-inner-shell-dev.test.ts
++++ b/packages/server-sdk/test/frame-inner-shell-dev.test.ts
+@@ -125,6 +125,7 @@ class El {
+     return at.doc;
+   }
+   replaceChildren(...nodes: (El | string)[]): void {
++    for (const c of this.children) if (typeof c !== 'string' && c.parent === this) c.parent = null;
+     this.children = [];
+     this.append(...nodes);
+   }
+@@ -176,7 +177,12 @@ class El {
+     for (let at = other as El | null; at; at = at.parent) if (at === this) return true;
+     return false;
+   }
+-  remove(): void {}
++  remove(): void {
++    if (!this.parent) return;
++    const i = this.parent.children.indexOf(this);
++    if (i >= 0) this.parent.children.splice(i, 1);
++    this.parent = null;
++  }
+   /**
+    * The nearest of itself and its ancestors that is a field, or a dialog, menu or list (what the shell's shortcuts
+    * stay out of): all the selectors the shell asks about.
+@@ -1211,7 +1217,7 @@ describe('the Dev panel: answering a question', () => {
+   it('the card: what it is, the question, how sure the agent is, then the answers and the field, in the order of the Tab key', async () => {
+     const shell = await opened({ now: [ask(1, { sha256: SHA(1) }), ask(2, { sha256: SHA(2), options: [], conf: 'talvez', why: '' })] });
+     const [row, bare] = asks(shell) as [El, El];
+-    assert.deepEqual((row.children as El[]).map((e) => e.className || e.tagName), ['dev-kind', 'H3', 'dev-about', 'dev-why', 'dev-opts', 'dev-wait', 'dev-answer', 'dev-said']);
++    assert.deepEqual((row.children as El[]).map((e) => e.className || e.tagName), ['dev-kind', 'H3', 'dev-about', 'dev-why', 'dev-opts', 'dev-wait', 'dev-answer', 'dev-limit', 'dev-answer-more', 'dev-said']);
+     assert.equal(row.byClass('dev-kind')[0]!.textContent, 'Pergunta');
+     assert.equal(row.getAttribute('aria-labelledby'), row.all().find((e) => e.tagName === 'H3')!.id);
+     assert.deepEqual(row.all().filter((e) => e.shown && (e.tagName === 'BUTTON' || e.tagName === 'TEXTAREA')).map((e) => e.className || e.tagName), ['dev-toggle', 'dev-pick', 'dev-pick', 'TEXTAREA', 'dev-send']);
+@@ -1221,7 +1227,7 @@ describe('the Dev panel: answering a question', () => {
+     field(row).type_('x');
+     assert.equal(sendButton(row).getAttribute('aria-disabled'), 'false');
+     // No sure word, no reason, no ready answer: none of them leaves an empty place.
+-    assert.deepEqual((bare.children as El[]).map((e) => e.className || e.tagName), ['dev-kind', 'H3', 'dev-answer', 'dev-said']);
++    assert.deepEqual((bare.children as El[]).map((e) => e.className || e.tagName), ['dev-kind', 'H3', 'dev-answer', 'dev-limit', 'dev-answer-more', 'dev-said']);
+     assert.equal((field(bare) as Any).placeholder, 'Sua resposta');
+   });
+ 
+@@ -3686,3 +3692,397 @@ describe('the Dev panel in a browser window of its own', () => {
+     assert.equal(dock(shell), '0px');
+   });
+ });
++
++describe('the Dev panel: pictures in an answer, and texts over the limit', () => {
++  const LIMIT = 40_000;
++  const ID = (n: number): string => String(n).repeat(32);
++  const png = (name: string): File => new File([name], `${name}.png`, { type: 'image/png' });
++  const notes = (photos: boolean): Response => json({ open: [], history: [], total: { open: 0, history: 0 }, write: 'yes', photos });
++  const inPanel = (shell: Shell): El => shell.panel() ?? shell.popups.at(-1)!.panel()!;
++  const cardOf = (shell: Shell, id: string): El => inPanel(shell).all().find((e) => e.dataset.devKey === `card:${id}`)!;
++  const keyed = (shell: Shell, key: string): El | undefined => inPanel(shell).all().find((e) => e.dataset.devKey === key);
++  const field = (shell: Shell, id = 'q1'): El => keyed(shell, `field:${id}`)!;
++  const send = (shell: Shell, id = 'q1'): El => keyed(shell, `send:${id}`)!;
++  const said = (shell: Shell, id = 'q1'): string => cardOf(shell, id).byClass('dev-said')[0]!.textContent;
++  const limit = (shell: Shell, id = 'q1'): El => cardOf(shell, id).byClass('dev-limit')[0]!;
++  const photos = (shell: Shell, id = 'q1'): El[] => cardOf(shell, id).byClass('dev-photo');
++  const posts = (shell: Shell): string[] => shell.fetched.filter((f) => f.method === 'POST').map((f) => f.path.split('?')[0]!);
++  const paste = (shell: Shell, files: File[], id = 'q1', types = ['Files']): boolean => {
++    let prevented = false;
++    cardOf(shell, id).byClass('dev-answer')[0]!.fire('paste', { clipboardData: { files, types }, preventDefault: () => (prevented = true) });
++    return prevented;
++  };
++  /** Open on questions q1 and q2, which can be answered, with the notes read (so it is known whether pictures are taken). */
++  async function opened(more: ShellOptions = {}, photosOn = true): Promise<Shell & { list: Ask[] }> {
++    const list = [ask(1, { sha256: 'a'.repeat(64) }), ask(2, { sha256: 'b'.repeat(64) })];
++    const answer = (b: Any): Response => {
++      list.splice(list.findIndex((q) => q.id === b.id), 1);
++      return json({ id: b.id, answeredAt: 1 });
++    };
++    const shell = await innerShell({ dev: { duvidas: true }, duvidas: (url) => pagesOf(() => list, 50)(url), notes: () => notes(photosOn), answer, ...more });
++    shell.button()!.click();
++    await shell.until(() => !!cardOf(shell, 'q2') && shell.fetched.some((f) => f.path === 'dev/notes'), 'the questions');
++    await new Promise((r) => setTimeout(r, 20));
++    return Object.assign(shell, { list });
++  }
++  /** The agent changes something: the list is drawn again. */
++  async function redrawn(shell: Shell): Promise<void> {
++    const was = cardOf(shell, 'q2');
++    shell.event({ t: 'db', paths: ['duvidas/q2'] });
++    await shell.until(() => cardOf(shell, 'q2') !== was, 'the list drawn again');
++  }
++
++  for (const where of ['beside the page', 'in a window of its own'] as const) {
++    it(`${where}: pictures picked, pasted and dropped stay while the list is drawn again, and go with the answer`, async () => {
++      const up: string[] = [];
++      const shell = await opened({ upload: async (file) => (up.push(await file.text()), json({ result: { id: ID(up.length) } })) });
++      if (where !== 'beside the page') inPanel(shell).all().find((e) => e.id === 'devAway')!.click();
++      const add = keyed(shell, 'photo:q1')!;
++      assert.deepEqual([add.textContent, add.shown, add.getAttribute('aria-label')], ['Adicionar foto', true, 'Adicionar foto à resposta para: Question 1?']);
++      const pick = cardOf(shell, 'q1').all().find((e) => e.tagName === 'INPUT')! as El & { files: File[] };
++      pick.files = [png('a')];
++      pick.fire('change');
++      assert.equal(paste(shell, [png('b')]), true);
++      assert.equal(paste(shell, []), false, 'text pastes as ever');
++      assert.equal(paste(shell, [png('sheet')], 'q1', ['text/plain', 'Files']), false, 'text that comes with its picture too');
++      inPanel(shell).fire('drop', { dataTransfer: { files: [png('c')], types: ['Files'] }, target: field(shell), preventDefault: () => undefined });
++      assert.deepEqual([photos(shell).length, photos(shell, 'q2').length], [3, 0]);
++      photos(shell)[1]!.all().find((e) => e.tagName === 'BUTTON')!.click();
++      field(shell).type_('This one');
++      await redrawn(shell);
++      assert.deepEqual([photos(shell).length, field(shell).value], [2, 'This one']);
++      assert.deepEqual(posts(shell), [], 'nothing goes before it is sent');
++      send(shell).click();
++      await shell.until(() => shell.answers.length === 1, 'the answer');
++      assert.deepEqual(up, ['a', 'c']);
++      assert.deepEqual(shell.answers, [{ id: 'q1', answer: 'This one', if_match: 'a'.repeat(64), photos: [ID(1), ID(2)] }]);
++      await shell.until(() => !cardOf(shell, 'q1'), 'the question gone');
++      assert.equal(inPanel(shell).byClass('dev-left').length, 0, 'sent: nothing is left over');
++    });
++  }
++
++  it('a picture that fails, or that the server refuses, stops the answer and keeps everything for the next try', async () => {
++    let up = 0;
++    let refuse = false;
++    const shell = await opened({
++      upload: () => (++up === 1 ? json({ error: { code: 'quota_exceeded', message: 'full' } }) : json({ result: { id: ID(up) } })),
++      answer: () => (refuse ? json({ error: { code: 'photo_refused', message: 'no' } }, 400) : json({ id: 'q1', answeredAt: 1 })),
++    });
++    paste(shell, [png('a')]);
++    send(shell).click();
++    assert.match(said(shell), /Escreva também a resposta/);
++    field(shell).type_('Look');
++    send(shell).click();
++    await shell.until(() => /Não foi possível enviar a foto 1\. A resposta ainda não foi gravada/.test(said(shell)), 'the failure');
++    assert.deepEqual([shell.answers.length, field(shell).value, photos(shell).length, field(shell).disabled, keyed(shell, 'photo:q1')!.disabled], [0, 'Look', 1, false, false]);
++    refuse = true;
++    send(shell).click();
++    await shell.until(() => /Uma foto não foi aceita/.test(said(shell)), 'the refusal');
++    refuse = false;
++    send(shell).click();
++    await shell.until(() => shell.answers.length === 2, 'the answer');
++    assert.deepEqual(shell.answers.map((a) => a.photos), [[ID(2)], [ID(3)]], 'refused, it goes up again');
++  });
++
++  it('the list drawn again while a picture goes up: the card still says so and takes nothing, and the answer goes once', async () => {
++    let release = (): void => undefined;
++    const held = new Promise<void>((resolve) => (release = resolve));
++    const shell = await opened({ upload: async () => (await held, json({ result: { id: ID(1) } })) });
++    paste(shell, [png('a')]);
++    field(shell).type_('Look');
++    send(shell).click();
++    await redrawn(shell);
++    assert.equal(said(shell), 'Gravando…');
++    assert.deepEqual([field(shell).value, field(shell).disabled, send(shell).disabled, keyed(shell, 'photo:q1')!.disabled, photos(shell).length], ['Look', true, true, true, 1]);
++    paste(shell, [png('b')]);
++    assert.equal(photos(shell).length, 1);
++    release();
++    await shell.until(() => !cardOf(shell, 'q1'), 'the question gone');
++    assert.deepEqual(shell.answers.map((a) => a.photos), [[ID(1)]]);
++  });
++
++  it('beginning to add a picture stops a ready answer about to go; chosen again, it takes the picture along', async () => {
++    const shell = await opened({ upload: () => json({ result: { id: ID(1) } }) });
++    const pick = (): void => keyed(shell, 'pick:0:q1')!.click();
++    pick();
++    assert.equal(shell.waits(), 1);
++    keyed(shell, 'photo:q1')!.click();
++    assert.equal(shell.waits(), 0);
++    assert.match(said(shell), /ainda não foi enviada/);
++    pick();
++    paste(shell, [png('a')]);
++    assert.equal(shell.waits(), 0);
++    pick();
++    assert.match(cardOf(shell, 'q1').byClass('dev-wait')[0]!.textContent, /com 1 foto/);
++    shell.elapse();
++    await shell.until(() => shell.answers.length === 1, 'the answer');
++    assert.deepEqual(shell.answers[0].photos, [ID(1)]);
++  });
++
++  it('where the artifact keeps no files there is no button, a picture pasted is answered in words, and the text still goes', async () => {
++    const shell = await opened({}, false);
++    assert.equal(keyed(shell, 'photo:q1')!.shown, false);
++    paste(shell, [png('a')]);
++    assert.match(said(shell), /A resposta vai só com o texto/);
++    field(shell).type_('Words');
++    send(shell).click();
++    await shell.until(() => shell.answers.length === 1, 'the answer');
++    assert.deepEqual(shell.answers[0], { id: 'q1', answer: 'Words', if_match: 'a'.repeat(64) });
++  });
++
++  it('an answer over the limit stays whole, says how much to take out, and is not sent until it fits', async () => {
++    const shell = await opened({ upload: () => json({ result: { id: ID(1) } }) });
++    assert.equal((field(shell) as Any).maxLength, undefined, 'the field itself cuts nothing');
++    // There from the start and empty, so a screen reader reads what comes.
++    assert.deepEqual([limit(shell).shown, limit(shell).textContent, limit(shell).all().some((e) => e.getAttribute('role') === 'status')], [true, '', true]);
++    const long = 'a'.repeat(LIMIT + 1234);
++    paste(shell, [png('a')]);
++    field(shell).type_(`${long}  `);
++    const check = (): void => {
++      assert.equal(limit(shell).textContent, 'O texto está longo demais para enviar. Ele está inteiro aqui: nada foi cortado. São 41.234 caracteres, e cabem 40.000: tire 1.234.');
++      assert.equal(field(shell).value, `${long}  `);
++      assert.equal(field(shell).getAttribute('aria-invalid'), 'true');
++      const about = limit(shell).all().find((e) => e.id === field(shell).getAttribute('aria-describedby'))!;
++      assert.match(about.textContent, /tire 1\.234/);
++      assert.equal(send(shell).getAttribute('aria-disabled'), 'true');
++    };
++    check();
++    send(shell).click();
++    field(shell).fire('keydown', { key: 'Enter', ctrlKey: true, preventDefault: () => undefined });
++    assert.match(said(shell), /Nada foi enviado\. Tire 1\.234 caracteres/);
++    await redrawn(shell);
++    check();
++    assert.deepEqual(posts(shell), [], 'neither the text nor its picture went');
++    field(shell).type_('a'.repeat(LIMIT));
++    assert.deepEqual([limit(shell).textContent, field(shell).getAttribute('aria-invalid')], ['', null]);
++    send(shell).click();
++    await shell.until(() => shell.answers.length === 1, 'the answer');
++    assert.equal(shell.answers[0].answer.length, LIMIT);
++  });
++
++  it('a comment over the limit is kept and refused the same way', async () => {
++    const sent: Any[] = [];
++    const shell = await opened({ note: (b) => (sent.push(b), json({ id: 'n1', createdAt: 1 })) });
++    shell.panel()!.all().find((e) => e.id === 'devTab-notas')!.click();
++    await shell.until(() => shell.panel()!.byClass('dev-compose').length === 1, 'the form');
++    const form = shell.panel()!.byClass('dev-compose')[0]!;
++    const area = form.all().find((e) => e.tagName === 'TEXTAREA')!;
++    const button = form.all().find((e) => e.textContent === 'Enviar comentário')!;
++    assert.equal((area as Any).maxLength, undefined);
++    area.type_('b'.repeat(LIMIT + 1));
++    assert.match(form.byClass('dev-limit')[0]!.textContent, /São 40\.001 caracteres, e cabem 40\.000: tire 1\./);
++    button.click();
++    assert.match(form.byClass('dev-said')[0]!.textContent, /Tire 1 caractere /);
++    assert.deepEqual([posts(shell).length, area.value.length], [0, LIMIT + 1]);
++    area.type_('b'.repeat(LIMIT));
++    assert.equal(form.byClass('dev-limit')[0]!.textContent, '');
++    button.click();
++    await shell.until(() => sent.length === 1, 'the comment');
++    assert.equal(sent[0].text.length, LIMIT);
++  });
++
++  it('a document with no room for the answer says it is too long, not that the question changed', async () => {
++    const shell = await opened({ answer: () => json({ error: { code: 'too_large', message: 'big' } }, 409) });
++    field(shell).type_('Long');
++    send(shell).click();
++    await shell.until(() => /longa demais/.test(said(shell)), 'the reason');
++    assert.equal(field(shell).value, 'Long');
++  });
++
++  it('a question that leaves the list leaves what was written for it, until it is let go', async () => {
++    const shell = await opened();
++    field(shell).type_('Half a page');
++    paste(shell, [png('a')]);
++    field(shell).focus();
++    const gone = shell.list.shift()!;
++    shell.event({ t: 'db', paths: ['duvidas/q1'] });
++    await shell.until(() => shell.panel()!.byClass('dev-left').length === 1, 'what is left');
++    const left = shell.panel()!.byClass('dev-left')[0]!;
++    assert.match(left.textContent, /Não enviado.*Question 1\?/);
++    assert.deepEqual([field(shell).value, (field(shell) as Any).readOnly, left.byClass('dev-photo').length], ['Half a page', true, 1]);
++    assert.equal(shell.doc.activeElement, field(shell), 'the focus did not jump');
++    // Asked again: the words are back in its field.
++    shell.list.unshift({ ...gone, sha256: 'c'.repeat(64) });
++    shell.event({ t: 'db', paths: ['duvidas/q1'] });
++    await shell.until(() => !!cardOf(shell, 'q1'), 'the question again');
++    assert.deepEqual([field(shell).value, photos(shell).length, shell.panel()!.byClass('dev-left').length], ['Half a page', 1, 0]);
++    // The last question gone too, and it is let go.
++    shell.list.length = 0;
++    shell.event({ t: 'db', paths: ['duvidas/q1'] });
++    await shell.until(() => shell.panel()!.byClass('dev-left').length === 1, 'what is left');
++    keyed(shell, 'left:q1')!.click();
++    shell.event({ t: 'db', paths: ['duvidas/q1'] });
++    await new Promise((r) => setTimeout(r, 300));
++    assert.equal(shell.panel()!.byClass('dev-left').length, 0);
++  });
++
++  it('a long answer being written stays scrolled, and as tall, while the list is drawn again', async () => {
++    const shell = await opened();
++    field(shell).type_('line\n'.repeat(500));
++    field(shell).scrollTop = 420;
++    field(shell).style.height = '200px';
++    await redrawn(shell);
++    assert.deepEqual([field(shell).scrollTop, field(shell).style.height], [420, '200px']);
++  });
++
++  it('dropping or pasting a picture during a text-only send is ignored instead of silently lost on 200', async () => {
++    let release = (): void => undefined;
++    const held = new Promise<void>((resolve) => (release = resolve));
++    const shell = await opened({
++      answer: async (b) => {
++        await held;
++        shell.list.splice(shell.list.findIndex((q) => q.id === b.id), 1);
++        return json({ id: b.id, answeredAt: 1 });
++      },
++    });
++    field(shell).type_('hello');
++    send(shell).click();
++    try {
++      assert.equal(said(shell), 'Gravando…');
++      assert.equal(keyed(shell, 'photo:q1')!.disabled, true);
++      inPanel(shell).fire('drop', { dataTransfer: { files: [png('late')], types: ['Files'] }, target: field(shell), preventDefault: () => undefined });
++      paste(shell, [png('late2')]);
++      assert.equal(photos(shell).length, 0, 'neither drop nor paste is accepted while sending');
++    } finally {
++      release();
++    }
++    await shell.until(() => !cardOf(shell, 'q1'), 'the question gone');
++    assert.deepEqual(shell.answers, [{ id: 'q1', answer: 'hello', if_match: 'a'.repeat(64) }]);
++    assert.equal(inPanel(shell).byClass('dev-left').length, 0);
++  });
++
++  for (const outcome of ['200', '409-conflict', '409-too_large'] as const) {
++    it(`transient omission during an in-flight upload disables Descartar and guards stale clicks (${outcome})`, async () => {
++      let releaseUpload = (): void => undefined;
++      const uploadHeld = new Promise<void>((resolve) => (releaseUpload = resolve));
++      const shell = await opened({
++        upload: async () => (await uploadHeld, json({ result: { id: ID(1) } })),
++        answer: (b) => {
++          if (outcome === '200') {
++            shell.list.splice(shell.list.findIndex((q) => q.id === b.id), 1);
++            return json({ id: b.id, answeredAt: 1 });
++          }
++          if (outcome === '409-too_large') return json({ error: { code: 'too_large', message: 'big' } }, 409);
++          return json({ error: { code: 'conflict', message: 'changed' } }, 409);
++        },
++      });
++      try {
++        // q2 leaves the list with a draft before q1 starts uploading: q2 must still be discardable while q1 uploads.
++        field(shell, 'q2').type_('Other draft');
++        shell.list.pop();
++        field(shell, 'q1').type_('With photo');
++        paste(shell, [png('a')], 'q1');
++        send(shell, 'q1').click();
++        await shell.until(() => said(shell, 'q1') === 'Gravando…' || /Enviando/.test(said(shell, 'q1')), 'upload started');
++
++        // q1 is transiently omitted from the list while its upload is still in flight.
++        shell.list.shift();
++        shell.event({ t: 'db', paths: ['duvidas/q1', 'duvidas/q2'] });
++        await shell.until(() => inPanel(shell).byClass('dev-left').length === 2, 'both left-over cards');
++
++        const drop1 = keyed(shell, 'left:q1')!;
++        const drop2 = keyed(shell, 'left:q2')!;
++        assert.equal(drop1.disabled, true, 'q1 Descartar is disabled while uploading');
++        assert.equal(drop2.disabled, false, 'q2 Descartar stays enabled');
++        const left1 = inPanel(shell).byClass('dev-left').find((c) => c.all().includes(drop1))!;
++        assert.match(left1.byClass('dev-said')[0]?.textContent ?? '', /Gravando…/);
++
++        // Firing a stale click listener on q1 must not wipe its draft or photo.
++        drop1.fire('click');
++        assert.equal(field(shell, 'q1').value, 'With photo');
++        assert.equal(left1.byClass('dev-photo').length, 1);
++
++        // A different question (q2) can still be discarded normally.
++        drop2.click();
++        assert.equal(inPanel(shell).byClass('dev-left').length, 1);
++        assert.ok(keyed(shell, 'left:q1'));
++      } finally {
++        // Now finish the upload and let the POST complete.
++        releaseUpload();
++      }
++      await shell.until(() => shell.answers.length === 1, 'answer posted');
++      assert.deepEqual(shell.answers[0], { id: 'q1', answer: 'With photo', if_match: 'a'.repeat(64), photos: [ID(1)] });
++
++      if (outcome === '200') {
++        await shell.until(() => inPanel(shell).byClass('dev-left').length === 0, 'cleared once after 200');
++      } else {
++        await shell.until(() => keyed(shell, 'left:q1')?.disabled === false, 'Descartar re-enabled after 409');
++        const settled1 = inPanel(shell).byClass('dev-left')[0]!;
++        assert.equal(settled1.byClass('dev-said').length, 0, 'Gravando… cleared after 409');
++        assert.equal(field(shell, 'q1').value, 'With photo', 'text preserved after 409');
++        assert.equal(settled1.byClass('dev-photo').length, 1, 'photo preserved after 409');
++        // After settle, the owner can discard q1 cleanly.
++        keyed(shell, 'left:q1')!.click();
++        assert.equal(inPanel(shell).byClass('dev-left').length, 0);
++      }
++    });
++  }
++
++  it('removing a photo inside a Não enviado card keeps focus in the panel', async () => {
++    const shell = await opened();
++    field(shell).type_('Draft with photo');
++    paste(shell, [png('a')]);
++    shell.list.shift();
++    shell.event({ t: 'db', paths: ['duvidas/q1'] });
++    await shell.until(() => inPanel(shell).byClass('dev-left').length === 1, 'left-over card');
++    const left = inPanel(shell).byClass('dev-left')[0]!;
++    const remove = left.byClass('dev-photo')[0]!.all().find((e) => e.tagName === 'BUTTON')!;
++    remove.focus();
++    remove.click();
++    assert.equal(left.byClass('dev-photo').length, 0);
++    assert.equal(shell.doc.activeElement, shell.panel(), 'focus moved to the panel instead of a detached button');
++  });
++
++  it('removing a photo cancels a ready answer countdown so its count cannot go stale (2→1, 1→0, cancel, confirm)', async () => {
++    let up = 0;
++    const shell = await opened({ upload: () => json({ result: { id: ID(++up) } }) });
++    const pick = (): void => keyed(shell, 'pick:0:q1')!.click();
++    const waitText = (): string => cardOf(shell, 'q1').byClass('dev-wait')[0]!.textContent;
++    const removeFirst = (): void => photos(shell)[0]!.all().find((e) => e.tagName === 'BUTTON')!.click();
++
++    field(shell).type_('Draft kept');
++    paste(shell, [png('a'), png('b')]);
++    pick();
++    assert.equal(shell.waits(), 1);
++    assert.match(waitText(), /com 2 fotos/);
++
++    // 2 → 1: wait cancelled, draft and remaining photo kept, notice asks to choose again.
++    removeFirst();
++    assert.equal(shell.waits(), 0);
++    assert.equal(photos(shell).length, 1);
++    assert.equal(field(shell).value, 'Draft kept');
++    assert.match(said(shell), /removeu uma foto/);
++
++    // Picking again with 1 photo and cancelling keeps everything unsent.
++    pick();
++    assert.match(waitText(), /com 1 foto/);
++    keyed(shell, 'cancel:q1')!.click();
++    assert.equal(shell.waits(), 0);
++    assert.equal(photos(shell).length, 1);
++    assert.equal(shell.answers.length, 0);
++
++    // 1 → 0: wait cancelled again, draft kept.
++    pick();
++    assert.match(waitText(), /com 1 foto/);
++    removeFirst();
++    assert.equal(shell.waits(), 0);
++    assert.equal(photos(shell).length, 0);
++    assert.equal(field(shell).value, 'Draft kept');
++    assert.match(said(shell), /removeu uma foto/);
++
++    // Choosing again with 0 photos sends without photos and without "com X foto".
++    pick();
++    assert.doesNotMatch(waitText(), /com \d+ foto/);
++    shell.elapse();
++    await shell.until(() => shell.answers.length === 1, 'answer sent with 0 photos');
++    assert.equal(shell.answers[0].photos, undefined);
++
++    // Control: unchanged confirmation with 1 photo sends that photo.
++    paste(shell, [png('c')], 'q2');
++    keyed(shell, 'pick:0:q2')!.click();
++    assert.match(cardOf(shell, 'q2').byClass('dev-wait')[0]!.textContent, /com 1 foto/);
++    shell.elapse();
++    await shell.until(() => shell.answers.length === 2, 'answer sent with 1 photo');
++    assert.deepEqual(shell.answers[1].photos, [ID(1)]);
++  });
++});
+diff --git a/test-artifacts/home.mjs b/test-artifacts/home.mjs
+index 42d115734..ef03dcf18 100644
+--- a/test-artifacts/home.mjs
++++ b/test-artifacts/home.mjs
+@@ -38,7 +38,7 @@ function artifacts() {
+ }
+ 
+ /** What an example page declares: kept in the library's record, as `Artifact` publish does, since `.artifact.json` is out of git. */
+-const CAPABILITIES = { 'page/dev-panel': { db: true, dev: true } };
++const CAPABILITIES = { 'page/dev-panel': { db: true, dev: true, assets: true } };
+ 
+ const { startDaemon } = await import('../packages/daemon/src/daemon.ts');
+ let daemon;

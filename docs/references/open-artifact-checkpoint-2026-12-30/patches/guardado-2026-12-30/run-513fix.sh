@@ -1,0 +1,5 @@
+cd /home/user/wt-513fix && (npm ci --ignore-scripts --no-audit --no-fund >/dev/null 2>&1; echo "npm ci=$?")
+sleep $(( $(date -u -d 'today 20:57' +%s) - $(date -u +%s) > 0 ? $(date -u -d 'today 20:57' +%s) - $(date -u +%s) : 0 ))
+timeout 3000 codex exec --sandbox workspace-write --add-dir /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila "$(cat /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/prompt-513fix.txt)" </dev/null > /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/codex-513fix.log 2>&1; echo "codex rc=$?"
+git add -N . && git diff > /mnt/project-files/tarefas/patches/513-revisao.patch && git reset -q; git status --short | head -40
+cp /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/513-revisao-nota.md /mnt/project-files/tarefas/patches/513-revisao.md 2>/dev/null; wc -l /mnt/project-files/tarefas/patches/513-revisao.patch; tail -5 /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/codex-513fix.log

@@ -1,0 +1,837 @@
+diff --git a/packages/daemon/test/mcp-type-action-permissions.test.ts b/packages/daemon/test/mcp-type-action-permissions.test.ts
+new file mode 100644
+index 00000000..77c0fab6
+--- /dev/null
++++ b/packages/daemon/test/mcp-type-action-permissions.test.ts
+@@ -0,0 +1,357 @@
++/**
++ * Issue #121 scenario T121-4 (permissions, local daemon side): prove against a real local Daemon with real
++ * `design-system` (via `createTypeServer`) and real built-in `page` (`frame-host`) that:
++ *
++ * 1. Sessions without write permission (`may: { modify: false }` or a read-only harness role) are refused without
++ *    mutation when calling write-effect type actions (`design-system` `name-version`, `upload`) and `page` writes
++ *    (`ArtifactData set/batch`, `Artifact publish`), through both `tools.call` and `POST /mcp`.
++ * 2. Unauthenticated, wrong-token, or browser-Origin `POST /mcp` write calls are refused with HTTP 401 without
++ *    mutation.
++ * 3. Every hosted-only action, argument, and tool documented in `docs/references/mcp-action-matrix.md` ("Refused
++ *    locally" and "Tools") is refused without mutation through both `tools.call` and `POST /mcp`.
++ */
++
++import { tempDir } from './helpers.ts';
++import assert from 'node:assert/strict';
++import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
++import { createServer, type Server } from 'node:http';
++import { dirname, join } from 'node:path';
++import { after, before, test } from 'node:test';
++import { LOCAL_REFUSALS, type DaemonState, type HarnessProfile, type ToolCallResult } from '@openartifactsai/protocol';
++import { createTypeServer, type TypeServer } from '../../type-server/src/index.ts';
++import { api, readDaemon } from '../src/client.ts';
++import { startDaemon, type Daemon } from '../src/daemon.ts';
++import { homeProfileFile } from '../src/harness-profiles.ts';
++
++let daemon: Daemon;
++let state: DaemonState;
++let dsServer: TypeServer;
++let dsBridge: Server;
++const workspace = tempDir('open-artifacts-t121-4-ws-');
++
++type Who = { harness: string; session: string; workspace: string };
++
++const owner: Who = { harness: 't121-app', session: 'owner-1', workspace };
++const readOnly: Who = { harness: 't121-app', session: 'ro-1', workspace };
++const reviewer: Who = { harness: 't121-app', session: 'rev-1', workspace };
++
++function writeProfile(name: string, fields: Partial<HarnessProfile>): void {
++  const file = homeProfileFile(name);
++  mkdirSync(dirname(file), { recursive: true });
++  writeFileSync(file, JSON.stringify({ title: name, agentName: 'Tester', level: 'L3', entry: 'harness-api', wake: ['live'], ...fields }));
++}
++
++function tool(who: Who, name: string, args: Record<string, unknown>): Promise<ToolCallResult> {
++  return api<ToolCallResult>(state, 'tools.call', { name, arguments: args, caller: who });
++}
++
++async function mcpPost(
++  who: Who,
++  name: string,
++  args: Record<string, unknown>,
++  options: { token?: string | null; origin?: string } = {},
++): Promise<{ status: number; body: Record<string, unknown> }> {
++  const headers: Record<string, string> = {
++    'content-type': 'application/json',
++    accept: 'application/json, text/event-stream',
++    'x-open-artifacts-harness': who.harness,
++    'x-open-artifacts-session': who.session,
++    'x-open-artifacts-workspace': encodeURIComponent(who.workspace),
++  };
++  const token = options.token === undefined ? state.token : options.token;
++  if (token !== null) headers.authorization = `Bearer ${token}`;
++  if (options.origin !== undefined) headers.origin = options.origin;
++  const response = await fetch(`${state.url}/mcp`, {
++    method: 'POST',
++    headers,
++    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }),
++  });
++  const body = (await response.json()) as Record<string, unknown>;
++  return { status: response.status, body };
++}
++
++async function mcpTool(who: Who, name: string, args: Record<string, unknown>): Promise<ToolCallResult> {
++  const { status, body } = await mcpPost(who, name, args);
++  assert.equal(status, 200, `unexpected HTTP ${status}: ${JSON.stringify(body)}`);
++  const result = body.result as { content: Array<{ text: string }> };
++  return JSON.parse(result.content[0]!.text) as ToolCallResult;
++}
++
++const errorOf = (result: ToolCallResult): { code?: string; message?: string; fix?: string } | undefined =>
++  result.error as { code?: string; message?: string; fix?: string } | undefined;
++
++before(async () => {
++  const assetsDir = tempDir('open-artifacts-t121-4-assets-');
++  mkdirSync(join(assetsDir, 'editors', 'design-system'), { recursive: true });
++  writeFileSync(join(assetsDir, 'editors', 'design-system', 'index.html'), '<!doctype html><html><head></head><body></body></html>');
++  writeFileSync(join(assetsDir, 'support.js'), '/* runtime */');
++  dsServer = createTypeServer({ types: ['design-system'], assetsDir, secret: 'unused-internal-only' });
++  dsBridge = createServer((req, res) => dsServer.internal(req, res));
++  const dsPort = await new Promise<number>((done) => dsBridge.listen(0, '127.0.0.1', () => done((dsBridge.address() as { port: number }).port)));
++  const baseUrl = `http://127.0.0.1:${dsPort}/`;
++
++  // Shadow built-in `design-system` in user types so the local daemon talks to the real in-process type-server
++  // without requiring prebuilt `artifact-types/*/scripts/cli.mjs` bundles.
++  const dsTypeDir = join(process.env.OPEN_ARTIFACTS_USER_TYPES!, 'design-system');
++  mkdirSync(dsTypeDir, { recursive: true });
++  writeFileSync(
++    join(dsTypeDir, 'artifact-type.json'),
++    JSON.stringify({
++      name: 'Design System',
++      description: 'Design system tokens and components.',
++      intents: ['design system'],
++      entry: { url: `${baseUrl}{id}`, actions: true },
++    }),
++  );
++
++  writeProfile('t121-app', {
++    policy: {
++      roles: {
++        reviewer: { create: false, modify: false, remove: false },
++      },
++    },
++  });
++
++  daemon = await startDaemon({
++    port: 0,
++    quiet: true,
++    shellDir: tempDir('open-artifacts-t121-4-shell-'),
++    homeDir: tempDir('open-artifacts-t121-4-home-'),
++  });
++  state = (await readDaemon())!;
++  daemon.harnesses.pollAttach({ ...owner });
++  daemon.harnesses.pollAttach({ ...readOnly, may: { modify: false } });
++  daemon.harnesses.pollAttach({ ...reviewer, role: 'reviewer' });
++});
++
++after(async () => {
++  daemon?.close();
++  await new Promise<void>((done) => (dsBridge ? dsBridge.close(() => done()) : done()));
++  await dsServer?.stop();
++});
++
++test('design-system: local daemon refuses write-effect type actions for read-only sessions and bad tokens without mutation', async () => {
++  const created = await tool(owner, 'Artifact', {
++    action: 'publish',
++    type_url: 'open-artifacts://type/design-system',
++    title: 'Local Brand Kit',
++    open: 'never',
++  });
++  assert.equal(errorOf(created), undefined, JSON.stringify(created));
++  const url = String(created.url);
++  const root = String(created.root);
++
++  assert.equal(
++    errorOf(await tool(owner, 'Artifact', { action: 'publish', url, files: { 'project/design-system.json': JSON.stringify({ name: 'Local Brand Kit' }) } })),
++    undefined,
++  );
++  const initialVersions = await tool(owner, 'Artifact', { action: 'call', url, name: 'versions' });
++  assert.equal(errorOf(initialVersions), undefined, JSON.stringify(initialVersions));
++  const versions = initialVersions.versions as Array<{ n: number; note: string | null }>;
++  assert.ok(versions.length >= 1, JSON.stringify(initialVersions));
++  const targetN = versions[0]!.n;
++  const initialNote = versions[0]!.note;
++
++  const currentNote = async (): Promise<string | null> => {
++    const res = await tool(owner, 'Artifact', { action: 'call', url, name: 'versions' });
++    assert.equal(errorOf(res), undefined, JSON.stringify(res));
++    return (res.versions as Array<{ n: number; note: string | null }>).find((v) => v.n === targetN)!.note;
++  };
++
++  // 1. Sessions without `modify` (`may: { modify: false }` and `role: 'reviewer'`) are refused via tools.call and /mcp.
++  const uploadFixture = join(workspace, 'logo.txt');
++  writeFileSync(uploadFixture, 'logo');
++  for (const caller of [readOnly, reviewer]) {
++    for (const run of [tool, mcpTool]) {
++      const refusedName = await run(caller, 'Artifact', {
++        action: 'call',
++        url,
++        name: 'name-version',
++        args: { n: targetN, note: `blocked-${caller.session}` },
++      });
++      assert.equal(errorOf(refusedName)?.code, 'not_granted', `${caller.session}: ${JSON.stringify(refusedName)}`);
++      assert.match(String(errorOf(refusedName)?.message), /name-version/);
++
++      const refusedUpload = await run(caller, 'Artifact', {
++        action: 'call',
++        url,
++        name: 'upload',
++        args: { file: uploadFixture, group: 'logo' },
++      });
++      assert.equal(errorOf(refusedUpload)?.code, 'not_granted', `${caller.session} upload: ${JSON.stringify(refusedUpload)}`);
++      assert.match(String(errorOf(refusedUpload)?.message), /upload/);
++    }
++    // Read-effect action still works for the read-only session.
++    const readVersions = await tool(caller, 'Artifact', { action: 'call', url, name: 'versions' });
++    assert.equal(errorOf(readVersions), undefined, `${caller.session} versions: ${JSON.stringify(readVersions)}`);
++  }
++  assert.equal(await currentNote(), initialNote, 'refused session calls must not mutate design-system history');
++  assert.equal(existsSync(join(root, '_blobs')), false, 'refused upload must not write blobs');
++
++  // 2. Missing token, wrong/revoked daemon token, and browser Origin on /mcp are refused with HTTP 401 without mutation.
++  for (const opts of [{ token: null }, { token: 'revoked-or-wrong-token' }, { origin: 'https://evil.example' }]) {
++    const res = await mcpPost(owner, 'Artifact', { action: 'call', url, name: 'name-version', args: { n: targetN, note: 'unauth' } }, opts);
++    assert.equal(res.status, 401, `${JSON.stringify(opts)}: ${JSON.stringify(res.body)}`);
++    assert.equal((res.body.error as { code?: number })?.code, -32001);
++  }
++  assert.equal(await currentNote(), initialNote, 'unauthenticated /mcp calls must not mutate design-system history');
++
++  // 3. Positive control: authorized owner session mutates the version note.
++  const named = await mcpTool(owner, 'Artifact', {
++    action: 'call',
++    url,
++    name: 'name-version',
++    args: { n: targetN, note: 'local-authorized' },
++  });
++  assert.equal(errorOf(named), undefined, JSON.stringify(named));
++  assert.equal(await currentNote(), 'local-authorized');
++});
++
++test('page: local daemon refuses writes for read-only sessions, reserved/unknown type calls, and bad tokens without mutation', async () => {
++  const created = await tool(owner, 'Artifact', {
++    action: 'publish',
++    type_url: 'open-artifacts://type/page',
++    title: 'Local Page',
++    capabilities: { db: true },
++    open: 'never',
++  });
++  assert.equal(errorOf(created), undefined, JSON.stringify(created));
++  const url = String(created.url);
++  const root = String(created.root);
++
++  const initialHtml = '<!doctype html><title>Local Page</title><p>v1</p>';
++  assert.equal(errorOf(await tool(owner, 'Artifact', { action: 'publish', url, files: { 'index.html': initialHtml } })), undefined);
++  assert.equal(errorOf(await tool(owner, 'ArtifactData', { action: 'set', url, path: 'items/a', data: { v: 1 } })), undefined);
++
++  const currentDoc = async (): Promise<unknown> => {
++    const res = await tool(owner, 'ArtifactData', { action: 'get', url, path: 'items/a' });
++    assert.equal(errorOf(res), undefined, JSON.stringify(res));
++    return res.data;
++  };
++
++  for (const caller of [readOnly, reviewer]) {
++    for (const run of [tool, mcpTool]) {
++      const refusedPublish = await run(caller, 'Artifact', { action: 'publish', url, files: { 'index.html': 'mutated' } });
++      assert.equal(errorOf(refusedPublish)?.code, 'not_granted', JSON.stringify(refusedPublish));
++
++      const refusedSet = await run(caller, 'ArtifactData', { action: 'set', url, path: 'items/a', data: { v: 9 } });
++      assert.equal(errorOf(refusedSet)?.code, 'not_granted', JSON.stringify(refusedSet));
++
++      const refusedBatch = await run(caller, 'ArtifactData', { action: 'batch', url, writes: [{ op: 'set', path: 'items/a', data: { v: 9 } }] });
++      assert.equal(errorOf(refusedBatch)?.code, 'not_granted', JSON.stringify(refusedBatch));
++
++      const refusedReserved = await run(caller, 'Artifact', {
++        action: 'call',
++        url,
++        name: 'open-artifacts.db.write',
++        args: { writes: [{ op: 'set', path: 'items/a', data: { v: 9 } }] },
++      });
++      assert.equal(errorOf(refusedReserved)?.code, 'invalid_argument', JSON.stringify(refusedReserved));
++
++      const refusedUnknown = await run(caller, 'Artifact', { action: 'call', url, name: 'name-version', args: { note: 'x' } });
++      assert.equal(errorOf(refusedUnknown)?.code, 'unknown_action', JSON.stringify(refusedUnknown));
++    }
++  }
++  assert.equal(readFileSync(join(root, 'index.html'), 'utf8'), initialHtml, 'refused session calls must not mutate page files');
++  assert.deepEqual(await currentDoc(), { v: 1 }, 'refused session calls must not mutate page db');
++
++  // Unauthenticated / wrong-token / browser-Origin /mcp write is refused with 401 without mutation.
++  for (const opts of [{ token: null }, { token: 'revoked-token' }, { origin: 'https://evil.example' }]) {
++    const res = await mcpPost(owner, 'ArtifactData', { action: 'set', url, path: 'items/a', data: { v: 99 } }, opts);
++    assert.equal(res.status, 401);
++    assert.equal((res.body.error as { code?: number })?.code, -32001);
++  }
++  assert.deepEqual(await currentDoc(), { v: 1 }, 'unauthenticated /mcp call must not mutate page db');
++
++  // Positive control: owner session mutates the page db.
++  assert.equal(errorOf(await mcpTool(owner, 'ArtifactData', { action: 'set', url, path: 'items/a', data: { v: 2 }, if_match: '*' })), undefined);
++  assert.deepEqual(await currentDoc(), { v: 2 });
++});
++
++test('local daemon refuses hosted-only actions, arguments, and tools documented in docs/references/mcp-action-matrix.md without mutation', async () => {
++  const ds = await tool(owner, 'Artifact', {
++    action: 'publish',
++    type_url: 'open-artifacts://type/design-system',
++    title: 'Matrix DS',
++    open: 'never',
++  });
++  assert.equal(errorOf(ds), undefined, JSON.stringify(ds));
++  const dsUrl = String(ds.url);
++  const dsRoot = String(ds.root);
++
++  const page = await tool(owner, 'Artifact', {
++    action: 'publish',
++    type_url: 'open-artifacts://type/page',
++    title: 'Matrix Page',
++    open: 'never',
++  });
++  assert.equal(errorOf(page), undefined, JSON.stringify(page));
++  const pageUrl = String(page.url);
++  const pageRoot = String(page.root);
++
++  const beforeTotal = (await tool(owner, 'Artifact', { action: 'list', scope: 'all' })).total;
++
++  // Every hosted-only Artifact action documented under "Refused locally" in docs/references/mcp-action-matrix.md.
++  for (const url of [dsUrl, pageUrl]) {
++    for (const [action, refusal] of Object.entries({
++      move: LOCAL_REFUSALS.move,
++      rename: LOCAL_REFUSALS.rename,
++      pin: LOCAL_REFUSALS.pin,
++      unpin: LOCAL_REFUSALS.unpin,
++      restore: LOCAL_REFUSALS.restore,
++      empty_trash: LOCAL_REFUSALS.empty_trash,
++      copy: LOCAL_REFUSALS.copy,
++    })) {
++      for (const run of [tool, mcpTool]) {
++        const result = await run(owner, 'Artifact', {
++          action,
++          url,
++          title: 'Changed',
++          library_folder: 'fld_1',
++          copy_key: 'k1',
++          confirm: true,
++        });
++        assert.deepEqual(errorOf(result), { code: 'unsupported', message: refusal.message, fix: refusal.fix }, `${action} on ${url}`);
++      }
++    }
++  }
++
++  // Hosted-only arguments: `list` with `trashed: true` and `publish` with `package`.
++  for (const run of [tool, mcpTool]) {
++    const trashed = await run(owner, 'Artifact', { action: 'list', trashed: true });
++    assert.deepEqual(errorOf(trashed), {
++      code: 'unsupported',
++      message: LOCAL_REFUSALS.listTrashed.message,
++      fix: LOCAL_REFUSALS.listTrashed.fix,
++    });
++    for (const [url, root] of [
++      [dsUrl, dsRoot],
++      [pageUrl, pageRoot],
++    ] as const) {
++      const packaged = await run(owner, 'Artifact', {
++        action: 'publish',
++        url,
++        files: { 'should-not-exist.txt': 'nope' },
++        package: { url: 'https://example.invalid/pkg.tar.gz', sha256: 'a'.repeat(64) },
++      });
++      assert.deepEqual(errorOf(packaged), {
++        code: 'unsupported',
++        message: LOCAL_REFUSALS.publishPackage.message,
++        fix: LOCAL_REFUSALS.publishPackage.fix,
++      });
++      assert.equal(existsSync(join(root, 'should-not-exist.txt')), false, 'refused publish package must write nothing');
++    }
++  }
++
++  // Hosted-only tools listed as "no" locally in docs/references/mcp-action-matrix.md.
++  for (const hostedTool of ['ArtifactFolders', 'ArtifactUploadFile', 'ArtifactChat', 'ArtifactImportFile']) {
++    const viaApi = await tool(owner, hostedTool, { action: 'list', url: pageUrl });
++    assert.equal(errorOf(viaApi)?.code, 'unknown_tool', `${hostedTool} via tools.call: ${JSON.stringify(viaApi)}`);
++    const viaMcp = await mcpTool(owner, hostedTool, { action: 'list', url: pageUrl });
++    assert.equal(errorOf(viaMcp)?.code, 'unknown_tool', `${hostedTool} via /mcp: ${JSON.stringify(viaMcp)}`);
++  }
++
++  assert.equal((await tool(owner, 'Artifact', { action: 'list', scope: 'all' })).total, beforeTotal, 'library count unchanged');
++  assert.equal(daemon.store.require(dsUrl).title, 'Matrix DS', 'design-system title unchanged');
++  assert.equal(daemon.store.require(pageUrl).title, 'Matrix Page', 'page title unchanged');
++});
+diff --git a/packages/host/test/mcp-type-action-permissions.test.ts b/packages/host/test/mcp-type-action-permissions.test.ts
+new file mode 100644
+index 00000000..7c79c5bb
+--- /dev/null
++++ b/packages/host/test/mcp-type-action-permissions.test.ts
+@@ -0,0 +1,468 @@
++/**
++ * Issue #121 scenario T121-4 (permissions): on a real Node host (`startHost`, real embedded type server, real
++ * `frames` for `page`, real `artifact-types/`), prove that an agent without the needed scope, with an insufficient
++ * role, or whose connection was revoked (via `/oauth/revoke` or `POST /api/open-artifacts.auth.tokens.revoke`) is
++ * refused without any mutation when calling write-effect actions of built-in artifact types (`design-system`, `docs`,
++ * `page`) through the hosted MCP endpoint.
++ */
++
++import assert from 'node:assert/strict';
++import { createHash, randomBytes } from 'node:crypto';
++import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
++import { createServer } from 'node:net';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { after, before, describe, it } from 'node:test';
++import { parseConfig } from '../src/core/config.ts';
++import { parseMcpConfig } from '../src/core/mcp/config.ts';
++import { startHost, type RunningHost } from '../src/node/host.ts';
++
++const REDIRECT = 'http://127.0.0.1:9/callback';
++const CLIENT_ID = 't121-4-client';
++const ALL_SCOPES = 'artifacts.read artifacts.write comments share.read';
++
++async function freePort(): Promise<number> {
++  const server = createServer();
++  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
++  const port = (server.address() as { port: number }).port;
++  await new Promise<void>((done) => server.close(() => done()));
++  return port;
++}
++
++const errorOf = (result: Record<string, unknown>): { code: string; message: string; fix?: string } | undefined =>
++  result.error as { code: string; message: string; fix?: string } | undefined;
++
++describe('hosted MCP type-action permissions (T121-4)', () => {
++  let dir: string;
++  let host: RunningHost;
++  let app: string;
++  let ownerId: string;
++  let ownerCookie: string;
++  let otherId: string;
++  let otherCookie: string;
++  let ownerFullToken: string;
++
++  async function connect(cookie: string, scope: string): Promise<{ access_token: string; refresh_token: string; scope: string }> {
++    const verifier = randomBytes(32).toString('base64url');
++    const challenge = createHash('sha256').update(verifier).digest('base64url');
++    const params = {
++      response_type: 'code',
++      client_id: CLIENT_ID,
++      redirect_uri: REDIRECT,
++      code_challenge: challenge,
++      code_challenge_method: 'S256',
++      state: 'st-t121-4',
++      resource: `${app}/mcp`,
++      scope,
++    };
++    const page = await fetch(`${app}/oauth/authorize?${new URLSearchParams(params)}`, { headers: { cookie }, redirect: 'manual' });
++    assert.equal(page.status, 200, `consent page failed: ${page.status}`);
++    const approved = await fetch(`${app}/oauth/authorize`, {
++      method: 'POST',
++      headers: { cookie, origin: app, 'content-type': 'application/x-www-form-urlencoded' },
++      body: new URLSearchParams({ ...params, decision: 'approve' }),
++      redirect: 'manual',
++    });
++    const location = new URL(approved.headers.get('location')!);
++    const code = location.searchParams.get('code');
++    assert.ok(code, `missing code in ${location.href}`);
++    const tokenRes = await fetch(`${app}/oauth/token`, {
++      method: 'POST',
++      headers: { 'content-type': 'application/x-www-form-urlencoded' },
++      body: new URLSearchParams({
++        grant_type: 'authorization_code',
++        code,
++        client_id: CLIENT_ID,
++        redirect_uri: REDIRECT,
++        code_verifier: verifier,
++        resource: `${app}/mcp`,
++      }),
++    });
++    assert.equal(tokenRes.status, 200, `token exchange failed: ${tokenRes.status}`);
++    return (await tokenRes.json()) as { access_token: string; refresh_token: string; scope: string };
++  }
++
++  async function mcpCallRaw(
++    token: string,
++    toolName: string,
++    args: Record<string, unknown>,
++  ): Promise<{ status: number; headers: Headers; body: Record<string, unknown> }> {
++    const response = await fetch(`${app}/mcp`, {
++      method: 'POST',
++      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
++      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: toolName, arguments: args } }),
++    });
++    const body = (await response.json()) as Record<string, unknown>;
++    return { status: response.status, headers: response.headers, body };
++  }
++
++  async function tool(token: string, toolName: string, args: Record<string, unknown>): Promise<Record<string, unknown>> {
++    const { status, body } = await mcpCallRaw(token, toolName, args);
++    assert.equal(status, 200, `unexpected HTTP ${status}: ${JSON.stringify(body)}`);
++    const result = body.result as { content: Array<{ type: string; text: string }> };
++    return JSON.parse(result.content[0]!.text) as Record<string, unknown>;
++  }
++
++  async function revokeViaOAuth(accessToken: string): Promise<void> {
++    const res = await fetch(`${app}/oauth/revoke`, {
++      method: 'POST',
++      headers: { 'content-type': 'application/x-www-form-urlencoded' },
++      body: new URLSearchParams({ token: accessToken, client_id: CLIENT_ID }),
++    });
++    assert.equal(res.status, 200);
++  }
++
++  async function revokeViaConnectedApps(cookie: string, accessToken: string): Promise<void> {
++    const record = await host.catalog.findAgentTokenByAccess(accessToken);
++    assert.ok(record, 'token must exist before revocation');
++    const res = await fetch(`${app}/api/open-artifacts.auth.tokens.revoke`, {
++      method: 'POST',
++      headers: { cookie, origin: app, 'content-type': 'application/json' },
++      body: JSON.stringify({ id: record.id }),
++    });
++    assert.equal(res.status, 200, `auth.tokens.revoke failed: ${res.status} ${await res.text()}`);
++  }
++
++  function assertRevokedRefusal(res: { status: number; headers: Headers; body: Record<string, unknown> }, label: string): void {
++    assert.equal(res.status, 401, `${label}: expected 401, got ${res.status} ${JSON.stringify(res.body)}`);
++    assert.equal(res.body.error, 'invalid_token', `${label}: ${JSON.stringify(res.body)}`);
++    assert.match(res.headers.get('www-authenticate') ?? '', /Bearer.*invalid_token/i, `${label}: WWW-Authenticate challenge`);
++  }
++
++  before(async () => {
++    dir = await mkdtemp(join(tmpdir(), 'open-artifacts-t121-4-host-'));
++    const assets = join(dir, 'assets');
++    for (const type of ['design-system', 'docs', 'whiteboard']) {
++      await mkdir(join(assets, 'editors', type), { recursive: true });
++      await writeFile(join(assets, 'editors', type, 'index.html'), '<!doctype html><html><head></head><body></body></html>');
++    }
++    await mkdir(join(assets, 'shell'), { recursive: true });
++    await writeFile(join(assets, 'shell', 'index.html'), '<!doctype html><script>window.boot=/*__OPEN_ARTIFACTS_BOOT__*/null;</script>');
++    await writeFile(join(assets, 'support.js'), '/* runtime */');
++    const uiDir = join(dir, 'ui');
++    await mkdir(join(uiDir, 'shell'), { recursive: true });
++    await mkdir(join(uiDir, 'home'), { recursive: true });
++    const port = await freePort();
++    app = `http://127.0.0.1:${port}`;
++    const config = parseConfig({
++      OA_APP_ORIGIN: app,
++      OA_CONTENT_ORIGIN: `http://{id}.content.localhost:${port}`,
++      OA_SIGNING_KEYS: 'p'.repeat(40),
++      OA_OWNER_KEY: 'owner-key-for-t121-4-permissions-0123456789',
++    });
++    host = await startHost({
++      config,
++      env: { dataDir: join(dir, 'data'), port, bind: '127.0.0.1', assetsDir: assets },
++      uiDir,
++      log: () => undefined,
++      mcp: {
++        config: parseMcpConfig(
++          { OA_OAUTH_CLIENTS: JSON.stringify([{ client_id: CLIENT_ID, client_name: 'T121-4 Client', redirect_uris: [REDIRECT] }]) },
++          config,
++        ),
++      },
++    });
++    const ada = await host.catalog.createUser({ name: 'Ada', email: 'ada@example.com', emailVerified: true });
++    const bo = await host.catalog.createUser({ name: 'Bo', email: 'bo@example.com', emailVerified: true });
++    ownerId = ada.id;
++    otherId = bo.id;
++    ownerCookie = `oa_session=${(await host.catalog.createSession({ userId: ada.id, ttlMs: 3600_000 })).token}`;
++    otherCookie = `oa_session=${(await host.catalog.createSession({ userId: bo.id, ttlMs: 3600_000 })).token}`;
++    ownerFullToken = (await connect(ownerCookie, ALL_SCOPES)).access_token;
++  });
++
++  after(async () => {
++    await host?.stop();
++    await rm(dir, { recursive: true, force: true });
++  });
++
++  it('design-system: refuses write-effect type actions without artifacts.write, for non-editors, and for revoked connections without mutation', async () => {
++    const created = await tool(ownerFullToken, 'Artifact', {
++      action: 'publish',
++      type_url: 'open-artifacts://type/design-system',
++      title: 'Brand Kit',
++    });
++    assert.equal(errorOf(created), undefined, JSON.stringify(created));
++    const url = String(created.url);
++    const id = url.replace('open-artifacts://artifact/', '');
++
++    const versionsBefore = await tool(ownerFullToken, 'Artifact', { action: 'call', url, name: 'versions' });
++    assert.equal(errorOf(versionsBefore), undefined, JSON.stringify(versionsBefore));
++    const initialVersions = versionsBefore.versions as Array<{ n: number; note: string | null }>;
++    assert.ok(initialVersions.length >= 1, JSON.stringify(versionsBefore));
++    const targetN = initialVersions[0]!.n;
++    const initialNote = initialVersions[0]!.note;
++
++    const currentNote = async (): Promise<string | null> => {
++      const res = await tool(ownerFullToken, 'Artifact', { action: 'call', url, name: 'versions' });
++      assert.equal(errorOf(res), undefined, JSON.stringify(res));
++      const found = (res.versions as Array<{ n: number; note: string | null }>).find((v) => v.n === targetN);
++      assert.ok(found, `version ${targetN} missing`);
++      return found.note;
++    };
++
++    // 1. Owner's connections lacking artifacts.write are refused without mutating the version note.
++    for (const scope of ['artifacts.read', 'comments', 'share.read', 'artifacts.read comments share.read']) {
++      const token = (await connect(ownerCookie, scope)).access_token;
++      const refused = await tool(token, 'Artifact', {
++        action: 'call',
++        url,
++        name: 'name-version',
++        args: { n: targetN, note: `unscoped-${scope}` },
++      });
++      assert.equal(errorOf(refused)?.code, 'not_granted', `scope "${scope}": ${JSON.stringify(refused)}`);
++      assert.match(errorOf(refused)!.message, /lacks the artifacts\.write scope/, `scope "${scope}"`);
++
++      // Hosted-refused write action (`upload`) is also refused for scope before saying `unsupported`.
++      const refusedUpload = await tool(token, 'Artifact', {
++        action: 'call',
++        url,
++        name: 'upload',
++        args: { file: '/etc/passwd' },
++      });
++      assert.equal(errorOf(refusedUpload)?.code, 'not_granted', `upload scope "${scope}": ${JSON.stringify(refusedUpload)}`);
++    }
++    assert.equal(await currentNote(), initialNote, 'unscoped calls must not mutate design-system history');
++
++    // 2. Viewer and commenter roles, even with artifacts.write scope, are refused without mutation.
++    const otherFull = (await connect(otherCookie, ALL_SCOPES)).access_token;
++    for (const role of ['viewer', 'commenter'] as const) {
++      await host.catalog.upsertGrant({ artifactId: id, subjectKind: 'user', subject: otherId, role, createdBy: ownerId });
++      const refused = await tool(otherFull, 'Artifact', {
++        action: 'call',
++        url,
++        name: 'name-version',
++        args: { n: targetN, note: `role-${role}` },
++      });
++      assert.equal(errorOf(refused)?.code, 'not_granted', `role ${role}: ${JSON.stringify(refused)}`);
++      assert.match(errorOf(refused)!.message, /they must be an editor or more/, `role ${role}`);
++    }
++    assert.equal(await currentNote(), initialNote, 'non-editor calls must not mutate design-system history');
++
++    // 3. Revoked connections (both /oauth/revoke and DELETE /api/connected-apps/:id) are refused with 401
++    // even after warming AccessCache on the same artifact.
++    const revokedOAuth = (await connect(ownerCookie, ALL_SCOPES)).access_token;
++    assert.equal(errorOf(await tool(revokedOAuth, 'Artifact', { action: 'call', url, name: 'versions' })), undefined);
++    await revokeViaOAuth(revokedOAuth);
++    assertRevokedRefusal(
++      await mcpCallRaw(revokedOAuth, 'Artifact', { action: 'call', url, name: 'name-version', args: { n: targetN, note: 'revoked-oauth' } }),
++      'design-system /oauth/revoke',
++    );
++
++    const revokedApp = (await connect(ownerCookie, ALL_SCOPES)).access_token;
++    assert.equal(errorOf(await tool(revokedApp, 'Artifact', { action: 'call', url, name: 'versions' })), undefined);
++    await revokeViaConnectedApps(ownerCookie, revokedApp);
++    assertRevokedRefusal(
++      await mcpCallRaw(revokedApp, 'Artifact', { action: 'call', url, name: 'name-version', args: { n: targetN, note: 'revoked-app' } }),
++      'design-system DELETE /api/connected-apps',
++    );
++    assert.equal(await currentNote(), initialNote, 'revoked calls must not mutate design-system history');
++
++    // 4. Positive control: an authorized owner with artifacts.write mutates the version note.
++    const named = await tool(ownerFullToken, 'Artifact', {
++      action: 'call',
++      url,
++      name: 'name-version',
++      args: { n: targetN, note: 'authorized-baseline' },
++    });
++    assert.equal(errorOf(named), undefined, JSON.stringify(named));
++    assert.equal(await currentNote(), 'authorized-baseline');
++  });
++
++  it('docs: refuses write-effect type actions without artifacts.write, for non-editors, and for revoked connections without mutation', async () => {
++    const created = await tool(ownerFullToken, 'Artifact', {
++      action: 'publish',
++      type_url: 'open-artifacts://type/docs',
++      title: 'Architecture Spec',
++    });
++    assert.equal(errorOf(created), undefined, JSON.stringify(created));
++    const url = String(created.url);
++    const id = url.replace('open-artifacts://artifact/', '');
++
++    const born = await tool(ownerFullToken, 'Artifact', {
++      action: 'call',
++      url,
++      name: 'create',
++      args: { call: { name: 'Architecture Spec', doc: { markdown: '# Original\n\nUnchanged paragraph.' } } },
++    });
++    assert.equal(errorOf(born), undefined, JSON.stringify(born));
++
++    const readDoc = async (): Promise<Record<string, unknown>> => {
++      const res = await tool(ownerFullToken, 'Artifact', { action: 'call', url, name: 'read', args: { call: {} } });
++      assert.equal(errorOf(res), undefined, JSON.stringify(res));
++      return res;
++    };
++    const beforeDoc = await readDoc();
++    const tabs = (beforeDoc.files ?? []) as Array<{ id: string; content: { id: string } }>;
++    assert.ok(tabs.length >= 1, `expected at least one tab: ${JSON.stringify(beforeDoc)}`);
++    const tabId = tabs[0]!.id;
++    const nodeId = tabs[0]!.content.id;
++
++    const appendDocArgs = {
++      call: {
++        ref: { object: 'node', id: nodeId },
++        payload: {
++          ops: [{ op: 'insert', target: { kind: 'root' }, side: 'end', with: { as: 'markdown', from: { kind: 'inline', content: 'Authorized edit.' } } }],
++        },
++      },
++    };
++
++    // 1. Owner's connections lacking artifacts.write are refused for write-effect actions (`update`, `batch`, `delete`).
++    for (const scope of ['artifacts.read', 'comments', 'share.read']) {
++      const token = (await connect(ownerCookie, scope)).access_token;
++      for (const [name, args] of [
++        ['update', appendDocArgs],
++        ['batch', { call: { batch: [{ verb: 'update', ref: { object: 'node', id: nodeId }, payload: appendDocArgs.call.payload }] } }],
++        ['delete', { call: { ref: { object: 'file', id: tabId } } }],
++      ] as const) {
++        const refused = await tool(token, 'Artifact', { action: 'call', url, name, args });
++        assert.equal(errorOf(refused)?.code, 'not_granted', `docs ${name} with scope "${scope}": ${JSON.stringify(refused)}`);
++        assert.match(errorOf(refused)!.message, /lacks the artifacts\.write scope/);
++      }
++    }
++    assert.deepEqual(await readDoc(), beforeDoc, 'unscoped calls must not mutate docs');
++
++    // 2. Viewer with artifacts.write scope is refused without mutation.
++    const otherFull = (await connect(otherCookie, ALL_SCOPES)).access_token;
++    await host.catalog.upsertGrant({ artifactId: id, subjectKind: 'user', subject: otherId, role: 'viewer', createdBy: ownerId });
++    const viewerRefused = await tool(otherFull, 'Artifact', { action: 'call', url, name: 'update', args: appendDocArgs });
++    assert.equal(errorOf(viewerRefused)?.code, 'not_granted', JSON.stringify(viewerRefused));
++    assert.match(errorOf(viewerRefused)!.message, /they must be an editor or more/);
++    assert.deepEqual(await readDoc(), beforeDoc, 'viewer call must not mutate docs');
++
++    // 3. Revoked connections (both /oauth/revoke and POST /api/open-artifacts.auth.tokens.revoke) are refused with 401 without mutation.
++    const revokedOAuth = (await connect(ownerCookie, ALL_SCOPES)).access_token;
++    assert.equal(errorOf(await tool(revokedOAuth, 'Artifact', { action: 'call', url, name: 'read', args: { call: {} } })), undefined);
++    await revokeViaOAuth(revokedOAuth);
++    assertRevokedRefusal(
++      await mcpCallRaw(revokedOAuth, 'Artifact', { action: 'call', url, name: 'update', args: appendDocArgs }),
++      'docs /oauth/revoke',
++    );
++
++    const revokedApp = (await connect(ownerCookie, ALL_SCOPES)).access_token;
++    assert.equal(errorOf(await tool(revokedApp, 'Artifact', { action: 'call', url, name: 'read', args: { call: {} } })), undefined);
++    await revokeViaConnectedApps(ownerCookie, revokedApp);
++    assertRevokedRefusal(
++      await mcpCallRaw(revokedApp, 'Artifact', { action: 'call', url, name: 'update', args: appendDocArgs }),
++      'docs auth.tokens.revoke',
++    );
++    assert.deepEqual(await readDoc(), beforeDoc, 'revoked calls must not mutate docs');
++
++    // 4. Positive control: authorized owner with artifacts.write mutates the doc.
++    const updated = await tool(ownerFullToken, 'Artifact', { action: 'call', url, name: 'update', args: appendDocArgs });
++    assert.equal(errorOf(updated), undefined, JSON.stringify(updated));
++    assert.notDeepEqual(await readDoc(), beforeDoc, 'authorized docs update must mutate the doc');
++  });
++
++  it('page: refuses write-effect type calls, reserved calls, snapshot for non-editors, and data/file writes without scope or after revocation', async () => {
++    const created = await tool(ownerFullToken, 'Artifact', {
++      action: 'publish',
++      type_url: 'open-artifacts://type/page',
++      title: 'Prototype Page',
++      capabilities: { db: true },
++    });
++    assert.equal(errorOf(created), undefined, JSON.stringify(created));
++    const url = String(created.url);
++    const id = url.replace('open-artifacts://artifact/', '');
++
++    const initialHtml = '<!doctype html><title>Prototype Page</title><main>v1</main>';
++    assert.equal(errorOf(await tool(ownerFullToken, 'Artifact', { action: 'publish', url, files: { 'index.html': initialHtml } })), undefined);
++    assert.equal(
++      errorOf(await tool(ownerFullToken, 'ArtifactData', { action: 'set', url, path: 'items/a', data: { v: 1 } })),
++      undefined,
++    );
++
++    const pageState = async (): Promise<{ html: unknown; doc: unknown }> => {
++      const file = await tool(ownerFullToken, 'Artifact', { action: 'read', url, path: 'index.html' });
++      const data = await tool(ownerFullToken, 'ArtifactData', { action: 'get', url, path: 'items/a' });
++      assert.equal(errorOf(file), undefined, JSON.stringify(file));
++      assert.equal(errorOf(data), undefined, JSON.stringify(data));
++      return { html: file.content, doc: data.data };
++    };
++    const beforeState = await pageState();
++
++    // 1. Owner's connections lacking artifacts.write: unlisted/write-effect Artifact call actions default to write
++    // effect and are refused with not_granted before revealing unknown_action/unsupported; ArtifactData and publish
++    // writes are also refused.
++    for (const scope of ['artifacts.read', 'comments', 'share.read']) {
++      const token = (await connect(ownerCookie, scope)).access_token;
++      for (const [name, args] of [
++        ['name-version', { note: 'nope' }],
++        ['update', { call: {} }],
++        ['upload', { file: '/etc/passwd' }],
++      ] as const) {
++        const refused = await tool(token, 'Artifact', { action: 'call', url, name, args });
++        assert.equal(errorOf(refused)?.code, 'not_granted', `page call ${name} scope "${scope}": ${JSON.stringify(refused)}`);
++        assert.match(errorOf(refused)!.message, /lacks the artifacts\.write scope/);
++      }
++      const refusedReserved = await tool(token, 'Artifact', {
++        action: 'call',
++        url,
++        name: 'open-artifacts.db.write',
++        args: { writes: [{ op: 'set', path: 'items/a', data: { v: 99 } }] },
++      });
++      assert.equal(errorOf(refusedReserved)?.code, 'invalid_argument', 'reserved actions cannot be called directly');
++
++      const refusedData = await tool(token, 'ArtifactData', { action: 'set', url, path: 'items/a', data: { v: 2 } });
++      assert.equal(errorOf(refusedData)?.code, 'not_granted', `page ArtifactData set scope "${scope}"`);
++      const refusedPublish = await tool(token, 'Artifact', { action: 'publish', url, files: { 'index.html': 'mutated' } });
++      assert.equal(errorOf(refusedPublish)?.code, 'not_granted', `page publish scope "${scope}"`);
++    }
++    assert.deepEqual(await pageState(), beforeState, 'unscoped calls must not mutate page files or db');
++
++    // 2. Viewer with full scopes: refused on write-effect calls, page snapshot (owner/editors only), and writes.
++    const otherFull = (await connect(otherCookie, ALL_SCOPES)).access_token;
++    await host.catalog.upsertGrant({ artifactId: id, subjectKind: 'user', subject: otherId, role: 'viewer', createdBy: ownerId });
++    const viewerCall = await tool(otherFull, 'Artifact', { action: 'call', url, name: 'update', args: {} });
++    assert.equal(errorOf(viewerCall)?.code, 'not_granted', JSON.stringify(viewerCall));
++    assert.match(errorOf(viewerCall)!.message, /they must be an editor or more/);
++    const viewerSnap = await tool(otherFull, 'Artifact', { action: 'call', url, name: 'snapshot' });
++    assert.equal(errorOf(viewerSnap)?.code, 'not_granted', JSON.stringify(viewerSnap));
++    assert.match(errorOf(viewerSnap)!.message, /owner and editors/);
++    const viewerData = await tool(otherFull, 'ArtifactData', { action: 'set', url, path: 'items/a', data: { v: 3 } });
++    assert.equal(errorOf(viewerData)?.code, 'not_granted', JSON.stringify(viewerData));
++    assert.deepEqual(await pageState(), beforeState, 'viewer calls must not mutate page files or db');
++
++    // 3. Revoked connections (both /oauth/revoke and DELETE /api/connected-apps/:id) are refused with 401 without mutation.
++    const revokedOAuth = (await connect(ownerCookie, ALL_SCOPES)).access_token;
++    assert.equal(errorOf(await tool(revokedOAuth, 'Artifact', { action: 'call', url, name: 'info' })), undefined);
++    await revokeViaOAuth(revokedOAuth);
++    assertRevokedRefusal(
++      await mcpCallRaw(revokedOAuth, 'Artifact', { action: 'call', url, name: 'update', args: {} }),
++      'page call /oauth/revoke',
++    );
++    assertRevokedRefusal(
++      await mcpCallRaw(revokedOAuth, 'Artifact', { action: 'call', url, name: 'open-artifacts.db.write', args: { writes: [{ op: 'set', path: 'items/a', data: { v: 99 } }] } }),
++      'page reserved call /oauth/revoke',
++    );
++    assertRevokedRefusal(
++      await mcpCallRaw(revokedOAuth, 'ArtifactData', { action: 'set', url, path: 'items/a', data: { v: 99 } }),
++      'page ArtifactData /oauth/revoke',
++    );
++
++    const revokedApp = (await connect(ownerCookie, ALL_SCOPES)).access_token;
++    assert.equal(errorOf(await tool(revokedApp, 'Artifact', { action: 'call', url, name: 'info' })), undefined);
++    await revokeViaConnectedApps(ownerCookie, revokedApp);
++    assertRevokedRefusal(
++      await mcpCallRaw(revokedApp, 'Artifact', { action: 'call', url, name: 'snapshot' }),
++      'page snapshot DELETE /api/connected-apps',
++    );
++    assertRevokedRefusal(
++      await mcpCallRaw(revokedApp, 'Artifact', { action: 'publish', url, files: { 'index.html': 'revoked' } }),
++      'page publish DELETE /api/connected-apps',
++    );
++    assert.deepEqual(await pageState(), beforeState, 'revoked calls must not mutate page files or db');
++
++    // 4. Positive control: authorized owner with artifacts.write can read info/snapshot and mutate page files & db.
++    const info = await tool(ownerFullToken, 'Artifact', { action: 'call', url, name: 'info' });
++    assert.equal(errorOf(info), undefined, JSON.stringify(info));
++    const snap = await tool(ownerFullToken, 'Artifact', { action: 'call', url, name: 'snapshot' });
++    assert.equal(errorOf(snap), undefined, JSON.stringify(snap));
++    assert.equal(snap.read_only, true);
++    assert.equal(
++      errorOf(await tool(ownerFullToken, 'ArtifactData', { action: 'set', url, path: 'items/a', data: { v: 2 }, if_match: '*' })),
++      undefined,
++    );
++    assert.deepEqual((await pageState()).doc, { v: 2 });
++  });
++});

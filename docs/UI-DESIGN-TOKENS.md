@@ -204,3 +204,18 @@ The design system supports three density tiers tailored to viewport sizes:
 ## Contrast regression contract (#103)
 
 The revised values are a proposal for the archive specification, not a modification of any historical or active app. The original values remain available in Git history. Run `python scripts/check_token_contrast.py` to check unrounded WCAG 2.2 sRGB contrast on opaque canonical pairs. Normal text requires 4.5:1 and the focus ring requires 3:1 against adjacent surfaces when it is the necessary visual indicator. Actual component adjacency, compositing, gradients, forced colors, keyboard focus and browser rendering still need separate verification. Identity color is not the sole indicator of status. See [WCAG contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+
+### Alpha-composited color evidence and inclusive states
+
+A translucent foreground must be evaluated over the surface where it is used. Measuring its RGB as if it were opaque can report a misleading pass. For the separate synthetic sRGB source-over fixture in `tests/smoke_token_colors.py`, Chromium first paints an opaque backdrop, then the translucent foreground, and measures the resulting 8-bit RGB sample against the backdrop. Its deliberately acceptable and unacceptable pairs are test cases for the measurement method, not proposed tokens or evidence about the app. Keep the original unquantized opaque checks and rendered token-state checks; compare the unrounded ratios to their applicable thresholds.
+
+For each proposed status or selection state, record the following before accepting a design:
+
+- The semantic state and trigger (for example, selected, unanswered, incorrect/correct, pending or error), separately from object identity and decorative color.
+- Visible state text or a distinguishable non-color cue appropriate to the task, plus the relevant accessible state/name and keyboard interaction. An icon carrying unique meaning must not be hidden from assistive technology without an equivalent; a decorative icon may be hidden when the text already conveys the meaning.
+- Foreground, actual adjacent surface, normal/hover/focus/selected or other applicable states, and any opacity/compositing layer. Verify that an essential non-text cue and ordinary-size text meet their respective applicable contrast criteria; a passing ratio does not prove understandable state semantics.
+- In light/dark and forced-colors modes, verify selection and response feedback without relying on hue alone. Check focus, announcements and loss of color separately. A grayscale or color-vision simulation may reveal problems but cannot replace manual review or representative users.
+
+References already recorded in #103: [WCAG 2.2 use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), [contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+
+This recorte is limited to original flat-color synthetic fixtures in the existing Chromium browser smoke. It does not validate gradients, image backgrounds, CSS group opacity, wide-gamut/P3 hardware, actual color-vision perception, other browser engines, or the active app. All those remain separate evidence requirements.

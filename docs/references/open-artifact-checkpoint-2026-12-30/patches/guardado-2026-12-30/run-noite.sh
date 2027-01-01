@@ -1,0 +1,3 @@
+S=/tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila; a(){ timeout $1 agy --sandbox --mode auto -p "$2" </dev/null > $S/agy-$3.log 2>&1; echo "agy $3 rc=$? $(date -u +%T) $(grep -c RESOURCE_EXHAUSTED $S/agy-$3.log)"; }
+( for w in issue-136-t2; do cd /home/user/wt-$w && a 3000 "$(cat task-input/FIX.txt)" fix-$w; git add -A . && git reset -q -- task-input; git diff --cached HEAD > /mnt/project-files/fila-codex/$w-v2.patch; cp task-input/fix-nota.md /mnt/project-files/fila-codex/$w-v2.md 2>/dev/null; git reset -q; done ) &
+wait; ls -la /mnt/project-files/fila-codex/issue-136-t2-v2.patch

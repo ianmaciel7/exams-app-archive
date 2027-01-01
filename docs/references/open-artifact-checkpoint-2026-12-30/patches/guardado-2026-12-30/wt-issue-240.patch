@@ -1,0 +1,1095 @@
+diff --git a/docs/library.md b/docs/library.md
+index 9035f515..00cc50ba 100644
+--- a/docs/library.md
++++ b/docs/library.md
+@@ -47,10 +47,13 @@ The browser's Back button works too. The current folder's name in the path opens
+ A folder has an address, `#folder/<id>` after the page's own (for example `http://127.0.0.1:4900/#folder/fld_…`), so
+ you can bookmark it or reload the page and stay in it. A folder's menu has **Copy link** for that address.
+ 
+-In a browser, a folder's card and an artifact's card (or row) are links to their own addresses, so the browser's own
+-ways of opening a link work on them: a middle click opens one in a new tab and leaves this page as it is. A click, Enter
+-or Space opens it here. Ctrl-click, Cmd-click and Shift-click still select cards, and a right click still opens the
+-page's own menu. Inside another app that frames the page, and in Open Artifacts Desktop, cards are not links.
++In a browser, a folder's card, an artifact's card (or row), visible and folded folder breadcrumbs, the **Artifacts** and
++**Settings** tabs, the settings sidebar, and artifact titles in **Settings → Usage** are links to their own addresses,
++so the browser's own ways of opening a link work on them: a middle click opens one in a new tab and leaves this page as
++it is (and Ctrl-click, Cmd-click and Shift-click work natively on links outside the card/row selection grid). A click,
++Enter or Space opens it here. On cards and rows, Ctrl-click, Cmd-click and Shift-click still select items, a right click
++still opens the page's own menu, and **Shift + right-click** opens the browser's native link menu. Inside another app
++that frames the page, and in Open Artifacts Desktop, they stay buttons.
+ 
+ The top level lists the folders at the top and the artifacts that are in none, together, in the order of the filter
+ menu; pinned folders come first.
+diff --git a/docs/library.zh-CN.md b/docs/library.zh-CN.md
+index 0204e88c..436b7a23 100644
+--- a/docs/library.zh-CN.md
++++ b/docs/library.zh-CN.md
+@@ -32,7 +32,7 @@
+ 
+ 文件夹有自己的地址：页面地址后面加 `#folder/<id>`（例如 `http://127.0.0.1:4900/#folder/fld_…`），可以存书签，刷新页面也还停在那里。文件夹菜单里的**复制链接**复制的就是这个地址。
+ 
+-在浏览器里，文件夹的卡片和作品的卡片（或列表行）都是指向它们自己地址的链接，浏览器打开链接的方式都能用：鼠标中键点击在新标签页里打开，当前页面保持原样。单击、Enter 或空格在当前页面打开。Ctrl 点击、Cmd 点击和 Shift 点击仍然是选中卡片，右键仍然打开页面自己的菜单。页面嵌在另一个应用里时，以及在 Open Artifacts Desktop 里，卡片不是链接。
++在浏览器里，文件夹卡片、作品卡片（或列表行）、路径里的上级文件夹（含折叠菜单）、**作品**和**设置**标签、设置侧栏，以及**设置 → 用量**表里的作品标题都是指向各自地址的链接，浏览器打开链接的方式都能用：鼠标中键点击在新标签页里打开，当前页面保持原样（在卡片/列表多选区之外的链接上，Ctrl 点击、Cmd 点击和 Shift 点击也按浏览器原生方式工作）。单击、Enter 或空格在当前页面打开。在卡片和列表行上，Ctrl 点击、Cmd 点击和 Shift 点击仍然是选中条目，普通右键仍然打开页面自己的菜单，**Shift + 右键**打开浏览器的原生链接菜单。页面嵌在另一个应用里时，以及在 Open Artifacts Desktop 里，它们保持为按钮。
+ 
+ 最上层把顶层的文件夹和不在任何文件夹里的作品放在一起，按筛选菜单里的顺序排列；置顶的文件夹排在最前面。
+ 
+diff --git a/packages/library-page/src/components/ArtifactsPage.tsx b/packages/library-page/src/components/ArtifactsPage.tsx
+index ea3a3752..77175b0c 100644
+--- a/packages/library-page/src/components/ArtifactsPage.tsx
++++ b/packages/library-page/src/components/ArtifactsPage.tsx
+@@ -1154,6 +1154,7 @@ export function ArtifactsPage({ canCreate, theme, platform, searchButton = true,
+   const folderDialog = usePage((s) => s.folderDialog);
+   const folderLinks = usePage((s) => s.folderLinks);
+   const newTabLink = usePage((s) => s.newTabLink);
++  const settingsLink = usePage((s) => s.settingsLink);
+   const folderShare = usePage((s) => s.folderShare);
+   const moveConfirm = usePage((s) => s.moveConfirm);
+   const localFolders = usePage((s) => s.localFolders);
+@@ -2131,12 +2132,12 @@ export function ArtifactsPage({ canCreate, theme, platform, searchButton = true,
+           {settingsRoutes !== undefined && (
+             <div className="oa-tabbar">
+               <nav className="oa-tabs" aria-label={t('tab.label')}>
+-                <button type="button" className="oa-tab" data-testid="tab-artifacts" aria-current={inSettings ? undefined : 'page'} onClick={() => inSettings && closeSettings()}>
++                <ItemLink href={settingsLink(null)} className="oa-tab" data-testid="tab-artifacts" aria-current={inSettings ? undefined : 'page'} disabled={false} onOpen={() => inSettings && closeSettings()}>
+                   {t('tab.artifacts')}
+-                </button>
+-                <button type="button" className="oa-tab" data-testid="tab-settings" aria-current={inSettings ? 'page' : undefined} onClick={() => !inSettings && openSettings()}>
++                </ItemLink>
++                <ItemLink href={settingsLink('')} className="oa-tab" data-testid="tab-settings" aria-current={inSettings ? 'page' : undefined} disabled={false} onOpen={() => !inSettings && openSettings()}>
+                   {t('settings')}
+-                </button>
++                </ItemLink>
+               </nav>
+               {tools}
+             </div>
+diff --git a/packages/library-page/src/components/FolderSharing.tsx b/packages/library-page/src/components/FolderSharing.tsx
+index 264e54a2..7eb00c56 100644
+--- a/packages/library-page/src/components/FolderSharing.tsx
++++ b/packages/library-page/src/components/FolderSharing.tsx
+@@ -24,6 +24,7 @@ import { folderSyncModesOf } from '@openartifactsai/protocol';
+ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import type { SettingsApi } from '../api.ts';
+ import { usePageEnv } from '../env.tsx';
++import { ItemLink } from '../item-link.ts';
+ import {
+   accessKey,
+   behindText,
+@@ -680,6 +681,7 @@ export function FolderSharingDialog({ t, folder, onClose }: { t: Translate; fold
+   const takeShareStatus = usePage((s) => s.takeShareStatus);
+   const showToast = usePage((s) => s.showToast);
+   const openSettings = usePage((s) => s.openSettings);
++  const settingsLink = usePage((s) => s.settingsLink);
+   const folders = usePage((s) => s.folders);
+   const [sites, setSites] = useState<SitesView | null>(null);
+   const [sitesError, setSitesError] = useState('');
+@@ -789,16 +791,17 @@ export function FolderSharingDialog({ t, folder, onClose }: { t: Translate; fold
+         ) : cards.length === 0 ? (
+           <p className="oa-set-hint" data-testid="folder-share-none">
+             {t('fs.none')}{' '}
+-            <button
+-              type="button"
++            <ItemLink
++              href={settingsLink('sharing')}
+               className="oa-fs-link-btn"
+-              onClick={() => {
++              disabled={false}
++              onOpen={() => {
+                 onClose();
+                 openSettings('sharing');
+               }}
+             >
+               {t('fs.settings')}
+-            </button>
++            </ItemLink>
+           </p>
+         ) : (
+           cards.map((site) => (
+diff --git a/packages/library-page/src/item-link.ts b/packages/library-page/src/item-link.ts
+index 5cdfbb1f..9de3b17b 100644
+--- a/packages/library-page/src/item-link.ts
++++ b/packages/library-page/src/item-link.ts
+@@ -37,8 +37,11 @@ export interface ItemLinkProps {
+   role?: 'menuitem';
+   title?: string;
+   'aria-label'?: string;
++  'aria-current'?: 'page';
+   'data-type'?: string;
+   'data-move-to'?: string;
++  'data-testid'?: string;
++  'data-section'?: string;
+   /** This one is opening. */
+   busy?: boolean;
+   /** One is opening: a click does nothing in the page. */
+@@ -57,7 +60,19 @@ export function ItemLink({ href, className, title, busy = false, disabled, onOpe
+     if (act === 'select') onSelect!(event);
+     else if (act === 'open') onOpen();
+   };
+-  const common = { className, title, role: rest.role, 'aria-label': rest['aria-label'], 'aria-busy': busy, 'data-type': rest['data-type'], 'data-move-to': rest['data-move-to'], onClick };
++  const common = {
++    className,
++    title,
++    role: rest.role,
++    'aria-label': rest['aria-label'],
++    'aria-current': rest['aria-current'],
++    'aria-busy': busy,
++    'data-type': rest['data-type'],
++    'data-move-to': rest['data-move-to'],
++    'data-testid': rest['data-testid'],
++    'data-section': rest['data-section'],
++    onClick,
++  };
+   if (!href) return createElement('button', { ...common, type: 'button', disabled }, children);
+   return createElement(
+     'a',
+@@ -65,6 +80,11 @@ export function ItemLink({ href, className, title, busy = false, disabled, onOpe
+       ...common,
+       href,
+       'aria-disabled': disabled ? 'true' : undefined,
++      // Shift+right-click on a link lets the browser show its native link context menu (open in new tab, copy link)
++      // even inside a card/row whose parent handles ordinary right-click and Shift+F10 (button 0) with a custom menu.
++      onContextMenu: (event: ReactMouseEvent<HTMLAnchorElement>) => {
++        if (event.shiftKey && event.button === 2) event.stopPropagation();
++      },
+       // A link takes Enter by itself; Space opened the button, so it opens the link too.
+       onKeyDown: (event: ReactKeyboardEvent<HTMLAnchorElement>) => {
+         if (event.key !== ' ' || event.ctrlKey || event.metaKey || event.altKey) return;
+diff --git a/packages/library-page/src/settings/SettingsView.tsx b/packages/library-page/src/settings/SettingsView.tsx
+index ef607ef4..410be542 100644
+--- a/packages/library-page/src/settings/SettingsView.tsx
++++ b/packages/library-page/src/settings/SettingsView.tsx
+@@ -8,6 +8,7 @@ import { Component, useEffect, useLayoutEffect, useRef, useState, type ErrorInfo
+ import { usePageEnv } from '../env.tsx';
+ import type { Key, Translate } from '../i18n.ts';
+ import { Icon, ICON } from '../look.tsx';
++import { ItemLink } from '../item-link.ts';
+ import { usePage } from '../store.ts';
+ import { AboutSection } from './AboutSection.tsx';
+ import { AccessSection } from './AccessSection.tsx';
+@@ -109,6 +110,7 @@ export function SettingsView({ sections = DEFAULT_SETTINGS_SECTIONS, canCreate }
+   const { t, settings } = usePageEnv();
+   const at = usePage((s) => s.settings);
+   const openSettings = usePage((s) => s.openSettings);
++  const settingsLink = usePage((s) => s.settingsLink);
+   const entries = sections.map((entry) => resolve(entry, t, canCreate, !!settings?.browserKeys)).filter((entry): entry is Resolved => entry !== null);
+   const current = entries.find((entry) => entry.id === at) ?? entries[0];
+   const root = useRef<HTMLDivElement>(null);
+@@ -140,17 +142,18 @@ export function SettingsView({ sections = DEFAULT_SETTINGS_SECTIONS, canCreate }
+       <div className="oa-set-layout">
+         <nav className="oa-set-nav" aria-label={t('settings')}>
+           {entries.map((entry) => (
+-            <button
++            <ItemLink
+               key={entry.id}
+-              type="button"
++              href={settingsLink(entry.id)}
+               className="oa-set-nav-item"
+               data-section={entry.id}
+               aria-current={entry.id === current?.id ? 'page' : undefined}
+-              onClick={() => entry.id !== current?.id && openSettings(entry.id)}
++              disabled={false}
++              onOpen={() => entry.id !== current?.id && openSettings(entry.id)}
+             >
+               {entry.icon}
+               <span>{entry.label}</span>
+-            </button>
++            </ItemLink>
+           ))}
+         </nav>
+         {current && (
+diff --git a/packages/library-page/src/settings/UsageSection.tsx b/packages/library-page/src/settings/UsageSection.tsx
+index 4851b7ee..4590616a 100644
+--- a/packages/library-page/src/settings/UsageSection.tsx
++++ b/packages/library-page/src/settings/UsageSection.tsx
+@@ -5,6 +5,7 @@
+ import type { ModelsListResponse, UsageSummaryResponse } from '@openartifactsai/protocol';
+ import { useMemo, useState } from 'react';
+ import { Icon, ICON } from '../look.tsx';
++import { ItemLink } from '../item-link.ts';
+ import { usePage } from '../store.ts';
+ import {
+   compactNumber,
+@@ -46,6 +47,8 @@ export function UsageSection() {
+   const usage = useRead<UsageSummaryResponse>('usage.summary');
+   const models = useRead<ModelsListResponse>('models.list');
+   const artifacts = usePage((s) => s.artifacts);
++  const opening = usePage((s) => s.opening);
++  const newTabLink = usePage((s) => s.newTabLink);
+   const open = usePage((s) => s.open);
+   const [sort, setSort] = useState<UsageSort>({ ...DEFAULT_USAGE_SORT });
+   const titles = useMemo(() => new Map(artifacts.map((a) => [a.id, a.title])), [artifacts]);
+@@ -111,9 +114,16 @@ export function UsageSection() {
+                     <tr key={row.artifactId} data-usage-row={row.artifactId}>
+                       <td className="oa-set-table-title">
+                         {artifact ? (
+-                          <button type="button" className="oa-set-link" title={row.title} onClick={() => void open(artifact)}>
++                          <ItemLink
++                            href={artifact.openable ? newTabLink({ kind: 'artifact', id: artifact.id }) : null}
++                            className="oa-set-link"
++                            title={row.title}
++                            disabled={opening !== null}
++                            busy={opening === artifact.id}
++                            onOpen={() => void open(artifact)}
++                          >
+                             {row.title}
+-                          </button>
++                          </ItemLink>
+                         ) : (
+                           <span className="oa-set-muted" title={row.artifactId}>
+                             {row.title || t('modelsDeletedArtifact')}
+diff --git a/packages/library-page/src/store.ts b/packages/library-page/src/store.ts
+index 89fec206..7c80b7d9 100644
+--- a/packages/library-page/src/store.ts
++++ b/packages/library-page/src/store.ts
+@@ -178,6 +178,8 @@ export interface PageState {
+   folderLinks: boolean;
+   /** The address a new browser tab opens for this ({@link PageHost.newTabLink}); none: its menu does not offer it. */
+   newTabLink(what: MoveSubject): string | null;
++  /** The address a new browser tab opens for the library root (`null`) or a settings section ({@link PageHost.settingsLink}). */
++  settingsLink(section: string | null): string | null;
+   /** The host shares folders ({@link PageHost.shareFolder}): a folder that can be shared offers Share. */
+   folderShare: boolean;
+   /** The move waiting for the person to agree to what it changes, while its dialog is open. */
+@@ -360,6 +362,8 @@ export interface PageHost {
+   folderLink?(id: string): string | null;
+   /** The address of an artifact or folder for a new browser tab; absent or null where there are no browser tabs. */
+   newTabLink?(what: MoveSubject): string | null;
++  /** The address of the library root (`null`) or a settings section (`''` for the first, or its id) for a browser tab. */
++  settingsLink?(section: string | null): string | null;
+   /**
+    * Shows the host's own dialog that shares a folder (a site's library). With it, a folder the person may share (its
+    * `can` has `share`) or one already shared offers Share in its menu and on its page; without it, neither shows.
+@@ -728,6 +732,7 @@ export function createPageStore({ api: routes, host, t, eventDelayMs = 300 }: Pa
+       said: '',
+       folderLinks: typeof host.folderLink === 'function',
+       newTabLink: (what) => host.newTabLink?.(what) ?? null,
++      settingsLink: (section) => host.settingsLink?.(section) ?? null,
+       folderShare: typeof host.shareFolder === 'function' || typeof api.folders?.call === 'function',
+       moveConfirm: null,
+       localFolders: typeof api.folders?.call === 'function',
+diff --git a/packages/library-page/src/styles.ts b/packages/library-page/src/styles.ts
+index 05ea70b0..0b28cd7a 100644
+--- a/packages/library-page/src/styles.ts
++++ b/packages/library-page/src/styles.ts
+@@ -17,6 +17,7 @@ export const PAGE_CSS = `
+ .oa-tabbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:24px}
+ .oa-tabs{display:flex;align-items:center;gap:24px;min-width:0}
+ .oa-tab{position:relative;padding:5px 0 9px;border:0;background:none;color:var(--oa-page-text-secondary);font:inherit;font-size:15px;line-height:22px;white-space:nowrap;cursor:pointer}
++a.oa-tab{box-sizing:border-box;text-decoration:none}
+ .oa-tab:hover,.oa-tab[aria-current=page]{color:var(--oa-page-text-primary)}
+ .oa-tab[aria-current=page]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:1px;background:currentColor}
+ .oa-tab:focus-visible{outline:2px solid var(--oa-page-accent);outline-offset:2px;border-radius:4px}
+@@ -334,6 +335,7 @@ a.oa-crumb-link{box-sizing:border-box;text-decoration:none}
+ .oa-set-nav{position:sticky;top:16px;flex:none;display:flex;flex-direction:column;gap:2px;width:200px}
+ :where(.oa-page)[data-platform=darwin] .oa-set-nav{top:calc(16px + var(--oa-page-top-clearance,0px))}
+ .oa-set-nav-item{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--oa-page-text-secondary);font:inherit;font-size:14px;line-height:20px;text-align:left;white-space:nowrap;cursor:pointer}
++a.oa-set-nav-item{box-sizing:border-box;text-decoration:none}
+ .oa-set-nav-item svg{flex:none}
+ .oa-set-nav-item span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+ .oa-set-nav-item:hover{background:var(--oa-page-hover-bg);color:var(--oa-page-text-primary)}
+@@ -471,6 +473,7 @@ a.oa-crumb-link{box-sizing:border-box;text-decoration:none}
+ .oa-set-sort{display:inline-flex;align-items:center;gap:4px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+ .oa-set-sort:hover,.oa-set-sort[data-on=true]{color:var(--oa-page-text-primary)}
+ .oa-set-link{padding:0;border:0;background:none;color:var(--oa-page-text-primary);font:inherit;text-align:left;cursor:pointer}
++.oa-set-table a.oa-set-link{text-decoration:none}
+ .oa-set-link:hover{color:var(--oa-page-accent);text-decoration:underline}
+ .oa-set-cell{display:inline-flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums;white-space:nowrap}
+ .oa-set-type{align-items:flex-start}
+@@ -504,6 +507,7 @@ a.oa-crumb-link{box-sizing:border-box;text-decoration:none}
+ .oa-fs-site-on>*+*{border-top:.5px solid var(--oa-page-border)}
+ .oa-fs-site-on a.oa-set-btn{text-decoration:none}
+ .oa-fs-link-btn{padding:0;border:0;background:none;color:var(--oa-page-accent);font:inherit;font-size:inherit;cursor:pointer}
++a.oa-fs-link-btn{text-decoration:none}
+ .oa-fs-link-btn:hover{text-decoration:underline}
+ .oa-fs-status{display:flex;align-items:center;gap:8px;margin:0;color:var(--oa-page-text-tertiary);font-size:13px}
+ .oa-fs-facts{display:flex;flex-direction:column;gap:12px;min-width:0;margin-top:12px;font-size:13px;line-height:20px}
+diff --git a/packages/library-page/test/item-link.test.ts b/packages/library-page/test/item-link.test.ts
+index ba76ba05..bb629f05 100644
+--- a/packages/library-page/test/item-link.test.ts
++++ b/packages/library-page/test/item-link.test.ts
+@@ -7,6 +7,7 @@ import { createElement } from 'react';
+ import { renderToStaticMarkup } from 'react-dom/server';
+ import { PAGE_MOVE_TYPE, dragOffersLink } from '../src/import-link.ts';
+ import { ItemLink, itemClick, type ItemLinkProps } from '../src/item-link.ts';
++import { PAGE_CSS } from '../src/styles.ts';
+ 
+ const click = (over: Partial<Parameters<typeof itemClick>[0]> = {}) => ({ button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...over });
+ 
+@@ -163,4 +164,82 @@ describe('a card or row: its handlers', () => {
+     assert.ok(types.includes(PAGE_MOVE_TYPE));
+     assert.equal(dragOffersLink(types), false);
+   });
++
++  it('lets Shift+right-click on a link reach the browser native context menu without bubbling to the custom menu', () => {
++    type ContextHandlers = Handlers & { onContextMenu?(event: unknown): void };
++    const anchor = ItemLink({ href: '/a/art_1', className: 'oa-card', disabled: false, onOpen: () => {} }) as { type: string; props: ContextHandlers };
++    const ctx = (over: Record<string, unknown>) => {
++      const event = {
++        button: 2,
++        shiftKey: false,
++        prevented: false,
++        stopped: false,
++        preventDefault() { event.prevented = true; },
++        stopPropagation() { event.stopped = true; },
++        ...over,
++      };
++      return event;
++    };
++
++    const shiftRight = ctx({ button: 2, shiftKey: true });
++    anchor.props.onContextMenu?.(shiftRight);
++    assert.equal(shiftRight.stopped, true, 'Shift+right-click stops propagation so the parent custom menu does not suppress native link actions');
++    assert.equal(shiftRight.prevented, false, 'Shift+right-click must not preventDefault');
++
++    const plainRight = ctx({ button: 2, shiftKey: false });
++    anchor.props.onContextMenu?.(plainRight);
++    assert.equal(plainRight.stopped, false, 'ordinary right-click bubbles to the custom menu');
++    assert.equal(plainRight.prevented, false);
++
++    const shiftF10 = ctx({ button: 0, shiftKey: true });
++    anchor.props.onContextMenu?.(shiftF10);
++    assert.equal(shiftF10.stopped, false, 'Shift+F10 (keyboard context menu, button 0) still bubbles to the custom menu');
++    assert.equal(shiftF10.prevented, false);
++
++    const button = ItemLink({ href: null, className: 'oa-card', disabled: false, onOpen: () => {} }) as { type: string; props: ContextHandlers };
++    const buttonShiftRight = ctx({ button: 2, shiftKey: true });
++    button.props.onContextMenu?.(buttonShiftRight);
++    assert.equal(buttonShiftRight.stopped, false, 'a non-link button keeps bubbling to the custom menu');
++  });
++
++  it('forwards aria-current, data-testid and data-section on both link and button branches', () => {
++    const linkHtml = renderToStaticMarkup(
++      createElement(ItemLink, {
++        href: '/#settings/models',
++        className: 'oa-set-nav-item',
++        'aria-current': 'page',
++        'data-testid': 'nav-models',
++        'data-section': 'models',
++        disabled: false,
++        onOpen: () => {},
++      }, 'Models'),
++    );
++    assert.match(linkHtml, /^<a /);
++    assert.match(linkHtml, /aria-current="page"/);
++    assert.match(linkHtml, /data-testid="nav-models"/);
++    assert.match(linkHtml, /data-section="models"/);
++
++    const buttonHtml = renderToStaticMarkup(
++      createElement(ItemLink, {
++        href: null,
++        className: 'oa-set-nav-item',
++        'aria-current': 'page',
++        'data-testid': 'nav-models',
++        'data-section': 'models',
++        disabled: false,
++        onOpen: () => {},
++      }, 'Models'),
++    );
++    assert.match(buttonHtml, /^<button /);
++    assert.match(buttonHtml, /aria-current="page"/);
++    assert.match(buttonHtml, /data-testid="nav-models"/);
++    assert.match(buttonHtml, /data-section="models"/);
++  });
++
++  it('styles anchor tabs, settings sidebar items, usage table links and folder-sharing links without underline', () => {
++    assert.match(PAGE_CSS, /a\.oa-tab\b[^}]*text-decoration:none/);
++    assert.match(PAGE_CSS, /a\.oa-set-nav-item\b[^}]*text-decoration:none/);
++    assert.match(PAGE_CSS, /\.oa-set-table a\.oa-set-link\{[^}]*text-decoration:none/);
++    assert.match(PAGE_CSS, /a\.oa-fs-link-btn\{[^}]*text-decoration:none/);
++  });
+ });
+diff --git a/packages/shell/src/components/Account.tsx b/packages/shell/src/components/Account.tsx
+index 4ad42c7a..fc55a10f 100644
+--- a/packages/shell/src/components/Account.tsx
++++ b/packages/shell/src/components/Account.tsx
+@@ -9,7 +9,7 @@
+ 
+ import { ExternalLink, LogIn, LogOut } from 'lucide-react';
+ import { useEffect, useState } from 'react';
+-import { Button, Menu, MenuItem, MenuLabel, MenuSeparator, toast } from '@openartifactsai/ui';
++import { Menu, MenuItem, MenuLabel, MenuLinkItem, MenuSeparator, buttonClassName, toast } from '@openartifactsai/ui';
+ import type { HomeCloud } from '../lib/cloud.ts';
+ import { accessLogoutOf, leavesSite, signInHref, signsInThroughAccess, siteLinks } from '../lib/cloud.ts';
+ import { forgetSiteAccountKeys } from '../lib/models-backend.ts';
+@@ -60,12 +60,6 @@ export function Avatar({ id, name, avatar, size = 28 }: { id: string; name: stri
+   );
+ }
+ 
+-/** Opens one of the site's links: a path here in this tab, another site's address in a new one. */
+-function openSiteLink(href: string): void {
+-  if (leavesSite(href, location.origin)) window.open(href, '_blank', 'noopener,noreferrer');
+-  else location.href = href;
+-}
+-
+ /** The account control: the signed-in person's menu (with the site's own links), or Sign in. */
+ export function Account({ cloud }: { cloud: Pick<HomeCloud, 'user' | 'signInUrl' | 'signOutUrl' | 'site'> }) {
+   const user = cloud.user;
+@@ -82,9 +76,13 @@ export function Account({ cloud }: { cloud: Pick<HomeCloud, 'user' | 'signInUrl'
+   if (!user) {
+     const here = `${location.pathname}${location.search}`;
+     return (
+-      <Button size="lg" variant="ghost" className="gap-1.5 px-2 font-normal" icon={<LogIn className="size-4" />} onClick={() => (location.href = signInHref(cloud.signInUrl, here, location.origin))}>
++      <a
++        href={signInHref(cloud.signInUrl, here, location.origin)}
++        className={buttonClassName({ size: 'lg', variant: 'ghost', className: 'gap-1.5 px-2 font-normal no-underline' })}
++      >
++        <LogIn className="size-4" />
+         <span className="max-sm:hidden">{t('signIn')}</span>
+-      </Button>
++      </a>
+     );
+   }
+   return (
+@@ -111,11 +109,19 @@ export function Account({ cloud }: { cloud: Pick<HomeCloud, 'user' | 'signInUrl'
+         </span>
+       </MenuLabel>
+       <MenuSeparator />
+-      {links.map((link) => (
+-        <MenuItem key={`${link.label} ${link.href}`} icon={<ExternalLink className="size-3.5" />} onSelect={() => openSiteLink(link.href)}>
+-          {link.label}
+-        </MenuItem>
+-      ))}
++      {links.map((link) => {
++        const away = leavesSite(link.href, location.origin);
++        return (
++          <MenuLinkItem
++            key={`${link.label} ${link.href}`}
++            href={link.href}
++            icon={<ExternalLink className="size-3.5" />}
++            {...(away ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
++          >
++            {link.label}
++          </MenuLinkItem>
++        );
++      })}
+       {links.length > 0 ? <MenuSeparator /> : null}
+       <MenuItem icon={<LogOut className="size-3.5" />} onSelect={() => void signOut(cloud.signOutUrl, accountOf(cloud.user))}>
+         {access ? t('signOutAccess') : t('signOut')}
+diff --git a/packages/shell/src/home/library/page.ts b/packages/shell/src/home/library/page.ts
+index c2624067..636e77b6 100644
+--- a/packages/shell/src/home/library/page.ts
++++ b/packages/shell/src/home/library/page.ts
+@@ -309,6 +309,7 @@ export function libraryHost(env: LibraryHostEnv): PageHost {
+       if (kind === 'artifact') return shellPath(id);
+       return env.home ? `${env.home}${hashOfFolder(id)}` : null;
+     },
++    settingsLink: (section) => (env.framed || !env.home ? null : `${env.home}${hashOfSettings(section)}`),
+   };
+ }
+ 
+diff --git a/packages/shell/src/home/site-library.ts b/packages/shell/src/home/site-library.ts
+index d7b12b72..d92f7e4c 100644
+--- a/packages/shell/src/home/site-library.ts
++++ b/packages/shell/src/home/site-library.ts
+@@ -16,7 +16,7 @@ import type { MessageKey } from '../lib/i18n.ts';
+ import type { ModelsApi } from '../lib/models-backend.ts';
+ import type { HomeHost } from './host.ts';
+ import { pathOfFolder } from './folder-address.ts';
+-import { libraryCall, routeUrl } from './library/page.ts';
++import { hashOfSettings, libraryCall, routeUrl } from './library/page.ts';
+ import { forHost } from './model.ts';
+ 
+ /**
+@@ -164,6 +164,7 @@ export function siteHost(env: SiteHostEnv): PageHost {
+     folderLink: (id) => `${env.appOrigin}${pathOfFolder(id)}`,
+     // Not inside another app: it may show artifacts in its own tabs, or allow no new ones.
+     newTabLink: ({ kind, id }) => (env.framed ? null : `${env.appOrigin}${kind === 'folder' ? pathOfFolder(id) : shellPath(id)}`),
++    settingsLink: (section) => (env.framed ? null : `${env.appOrigin}/${hashOfSettings(section)}`),
+     ...(env.shareFolder ? { shareFolder: (folder: PageFolder) => env.shareFolder!(folder) } : {}),
+     away: () => false,
+     pendingWindow: () => null,
+diff --git a/packages/shell/src/shell/bridge.ts b/packages/shell/src/shell/bridge.ts
+index b500f816..d5edecbe 100644
+--- a/packages/shell/src/shell/bridge.ts
++++ b/packages/shell/src/shell/bridge.ts
+@@ -417,9 +417,16 @@ export function toHost(message: ShellToHost): boolean {
+   return true;
+ }
+ 
++export { isPlainPrimaryClick } from './model.ts';
++
++/** Hands an external http(s) address to a declared framing host; false when the browser should open it itself. */
++export function openExternalInHost(url: string): boolean {
++  return /^https?:\/\//i.test(url) && toHost({ openArtifacts: 'open_external', url });
++}
++
+ /** Opens an address outside the Shell: the declared host opens it by its own rules, else a new browser tab. */
+ export function openExternal(url: string): void {
+-  if (/^https?:\/\//i.test(url) && toHost({ openArtifacts: 'open_external', url })) return;
++  if (openExternalInHost(url)) return;
+   window.open(url, '_blank', 'noopener');
+ }
+ 
+diff --git a/packages/shell/src/shell/components/TitleMenu.tsx b/packages/shell/src/shell/components/TitleMenu.tsx
+index 69f14179..32c46c8f 100644
+--- a/packages/shell/src/shell/components/TitleMenu.tsx
++++ b/packages/shell/src/shell/components/TitleMenu.tsx
+@@ -35,10 +35,10 @@ import {
+   Undo2,
+ } from 'lucide-react';
+ import { useEffect, useRef, useState, type ReactNode } from 'react';
+-import { ConfirmDialog, Menu, MenuItem, MenuLabel, MenuSeparator, MenuSubmenu, TextInput, cn, isComposingKey } from '@openartifactsai/ui';
++import { ConfirmDialog, Menu, MenuItem, MenuLabel, MenuLinkItem, MenuSeparator, MenuSubmenu, TextInput, cn, isComposingKey } from '@openartifactsai/ui';
+ import { ago, bytesText } from '../../lib/format.ts';
+ import { t } from '../../lib/i18n.ts';
+-import { command, openExternal, reloadPage, runAction } from '../bridge.ts';
++import { command, isPlainPrimaryClick, openExternalInHost, reloadPage, runAction } from '../bridge.ts';
+ import {
+   copyGivenLink,
+   copyPath,
+@@ -141,24 +141,27 @@ function SwitchItems() {
+     <>
+       <MenuLabel>{inSession ? t('inThisSession') : t('recent')}</MenuLabel>
+       {library === null ? <MenuLabel>{failed ? t('switchLoadFailed') : t('loading')}</MenuLabel> : null}
+-      {list.slice(0, 12).map((a) => (
+-        <MenuItem
+-          key={a.id}
+-          icon={a.id === boot.id ? <Check className="size-3.5 text-accent" /> : null}
+-          shortcut={ago(a.contentAt || a.updatedAt)}
+-          onSelect={() => {
+-            if (a.id !== boot.id) location.href = `/a/${encodeURIComponent(a.id)}${location.search}`;
+-          }}
+-        >
+-          <span className={cn('block max-w-56 truncate', a.id === boot.id && 'font-semibold')} title={`${a.title} · ${a.typeTitle}`}>
+-            {a.title || a.id}
+-          </span>
+-        </MenuItem>
+-      ))}
++      {list.slice(0, 12).map((a) => {
++        const current = a.id === boot.id;
++        return (
++          <MenuLinkItem
++            key={a.id}
++            href={`/a/${encodeURIComponent(a.id)}${location.search}`}
++            icon={current ? <Check className="size-3.5 text-accent" /> : null}
++            shortcut={ago(a.contentAt || a.updatedAt)}
++            aria-current={current ? 'page' : undefined}
++            onClick={current ? (event) => { if (isPlainPrimaryClick(event)) event.preventDefault(); } : undefined}
++          >
++            <span className={cn('block max-w-56 truncate', current && 'font-semibold')} title={`${a.title} · ${a.typeTitle}`}>
++              {a.title || a.id}
++            </span>
++          </MenuLinkItem>
++        );
++      })}
+       <MenuSeparator />
+-      <MenuItem icon={<LayoutGrid className="size-3.5" />} shortcut={library ? String(library.length) : undefined} onSelect={() => (location.href = '/')}>
++      <MenuLinkItem href="/" icon={<LayoutGrid className="size-3.5" />} shortcut={library ? String(library.length) : undefined}>
+         {t('allArtifacts')}
+-      </MenuItem>
++      </MenuLinkItem>
+     </>
+   );
+ }
+@@ -350,14 +353,22 @@ export function TitleMenu() {
+           </MenuItem>
+         ) : null}
+         <MenuSeparator />
+-        {hasPage ? (
+-          <MenuItem
+-            icon={<ExternalLink className="size-3.5" />}
+-            onSelect={() => openExternal(boot.pageUrl || new URL(boot.page!, location.href).href)}
+-          >
+-            {t('openInNewTab')}
+-          </MenuItem>
+-        ) : null}
++        {hasPage ? (() => {
++          const pageHref = boot.pageUrl || new URL(boot.page!, location.href).href;
++          return (
++            <MenuLinkItem
++              href={pageHref}
++              target="_blank"
++              rel="noopener"
++              icon={<ExternalLink className="size-3.5" />}
++              onClick={(event) => {
++                if (isPlainPrimaryClick(event) && openExternalInHost(pageHref)) event.preventDefault();
++              }}
++            >
++              {t('openInNewTab')}
++            </MenuLinkItem>
++          );
++        })() : null}
+         <MenuItem icon={<Link className="size-3.5" />} onSelect={() => void copyGivenLink()}>
+           {t('copyLink')}
+         </MenuItem>
+diff --git a/packages/shell/src/shell/components/UsagePanel.tsx b/packages/shell/src/shell/components/UsagePanel.tsx
+index fbc165cb..03f6d6a8 100644
+--- a/packages/shell/src/shell/components/UsagePanel.tsx
++++ b/packages/shell/src/shell/components/UsagePanel.tsx
+@@ -9,7 +9,7 @@
+ import type { ReactNode } from 'react';
+ import { useEffect, useState } from 'react';
+ import { Ban, Info, LoaderCircle, Sparkles } from 'lucide-react';
+-import { Button, Dialog, SelectInput, cn } from '@openartifactsai/ui';
++import { Button, Dialog, SelectInput, buttonClassName, cn } from '@openartifactsai/ui';
+ import type { SampleUsageTotals } from '@openartifactsai/protocol';
+ import { errorText } from '../../lib/api.ts';
+ import { harnessChoiceSummary } from '../../lib/model-picker.ts';
+@@ -149,9 +149,9 @@ export function UsagePanel() {
+       footer={
+         <>
+           {/* Settings → Models on a local daemon's home page (the library page), the Models tab on a cloud host's. */}
+-          <Button size="lg" onClick={() => (location.href = '/#models')}>
++          <a href="/#models" className={buttonClassName({ size: 'lg', className: 'no-underline' })}>
+             {t('usageModelSettings')}
+-          </Button>
++          </a>
+           <Button size="lg" variant="primary" onClick={() => useShell.getState().setUsagePanelOpen(false)}>
+             {t('close')}
+           </Button>
+diff --git a/packages/shell/src/shell/components/share/ShareTargets.tsx b/packages/shell/src/shell/components/share/ShareTargets.tsx
+index a1fad74c..844ec632 100644
+--- a/packages/shell/src/shell/components/share/ShareTargets.tsx
++++ b/packages/shell/src/shell/components/share/ShareTargets.tsx
+@@ -213,15 +213,7 @@ function AddSite() {
+       </button>
+       <span className="flex-1" />
+       {manage ? (
+-        <a
+-          href="/#settings/sharing"
+-          data-share-manage-sites=""
+-          className="text-xs text-accent hover:underline"
+-          onClick={(event) => {
+-            event.preventDefault();
+-            location.href = '/#settings/sharing';
+-          }}
+-        >
++        <a href="/#settings/sharing" data-share-manage-sites="" className="text-xs text-accent hover:underline">
+           {t('manageSites')}
+         </a>
+       ) : null}
+diff --git a/packages/shell/src/shell/components/share/blocks/Content.tsx b/packages/shell/src/shell/components/share/blocks/Content.tsx
+index cfa1784a..855bfa92 100644
+--- a/packages/shell/src/shell/components/share/blocks/Content.tsx
++++ b/packages/shell/src/shell/components/share/blocks/Content.tsx
+@@ -79,15 +79,7 @@ function FoldersOf({ card, enabled }: { card: ShareSiteView; enabled: boolean })
+         <Folder className="size-3.5 shrink-0" />
+         <span className="min-w-0 flex-1 truncate">
+           {navigate ? (
+-            <a
+-              href={href}
+-              data-share-folder={line.id}
+-              className="text-accent hover:underline"
+-              onClick={(event) => {
+-                event.preventDefault();
+-                location.href = href;
+-              }}
+-            >
++            <a href={href} data-share-folder={line.id} className="text-accent hover:underline">
+               {label}
+             </a>
+           ) : (
+diff --git a/packages/shell/src/shell/components/share/legacy.tsx b/packages/shell/src/shell/components/share/legacy.tsx
+index 41f54f8c..829a271a 100644
+--- a/packages/shell/src/shell/components/share/legacy.tsx
++++ b/packages/shell/src/shell/components/share/legacy.tsx
+@@ -56,7 +56,7 @@ import { AccessBlock, NetworkAccess } from './blocks/Access.tsx';
+ import { PublishedData } from './blocks/Content.tsx';
+ import { LinkRow, LinksBlock } from './blocks/Links.tsx';
+ import { PeopleBlock, OwnerRow } from './blocks/People.tsx';
+-import { Circle, CopyButton, Label, LayersContext, PILL, ROW, openTab, said } from './parts.tsx';
++import { Circle, CopyButton, Label, LayersContext, OutLink, PILL, ROW, openTab, said } from './parts.tsx';
+ 
+ // ---- publishing to the web ------------------------------------------------------------------------------------------
+ 
+@@ -564,17 +564,9 @@ function WebShareConfirmBox({ facts }: { facts: WebShareFacts }) {
+           </label>
+           <p className="mb-0 mt-2 text-xs text-fg-muted">
+             {t('wsAgree')}{' '}
+-            {facts.terms_url ? (
+-              <a href={facts.terms_url} target="_blank" rel="noopener" className="text-accent hover:underline" onClick={(event) => (event.preventDefault(), openTab(facts.terms_url))}>
+-                {t('wsTermsLink')}
+-              </a>
+-            ) : null}
++            {facts.terms_url ? <OutLink href={facts.terms_url}>{t('wsTermsLink')}</OutLink> : null}
+             {facts.terms_url && facts.privacy_url ? ' · ' : null}
+-            {facts.privacy_url ? (
+-              <a href={facts.privacy_url} target="_blank" rel="noopener" className="text-accent hover:underline" onClick={(event) => (event.preventDefault(), openTab(facts.privacy_url))}>
+-                {t('wsPrivacyLink')}
+-              </a>
+-            ) : null}
++            {facts.privacy_url ? <OutLink href={facts.privacy_url}>{t('wsPrivacyLink')}</OutLink> : null}
+           </p>
+         </>
+       ) : (
+diff --git a/packages/shell/src/shell/components/share/parts.tsx b/packages/shell/src/shell/components/share/parts.tsx
+index e593975d..afe6508e 100644
+--- a/packages/shell/src/shell/components/share/parts.tsx
++++ b/packages/shell/src/shell/components/share/parts.tsx
+@@ -12,7 +12,7 @@ import { PILL } from '../../../components/CloudShare.tsx';
+ import { t } from '../../../lib/i18n.ts';
+ import type { Said } from '../../../lib/publish.ts';
+ import { copyShareLink } from '../../actions.ts';
+-import { openExternal } from '../../bridge.ts';
++import { isPlainPrimaryClick, openExternal, openExternalInHost } from '../../bridge.ts';
+ import { useShell } from '../../store.ts';
+ 
+ export {
+@@ -86,8 +86,7 @@ export function OutLink({ href, children, ...data }: { href: string; children: R
+       className="text-accent hover:underline"
+       {...data}
+       onClick={(event) => {
+-        event.preventDefault();
+-        openTab(href);
++        if (isPlainPrimaryClick(event) && openExternalInHost(href)) event.preventDefault();
+       }}
+     >
+       {children}
+diff --git a/packages/shell/src/shell/model.ts b/packages/shell/src/shell/model.ts
+index 51b889b8..d8a4d0b7 100644
+--- a/packages/shell/src/shell/model.ts
++++ b/packages/shell/src/shell/model.ts
+@@ -308,6 +308,11 @@ export function offersSwitch(host: Pick<HostInfo, 'caps'> | null): boolean {
+   return host?.caps.switcher !== true;
+ }
+ 
++/** True only for an unmodified primary-button click; modified or middle clicks stay native on links. */
++export function isPlainPrimaryClick(event: { button: number; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; altKey: boolean }): boolean {
++  return event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
++}
++
+ /**
+  * The `saved` message for the host: the page's save state (`null` before it reported one, or while a page loads) and
+  * whether leaving now loses work. Every host gets it, declared or not: it carries nothing the person typed.
+diff --git a/packages/shell/test/library-page.test.ts b/packages/shell/test/library-page.test.ts
+index fbaa1c35..70931067 100644
+--- a/packages/shell/test/library-page.test.ts
++++ b/packages/shell/test/library-page.test.ts
+@@ -267,8 +267,13 @@ describe('library page: host', () => {
+     const host = libraryHost({ ...env, home: 'http://127.0.0.1:4800/' });
+     assert.equal(host.newTabLink!({ kind: 'artifact', id: 'art_1' }), '/a/art_1');
+     assert.equal(host.newTabLink!({ kind: 'folder', id: 'fld_aaaaaaaaaa' }), 'http://127.0.0.1:4800/#folder/fld_aaaaaaaaaa');
++    assert.equal(host.settingsLink!(null), 'http://127.0.0.1:4800/');
++    assert.equal(host.settingsLink!(''), 'http://127.0.0.1:4800/#settings');
++    assert.equal(host.settingsLink!('models'), 'http://127.0.0.1:4800/#settings/models');
+     // Framed is enough: the app may not have said hello yet, or never will.
+     assert.equal(libraryHost({ ...env, framed: true }).newTabLink!({ kind: 'artifact', id: 'art_1' }), null);
++    assert.equal(libraryHost({ ...env, home: 'http://127.0.0.1:4800/', framed: true }).settingsLink!('models'), null);
++    assert.equal(libraryHost(env).settingsLink!('models'), null);
+   });
+ 
+   it('says a failed create where the person sees it', async () => {
+diff --git a/packages/shell/test/navigation-links.test.ts b/packages/shell/test/navigation-links.test.ts
+new file mode 100644
+index 00000000..ae21507b
+--- /dev/null
++++ b/packages/shell/test/navigation-links.test.ts
+@@ -0,0 +1,94 @@
++/**
++ * Native link semantics across the Shell and library-page navigation surfaces (#240):
++ * - Modified clicks (Ctrl/Cmd/Shift/Alt) and non-primary buttons are never intercepted on real links.
++ * - Shell navigation controls (Switch artifact, All artifacts, Open in new tab, Share folder link,
++ *   Manage sites, OutLink, Account sign-in & site links, UsagePanel model settings) render semantic links.
++ */
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { describe, it } from 'node:test';
++import { isPlainPrimaryClick } from '../src/shell/model.ts';
++
++const SHELL_SRC = path.resolve(import.meta.dirname, '..', 'src');
++const LIB_SRC = path.resolve(import.meta.dirname, '..', '..', 'library-page', 'src');
++const read = (root: string, rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
++
++describe('isPlainPrimaryClick', () => {
++  it('accepts only unmodified primary-button clicks across every button and modifier combination', () => {
++    for (const button of [0, 1, 2]) {
++      for (const ctrlKey of [false, true]) {
++        for (const metaKey of [false, true]) {
++          for (const shiftKey of [false, true]) {
++            for (const altKey of [false, true]) {
++              const expected = button === 0 && !ctrlKey && !metaKey && !shiftKey && !altKey;
++              assert.equal(
++                isPlainPrimaryClick({ button, ctrlKey, metaKey, shiftKey, altKey }),
++                expected,
++                `button=${button} ctrl=${ctrlKey} meta=${metaKey} shift=${shiftKey} alt=${altKey}`,
++              );
++            }
++          }
++        }
++      }
++    }
++  });
++});
++
++describe('Shell semantic navigation links (#240)', () => {
++  it('Switch artifact, All artifacts and Open in new tab use MenuLinkItem with canonical hrefs', () => {
++    const src = read(SHELL_SRC, 'shell/components/TitleMenu.tsx');
++    const switchBlock = src.slice(src.indexOf('function SwitchItems'), src.indexOf('export function TitleMenu'));
++    assert.match(switchBlock, /<MenuLinkItem\b/);
++    assert.match(switchBlock, /href=\{`\/a\/\$\{encodeURIComponent\(a\.id\)\}\$\{location\.search\}`\}/);
++    assert.match(switchBlock, /href="\/"/);
++    assert.doesNotMatch(switchBlock, /location\.href\s*=/);
++    assert.match(src, /<MenuLinkItem[\s\S]*?target="_blank"[\s\S]*?\{t\('openInNewTab'\)\}/);
++  });
++
++  it('Share panel folder link and Manage sites link do not hijack modified clicks with location.href', () => {
++    const content = read(SHELL_SRC, 'shell/components/share/blocks/Content.tsx');
++    const folderAnchor = content.slice(content.indexOf('data-share-folder='), content.indexOf('data-share-folder=') + 260);
++    assert.doesNotMatch(folderAnchor, /preventDefault|location\.href/);
++
++    const targets = read(SHELL_SRC, 'shell/components/share/ShareTargets.tsx');
++    const manageAnchor = targets.slice(targets.indexOf('data-share-manage-sites'), targets.indexOf('data-share-manage-sites') + 260);
++    assert.doesNotMatch(manageAnchor, /preventDefault|location\.href/);
++  });
++
++  it('OutLink and legacy terms/privacy links delegate only plain unmodified primary clicks to a framing host', () => {
++    const parts = read(SHELL_SRC, 'shell/components/share/parts.tsx');
++    const outLink = parts.slice(parts.indexOf('export function OutLink'));
++    assert.match(outLink, /isPlainPrimaryClick\(event\)/);
++    assert.match(outLink, /openExternalInHost\(href\)/);
++
++    const legacy = read(SHELL_SRC, 'shell/components/share/legacy.tsx');
++    assert.doesNotMatch(legacy, /onClick=\{\(event\) => \(event\.preventDefault\(\), openTab/);
++  });
++
++  it('Account Sign in and site menu links and UsagePanel model settings use semantic links', () => {
++    const account = read(SHELL_SRC, 'components/Account.tsx');
++    assert.match(account, /<a\b[^>]*href=\{signInHref\(/);
++    assert.match(account, /<MenuLinkItem\b[^>]*href=\{link\.href\}/);
++    assert.doesNotMatch(account, /onClick=\{\(\) => \(location\.href = signInHref/);
++
++    const usagePanel = read(SHELL_SRC, 'shell/components/UsagePanel.tsx');
++    assert.match(usagePanel, /<a\b[^>]*href="\/#models"/);
++    assert.doesNotMatch(usagePanel, /location\.href = '\/#models'/);
++  });
++
++  it('Library Usage table, Settings sidebar, tabs and folder sharing link render via ItemLink', () => {
++    const usage = read(LIB_SRC, 'settings/UsageSection.tsx');
++    assert.match(usage, /<ItemLink\b[\s\S]*?className="oa-set-link"/);
++
++    const settingsView = read(LIB_SRC, 'settings/SettingsView.tsx');
++    assert.match(settingsView, /<ItemLink\b[\s\S]*?className="oa-set-nav-item"/);
++
++    const page = read(LIB_SRC, 'components/ArtifactsPage.tsx');
++    assert.match(page, /<ItemLink\b[\s\S]*?data-testid="tab-artifacts"/);
++    assert.match(page, /<ItemLink\b[\s\S]*?data-testid="tab-settings"/);
++
++    const sharing = read(LIB_SRC, 'components/FolderSharing.tsx');
++    assert.match(sharing, /<ItemLink\b[\s\S]*?className="oa-fs-link-btn"/);
++  });
++});
+diff --git a/packages/shell/test/site-library.test.ts b/packages/shell/test/site-library.test.ts
+index 70540ff9..e7d7bb5c 100644
+--- a/packages/shell/test/site-library.test.ts
++++ b/packages/shell/test/site-library.test.ts
+@@ -257,8 +257,12 @@ describe('site library: the home page', () => {
+     const { host } = env(null);
+     assert.equal(host.newTabLink!({ kind: 'artifact', id: 'art_1' }), 'https://site.test/a/art_1');
+     assert.equal(host.newTabLink!({ kind: 'folder', id: 'fld_aaaaaaaaaa' }), 'https://site.test/f/fld_aaaaaaaaaa');
++    assert.equal(host.settingsLink!(null), 'https://site.test/');
++    assert.equal(host.settingsLink!(''), 'https://site.test/#settings');
++    assert.equal(host.settingsLink!('trash'), 'https://site.test/#settings/trash');
+     // Framed is enough: the app may not have said hello yet, or never will.
+     assert.equal(env(null, undefined, true).host.newTabLink!({ kind: 'artifact', id: 'art_1' }), null);
++    assert.equal(env(null, undefined, true).host.settingsLink!('trash'), null);
+   });
+ 
+   it("opens an artifact at its Shell's address, or in the app that frames the page when it shows artifacts", async () => {
+diff --git a/packages/ui/src/button-style.ts b/packages/ui/src/button-style.ts
+new file mode 100644
+index 00000000..c1cf77f2
+--- /dev/null
++++ b/packages/ui/src/button-style.ts
+@@ -0,0 +1,52 @@
++import { cn } from './cn.ts';
++
++/** Visual weight of a button. `soft`: a light grey fill and no border, a pill beside a row. */
++export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger';
++/** Height of a button: `sm` 24px, `md` 28px, `lg` 32px. */
++export type ButtonSize = 'sm' | 'md' | 'lg';
++/**
++ * The label's colour on a `secondary`, `soft` or `ghost` button: an action that removes or stops something (`danger`),
++ * or one that just worked (`success`). A colour class in `className` does not do it: the variant's own colour wins.
++ */
++export type ButtonTone = 'danger' | 'success';
++
++const VARIANTS: Record<ButtonVariant, string> = {
++  primary: 'bg-accent text-accent-fg hover:brightness-110 active:brightness-95',
++  secondary: 'bg-surface border border-line hover:bg-hover',
++  soft: 'bg-surface-2 hover:bg-hover',
++  ghost: 'bg-transparent hover:bg-hover',
++  danger: 'bg-danger text-white hover:brightness-110',
++};
++
++/** The label's colour on the variants that leave it to the tone. */
++const TONES: Record<ButtonTone | 'none', string> = { none: 'text-fg', danger: 'text-danger', success: 'text-success' };
++const TONED: ReadonlySet<ButtonVariant> = new Set(['secondary', 'soft', 'ghost']);
++
++const SIZES: Record<ButtonSize, string> = {
++  sm: 'h-6 px-2 text-xs gap-1',
++  md: 'h-7 px-2.5 text-[13px] gap-1.5',
++  lg: 'h-8 px-3 text-[13px] gap-2',
++};
++
++/** Shared visual classes for a {@link Button} or a semantic link styled as one. */
++export function buttonClassName({
++  variant = 'secondary',
++  size = 'md',
++  tone,
++  className,
++}: {
++  variant?: ButtonVariant;
++  size?: ButtonSize;
++  tone?: ButtonTone | undefined;
++  className?: string | undefined;
++} = {}): string {
++  return cn(
++    'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-control font-medium transition-[background,filter]',
++    'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
++    'disabled:pointer-events-none disabled:opacity-45',
++    VARIANTS[variant],
++    TONED.has(variant) && TONES[tone ?? 'none'],
++    SIZES[size],
++    className,
++  );
++}
+diff --git a/packages/ui/src/button.tsx b/packages/ui/src/button.tsx
+index e08108c5..d2cb5b66 100644
+--- a/packages/ui/src/button.tsx
++++ b/packages/ui/src/button.tsx
+@@ -1,36 +1,11 @@
+ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
++import { buttonClassName, type ButtonSize, type ButtonTone, type ButtonVariant } from './button-style.ts';
+ import { cn } from './cn.ts';
+ import { Tooltip } from './tooltip.tsx';
+ import { withRepeatGuard } from './keys.ts';
+ import { ariaPressed } from './pressed.ts';
+ 
+-/** Visual weight of a button. `soft`: a light grey fill and no border, a pill beside a row. */
+-export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger';
+-/** Height of a button: `sm` 24px, `md` 28px, `lg` 32px. */
+-export type ButtonSize = 'sm' | 'md' | 'lg';
+-/**
+- * The label's colour on a `secondary`, `soft` or `ghost` button: an action that removes or stops something (`danger`),
+- * or one that just worked (`success`). A colour class in `className` does not do it: the variant's own colour wins.
+- */
+-export type ButtonTone = 'danger' | 'success';
+-
+-const VARIANTS: Record<ButtonVariant, string> = {
+-  primary: 'bg-accent text-accent-fg hover:brightness-110 active:brightness-95',
+-  secondary: 'bg-surface border border-line hover:bg-hover',
+-  soft: 'bg-surface-2 hover:bg-hover',
+-  ghost: 'bg-transparent hover:bg-hover',
+-  danger: 'bg-danger text-white hover:brightness-110',
+-};
+-
+-/** The label's colour on the variants that leave it to the tone. */
+-const TONES: Record<ButtonTone | 'none', string> = { none: 'text-fg', danger: 'text-danger', success: 'text-success' };
+-const TONED: ReadonlySet<ButtonVariant> = new Set(['secondary', 'soft', 'ghost']);
+-
+-const SIZES: Record<ButtonSize, string> = {
+-  sm: 'h-6 px-2 text-xs gap-1',
+-  md: 'h-7 px-2.5 text-[13px] gap-1.5',
+-  lg: 'h-8 px-3 text-[13px] gap-2',
+-};
++export { buttonClassName, type ButtonSize, type ButtonTone, type ButtonVariant };
+ 
+ /** Props of {@link Button}. */
+ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+@@ -51,15 +26,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
+     <button
+       ref={ref}
+       type={type}
+-      className={cn(
+-        'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-control font-medium transition-[background,filter]',
+-        'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
+-        'disabled:pointer-events-none disabled:opacity-45',
+-        VARIANTS[variant],
+-        TONED.has(variant) && TONES[tone ?? 'none'],
+-        SIZES[size],
+-        className,
+-      )}
++      className={buttonClassName({ variant, size, tone, className })}
+       {...rest}
+       onKeyDown={withRepeatGuard(onKeyDown)}
+     >
+diff --git a/packages/ui/src/menu.tsx b/packages/ui/src/menu.tsx
+index b1d4e88d..92ec2146 100644
+--- a/packages/ui/src/menu.tsx
++++ b/packages/ui/src/menu.tsx
+@@ -1,7 +1,7 @@
+ import { Menu as BaseMenu } from '@base-ui/react/menu';
+ import type { BaseUIEvent } from '@base-ui/react/types';
+ import { Check, ChevronRight } from 'lucide-react';
+-import { createContext, useContext, useId, useMemo, type KeyboardEvent, type ReactElement, type ReactNode, type WheelEvent } from 'react';
++import { createContext, useContext, useId, useMemo, type KeyboardEvent, type MouseEventHandler, type ReactElement, type ReactNode, type WheelEvent } from 'react';
+ import { flushSync } from 'react-dom';
+ import { swallowFollowUpClicks } from './clicks.ts';
+ import { cn } from './cn.ts';
+@@ -159,18 +159,24 @@ export interface MenuLinkItemProps {
+   children: ReactNode;
+   href: string;
+   icon?: ReactNode;
++  /** Text shown at the end of the row (display only). */
++  shortcut?: string;
+   /** Where it opens; `_blank` for a new tab. */
+   target?: string;
+   /** The link's `rel` (e.g. `noopener noreferrer nofollow` for another site's address). */
+   rel?: string;
++  title?: string;
++  'aria-current'?: 'page';
++  onClick?: MouseEventHandler<HTMLAnchorElement>;
+ }
+ 
+ /** One row that is a link (an `<a>`: it opens, middle-clicks and copies as a link does). The menu closes on it. */
+-export function MenuLinkItem({ children, href, icon, target, rel }: MenuLinkItemProps) {
++export function MenuLinkItem({ children, href, icon, shortcut, target, rel, title, 'aria-current': ariaCurrent, onClick }: MenuLinkItemProps) {
+   return (
+-    <BaseMenu.LinkItem className={MENU_ITEM_CLASS} href={href} target={target} rel={rel} closeOnClick>
++    <BaseMenu.LinkItem className={MENU_ITEM_CLASS} href={href} target={target} rel={rel} title={title} aria-current={ariaCurrent} onClick={onClick} closeOnClick>
+       <span className="flex size-4 items-center justify-center text-fg-muted">{icon}</span>
+       <span className="min-w-0 flex-1">{children}</span>
++      {shortcut ? <span className="ml-4 text-xs text-fg-subtle">{shortcut}</span> : null}
+     </BaseMenu.LinkItem>
+   );
+ }
+diff --git a/packages/ui/test/menu-link.test.ts b/packages/ui/test/menu-link.test.ts
+new file mode 100644
+index 00000000..5dc84d35
+--- /dev/null
++++ b/packages/ui/test/menu-link.test.ts
+@@ -0,0 +1,44 @@
++/**
++ * Button link styling helper and MenuLinkItem shortcut / aria-current support (#240).
++ */
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { describe, it } from 'node:test';
++import { buttonClassName, type ButtonSize, type ButtonTone, type ButtonVariant } from '../src/button-style.ts';
++
++const UI_SRC = path.resolve(import.meta.dirname, '..', 'src');
++
++describe('buttonClassName', () => {
++  it('produces consistent classes across every variant, size and tone', () => {
++    const variants: ButtonVariant[] = ['primary', 'secondary', 'soft', 'ghost', 'danger'];
++    const sizes: ButtonSize[] = ['sm', 'md', 'lg'];
++    const tones: (ButtonTone | undefined)[] = [undefined, 'danger', 'success'];
++    for (const variant of variants) {
++      for (const size of sizes) {
++        for (const tone of tones) {
++          const classes = buttonClassName({ variant, size, tone, className: 'no-underline' });
++          assert.match(classes, /\binline-flex\b/);
++          assert.match(classes, /\bno-underline\b/);
++          assert.match(classes, /\bfocus-visible:outline-2\b/);
++          if (variant === 'secondary' && tone === 'danger') assert.match(classes, /\btext-danger\b/);
++          if (variant === 'primary') assert.match(classes, /\bbg-accent\b/);
++          if (size === 'lg') assert.match(classes, /\bh-8\b/);
++        }
++      }
++    }
++    const buttonSrc = fs.readFileSync(path.join(UI_SRC, 'button.tsx'), 'utf8');
++    assert.match(buttonSrc, /className=\{buttonClassName\(\{ variant, size, tone, className \}\)\}/);
++  });
++});
++
++describe('MenuLinkItem', () => {
++  it('supports shortcut, title, aria-current and onClick on BaseMenu.LinkItem', () => {
++    const menuSrc = fs.readFileSync(path.join(UI_SRC, 'menu.tsx'), 'utf8');
++    const block = menuSrc.slice(menuSrc.indexOf('export interface MenuLinkItemProps'), menuSrc.indexOf('/** A toggle row'));
++    assert.match(block, /shortcut\?: string/);
++    assert.match(block, /'aria-current'\?: 'page'/);
++    assert.match(block, /onClick\?: MouseEventHandler<HTMLAnchorElement>/);
++    assert.match(block, /<BaseMenu\.LinkItem[\s\S]*?aria-current=\{ariaCurrent\}[\s\S]*?onClick=\{onClick\}/);
++  });
++});
