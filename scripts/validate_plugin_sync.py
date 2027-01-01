@@ -164,8 +164,12 @@ def verify_sync_state(sync_state_path: Path) -> dict[str, Any]:
             raise ValueError("Partial verification must match published version and a partial file count")
         if last_release_id is not None:
             raise ValueError("Public partial verification must redact private release ID")
-    if status == "verified-synced" and last_release_id is None and data.get("release_id_redacted") is not True:
-        raise ValueError("Full verification requires a release ID or explicit public redaction")
+    if status == "verified-synced" and last_release_id is None:
+        if data.get("release_id_redacted") is not True:
+            raise ValueError("Full verification requires a release ID or explicit public redaction")
+        verified_commit = data.get("verified_commit")
+        if not isinstance(verified_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", verified_commit):
+            raise ValueError("Redacted full verification requires a full verified_commit SHA")
     if status == "verified-synced" and (desired_ver != last_pub_ver or data.get("verified_files") != len(CANONICAL_FILES)):
         raise ValueError("Verified sync must match published version and canonical file count")
     return {
@@ -174,6 +178,9 @@ def verify_sync_state(sync_state_path: Path) -> dict[str, Any]:
         "release_id": last_release_id,
         "version": desired_ver,
         "status": status,
+        "release_id_redacted": data.get("release_id_redacted") is True,
+        "verified_files": data.get("verified_files"),
+        "verification_scope": "recorded metadata, not live verification",
     }
 
 

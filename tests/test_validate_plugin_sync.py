@@ -63,6 +63,35 @@ class TestValidatePluginSync(unittest.TestCase):
         self.assertEqual(result["plugin_id"], EXPECTED_PLUGIN_ID)
         self.assertEqual(result["release_id"], EXPECTED_RELEASE_ID)
         self.assertEqual(result["version"], EXPECTED_VERSION)
+        recorded = json.loads(SYNC_STATE_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(result["status"], recorded["status"])
+        self.assertEqual(result["verified_files"], recorded["verified_files"])
+        self.assertEqual(result["release_id_redacted"], recorded.get("release_id_redacted") is True)
+        self.assertEqual(result["verification_scope"], "recorded metadata, not live verification")
+
+    def test_redacted_full_verification_requires_recorded_commit_and_count(self):
+        data = json.loads(SYNC_STATE_PATH.read_text(encoding="utf-8"))
+        data.update(status="verified-synced", last_published_release_id=None,
+                    release_id_redacted=True, last_published_version=data["desired_version"],
+                    verified_files=len(CANONICAL_FILES), verified_commit="a" * 40)
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / ".sync-state.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            result = verify_sync_state(path)
+            self.assertTrue(result["valid"])
+            self.assertEqual(result["verified_files"], len(CANONICAL_FILES))
+            self.assertTrue(result["release_id_redacted"])
+            self.assertEqual(result["verification_scope"], "recorded metadata, not live verification")
+            for mutation, message in (
+                ({"verified_commit": None}, "verified_commit"),
+                ({"verified_commit": "not-recorded"}, "verified_commit"),
+                ({"release_id_redacted": False}, "release ID"),
+                ({"verified_files": len(CANONICAL_FILES) - 1}, "canonical file count"),
+            ):
+                with self.subTest(mutation=mutation):
+                    path.write_text(json.dumps({**data, **mutation}), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, message):
+                        verify_sync_state(path)
 
     def test_verify_sync_state_invalid_schema(self):
         """Verify that .sync-state.json validation fails on corrupted fields."""
