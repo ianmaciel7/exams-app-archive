@@ -1,0 +1,58 @@
+diff --git a/packages/design-system-editor/src/lib/live-props.ts b/packages/design-system-editor/src/lib/live-props.ts
+index 3173d83c6..bd68f281c 100644
+--- a/packages/design-system-editor/src/lib/live-props.ts
++++ b/packages/design-system-editor/src/lib/live-props.ts
+@@ -55,7 +55,8 @@ export function controlFor(prop: Pick<PropInfo, 'name' | 'type'>): PropControl |
+   const members = unionMembers(prop.type.replace(/\s+/g, ' ')).filter((member) => member !== 'undefined' && member !== 'null');
+   if (!members.length) return null;
+   if (members.some((member) => /=>|^\(?\s*\(|Ref\b|^Function$|Event\b|Handler\b/.test(member))) return null;
+-  if (members.every((member) => member === 'boolean' || member === 'true' || member === 'false')) return { kind: 'boolean' };
++  const allowsBoth = members.includes('boolean') || (members.includes('true') && members.includes('false'));
++  if (allowsBoth && members.every((member) => member === 'boolean' || member === 'true' || member === 'false')) return { kind: 'boolean' };
+   const literals = members.map(literal);
+   if (literals.every((value) => value !== undefined)) return { kind: 'select', options: literals as (string | number | boolean)[] };
+   if (members.length === 1 && members[0] === 'number') return { kind: 'number' };
+diff --git a/packages/design-system-editor/test/live-props.test.ts b/packages/design-system-editor/test/live-props.test.ts
+index 3c6e6884c..8e518022f 100644
+--- a/packages/design-system-editor/test/live-props.test.ts
++++ b/packages/design-system-editor/test/live-props.test.ts
+@@ -37,6 +37,39 @@ describe('initial props', () => {
+ });
+ 
+ describe('typed literal select values', () => {
++  it('only offers the declared boolean literal and preserves optional omission in the frame', () => {
++    for (const value of [true, false]) {
++      const prop = { name: 'active', type: String(value), optional: false };
++      const required = initialProps([prop]);
++      assert.deepEqual(required, { active: value });
++      const control = controlFor(prop);
++      if (control?.kind !== 'select') assert.fail('expected a single literal choice');
++      assert.deepEqual(control.options, [value]);
++      assert.equal(parseDefault(control, String(!value)), undefined);
++      assert.deepEqual(initialProps([{ ...prop, defaultValue: String(!value) }]), required);
++      const optional = { ...prop, type: prop.type + ' | undefined', optional: true };
++      assert.deepEqual(controlFor(optional), control);
++      assert.deepEqual(initialProps([optional]), {});
++      assert.deepEqual(initialProps([{ ...optional, defaultValue: String(!value) }]), {});
++      assert.deepEqual(initialProps([{ ...optional, defaultValue: String(value) }]), required);
++      assert.equal(literalSelectOptions(control, false).length, 1);
++      const choices = literalSelectOptions(control, true);
++      assert.deepEqual(choices.map(({ value }) => literalSelectRead(control, value)), [undefined, value]);
++      const frame = bootFrame(liveScript('DS', 'Button', required, 'literal'));
++      for (const [rev, choice] of choices.entries()) {
++        const active = literalSelectRead(control, choice.value);
++        frame.deliver({ id: 'literal', openArtifactsProps: active === undefined ? {} : { active }, rev: rev + 1 });
++      }
++      assert.deepEqual(frame.renders, [required, {}, required]);
++    }
++  });
++
++  it('keeps a switch when either boolean value is allowed', () => {
++    for (const type of ['boolean', 'true | false', 'false | true | undefined', 'boolean | true']) {
++      assert.deepEqual(controlFor({ name: 'active', type }), { kind: 'boolean' });
++    }
++  });
++
+   it('keeps mixed literal prop types and an empty string distinct from an omitted optional prop', () => {
+     const control = controlFor({ name: 'variant', type: "1 | '1' | true | 'true' | '' | 'primary'" });
+     if (control?.kind !== 'select') assert.fail('expected selectable literals');

@@ -1,0 +1,346 @@
+diff --git a/packages/daemon/src/runtime-switch-budget.ts b/packages/daemon/src/runtime-switch-budget.ts
+new file mode 100644
+index 000000000..e8126dbd5
+--- /dev/null
++++ b/packages/daemon/src/runtime-switch-budget.ts
+@@ -0,0 +1,51 @@
++/** Optional conservative per-home runtime-switch reservation. */
++import { mkdirSync, readdirSync, rmdirSync } from 'node:fs';
++import { join } from 'node:path';
++
++const SLOT_MS = 30 * 60_000;
++// Proposed ceiling only: retain all spent slots, never reclaim automatically.
++// At capacity or interrupted lock, require an explicit reviewed recovery policy.
++const MAX_SLOTS = 1440;
++
++export type SwitchBudgetDecision =
++  | { allowed: true }
++  | { allowed: false; reason: 'invalid-clock' | 'slot-spent' | 'ledger-unavailable' | 'review-required' };
++
++/** No marker removal or automatic recovery; retain conservative accounting on ambiguity. */
++export function runtimeSwitchReservation(home: string, now = Date.now()): SwitchBudgetDecision {
++  if (!Number.isSafeInteger(now) || now < 0) return { allowed: false, reason: 'invalid-clock' };
++  const root = join(home, 'runtime-switch-slots');
++  const lock = join(root, '.reservation-lock');
++  const slot = String(Math.floor(now / SLOT_MS));
++  try {
++    mkdirSync(root, { recursive: true });
++    mkdirSync(lock);
++  } catch {
++    return { allowed: false, reason: 'ledger-unavailable' };
++  }
++  let decision: SwitchBudgetDecision = { allowed: false, reason: 'ledger-unavailable' };
++  try {
++    const slots = readdirSync(root, { withFileTypes: true }).filter(e => e.name !== '.reservation-lock');
++    if (slots.some(e => !e.isDirectory() || !/^(0|[1-9][0-9]*)$/.test(e.name))) {
++      decision = { allowed: false, reason: 'review-required' };
++    } else if (slots.some(e => e.name === slot)) {
++      decision = { allowed: false, reason: 'slot-spent' };
++    } else if (slots.length >= MAX_SLOTS) {
++      decision = { allowed: false, reason: 'review-required' };
++    } else {
++      mkdirSync(join(root, slot));
++      decision = { allowed: true };
++    }
++  } catch {
++    // Keep any committed marker; no handoff on ambiguous I/O.
++  } finally {
++    try { rmdirSync(lock); }
++    catch { decision = { allowed: false, reason: 'ledger-unavailable' }; }
++  }
++  return decision;
++}
++
++/** Existing low-level fixture compatibility. */
++export function reserveRuntimeSwitchSlot(home: string, now = Date.now()): boolean {
++  return runtimeSwitchReservation(home, now).allowed;
++}
+diff --git a/packages/daemon/src/runtime.ts b/packages/daemon/src/runtime.ts
+index 567d97bbb..b6006774c 100644
+--- a/packages/daemon/src/runtime.ts
++++ b/packages/daemon/src/runtime.ts
+@@ -77,6 +77,7 @@ import {
+   type RuntimeUpdateResult,
+ } from '@openartifactsai/protocol';
+ import { ensureDir, files, openArtifactsHome, readJson, writeJson } from './paths.ts';
++import { runtimeSwitchReservation, type SwitchBudgetDecision } from './runtime-switch-budget.ts';
+ import {
+   DEFAULT_REGISTRY,
+   RUNTIME_PACKAGE,
+@@ -452,6 +453,8 @@ export interface RuntimeManagerOptions {
+   switchTo: (candidate: RuntimeCandidate, env: NodeJS.ProcessEnv) => void;
+   /** The first background check waits this long after the start, ms (default 10 min). */
+   checkDelayMs?: number;
++  /** Proposed policy: explicit trusted constructor opt-in; not wired to production configuration. */
++  switchBudget?: 'fixed-30m-review';
+ }
+ 
+ /** Validates `hello`'s `runtime`: an absolute runtime folder of a version. */
+@@ -472,6 +475,7 @@ export class RuntimeManager {
+   private copying: Promise<unknown> | null = null;
+   private switching = false;
+   private closed = false;
++  private lastSwitchDenial: Exclude<SwitchBudgetDecision, { allowed: true }>['reason'] | null = null;
+ 
+   constructor(options: RuntimeManagerOptions) {
+     this.options = options;
+@@ -626,10 +630,21 @@ export class RuntimeManager {
+   }
+ 
+   /** Switches to a newer runtime on this computer when the daemon is idle. Returns whether it did. */
+-  maybeSwitch(): boolean {
++  maybeSwitch(now = Date.now()): boolean {
+     if (this.switching || this.closed) return false;
+     const next = this.pendingSwitch();
+     if (!next || !this.options.idle()) return false;
++    if (this.options.switchBudget === 'fixed-30m-review') {
++      const decision = runtimeSwitchReservation(openArtifactsHome(), now);
++      if (!decision.allowed) {
++        if (this.lastSwitchDenial !== decision.reason) {
++          this.options.log(`runtime: switch deferred (${decision.reason}); reservation policy requires review if the ledger is unavailable or full`);
++          this.lastSwitchDenial = decision.reason;
++        }
++        return false;
++      }
++    }
++    this.lastSwitchDenial = null;
+     this.switching = true;
+     const candidates = runtimeCandidates(openArtifactsHome(), this.options.own);
+     this.options.log(`runtime: switching from ${this.options.version} to ${next.version} (${next.dir ?? next.bin})`);
+@@ -640,7 +655,7 @@ export class RuntimeManager {
+   /** Called from the daemon's timer. */
+   tick(now = Date.now()): void {
+     this.maybeCheck(now);
+-    this.maybeSwitch();
++    this.maybeSwitch(now);
+   }
+ 
+   close(): void {
+diff --git a/packages/daemon/test/runtime-selection.test.ts b/packages/daemon/test/runtime-selection.test.ts
+index 9bd260f12..be84c107d 100644
+--- a/packages/daemon/test/runtime-selection.test.ts
++++ b/packages/daemon/test/runtime-selection.test.ts
+@@ -17,7 +17,7 @@ const SHARED = join(TEST_HOME, 'runtime');
+ const P1 = { min: 1, max: 1 };
+ 
+ beforeEach(() => {
+-  for (const name of ['runtime', 'runtimes.json', 'settings.json']) rmSync(join(TEST_HOME, name), { recursive: true, force: true });
++  for (const name of ['runtime', 'runtimes.json', 'settings.json', 'runtime-switch-slots']) rmSync(join(TEST_HOME, name), { recursive: true, force: true });
+ });
+ 
+ function register(records: Array<{ dir: string; version: string; harness?: string }>): void {
+diff --git a/packages/daemon/test/runtime-switch-budget.test.ts b/packages/daemon/test/runtime-switch-budget.test.ts
+new file mode 100644
+index 000000000..e505438e2
+--- /dev/null
++++ b/packages/daemon/test/runtime-switch-budget.test.ts
+@@ -0,0 +1,107 @@
++import assert from 'node:assert/strict';
++import { spawn } from 'node:child_process';
++import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { once } from 'node:events';
++import { test, type TestContext } from 'node:test';
++import { reserveRuntimeSwitchSlot } from '../src/runtime-switch-budget.ts';
++
++const SLOT = 30 * 60_000;
++const now = 862 * SLOT + 100;
++function fixture(t: TestContext): string {
++  const home = mkdtempSync(join(tmpdir(), 'synthetic-switch-budget-'));
++  t.after(() => rmSync(home, { recursive: true, force: true }));
++  return home;
++}
++
++// Only a synthetic reservation. No daemon, runtime binary, remote or service is invoked.
++function worker(home: string, at: number, abrupt = false) {
++  const moduleUrl = new URL('../src/runtime-switch-budget.ts', import.meta.url).href;
++  const source = `import { reserveRuntimeSwitchSlot } from ${JSON.stringify(moduleUrl)};
++    const [home, at, abrupt] = process.argv.slice(1);
++    process.stdout.write('ready\\n');
++    process.stdin.once('data', () => {
++      const result = reserveRuntimeSwitchSlot(home, Number(at));
++      process.stdout.write(String(result) + '\\n');
++      process.exitCode = abrupt === 'yes' && result ? 17 : 0;
++      process.stdin.pause();
++    });
++    process.stdin.resume();`;
++  const child = spawn(process.execPath, ['--input-type=module', '--eval', source, home, String(at), abrupt ? 'yes' : 'no'], {
++    stdio: ['pipe', 'pipe', 'pipe'],
++    env: { HOME: home, USERPROFILE: home, ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}) },
++  });
++  let stdout = '', stderr = '';
++  const deadline = setTimeout(() => child.kill(), 5000);
++  child.once('close', () => clearTimeout(deadline));
++  child.once('error', () => clearTimeout(deadline));
++  const ready = new Promise<void>((resolve, reject) => {
++    child.stdout.on('data', bytes => {
++      stdout += String(bytes);
++      if (stdout.startsWith('ready\n')) resolve();
++    });
++    child.on('error', reject);
++    child.on('close', () => { if (!stdout.startsWith('ready\n')) reject(new Error('worker unavailable')); });
++  });
++  child.stderr.on('data', bytes => { stderr += String(bytes); });
++  const done = once(child, 'close').then(([code]) => {
++    assert.equal(stderr, '');
++    return { code, reserved: stdout.split('\n')[1] === 'true' };
++  });
++  return { ready, done, go: () => child.stdin.end('reserve\n') };
++}
++async function runWorker(home: string, at: number, abrupt = false) {
++  const w = worker(home, at, abrupt);
++  await w.ready; w.go(); return await w.done;
++}
++
++test('one reservation per slot, even across fresh invocations', t => {
++  const home = fixture(t);
++  assert.equal(reserveRuntimeSwitchSlot(home, now), true);
++  assert.equal(reserveRuntimeSwitchSlot(home, now + 1000), false);
++  assert.equal(reserveRuntimeSwitchSlot(home, now + SLOT), true);
++});
++test('ordinary process exit and restart preserve the consumed reservation', async t => {
++  const home = fixture(t);
++  assert.deepEqual(await runWorker(home, now), { code: 0, reserved: true });
++  assert.deepEqual(await runWorker(home, now), { code: 0, reserved: false });
++  assert.deepEqual(await runWorker(home, now + SLOT), { code: 0, reserved: true });
++});
++test('two synthetic processes compete in the same slot, exactly one reserves', async t => {
++  const home = fixture(t);
++  const a = worker(home, now), b = worker(home, now);
++  await Promise.all([a.ready, b.ready]); a.go(); b.go();
++  const results = await Promise.all([a.done, b.done]);
++  assert.deepEqual(results.map(r => r.code), [0,0]);
++  assert.equal(results.filter(r => r.reserved).length, 1);
++  assert.equal(readdirSync(join(home, 'runtime-switch-slots')).length, 1);
++});
++test('nonzero process exit leaves the spent reservation intact', async t => {
++  const home = fixture(t);
++  assert.deepEqual(await runWorker(home, now, true), {code:17,reserved:true});
++  assert.deepEqual(await runWorker(home, now), {code:0,reserved:false});
++});
++test('invalid clock fails closed without creating the reservation folder', t => {
++  const home = fixture(t);
++  for (const at of [NaN, Infinity, -1, 0.2, Number.MAX_SAFE_INTEGER+1]) {
++    assert.equal(reserveRuntimeSwitchSlot(home, at), false);
++  }
++  assert.deepEqual(readdirSync(home), []);
++});
++test('unavailable reservation folder refuses rather than permitting a switch', t => {
++  const home = fixture(t);
++  writeFileSync(join(home, 'runtime-switch-slots'), 'not a directory');
++  assert.equal(reserveRuntimeSwitchSlot(home, now), false);
++});
++test('separate synthetic homes maintain separate reservations', t => {
++  const first = fixture(t), second = fixture(t);
++  assert.equal(reserveRuntimeSwitchSlot(first, now), true);
++  assert.equal(reserveRuntimeSwitchSlot(second, now), true);
++});
++test('a previously spent slot remains spent after the fixture clock returns to it', t => {
++  const home = fixture(t);
++  assert.equal(reserveRuntimeSwitchSlot(home, now), true);
++  assert.equal(reserveRuntimeSwitchSlot(home, now + SLOT), true);
++  assert.equal(reserveRuntimeSwitchSlot(home, now), false);
++});
+diff --git a/packages/daemon/test/runtime-switch-policy.test.ts b/packages/daemon/test/runtime-switch-policy.test.ts
+new file mode 100644
+index 000000000..c096a1e8d
+--- /dev/null
++++ b/packages/daemon/test/runtime-switch-policy.test.ts
+@@ -0,0 +1,83 @@
++import { TEST_HOME } from './helpers.ts';
++import assert from 'node:assert/strict';
++import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
++import { join } from 'node:path';
++import { beforeEach, test } from 'node:test';
++import { RuntimeManager, type RuntimeManagerOptions } from '../src/runtime.ts';
++import { makeRuntime } from './runtime-fixtures.ts';
++import { runtimeSwitchReservation } from '../src/runtime-switch-budget.ts';
++
++const SLOT = 30 * 60_000;
++const now = 1000 * SLOT;
++const root = join(TEST_HOME, 'runtime-switch-slots');
++beforeEach(() => {
++  for (const name of ['runtime', 'runtimes.json', 'settings.json', 'runtime-switch-slots']) rmSync(join(TEST_HOME, name), {recursive:true, force:true});
++  makeRuntime(join(TEST_HOME, 'runtime', '2.0.0'), '2.0.0');
++});
++function fixture(options: Partial<RuntimeManagerOptions> = {}) {
++  const switches: string[] = [], logs: string[] = [];
++  const manager = new RuntimeManager({version:'1.0.0', idle:()=>true, connected:()=>[], broadcast:()=>undefined,
++    log:line=>logs.push(line), switchTo:c=>switches.push(c.version), ...options});
++  return {manager, switches, logs};
++}
++const enabled = {switchBudget:'fixed-30m-review'} as const;
++test('default unchanged: no accounting writes and successive eligible managers may hand off', () => {
++  const first = fixture(), second = fixture();
++  assert.equal(first.manager.maybeSwitch(now), true);
++  assert.equal(second.manager.maybeSwitch(now), true);
++  assert.deepEqual(first.switches, ['2.0.0']);
++  assert.deepEqual(second.switches, ['2.0.0']);
++  assert.equal(existsSync(root), false);
++});
++test('explicit opt-in: same slot defers and logs once, next slot can switch', () => {
++  const first = fixture(enabled), second = fixture(enabled);
++  assert.equal(first.manager.maybeSwitch(now), true);
++  first.manager.close();
++  assert.equal(second.manager.maybeSwitch(now), false);
++  assert.equal(second.manager.maybeSwitch(now+1), false);
++  assert.equal(second.logs.filter(x=>x.includes('slot-spent')).length, 1);
++  assert.deepEqual(second.switches, []);
++  assert.equal(second.manager.maybeSwitch(now+SLOT), true);
++  assert.deepEqual(second.switches, ['2.0.0']);
++});
++test('busy manager never consumes, deterministic clock passed to reservation', () => {
++  let idle = false;
++  const x = fixture({...enabled, idle:()=>idle});
++  assert.equal(x.manager.maybeSwitch(now), false);
++  assert.equal(existsSync(root),false);
++  idle = true;
++  assert.equal(x.manager.maybeSwitch(now),true);
++  assert.deepEqual(readdirSync(root), ['1000']);
++});
++test('unavailable ledger appears as typed reason, no synthetic handoff', () => {
++  writeFileSync(root,'fixture');
++  const x = fixture(enabled);
++  assert.equal(x.manager.maybeSwitch(now),false);
++  assert.equal(x.logs.filter(s=>s.includes('ledger-unavailable')).length,1);
++  assert.deepEqual(x.switches,[]);
++});
++test('invalid clock refuses visibly, no accounting writes', () => {
++  const x = fixture(enabled);
++  assert.equal(x.manager.maybeSwitch(NaN),false);
++  assert.equal(x.logs.filter(s=>s.includes('invalid-clock')).length,1);
++  assert.equal(existsSync(root),false);
++});
++test('retention ceiling retains old markers and refuses new attempts until review', () => {
++  mkdirSync(root);
++  for(let i=0;i<1440;i++) mkdirSync(join(root,String(i)));
++  const x = fixture(enabled);
++  assert.equal(x.manager.maybeSwitch(1440*SLOT),false);
++  assert.equal(x.logs.filter(s=>s.includes('review-required')).length,1);
++  assert.deepEqual(x.switches,[]);
++  assert.equal(readdirSync(root).length,1440);
++  assert.deepEqual(runtimeSwitchReservation(TEST_HOME,0),{allowed:false,reason:'slot-spent'});
++});
++test('interrupted reservation lock or unexpected entry refuses without automatic removal', () => {
++  mkdirSync(root); mkdirSync(join(root,'.reservation-lock'));
++  assert.deepEqual(runtimeSwitchReservation(TEST_HOME, now),{allowed:false,reason:'ledger-unavailable'});
++  assert.equal(existsSync(join(root,'.reservation-lock')),true);
++  rmSync(join(root,'.reservation-lock'),{recursive:true});
++  writeFileSync(join(root,'unexpected'),'fixture');
++  assert.deepEqual(runtimeSwitchReservation(TEST_HOME,now),{allowed:false,reason:'review-required'});
++  assert.equal(existsSync(join(root,'unexpected')),true);
++});
+diff --git a/packages/daemon/test/runtime-update.test.ts b/packages/daemon/test/runtime-update.test.ts
+index 8ba5343ff..9b03337ba 100644
+--- a/packages/daemon/test/runtime-update.test.ts
++++ b/packages/daemon/test/runtime-update.test.ts
+@@ -37,7 +37,7 @@ const POLICY = process.env.OPEN_ARTIFACTS_MACHINE_POLICY!;
+ let registry: FakeRegistry | null = null;
+ 
+ function reset(): void {
+-  for (const name of ['runtime', 'runtime-update.json', 'runtimes.json', 'settings.json']) rmSync(join(TEST_HOME, name), { recursive: true, force: true });
++  for (const name of ['runtime', 'runtime-update.json', 'runtimes.json', 'settings.json', 'runtime-switch-slots']) rmSync(join(TEST_HOME, name), { recursive: true, force: true });
+   rmSync(POLICY, { force: true });
+   delete process.env.OPEN_ARTIFACTS_RUNTIME_UPDATE;
+ }

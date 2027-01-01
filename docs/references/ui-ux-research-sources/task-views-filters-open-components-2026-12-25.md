@@ -1,13 +1,11 @@
 # Task views, filters and open components (2026-12-25)
 
 Collected while prototyping a Tasks tab for Open Artifact. General knowledge, link-only: no vendor image is stored here
-because redistribution rights are not established. Each item says whether it was seen in a real screenshot or read
-from text. Companion to [ClickUp inventory](clickup/README.md) and [ReUI catalog](reui-2026-12-18.md).
+because redistribution rights are not established. Each item reports whether the original author saw a static help-article image or read text. Original pixels were not independently recovered in this review. Companion to [ClickUp inventory](clickup/README.md) and [ReUI catalog](reui-2026-12-18.md).
 
 ## ClickUp: what was observed
 
-Screenshots were the static images embedded in the official help articles (small, about 420 px wide). Not an
-authenticated runtime; hover and motion were not observed.
+The original author reported static images embedded in official help articles (small, about 420 px wide), not an authenticated runtime. Hover and motion were not observed. Rows lacking an exact source locator remain unverified; they are candidates for follow-up, not reproduced evidence.
 
 | Piece | Evidence | Observation |
 | --- | --- | --- |
@@ -33,8 +31,7 @@ https://linear.app/docs/agents-in-linear and https://linear.app/docs/assigning-i
 
 ## Open components that match each piece
 
-Licence read from the licence file of each repository on 2026-12-25. All four are React with Tailwind and shadcn/ui,
-so a project that does not use that stack ports the behaviour and keeps the licence notice.
+The original author reported reading license files on 2026-12-25. This review has not authenticated the license/version combination; verify exact files and notices before any reuse. The table is link-only, not permission to copy.
 
 | Piece | Open equivalent | Licence | Notes |
 | --- | --- | --- | --- |
@@ -64,16 +61,13 @@ Sources: ClickUp MCP tool table at https://developer.clickup.com/docs/mcp-tools 
 `/llmstxt/developer_clickup_llms_txt`); Linear docs above; https://github.com/MrLesk/Backlog.md. The Linear and
 Backlog.md columns were filled from documentation, not from running the tools.
 
-## Relation to Claude's own project tasks
+## Proposed coordination pattern (not a verified product comparison)
 
-Observed first hand in a Claude project on 2026-12-25: each piece of work is a thread with one agent and the states
-working, blocked (waiting on the person), review ready, done, plus a checklist of steps. This maps to Open Artifact's
-doing, waiting for you (approve), waiting for you (check), done, and subtasks. Difference: there the task is one
-conversation with one agent; in Open Artifact the task belongs to a project and any connected agent can take it.
+An orchestration record can separate assigned work, blocked state, review readiness, completion and checklist steps. Distinguish the person who owns a task from the agent that currently executes it. This is a design hypothesis, not proof of Claude or Open Artifact behavior; private session observations are excluded.
 
 ## Circle running (seen 2026-12-26)
 
-Source: the live demo of `ln-dev7/circle` (MIT), https://circle.lndev.me, and its code. Text only, no image kept.
+Original author's sources: live demo of `ln-dev7/circle`, https://circle.lndev.me, and its code. Text only, no image kept. The exact runtime revision and source commit were not recorded here; observations are historical, not revalidated.
 
 - **Toolbar**: tabs "Active / Backlog / All issues" as pills on the left; on the right "Filter", a chart button, "Display" and "Agent".
 - **Display** is one popover for everything about how the list looks: a "List | Board" segmented control, "Grouping" and "Sub-grouping" selects, "Ordering" select, a switch "Order completed by recency", a "Completed issues" select, switches "Show sub-issues" and "Show empty groups", and "Display properties" as chips that toggle (ID, Status, Assignee, Priority, Labels, Project, Due date, Created, Cycle). The chips apply to list rows and board cards alike. Code: `components/layout/headers/display-options.tsx`.
@@ -84,7 +78,7 @@ Source: the live demo of `ln-dev7/circle` (MIT), https://circle.lndev.me, and it
 
 ## Open clones of ClickUp and Linear (searched 2026-12-30)
 
-Found with a GitHub repository search for "clickup clone" and "linear clone", sorted by stars. The licence was read in each repository's LICENSE file only where stated. Code read, not run. No image kept.
+Found with a GitHub repository search for "clickup clone" and "linear clone", sorted by stars. The licence was read in each repository's LICENSE file only where stated. Original author reported code read, not run. No image kept. Exact commit is recorded only where listed; no visual parity claim.
 
 | Repository | What it is | Licence | Last push seen |
 |---|---|---|---|
@@ -110,8 +104,8 @@ Shallow clones read on 2026-12-30; nothing installed or run. "Checked" below mea
 | Source | Licence, as read | Use |
 |---|---|---|
 | `wzhudev/reverse-linear-sync-engine` (commit `45dc91e`) | No LICENSE file. The README ends with "Creative Commons Attribution 4.0 International". It is a written study, not a library. | Ideas, with attribution if quoted. |
-| `go2usman/flowspace` (`a272e27`) | LICENSE: MIT. README says future cloud-only features will be proprietary. | Copy with credit. |
-| `tuan3w/linearapp_clone` (`cdba4ff`) | LICENSE: MIT, 2021. | Copy with credit. |
+| `go2usman/flowspace` (`a272e27`) | LICENSE: MIT. README says future cloud-only features will be proprietary. | Candidate; verify exact license and notices before reuse. |
+| `tuan3w/linearapp_clone` (`cdba4ff`) | LICENSE: MIT, 2021. | Candidate; verify exact license and notices before reuse. |
 | `croffasia/itsaplan` (`6a6bb92`) | LICENSE: AGPL-3.0. README: `packages/runner` alone is Apache-2.0; a commercial licence is offered. | Ideas only. No code into an Apache-2.0 project, except possibly `packages/runner` after reading its own LICENSE. |
 | `AshishS-1123/ClickUp-Clone` (`7048750`) | No LICENSE file. | Ideas only. |
 | Article "Attack of the SaaS Clones", https://martinalderson.com/posts/attack-of-the-saas-clones | Not read here; address reported by another session. | Not assessed. |

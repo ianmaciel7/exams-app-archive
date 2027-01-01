@@ -1,10 +1,12 @@
 # Agent tools: Figma MCP, Claude artifacts and Open Artifact (2026-12-25)
 
-Sources: the tool lists the Figma and Claude artifacts connectors expose to an agent session on 2026-12-25 (first hand),
-Open Artifact `main` at dde1af9 (`docs/references/mcp-action-matrix.md`, `packages/type-server/src/server.ts`),
+Historical report, dated 2026-12-25: the original author described the tool lists visible in one Figma and Claude artifacts connector session. This is not independent runtime verification or an exhaustive capability inventory.
+The original author also referenced Open Artifact `main` at dde1af9 (`docs/references/mcp-action-matrix.md`, `packages/type-server/src/server.ts`),
 issues 121 and 135 of ianmaciel7/open-artifact. Figma docs: https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/
 
-| Capability | Figma MCP | Claude artifacts | Open Artifact (main) |
+In this historical table, `no` means not reported in the inspected tool list, not a product-wide impossibility. Open Artifact cells describe the author's cited historical revision only; current behavior was not rechecked.
+
+| Capability | Figma MCP | Claude artifacts | Open Artifact (historical main) |
 | --- | --- | --- | --- |
 | Create and edit by tool | use_figma, create_new_file | publish_version, edit_version, publish_files | yes: Artifact publish, ArtifactData set/update/str_replace/batch |
 | Read design context per node (tree, styles, sizes, variables) | get_design_context, get_metadata, get_variable_defs | no (reads the page source) | partly: `context` gives selection and what is on screen; no tree or sizes per node (issue 121) |

@@ -1,0 +1,13 @@
+You are working in the public repository ianmaciel7/open-artifact. Current directory: a git worktree at the tip of main with node_modules installed (npm ci --ignore-scripts). Read AGENTS.md first and follow it.
+
+Task: issue 240. Its text is in /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/issue-240.md and its comments in /tmp/claude-0/-home-user/0f404aef-8179-537a-b7f0-4cf40edd70c0/scratchpad/fila/issue-240-comments.md. Find what is still missing on main and implement it.
+
+Rules:
+- Before coding, read the issue's latest comments and skip any part another agent reserved (Dot, Antigravity on another branch); say what you skipped.
+- Write the test first and see it fail when you fix a bug; if the tests pass on main as it is, keep them as regression tests and say so. Never weaken or skip an existing test.
+- Do not touch packages/host/src/core/auth/, authz/, crypto.ts, page-token.ts, app/security.ts, the schema migrations, .github/, deploy/, scripts/ or any package.json. If the work needs one of them, stop and write the plan instead.
+- Smallest complete change. Strings through the catalogs (English and Chinese). Update the docs AGENTS.md requires (English and zh-CN) when behavior people or agents see changes.
+- Run the narrowest tests and npm run typecheck; report exact commands and counts.
+- If the screen changes: before/after screenshots (before = /home/user/wt-775-before, an older main with node_modules; say if it is not a close enough baseline), light and dark, 1440 and 390 wide, with Playwright (require('playwright'), chromium.launch() with no options), localhost only, into /mnt/project-files/telas/issue-240/ with a LEIAME.md in Portuguese.
+- Do not commit, push, or use GitHub or any remote service. No personal data, names or local paths in files. Stop any server you start.
+Finish with a section "REPORT": what the issue asks against main (done or missing, with file and line), changed files, tests run with results and which failed before the change, and what is left undone.

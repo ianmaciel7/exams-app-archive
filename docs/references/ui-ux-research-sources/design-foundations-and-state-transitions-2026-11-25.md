@@ -2,6 +2,8 @@
 
 Research synthesis from the shared UI/UX discussion; not a complete literature review or proof of implementation. References are in the canonical source register. Distinguish standards, guidance, heuristics, trends and candidate sources. Existing [microinteraction catalog](microinteraction-state-and-polish.md), [behavioral UX](behavioral-ux-quality-2026.md), [component interactions](component-interaction-behavior-patterns.md) and [design system completeness](agent-ready-design-system-completeness.md) remain authoritative for their detailed scope. This cross-index does not replace them.
 
+For icon/text composition, see [icon and text alignment: geometry, perception and verification](icon-text-alignment-foundations-2026-12-30.md) (#130), with source status, contextual keyline decisions and a proposed verification plan.
+
 ## Color selection and semantic roles
 
 **Aliases:** cores, paleta, OKLCH, design tokens, color hierarchy.
@@ -141,6 +143,12 @@ Calculated for documented opaque sRGB pairs, not observed runtime compliance: te
 ## Transition evidence contract
 
 Record component, from, event, guard, to, side effect, visual feedback, focus, announcement, motion technique, duration/easing (only if verified), cancellation/reversal, fallback, evidence source, test and status. Example (proposed, not observed): unanswered → selected → submitting → correct/incorrect/error; error can retry; cancellation and stale responses must be handled. Semantic result independent from animation. For each transition gather original source and before/during/after evidence when licensed, never infer motion from still images.
+
+## Typography reference — JetBrains Mono
+
+**Decision:** Consider JetBrains Mono for code, technical identifiers and numeric timers; keep the primary interface font independently selected. Validate legibility, responsive width, font fallbacks, tabular figures and whether code ligatures are appropriate. The font is distributed under OFL-1.1.
+
+**Sources:** [JetBrains — official specimen and installation](https://www.jetbrains.com/lp/mono/); [JetBrainsMono — official repository and license](https://github.com/JetBrains/JetBrainsMono); [Google Fonts — JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono).
 
 ## Research backlog
 

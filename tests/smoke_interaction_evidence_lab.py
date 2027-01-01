@@ -64,20 +64,46 @@ def main(out):
             page.locator("#export-anchor").click()
             expect(page.locator("#anchor-json")).to_contain_text("TextQuoteSelector")
             page.locator("#dashboard-tab").click()
-            expect(page.locator("#filter-status")).to_have_text("3 subjects; 11 correct of 15 attempts; 73% accuracy")
-            page.locator("#subject").select_option("Math")
-            expect(page.locator("#data-rows tr")).to_have_count(1)
-            expect(page.locator("#filter-status")).to_have_text("1 subjects; 8 correct of 10 attempts; 80% accuracy")
-            page.locator("#subject").select_option("Science")
-            expect(page.locator("#data-rows")).to_contain_text("N/A")
-            expect(page.locator("#bars meter")).to_have_count(0)
+            table=page.get_by_role("table",name="Exact counts and accuracy")
+            expect(table).to_be_visible()
+            expect(table.get_by_role("columnheader")).to_have_text(["Subject","Correct","Attempted","Accuracy"])
+            expect(table.get_by_role("rowheader")).to_have_text(["Math","History","Science","Arts","Geography","Music"])
+            expect(page.locator("#filter-status")).to_have_text("6 subjects; 11 correct of 20 recorded attempts; 55% accuracy; 2 incomplete subjects excluded")
+            expect(page.locator("#bars meter")).to_have_count(3)
+            for subject, cells, summary, value in (
+                ("Math", ["Math","8","10","80%"], "1 subject; 8 correct of 10 recorded attempts; 80% accuracy; 0 incomplete subjects excluded", 0.8),
+                ("Science", ["Science","0","0","N/A (No attempts)"], "1 subject; 0 correct of 0 recorded attempts; accuracy not available; 0 incomplete subjects excluded", None),
+                ("Arts", ["Arts","0","5","0%"], "1 subject; 0 correct of 5 recorded attempts; 0% accuracy; 0 incomplete subjects excluded", 0),
+                ("Geography", ["Geography","2","Not recorded","N/A (Incomplete counts)"], "1 subject; no complete count pairs; accuracy not available; 1 incomplete subject excluded", None),
+                ("Music", ["Music","Not recorded","4","N/A (Incomplete counts)"], "1 subject; no complete count pairs; accuracy not available; 1 incomplete subject excluded", None),
+            ):
+                page.locator("#subject").select_option(subject)
+                expect(page.locator("#data-rows tr")).to_have_count(1)
+                expect(page.locator("#data-rows tr").locator("th,td")).to_have_text(cells)
+                expect(page.locator("#filter-status")).to_have_text(summary)
+                expect(page.locator("#bars p")).to_have_text(subject+": "+cells[-1])
+                expect(page.locator("#bars meter")).to_have_count(0 if value is None else 1)
+                if value is not None:
+                    meter=page.locator("#bars meter")
+                    expect(meter).to_have_attribute("aria-label",subject+" accuracy")
+                    assert meter.evaluate("(el)=>el.value")==value
             page.locator("#subject").select_option("Language")
             expect(page.locator("#filter-status")).to_have_text("No matching subjects")
+            expect(page.locator("#data-rows tr")).to_have_count(0)
+            expect(page.locator("#bars meter")).to_have_count(0)
             page.locator("#clear-filter").click()
             expect(page.locator("#subject")).to_be_focused()
-            expect(page.locator("#data-rows tr")).to_have_count(3)
+            expect(page.locator("#data-rows tr")).to_have_count(6)
+            expect(page.locator("#filter-status")).to_have_text("6 subjects; 11 correct of 20 recorded attempts; 55% accuracy; 2 incomplete subjects excluded")
             page.screenshot(path=str(out/f"{width}-dashboard.png"),full_page=True)
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            geometry=page.evaluate("""()=>({
+                viewport:innerWidth,document:document.documentElement.scrollWidth,
+                overflowingCells:[...document.querySelectorAll('#dashboard-panel th,#dashboard-panel td')]
+                    .filter(cell=>cell.scrollWidth>cell.clientWidth)
+                    .map(cell=>({text:cell.textContent,width:cell.clientWidth,scroll:cell.scrollWidth}))
+            })""")
+            assert geometry["document"]<=geometry["viewport"],geometry
+            assert not geometry["overflowingCells"],geometry
             assert not errors,errors
             page.close()
         browser.close()

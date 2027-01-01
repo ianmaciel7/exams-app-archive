@@ -27,6 +27,4 @@ Collected for the Open Artifact tasks design. Discussion: https://github.com/ian
 
 ## Reading
 
-Both products link work to code and let the code's state move the task; neither treats a full two-way copy as the
-normal mode. For a public repository with private tasks, nothing of the task should be written back except, at most,
-an id and a link.
+The sources describe linking work to code and, for Linear, status automations. The ClickUp summary alone does not establish its full sync contract. For public repositories with private tasks, disclose no private title, description or conversation; even identifiers/links need audience and permission review.
