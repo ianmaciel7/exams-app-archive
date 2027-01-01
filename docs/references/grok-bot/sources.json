@@ -217,6 +217,33 @@
       "notes": "Catalog describes out-of-home blinking face and racing helmet. Not evidence of product UI motion.",
       "storage": "link-only",
       "reviewed_on": "2026-12-01"
+    },
+    {
+      "id": "desktop-anatomy",
+      "title": "Grok Bot Animation Anatomy",
+      "url": "https://github.com/ArvinYin1/grokbot-animation-anatomy",
+      "kind": "community-analysis",
+      "notes": "Independent desktop study; public repository landing reported accessible. Treat as a lead, not vendor specification, permission to copy, or measured production behavior.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "desktop-anatomy-demo",
+      "title": "Grok Bot Animation Anatomy — linked explainer",
+      "url": "https://grokbot.yin.wiki/",
+      "kind": "community-demo",
+      "notes": "Linked from an independent study; access could not be re-established. Candidate reference only; no runtime or rights claim.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-30"
+    },
+    {
+      "id": "ronglecat-motion",
+      "title": "Grok Bot Avatar Engine — independent motion guide",
+      "url": "https://ronglecat.github.io/grok-bot-avatar-engine/guide/motion",
+      "kind": "community-analysis",
+      "notes": "Independent public guide, not xAI product documentation. General motion-design inspiration only; no code, values, assets or brand reuse.",
+      "storage": "link-only",
+      "reviewed_on": "2026-12-30"
     }
   ]
 }
