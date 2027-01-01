@@ -60,3 +60,7 @@ python scripts/research_index.py "Advanced filter example" --product Linear --ki
 ## Operational index membership
 
 Use `python scripts/research_index.py --coverage --db .cache/public-research.sqlite` to build/reconcile the current explicitly approved public projection and report exact membership counts by catalog. Create the database parent directory first if needed. Use `python scripts/research_index.py --verify-index --db .cache/public-research.sqlite` to check an existing database in read-only mode without rebuilding, returning nonzero for drift. Missing, stale, duplicate and unexpected FTS/metadata entries are reported; the next build repairs them. Empty denominators are unknown, not 100%. This measures stored row membership only, not semantic retrieval accuracy, source completeness, media inspection or private historical coverage.
+
+## Apple-derived operational quality (historical scope)
+
+[Operational catalog and acceptance contracts](references/ui-ux-research-sources/apple-operational-quality-2026-11-28.md) records 13 scoped enrichments for workspace resizing, toolbars, lifecycle, gesture arbitration, functional evidence, profiling, privacy and agent actions. Search e.g. `python scripts/research_index.py 'toolbar priority' --kind pattern`. The source pins and follow-up preserve historical evidence; live UI, private plugin parity and runtime verification are not claimed.

@@ -46,6 +46,7 @@ def normalized(text):
 # Only explicitly reviewed public catalog files; no recursive scan of archive data.
 SUPPLEMENTAL_CATALOGS = (
     ("async-ux", "asynchronous-non-blocking-ux.json", "patterns", "interacao"),
+    ("apple-operational-quality", "apple-operational-quality-2026-11-28.json", "patterns", "interacao"),
     ("behavioral-ux", "behavioral-ux-quality-2026.json", "patterns", "interacao"),
     ("component-behavior", "component-interaction-behavior-patterns.json", "patterns", "design-system"),
     ("microinteraction", "microinteraction-state-and-polish.json", "patterns", "motion"),
