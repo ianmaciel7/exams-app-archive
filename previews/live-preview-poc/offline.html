@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prévia ao vivo — simulação offline</title>
+<style>
+body{margin:0;font:16px system-ui;color:#222;background:#fff}header{padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ddd}iframe{width:100%;height:65dvh;border:0}button{padding:8px;font:inherit}small{color:#555}
+</style>
+</head>
+<body>
+<header><strong>Prévia ao vivo · simulação offline</strong><small>Dados fictícios; nenhuma conexão. Verificação a cada 2 s por até 45 s.</small>
+<span id="status" role="status"></span>
+<button id="advance">Preparar revisão 2</button>
+<button id="fail">Simular falha na próxima consulta</button>
+<button id="refresh">Verificar agora</button>
+<button id="stop">Encerrar</button>
+</header>
+<iframe id="preview" title="Prévia fictícia" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const frame = $("preview"), status = $("status");
+  const fixtures = [1, 2].map(revision =>
+    '<!doctype html><html lang="pt-BR"><meta charset="utf-8">' +
+    '<title>Prévia fictícia</title><h1>Revisão ' + revision +
+    '</h1><p>Conteúdo fictício.</p><button onclick="this.textContent=\'Funcionou!\'">Testar interação</button></html>');
+  const interval = 2000, duration = 45000, deadline = Date.now() + duration;
+  let source = 1, rendered = 0, failNext = false, stopped = false;
+  let pollTimer, stopTimer, lastRequest = -Infinity, failures = 0, nextAllowed = 0, checks = 0;
+  function finish() {
+    stopped = true;
+    clearTimeout(pollTimer);
+    clearTimeout(stopTimer);
+    status.textContent = "Simulação encerrada. Última revisão preservada.";
+    for (const id of ["advance", "fail", "refresh", "stop"]) $(id).disabled = true;
+  }
+  function schedule() {
+    clearTimeout(pollTimer);
+    if (stopped) return;
+    if (Date.now() >= deadline) { finish(); return; }
+    if (!document.hidden) {
+      const due = Math.max(lastRequest + interval, nextAllowed);
+      if (due < deadline) pollTimer = setTimeout(check, Math.max(0, due - Date.now()));
+    }
+  }
+  function check() {
+    if (stopped) return;
+    const now = Date.now();
+    if (now >= deadline) { finish(); return; }
+    if (document.hidden) { schedule(); return; }
+    if (now < Math.max(lastRequest + interval, nextAllowed)) { schedule(); return; }
+    lastRequest = now; checks++;
+    if (failNext) {
+      failNext = false; failures++;
+      nextAllowed = now + Math.min(8000, interval * 2 ** failures);
+      status.textContent = "Falha fictícia. Última revisão preservada; aguardando.";
+    } else {
+      failures = 0; nextAllowed = 0;
+      if (source !== rendered) {
+        const policy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">';
+        frame.srcdoc = fixtures[source - 1].replace("<!doctype html>", "<!doctype html>" + policy);
+        rendered = source;
+      }
+      status.textContent = "Revisão " + rendered + " · " + checks + " consultas fictícias";
+    }
+    schedule();
+  }
+  $("advance").onclick = () => { source = 2; $("advance").disabled = true; };
+  $("fail").onclick = () => { failNext = true; };
+  $("refresh").onclick = check;
+  $("stop").onclick = finish;
+  document.addEventListener("visibilitychange", () => { clearTimeout(pollTimer); if (!document.hidden) check(); });
+  stopTimer = setTimeout(finish, duration);
+  check();
+})();
+</script>
+</body>
+</html>
