@@ -20,8 +20,7 @@ The original author reported static images embedded in official help articles (s
 | Calendar view of a list | not seen | Only a marketing mock-up of the planner calendar was found (https://clickup.com/features/calendar-view): sidebar with task search and sections, week grid, current-time line. Month/week of a list's Calendar view still to be captured. |
 | Two levels | real screenshot (partial) | "Everything" shows the same views bar and toolbar as a single list; a list shows its own name first; the board shot shows a "Space / List" breadcrumb. Sidebar tree not seen. |
 
-Notes for touch: a static screenshot does not show hover. On iOS a long press does not fire `contextmenu`, so a row
-menu needs a visible "more" button or a long-press timer.
+Notes for touch: a static screenshot does not show hover. Long-press and context-menu behavior on iOS was not tested. Provide a visible "more" button as an independent access path; verify any long-press alternative on authorized devices.
 
 ## Linear: display options and delegation (text only)
 
@@ -46,6 +45,8 @@ are paid, when scraped; another session found Frimousse (emoji picker, MIT) thro
 source for every result.
 
 ## Task tools for agents (MCP) compared
+
+The historical matrix reflects the reported tool lists and documentation; “no” means not identified in that evidence, not proof of product-wide absence.
 
 | Capability | ClickUp MCP | Linear | Backlog.md (MIT) | Open Artifact `ArtifactTasks` (draft, 2026-12-25) |
 | --- | --- | --- | --- | --- |
@@ -74,7 +75,7 @@ Original author's sources: live demo of `ln-dev7/circle`, https://circle.lndev.m
 - **List row**, left to right: priority icon, id, status icon, bold title, then on the right label chips, project chip, cycle, due date, created date, assignee avatar. Group header: tinted with the status colour, icon, name, count, "+" at the right end. Code: `components/common/issues/issue-line.tsx`, `group-issues.tsx`.
 - **Board card**: priority icon and id at the top left, status icon at the top right; title on two lines at most; label and project chips; created date at the bottom left, avatar at the bottom right. Columns are 348 px wide with the same tinted header and "+". Dragging uses react-dnd; a drop shows "Drop to update status". Code: `issue-grid.tsx`.
 - **Filter**: a menu with a search box, then the fields (Status, Status type, Assignee, Priority, Labels, Project, Cycle), each opening its values. Circle does not write this itself: it uses bazza/ui's `data-table-filter` (`issue-filter-trigger.tsx`, `issue-filter-columns.tsx`), and the applied filters show as chips in a bar that appears only when there is one.
-- **Use in Open Artifact**: the prototype's "Exibir" panel, board card, column header and searchable filter menu follow these; the real Tasks tab has List, Board and Display. Rewritten without React-specific libraries or Tailwind; Circle is credited in the repository's NOTICE.
+- **Reported historical use in Open Artifact (not revalidated)**: the prototype's "Exibir" panel, board card, column header and searchable filter menu follow these; the real Tasks tab has List, Board and Display. Rewritten without React-specific libraries or Tailwind; Circle is credited in the repository's NOTICE.
 
 ## Open clones of ClickUp and Linear (searched 2026-12-30)
 
@@ -95,7 +96,7 @@ What `goshops-com/open-clickup` shows, from its README and `components/views/`:
 - **View state** (`lib/view-state.ts`): filters (priorities, assignees, tags), one sort field with direction, group by status, assignee, priority or none; applied on the client and saved per view.
 - **Task**: opens as a modal addressed by a query parameter, so the link can be shared.
 
-Use in Open Artifact: the prototype's multi-select, bulk bar and end-of-group "+ Nova tarefa" row follow this repository, rewritten without React or Tailwind and credited in the file. Not taken: Gantt, custom fields, time tracking.
+Reported historical use in Open Artifact (not revalidated): the prototype's multi-select, bulk bar and end-of-group "+ Nova tarefa" row follow this repository, rewritten without React or Tailwind and credited in the file. Not taken: Gantt, custom fields, time tracking.
 
 ### More references checked on 2026-12-30
 
@@ -110,11 +111,11 @@ Shallow clones read on 2026-12-30; nothing installed or run. "Checked" below mea
 | `AshishS-1123/ClickUp-Clone` (`7048750`) | No LICENSE file. | Ideas only. |
 | Article "Attack of the SaaS Clones", https://martinalderson.com/posts/attack-of-the-saas-clones | Not read here; address reported by another session. | Not assessed. |
 
-Files that exist and are the ones to read before porting (listed, not yet read line by line):
+Publicly listed files for further comparative research (not read line by line); no code or internal protocol reuse is proposed:
 
 - FlowSpace: `packages/flowspace-front/src/components/tasks/` has `task-list.tsx`, `kanban-board.tsx`, `kanban-column.tsx`, `task-card.tsx`, `task-detail-panel.tsx`.
 - Linear App Clone: `src/pages/Home/IssueList.tsx`, `IssueRow.tsx`, `IssueContextMenu.tsx`; `src/pages/Board/IssueBoard.tsx`, `IssueCol.tsx`, `IssueItem.tsx`; `src/components/IssueFilterModal.tsx`, `TopFilter.tsx`, `ViewOptionMenu.tsx`, `IssueModal.tsx`; `src/components/contextmenu/` (status, priority, label menus).
-- Linear sync study: the README uses the terms bootstrap, `lastSyncId`, delta packet, `SyncAction`, `TransactionQueue` and the queues `createdTransactions`, `queuedTransactions`, `executingTransactions`, `completedButUnsyncedTransactions` (term counts checked with a search; the explanation itself was not read). Relevant to real-time tasks: one increasing sync id per workspace and a local queue of pending changes.
+- Linear sync study: only a README term inventory was reported; the underlying explanation was not read. A vendor-neutral follow-up can examine consistency, offline behavior, recoverability and conflict handling through authorized public interfaces and synthetic fixtures; no internal protocol or implementation inference is made.
 - Itsaplan: agent code under `apps/api/src/modules/agents/` (core, approvals, runner, schedules); the word "delegate" appears there. How a person and an agent share an issue was not read.
 
 A summary written by another agent from web search results, without access to the repositories, is kept outside this archive; its unverified claims are not repeated here.
